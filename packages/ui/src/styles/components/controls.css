@@ -254,6 +254,9 @@
 }
 .dg-input__control {
   flex: 1;
+  /* width: 100% makes the input compressible, so its default 20-character
+     size never widens a narrow column on phones. */
+  width: 100%;
   min-width: 0;
   height: 100%;
   min-height: calc(var(--ctl-h) - 2px);
@@ -509,7 +512,10 @@
   font-size: 11px;
   color: var(--bone-faint);
 }
+/* min-width: 0 lets a wide table inside a panel scroll on its own instead of
+   widening the grid or flex column that holds the panel. */
 .dg-tabpanel {
+  min-width: 0;
   outline: none;
 }
 

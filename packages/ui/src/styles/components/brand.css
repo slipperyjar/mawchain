@@ -18,9 +18,14 @@
 .dg-insignia__dot {
   fill: var(--olive);
 }
-/* on a filled accent tile (the current app in the switcher) the dot takes the glyph colour */
-.dg-switcher__item--current .dg-insignia__dot {
+/* on a filled accent tile (the current app in the switcher or in Open in) the
+   glyph and its dot take the tile's ink colour */
+.dg-switcher__item--current .dg-insignia__dot,
+.dg-openin__item--current .dg-insignia__dot {
   fill: currentColor;
+}
+.dg-openin__item--current .dg-insignia {
+  color: inherit;
 }
 /*
  * An SVG child cannot be composited, so a smooth filter animation would repaint and re-layer the
