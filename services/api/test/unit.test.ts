@@ -4,10 +4,12 @@ import Fastify from 'fastify';
 import { describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { toBech32 } from '@degen/sdk/address';
+import { EMOJI_ALPHABET, toEmojiAddress } from '@degen/sdk/core';
 import { originChecker } from '../src/origin.ts';
 import { mediaShaOf, processImage, sniffImage } from '../src/media.ts';
 import { parseQuest, QUEST_TYPES } from '../src/quests.ts';
 import { parseXUser, pkceChallenge, signXState, verifyXState } from '../src/routes/auth.ts';
+import { searchTerm } from '../src/routes/explorer.ts';
 import { ipAllowlist } from '../src/routes/internal.ts';
 import { readCookie, sessionCookie, signSession, verifySession } from '../src/session.ts';
 import { clientIp, proxyTrust } from '../src/net.ts';
@@ -249,5 +251,24 @@ describe('quest params (02 §12)', () => {
     expect(() => parseQuest('swap_volume', '{"min":"1.5"}')).toThrow(/integer/);
     expect(() => parseQuest('use_app', '{"app":"casino"}')).toThrow();
     expect(() => parseQuest('launch_token', '{"count":1,"extra":true}')).toThrow();
+  });
+});
+
+describe('search term (02 §3, emoji addresses 02 §8.1)', () => {
+  it('reads an emoji address as the account it spells, with spaces and VS16 ignored', () => {
+    const emoji = toEmojiAddress(addr);
+    expect(searchTerm(emoji)).toBe(addr);
+    expect(searchTerm(`  ${[...emoji].join(' ')}  `)).toBe(addr);
+    expect(searchTerm([...emoji].map((e) => `${e}\uFE0F`).join(''))).toBe(addr);
+  });
+
+  it('keeps a broken emoji address, plain text and addresses as typed (cleaned)', () => {
+    const emoji = [...toEmojiAddress(addr)];
+    const other = EMOJI_ALPHABET.find((e) => e !== emoji[0]) ?? '';
+    const typo = [other, ...emoji.slice(1)].join('');
+    expect(searchTerm(typo)).toBe(typo);
+    expect(searchTerm(' pepe\u202e ')).toBe('pepe');
+    expect(searchTerm(addr)).toBe(addr);
+    expect(searchTerm('')).toBe('');
   });
 });
