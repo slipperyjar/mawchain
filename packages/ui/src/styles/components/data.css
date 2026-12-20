@@ -480,12 +480,27 @@
   color: var(--bone-faint);
   font-size: var(--text-xs);
 }
+/* Tags wrap under the address when the column is narrow instead of covering it. */
 .dg-holders__who {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 2px 6px;
   min-width: 0;
+  padding-block: 4px;
   overflow: hidden;
+}
+.dg-holders__who .dg-addr {
+  overflow: hidden;
+}
+.dg-holders__who .dg-addr__link {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dg-holders__who .dg-badge {
+  flex: none;
 }
 .dg-holders__bar {
   height: 6px;

@@ -1895,6 +1895,12 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
 - **Quest badge art is a MAW glass tile** — the cyan field with fluted ribs, a frosted card, a pill ribbon with
   five stripes from the badge id (the middle one ink, with a dot centred on it) and the title in Geist, not
   uppercase. Still a plain SVG from the function: no fonts embedded, no user text besides the escaped title.
+- **Holder tags wrap under the address in a narrow column** — the P11 follow-up: the address shrank under the
+  CURVE / CREATOR badges and showed through them at 360–380 px; the row now wraps the tags to a second line and
+  the address ellipsizes.
+- **Chart markers on one candle are merged and capped (`stackMarkers`, three per candle side)** — Lightweight
+  Charts reserves room for every stacked marker, so a burst of trades in one candle squashed the candles; own
+  trades are kept first, merged markers read "latest amount ×n".
 - **The quests X follow quest is live** — `brand.x` is now the real profile (`@mawchain`), so the catalog lists
   `s1-follow-x` with its follow intent; Telegram and the launch repost stay hidden until their values exist.
 
