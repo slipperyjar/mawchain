@@ -100,7 +100,11 @@ func (p Pool) Validate() error {
 	if p.LpDenom != LPDenom(p.Id) {
 		return ErrInvalidDenom.Wrapf("pool %d: lp_denom %q, want %q", p.Id, p.LpDenom, LPDenom(p.Id))
 	}
-	for name, v := range map[string]sdkmath.Int{"reserve0": p.Reserve0, "reserve1": p.Reserve1, "total_shares": p.TotalShares} {
+	for _, f := range []struct {
+		name  string
+		value sdkmath.Int
+	}{{"reserve0", p.Reserve0}, {"reserve1", p.Reserve1}, {"total_shares", p.TotalShares}} {
+		name, v := f.name, f.value
 		if v.IsNil() || !v.IsPositive() {
 			return ErrInsufficientLiquidity.Wrapf("pool %d: %s must be positive", p.Id, name)
 		}
