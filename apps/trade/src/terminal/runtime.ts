@@ -112,6 +112,8 @@ export function createTerminal(opts: TerminalOptions = {}): Terminal {
     pending,
     latency,
     balanceOf,
+    balanceUpdatedAt: (address) =>
+      queryClient.getQueryState(degenKeys.balances(address))?.dataUpdatedAt ?? 0,
     fetchBalance: async (address, denom) => BigInt(await client.getBalance(address, denom)),
     slippage: () => {
       const t = useSettings.getState().terminal;

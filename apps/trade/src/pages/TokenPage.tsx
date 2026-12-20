@@ -38,13 +38,14 @@ import { useWatchlist } from '../state/watchlist';
 import { useTradeActions } from '../terminal/actions';
 import { useTerminal, useTrading, useTradingAddresses } from '../terminal/context';
 
-function useLiveRouterState(ta: string, topPoolId: number | null, graduated: boolean) {
+/** `ta` is null while the route holds something that is not a token address: nothing is read. */
+function useLiveRouterState(ta: string | null, topPoolId: number | null, graduated: boolean) {
   const { source } = useTerminal();
   const { stats } = useTokenStats(ta);
   const { pool } = usePool(graduated ? topPoolId : null);
-  useEffect(() => source.holdToken(ta), [ta, source]);
+  useEffect(() => (ta ? source.holdToken(ta) : undefined), [ta, source]);
   useEffect(() => {
-    if (stats) source.ingestStats(ta, stats);
+    if (ta && stats) source.ingestStats(ta, stats);
   }, [ta, stats, source]);
   useEffect(() => {
     if (!graduated || !topPoolId) return;
@@ -55,7 +56,7 @@ function useLiveRouterState(ta: string, topPoolId: number | null, graduated: boo
   }, [pool, source]);
   // the first click on this page (and the first one after graduation) quotes from memory
   useEffect(() => {
-    void source.warm(ta).catch(() => undefined);
+    if (ta) void source.warm(ta).catch(() => undefined);
   }, [ta, graduated, source]);
 }
 
@@ -125,7 +126,7 @@ export default function TokenPage() {
     token?.creator ? s.wallets.some((w) => w.address === token.creator) : false,
   );
   const graduated = !!token && token.status !== 'curve';
-  useLiveRouterState(ta, token?.stats.topPoolId ?? null, graduated);
+  useLiveRouterState(valid ? ta : null, token?.stats.topPoolId ?? null, graduated);
 
   const symbol = token ? cleanText(token.symbol, 12) || 'TOKEN' : '';
   const decimals = token?.decimals ?? 6;

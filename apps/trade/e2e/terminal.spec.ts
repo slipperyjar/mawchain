@@ -101,7 +101,10 @@ test('creates a trading wallet and deposits from the main wallet', async () => {
     await dep.getByRole('button', { name: 'Deposit', exact: true }).click();
     await until(async () => (await balance(tradingAddress, DENOM.base)) >= 1_000n * DEGEN, 30_000);
   });
+  // the deposit dialog steps back to the wallet list once the app has seen the tx land
+  await expect(dep).toBeHidden({ timeout: 30_000 });
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Trading wallets' })).toBeHidden();
   await expect(page.getByTestId('trading-chip')).toContainText('1K', { timeout: 30_000 });
 });
 

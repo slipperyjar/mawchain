@@ -766,6 +766,12 @@ export function TradingWalletDialogs() {
   const walletId = d && d.kind !== 'manage' ? d.walletId : '';
   const meta = useMeta(walletId);
   const back = () => openWallet({ kind: 'manage' });
+  // A deposit, withdrawal or removal can finish after its dialog was closed: only step back to
+  // the list when that dialog is still the one on screen, never reopen a dialog the user closed.
+  const doneFrom = (kind: 'deposit' | 'withdraw' | 'remove', id: string) => () => {
+    const open = useUi.getState().wallet;
+    if (open && open.kind === kind && open.walletId === id) back();
+  };
   return (
     <>
       <Dialog
@@ -783,7 +789,7 @@ export function TradingWalletDialogs() {
         title={`Deposit to ${meta?.label ?? ''}`}
         size="sm"
       >
-        {meta && <DepositForm meta={meta} onDone={back} />}
+        {meta && <DepositForm meta={meta} onDone={doneFrom('deposit', meta.id)} />}
       </Dialog>
       <Dialog
         open={d?.kind === 'withdraw' && !!meta}
@@ -791,7 +797,7 @@ export function TradingWalletDialogs() {
         title={`Withdraw from ${meta?.label ?? ''}`}
         size="sm"
       >
-        {meta && <WithdrawForm meta={meta} onDone={back} />}
+        {meta && <WithdrawForm meta={meta} onDone={doneFrom('withdraw', meta.id)} />}
       </Dialog>
       <Dialog
         open={d?.kind === 'export' && !!meta}
@@ -807,7 +813,7 @@ export function TradingWalletDialogs() {
         title={`Remove ${meta?.label ?? ''}`}
         size="sm"
       >
-        {meta && <RemoveForm meta={meta} onDone={back} />}
+        {meta && <RemoveForm meta={meta} onDone={doneFrom('remove', meta.id)} />}
       </Dialog>
     </>
   );

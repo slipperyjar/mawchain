@@ -56,6 +56,8 @@ export interface EngineDeps {
   latency: LatencyLog;
   /** cached chain balance (null = unknown) */
   balanceOf: (address: Address, denom: string) => bigint | null;
+  /** when the cached balances of an address last arrived (ms, 0 = never); default: always fresh */
+  balanceUpdatedAt?: (address: Address) => number;
   /** chain balance from REST when the cache has none */
   fetchBalance: (address: Address, denom: string) => Promise<bigint>;
   slippage: () => { curveBps: number; poolBps: number };
@@ -77,13 +79,46 @@ interface Leg {
 
 export class TradeEngine {
   private seq = 0;
+  /** legs of a wallet that were sent and have not landed or failed yet */
+  private readonly inflight = new Map<Address, number>();
+  /** when the last leg of a wallet landed or failed (ms) */
+  private readonly settledAt = new Map<Address, number>();
   constructor(private readonly d: EngineDeps) {}
 
-  /** Token balance for a sell: the cache, or chain REST when the cache has none (or says 0 right after a buy). */
+  private clock(): number {
+    return this.d.now?.() ?? Date.now();
+  }
+
+  /**
+   * The cached balances of a wallet describe its chain state: no trade of it is in flight and the
+   * cache arrived after its last trade settled. A cache read before the last fill would size a
+   * "Sell 50 %" on an old balance.
+   */
+  private cacheTrusted(address: Address): boolean {
+    if ((this.inflight.get(address) ?? 0) > 0) return false;
+    const settled = this.settledAt.get(address);
+    if (settled === undefined || !this.d.balanceUpdatedAt) return true;
+    return this.d.balanceUpdatedAt(address) > settled;
+  }
+
+  /** Token balance for a sell: the cache when it is current, else chain REST. */
   private async held(address: Address, denom: string): Promise<bigint> {
     const cached = this.d.balanceOf(address, denom);
-    if (cached !== null && cached > 0n) return cached;
+    if (cached !== null && cached > 0n && this.cacheTrusted(address)) return cached;
     return this.d.fetchBalance(address, denom);
+  }
+
+  private begin(address: Address): void {
+    this.inflight.set(address, (this.inflight.get(address) ?? 0) + 1);
+  }
+
+  /** A leg landed or failed: the wallet's balances and the token's curve or pools moved. */
+  private settle(address: Address, ta: TokenAddress): void {
+    const n = (this.inflight.get(address) ?? 1) - 1;
+    if (n <= 0) this.inflight.delete(address);
+    else this.inflight.set(address, n);
+    this.settledAt.set(address, this.clock());
+    this.d.source.markBehind(ta);
   }
 
   /** Per-wallet legs of an intent; wallets with nothing to trade are skipped. */
@@ -96,7 +131,8 @@ export class TradeEngine {
       const parts = splitAmount(intent.amount, req.wallets.length);
       req.wallets.forEach((w, i) => {
         const amount = parts[i] ?? 0n;
-        const known = this.d.balanceOf(w.address, DENOM.base);
+        // an outdated cache does not veto a buy: the chain refuses what the wallet cannot pay
+        const known = this.cacheTrusted(w.address) ? this.d.balanceOf(w.address, DENOM.base) : null;
         if (known !== null && known < amount + FEE_RESERVE) {
           skipped.push(`${w.meta.label}: not enough DEGEN`);
           return;
@@ -156,9 +192,8 @@ export class TradeEngine {
     latency.start({ id: sampleId, ta: req.ta, side: leg.side, wallet: address, venue, warm, t0 });
     const denom = denomFromTA(req.ta);
     const slip = this.d.slippage();
-    let quote: Quote;
-    try {
-      quote = await this.d.router.quote({
+    const quoteNow = () =>
+      this.d.router.quote({
         denomIn: leg.side === 'buy' ? DENOM.base : denom,
         denomOut: leg.side === 'buy' ? denom : DENOM.base,
         amount: leg.amount,
@@ -166,6 +201,18 @@ export class TradeEngine {
         slippageBps: venue === 'amm' ? slip.poolBps : slip.curveBps,
         sender: address,
       });
+    let quote: Quote;
+    try {
+      try {
+        quote = await quoteNow();
+      } catch (first) {
+        // The memory may trail the chain (an indexer update still on its way): re-read the
+        // curve or pools once before telling the trader the trade cannot be quoted.
+        if (!warm) throw first;
+        this.d.source.markBehind(req.ta);
+        await this.d.source.warm(req.ta);
+        quote = await quoteNow();
+      }
     } catch (e) {
       latency.fail(sampleId);
       const h = humanizeError(e);
@@ -198,6 +245,7 @@ export class TradeEngine {
     const verb = buy ? 'Buy' : 'Sell';
     const multi = req.wallets.length > 1 ? ` · ${leg.wallet.meta.label}` : '';
     const t = txToast.pending({ description: `${verb} $${req.symbol}${multi}` });
+    this.begin(address);
     try {
       const res = await leg.wallet.tx.send(quote.msgs, {
         gasHint: quote.gasHint,
@@ -212,11 +260,13 @@ export class TradeEngine {
         },
       });
       latency.mark(sampleId, 'included', { height: res.height });
+      this.settle(address, req.ta);
       pending.update(id, { txHash: res.txHash, status: 'included' });
       t.confirmed({ height: res.height ?? 0, hash: res.txHash });
       this.d.onIncluded?.(address, req.ta);
       return { wallet: address, ok: true, txHash: res.txHash, height: res.height, error: null };
     } catch (e) {
+      this.settle(address, req.ta);
       latency.fail(sampleId);
       pending.remove(id);
       const h = humanizeError(e);

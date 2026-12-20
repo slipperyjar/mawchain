@@ -44,6 +44,12 @@ export class FastRouterSource implements RouterSource {
   private readonly tokenPools = new Map<string, number>();
   private readonly liveTokens = new Map<TokenAddress, number>();
   private readonly livePools = new Map<number, number>();
+  /**
+   * Tokens whose memory is known to be behind the chain: one of our own trades just moved the
+   * curve or pool, and the indexer stream that would update it lags a block or more. The next
+   * quote reads chain REST once instead of trusting the live channel.
+   */
+  private readonly behind = new Set<TokenAddress>();
   private readonly inflight = new Map<string, Promise<void>>();
   private params: Timed<RouterParams> | null = null;
   private paramsLoad: Promise<RouterParams> | null = null;
@@ -132,6 +138,15 @@ export class FastRouterSource implements RouterSource {
     return v > 0n ? v.toString() : null;
   }
 
+  /**
+   * One of our trades in this token landed or failed: its curve (or pools) moved under the live
+   * feed. Without this a sell right after a few fast buys quotes on a curve that has not seen
+   * them yet and is refused as "not enough liquidity".
+   */
+  markBehind(ta: TokenAddress): void {
+    this.behind.add(ta);
+  }
+
   // ---------------------------------------------------------------- params
 
   private loadParams(): Promise<RouterParams> {
@@ -160,13 +175,18 @@ export class FastRouterSource implements RouterSource {
   private freshCurve(ta: TokenAddress): CurveSnapshot | null {
     const c = this.curves.get(ta);
     if (!c || !c.value.initialRealToken) return null;
+    // a completed curve is final; a live one behind our own fills is re-read
+    if (this.behind.has(ta) && !c.value.complete) return null;
     if (this.liveTokens.has(ta) || this.now() - c.at < this.ttlMs) return c.value;
     return null;
   }
 
   private poolFresh(id: number): boolean {
     const p = this.pools.get(id);
-    return !!p && (this.livePools.has(id) || this.now() - p.at < this.ttlMs);
+    if (!p) return false;
+    const side = taFromDenom(p.value.denom0) ?? taFromDenom(p.value.denom1);
+    if (side && this.behind.has(side)) return false;
+    return this.livePools.has(id) || this.now() - p.at < this.ttlMs;
   }
 
   /** Venue a trade of this token takes right now, from what is known ('curve' until graduation). */
@@ -216,6 +236,8 @@ export class FastRouterSource implements RouterSource {
         return;
       }
       const c = r.curve;
+      // a live curve is the venue: this read is the catch-up (pools catch up a graduated one)
+      if (!c.complete) this.caughtUp(ta);
       this.initialReal.set(ta, c.initialRealToken);
       this.curves.set(ta, {
         value: {
@@ -250,7 +272,14 @@ export class FastRouterSource implements RouterSource {
         });
       }
       this.tokenPools.set(denom, at);
+      const ta = taFromDenom(denom);
+      // a graduated token trades in its pools only: their chain read is the catch-up
+      if (ta && this.curves.get(ta)?.value.complete) this.caughtUp(ta);
     });
+  }
+
+  private caughtUp(ta: TokenAddress): void {
+    this.behind.delete(ta);
   }
 
   /**
@@ -270,7 +299,7 @@ export class FastRouterSource implements RouterSource {
         });
     }
     if (!this.freshCurve(ta)) {
-      // a graduated curve never changes again: no need to re-read it
+      // a graduated curve never changes again: no need to re-read it (its pools are below)
       if (!(known?.complete && this.initialReal.has(ta))) await this.loadCurve(ta);
     } else if (!this.initialReal.has(ta)) {
       void this.loadCurve(ta).catch(() => undefined);

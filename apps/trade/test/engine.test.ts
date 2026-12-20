@@ -175,6 +175,55 @@ describe('TradeEngine', () => {
     pending.dispose();
   });
 
+  it('sizes a sell on the chain balance when the cache predates the last fill', async () => {
+    const a = wallet(1);
+    let clock = 1_000;
+    let cacheAt = 500;
+    const fetchBalance = vi.fn(async () => 8_000_000_000n);
+    const { engine, added, pending } = setup({
+      // the cache still holds the balance from before the buy below
+      balanceOf: (_addr, denom) => (denom === DENOM_T ? 2_000_000_000n : 1_000_000_000n),
+      balanceUpdatedAt: () => cacheAt,
+      fetchBalance,
+      now: () => clock,
+    });
+    await engine.execute(req([a.w], { side: 'buy', amount: 10_000_000n }));
+    clock = 2_000;
+    await engine.execute(req([a.w], { side: 'sell', pctBps: 5_000 }));
+    expect(fetchBalance).toHaveBeenCalledTimes(1);
+    expect(added[1]?.tokenAmount).toBe('4000000000');
+    // once the cache has caught up with the fill, the click needs no round trip
+    cacheAt = 3_000;
+    await engine.execute(req([a.w], { side: 'sell', pctBps: 5_000 }));
+    expect(fetchBalance).toHaveBeenCalledTimes(1);
+    expect(added[2]?.tokenAmount).toBe('1000000000');
+    pending.dispose();
+  });
+
+  it('does not veto a buy on a cached balance older than the last fill', async () => {
+    const a = wallet(1);
+    const { engine, pending } = setup({
+      // the cache says the wallet is empty, but it was read before the sell below landed
+      balanceOf: () => 0n,
+      balanceUpdatedAt: () => 500,
+      fetchBalance: async () => 1_000_000_000n,
+      now: () => 1_000,
+    });
+    await engine.execute(req([a.w], { side: 'sell', pctBps: 10_000 }));
+    expect(a.tx.send).toHaveBeenCalledTimes(1);
+    await engine.execute(req([a.w], { side: 'buy', amount: 10_000_000n }));
+    expect(a.tx.send).toHaveBeenCalledTimes(2);
+    pending.dispose();
+  });
+
+  it('skips a buy the current cache says the wallet cannot pay', async () => {
+    const a = wallet(1);
+    const { engine, pending } = setup({ balanceOf: () => 0n, balanceUpdatedAt: () => 500 });
+    expect(await engine.execute(req([a.w], { side: 'buy', amount: 10_000_000n }))).toEqual([]);
+    expect(a.tx.send).not.toHaveBeenCalled();
+    pending.dispose();
+  });
+
   it('rolls back the optimistic trade when the chain refuses it', async () => {
     const a = wallet(1, 'fail');
     const { engine, pending, latency } = setup();
