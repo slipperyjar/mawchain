@@ -297,12 +297,12 @@ describe('graduation switch', () => {
       'href',
       links().swap.pool(7),
     );
-    expect(document.body.textContent?.match(/GRADUATED/g)).toHaveLength(2);
+    expect(document.body.textContent?.match(/Graduated/g)).toHaveLength(2);
   });
 
   it('shows no pool link before the pool id is known', () => {
     render(<GraduatedPanel ta={TA} poolId={null} justGraduated={false} />);
     expect(screen.queryByRole('link', { name: /Pool #/ })).toBeNull();
-    expect(document.body.textContent?.match(/GRADUATED/g)).toHaveLength(1);
+    expect(document.body.textContent?.match(/Graduated/g)).toHaveLength(1);
   });
 });

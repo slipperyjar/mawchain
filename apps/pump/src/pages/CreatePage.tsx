@@ -13,7 +13,7 @@ import {
   Button,
   Eyebrow,
   Input,
-  NotchedCard,
+  GlassCard,
   Textarea,
   useIsMobile,
   formatAmount,
@@ -247,7 +247,7 @@ export function CreatePage() {
           noValidate
           className="grid content-start gap-gap-lg"
         >
-          <NotchedCard strong title="Coin">
+          <GlassCard strong title="Coin">
             <div className="grid gap-4">
               <ImageField
                 value={image}
@@ -300,9 +300,9 @@ export function CreatePage() {
                 hint={`${charCount(f.description)}/${rules.maxDescriptionLen}`}
               />
             </div>
-          </NotchedCard>
+          </GlassCard>
 
-          <NotchedCard title="Links" marking="Optional">
+          <GlassCard title="Links" marking="Optional">
             <div className="grid gap-4 md:grid-cols-3">
               <Input
                 name="x"
@@ -335,9 +335,9 @@ export function CreatePage() {
                 error={errorOf('website')}
               />
             </div>
-          </NotchedCard>
+          </GlassCard>
 
-          <NotchedCard title="First buy" marking="Optional">
+          <GlassCard title="First buy" marking="Optional">
             <div className="grid gap-3">
               <AmountInput
                 label="Amount"
@@ -377,11 +377,11 @@ export function CreatePage() {
                 </p>
               )}
             </div>
-          </NotchedCard>
+          </GlassCard>
 
-          <NotchedCard title="Address">
+          <GlassCard title="Address">
             <VanityIndicator state={vanity.state} suffix={suffix} onRegrind={vanity.regrind} />
-          </NotchedCard>
+          </GlassCard>
 
           {submitError && (
             <p role="alert" className="dg-field__error m-0">
@@ -402,7 +402,7 @@ export function CreatePage() {
             <Eyebrow>Preview on the board</Eyebrow>
             <TokenCardView data={card} href={null} marking={<Badge kind="ON CURVE" />} />
           </div>
-          <NotchedCard title="Fees">
+          <GlassCard title="Fees">
             <dl className="dg-kv m-0">
               <div className="dg-kv__row">
                 <dt>Create fee</dt>
@@ -432,7 +432,7 @@ export function CreatePage() {
                 </dd>
               </div>
             </dl>
-          </NotchedCard>
+          </GlassCard>
           {mobile ? (
             <div className="pump-trade-bar fixed inset-x-0 z-30 grid gap-2 p-3">
               <span className="flex items-baseline justify-between gap-3 text-13 text-bone-dim">

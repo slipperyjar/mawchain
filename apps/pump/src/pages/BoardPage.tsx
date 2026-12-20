@@ -30,14 +30,7 @@ import {
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { ArrowRight, SlidersHorizontal } from 'lucide-react';
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-} from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { LinkButton } from '../components/LinkButton';
 import { PageHead } from '../components/PageHead';
 import { TokenCard } from '../components/TokenCard';
@@ -110,7 +103,7 @@ const RINGS = [
 ] as const;
 
 /**
- * The coin closest to graduation (the old "King of the Trench"): on its curve with the highest
+ * The coin closest to graduation: on its curve with the highest
  * progress among the coins that traded or launched in the last 6 hours. Shown inside its ripple
  * next to the hero copy; the brand ripple stands in while the board is empty.
  */
@@ -150,7 +143,7 @@ function LeadingCoin({ king }: { king: TokenWithStats | null }) {
           <span className="min-w-0 truncate">{name}</span>
           <span className="pump-ticker">${symbol}</span>
         </a>
-        <span className="flex items-baseline gap-2 text-14 text-bone-dim">
+        <span className="flex flex-wrap items-baseline gap-x-2 text-14 text-bone-dim">
           <span className="pump-label">Market cap</span>
           <MonoValue roll className="text-16 text-bone">
             {formatCompact(king.stats.mcapQuote)}

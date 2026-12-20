@@ -21,7 +21,7 @@ import {
   CandleChart,
   ErrorState,
   HolderBars,
-  NotchedCard,
+  GlassCard,
   RiskPanel,
   Sheet,
   Skeleton,
@@ -326,15 +326,15 @@ function TokenView({ token, chain }: { token: TokenWithStats; chain: ChainCurve 
 
         {!mobile && (
           <aside className="grid content-start gap-gap-lg" aria-label="Trade and details">
-            <NotchedCard strong>{trade}</NotchedCard>
-            <NotchedCard title="Progress">
+            <GlassCard strong>{trade}</GlassCard>
+            <GlassCard title="Progress">
               <CurveProgress curve={token.stats.curve} />
-            </NotchedCard>
+            </GlassCard>
             {creatorFees}
-            <NotchedCard title="Holders">
+            <GlassCard title="Holders">
               <HoldersPanel token={token} holders={holders} />
-            </NotchedCard>
-            <NotchedCard title="Info">{info}</NotchedCard>
+            </GlassCard>
+            <GlassCard title="Info">{info}</GlassCard>
           </aside>
         )}
       </div>

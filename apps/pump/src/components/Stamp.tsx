@@ -15,7 +15,10 @@ export function Stamp({
   className?: string;
 }) {
   return (
-    <span role="status" className={cn('pump-stamp', tone === 'bone' && 'pump-stamp--soft', className)}>
+    <span
+      role="status"
+      className={cn('pump-stamp', tone === 'bone' && 'pump-stamp--soft', className)}
+    >
       <Check size={14} strokeWidth={2.25} aria-hidden />
       {children}
     </span>

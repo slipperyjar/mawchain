@@ -1,4 +1,4 @@
-/** Indexer WS state for the live dot: chem while open, amber `[ RECONNECTING ]` otherwise (03 §5). */
+/** Indexer WS state for the live dot: live while open, "Reconnecting" otherwise (03 §5). */
 import { useDegen } from '@degen/react';
 import type { SocketStatus } from '@degen/sdk';
 import type { LiveStatus } from '@degen/ui';

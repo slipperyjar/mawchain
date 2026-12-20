@@ -25,6 +25,16 @@
   }
 }
 
+/* Every Tailwind grid inside a page gets one shrinkable column unless it sets its own columns:
+   the implicit `auto` column grows to the min-content of wide children (amount fields, tab rows)
+   and pushes cards past the screen edge on phones. In the components layer, so any grid-cols-*
+   utility still wins. */
+@layer components {
+  .pump-page .grid:not([class*='grid-flow-col']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Page title block: eyebrow, sentence-case display title, one calm lead line. */
 .pump-head {
   display: grid;
@@ -162,9 +172,12 @@
   gap: 8px;
   min-width: 0;
 }
+.pump-lead-coin .dg-eyebrow {
+  white-space: normal;
+}
 .pump-rings {
   --avatar: 64px;
-  --step: 14px;
+  --step: 11px;
   display: grid;
   place-items: center;
   width: calc(var(--avatar) + 8 * var(--step));

@@ -3,7 +3,7 @@
  * and the post-deploy "Deployed" seal with Share on X (P11 §2).
  */
 import { links } from '@degen/sdk';
-import { Button, LiveDot, NotchedCard, cleanText, shortAddress } from '@degen/ui';
+import { Button, LiveDot, GlassCard, cleanText, shortAddress } from '@degen/ui';
 import { AlertTriangle, EyeOff, Share2 } from 'lucide-react';
 import type { LookalikeHit } from '../../lib/lookalike';
 import { shareOnXUrl } from '../../lib/share';
@@ -12,7 +12,7 @@ import { Stamp } from '../Stamp';
 
 export function HiddenBanner({ onShow }: { onShow: () => void }) {
   return (
-    <NotchedCard strong>
+    <GlassCard strong>
       <div className="flex flex-wrap items-center justify-between gap-3" role="alert">
         <span className="flex items-center gap-2 text-14 text-wait">
           <EyeOff size={18} strokeWidth={1.5} aria-hidden />
@@ -25,7 +25,7 @@ export function HiddenBanner({ onShow }: { onShow: () => void }) {
       <p className="m-0 mt-2 text-13 text-bone-dim">
         Moderation hides coins on this site only. The coin still exists and trades on chain.
       </p>
-    </NotchedCard>
+    </GlassCard>
   );
 }
 
