@@ -9,10 +9,8 @@ import type { Config } from '@netlify/functions';
 import { getNetwork, parseEnv } from '@degen/sdk/config';
 import { DegenApi } from '@degen/sdk/api';
 import { ApiError } from '@degen/sdk/errors';
-import { loadOgFonts, renderOg } from '@degen/ui/og';
+import { OG_FONT_PROBE, loadOgFonts, renderOg } from '@degen/ui/og';
 import { ogInputFor, parseOgPath } from '../../src/seo/card';
-
-const PROBE = 'chivo-mono-latin-400-normal.woff';
 
 /**
  * Where `included_files` put the fonts: Netlify keeps repo-relative paths under the function root
@@ -27,7 +25,7 @@ export function fontsDir(cwd = process.cwd(), override = process.env.OG_FONTS_DI
   ].filter((d): d is string => !!d);
   for (const d of candidates) {
     const dir = d.endsWith('/') ? d : `${d}/`;
-    if (existsSync(`${dir}${PROBE}`)) return pathToFileURL(dir);
+    if (existsSync(`${dir}${OG_FONT_PROBE}`)) return pathToFileURL(dir);
   }
   return new URL('../../../../packages/ui/fonts/', import.meta.url);
 }
