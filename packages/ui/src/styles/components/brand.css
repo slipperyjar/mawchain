@@ -1,4 +1,4 @@
-/* Insignia, mark, wordmark, coin, topographic background. */
+/* App icons, mark, wordmark, ripple, coin, contour background, eyebrow. */
 
 .dg-insignia {
   flex: none;
@@ -71,12 +71,12 @@
   height: 100%;
 }
 .dg-topo__minor {
-  stroke: var(--line);
+  stroke: var(--maw-rib-light);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 .dg-topo__major {
-  stroke: var(--line-strong);
+  stroke: var(--maw-glass-edge);
   stroke-width: 1.4;
   vector-effect: non-scaling-stroke;
 }
@@ -93,4 +93,46 @@
   transform: translate(-50%, -50%);
   background: radial-gradient(var(--chem-glow), transparent 60%);
   opacity: 0.6;
+}
+
+/* Eyebrow: mono caps, an optional index and a short rule (03 §3) */
+.dg-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: var(--tracking-mark);
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  white-space: nowrap;
+}
+.dg-eyebrow__index {
+  color: var(--bone);
+}
+.dg-eyebrow__rule {
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+/* Ripple (MawRipple): rings in --ripple (white on glass), the mark in currentColor */
+.dg-ripple {
+  --ripple: var(--maw-white);
+  display: block;
+  max-width: none;
+  overflow: visible;
+}
+:root[data-theme='ink'] .dg-ripple {
+  --ripple: var(--maw-cyan-hi);
+}
+.dg-ripple__rings {
+  fill: var(--ripple);
+}
+.dg-ripple__mark {
+  fill: currentColor;
 }

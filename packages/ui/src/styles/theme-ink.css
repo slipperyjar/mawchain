@@ -1,0 +1,56 @@
+/* MAW «ink» variant — 03-design-system.md §2.3. The same brand at night: the ink field, ice type,
+   the cyan highlight as the accent. Meant for dense screens (terminal, screener) and for anyone
+   who wants it; an app opts in with <html data-theme="ink"> or <AppShell theme="ink">.
+   Raw colours are allowed here and in tokens.css only; test/tokens.test.ts checks AA contrast. */
+:root[data-theme='ink'] {
+  /* surfaces: opaque ink layers (glass over a dark field buys nothing but repaints) */
+  --mud-950: #04161f;
+  --mud-900: #071e2a;
+  --mud-850: #0a2635;
+  --mud-800: #0e3042;
+  --line: rgba(158, 226, 247, 0.12);
+  --line-strong: rgba(158, 226, 247, 0.24);
+
+  --olive: #0493c7;
+  --khaki: #a7c6d2;
+
+  /* text: ice */
+  --bone: #eaf9fd;
+  --bone-dim: #a7c6d2;
+  --bone-faint: #84a8b7;
+
+  /* the accent is the cyan highlight, with ink text on it */
+  --chem: #3ed4fb;
+  --chem-ink: #04161f;
+  --chem-glow: rgba(62, 212, 251, 0.35);
+
+  /* semantic: bright on ink, the same value for text and fills */
+  --up: #3fd98a;
+  --down: #ff6b7a;
+  --wait: #f5b83d;
+  --up-fill: #3fd98a;
+  --down-fill: #ff6b7a;
+  --wait-fill: #f5b83d;
+
+  --stamp: rgba(0, 0, 0, 0.4);
+
+  --maw-rib-light: rgba(62, 212, 251, 0.07);
+  --maw-rib-shade: rgba(0, 0, 0, 0.22);
+  --maw-glass-edge: rgba(158, 226, 247, 0.14);
+  --maw-shadow: rgba(0, 0, 0, 0.6);
+  --page-light: rgba(4, 147, 199, 0.28);
+  --page-pool: rgba(10, 175, 224, 0.1);
+
+  --flash-up: color-mix(in srgb, var(--up) 14%, transparent);
+  --flash-down: color-mix(in srgb, var(--down) 14%, transparent);
+  --up-soft: color-mix(in srgb, var(--up) 14%, transparent);
+  --down-soft: color-mix(in srgb, var(--down) 14%, transparent);
+  --wait-soft: color-mix(in srgb, var(--wait) 14%, transparent);
+  --chem-soft: color-mix(in srgb, var(--chem) 14%, transparent);
+  --scrim: color-mix(in srgb, #000000 62%, transparent);
+
+  --shadow-glass: inset 0 1px 0 var(--maw-glass-edge), 0 24px 48px -28px var(--maw-shadow);
+  --shadow-pop: inset 0 1px 0 var(--maw-glass-edge), 0 28px 64px -20px var(--maw-shadow);
+
+  color-scheme: dark;
+}

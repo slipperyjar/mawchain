@@ -5,6 +5,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 import { cn } from '../lib/cn';
 import { MOTION } from '../tokens';
 import { Spinner } from './Button';
+import { unbracket } from '../lib/label';
 
 export type ToastKind = 'info' | 'success' | 'error' | 'pending';
 
@@ -22,7 +23,7 @@ export interface ToastData {
   action?: ToastAction;
   /** ms until auto-dismiss; 0 = sticky (pending tx) */
   duration: number;
-  /** stencil mark in the corner, e.g. `[ TX ]` */
+  /** small mono label in the corner, e.g. `TX` */
   mark?: string;
 }
 
@@ -161,7 +162,7 @@ function ToastItem({ t }: { t: ToastData }) {
             </button>
           ))}
       </div>
-      {t.mark && <span className="dg-toast__mark dg-mark">{t.mark}</span>}
+      {t.mark && <span className="dg-toast__mark dg-mark">{unbracket(t.mark)}</span>}
       <button
         type="button"
         className="dg-toast__close"

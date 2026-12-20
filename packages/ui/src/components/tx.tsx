@@ -35,7 +35,7 @@ export const txToast = {
   pending(opts: { title?: ReactNode; description?: ReactNode } = {}): TxToastHandle {
     const id = toast.pending(opts.title ?? 'Pending…', {
       description: opts.description,
-      mark: '[ TX ]',
+      mark: 'TX',
     });
     return {
       id,

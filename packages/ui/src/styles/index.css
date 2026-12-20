@@ -6,7 +6,7 @@
  * utilities (`@layer utilities`) can adjust a component without !important.
  */
 @import './tokens.css';
-@import './theme-maw.css';
+@import './theme-ink.css';
 @import './density.css';
 @import './fonts.css';
 @import './base.css' layer(base);
@@ -19,4 +19,3 @@
 @import './components/chart.css' layer(components);
 @import './components/trade.css' layer(components);
 @import './components/chrome.css' layer(components);
-@import './components/theme-maw.css' layer(components);

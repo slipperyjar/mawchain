@@ -102,9 +102,9 @@ export function BootSequence({ height, onDone, force = false }: BootSequenceProp
 
   if (!visible) return null;
   const lines = [
-    'Establishing comms…',
+    'Connecting to the network…',
     `Syncing block ${height === null ? '…' : formatHeight(height)}…`,
-    'Comms established.',
+    'Connected.',
   ];
   return (
     <div className="dg-boot" role="status" aria-live="polite">
@@ -121,7 +121,7 @@ export function BootSequence({ height, onDone, force = false }: BootSequenceProp
           ))}
         </ol>
         <button type="button" className="dg-boot__skip dg-mark" onClick={finish}>
-          [ SKIP ]
+          Skip
         </button>
       </div>
     </div>

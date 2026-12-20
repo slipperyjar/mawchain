@@ -1,4 +1,4 @@
-/* App chrome (03 §8): testnet strip, top bar, switcher, tab bar, footer, boot. */
+/* App chrome (03 §8): the ink testnet strip, the glass top bar, switcher, tab bar, ink footer, boot. */
 
 .dg-shell {
   display: flex;
@@ -25,10 +25,11 @@
   left: 8px;
   top: -48px;
   z-index: 80;
-  padding: 8px 12px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
   background: var(--chem);
   color: var(--chem-ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 .dg-skip:focus {
   top: 8px;
@@ -45,20 +46,22 @@
   height: var(--testnet-bar-h);
   padding: 0 12px;
   border-bottom: 1px solid var(--line);
-  background: var(--mud-900);
-  color: var(--bone-dim);
+  background: var(--maw-ink);
+  color: color-mix(in srgb, var(--maw-ice) 78%, transparent);
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   white-space: nowrap;
   overflow: hidden;
 }
 .dg-testnet__tag {
-  color: var(--wait);
+  color: var(--maw-cyan-hi);
+  font-weight: 500;
+  text-transform: uppercase;
   letter-spacing: var(--tracking-mark);
 }
 .dg-testnet__sep {
-  color: var(--bone-faint);
+  color: color-mix(in srgb, var(--maw-ice) 45%, transparent);
 }
 @media (max-width: 479px) {
   .dg-testnet__opt {
@@ -76,7 +79,13 @@
   height: var(--topbar-h);
   padding: 0 12px;
   border-bottom: 1px solid var(--line);
-  background: var(--mud-950);
+  background: color-mix(in srgb, var(--mud-950) 62%, transparent);
+  backdrop-filter: blur(var(--maw-blur)) saturate(1.3);
+  -webkit-backdrop-filter: blur(var(--maw-blur)) saturate(1.3);
+}
+/* the light glass bar: a frosted ice wash over the cyan */
+:root:not([data-theme='ink']) .dg-topbar {
+  background: color-mix(in srgb, var(--maw-ice) 38%, transparent);
 }
 .dg-topbar__brand {
   display: inline-flex;
@@ -86,17 +95,23 @@
   color: var(--bone);
   text-decoration: none;
 }
+.dg-topbar__mark {
+  color: var(--bone);
+}
 .dg-topbar__name {
   min-width: 0;
   overflow: hidden;
-  font-weight: 700;
-  font-size: var(--fs-16);
+  font-size: var(--fs-18);
+  letter-spacing: -0.02em;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .dg-topbar__brandname {
-  color: var(--bone-faint);
-  font-weight: 500;
+  font-weight: 600;
+}
+.dg-topbar__appname {
+  color: var(--bone-dim);
+  font-weight: 400;
 }
 .dg-topbar__nav {
   display: none;
@@ -108,17 +123,25 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
   color: var(--bone-dim);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
+  transition:
+    background-color var(--dur-micro) var(--ease),
+    color var(--dur-micro) var(--ease);
 }
 .dg-topbar__nav a:hover,
 .dg-topbar__nav a[aria-current='page'] {
   color: var(--bone);
 }
+.dg-topbar__nav a:hover {
+  background: var(--mud-900);
+}
 .dg-topbar__nav a[aria-current='page'] {
-  box-shadow: inset 0 -2px 0 var(--chem);
+  background: var(--mud-850);
+  box-shadow: inset 0 0 0 1px var(--maw-glass-edge);
 }
 .dg-topbar__end {
   display: flex;
@@ -142,30 +165,35 @@
   }
 }
 
+/* App icon tile: a small glass square with the app glyph (the class name is historic). */
 .dg-patch {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--olive);
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: 14px;
   background: var(--mud-850);
   color: var(--bone);
-  clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px));
+  box-shadow: var(--shadow-stamp);
 }
 .dg-patch--sm {
   width: 32px;
   height: 32px;
+  border-radius: 10px;
 }
 
 .dg-netpill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 8px;
-  border: 1px solid var(--line);
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: var(--radius-pill);
+  background: var(--mud-900);
   color: var(--bone-dim);
   font-size: var(--text-xs);
 }
@@ -183,15 +211,18 @@
   gap: 8px;
   height: var(--ctl-h-sm);
   min-width: var(--ctl-h-sm);
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-input);
+  padding: 0 12px;
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: var(--radius-pill);
   background: var(--mud-900);
   color: var(--bone-faint);
   cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease),
+    color var(--dur-micro) var(--ease);
 }
 .dg-searchbtn:hover {
-  border-color: var(--line-strong);
+  background: var(--mud-850);
   color: var(--bone-dim);
 }
 .dg-searchbtn__text {
@@ -215,12 +246,12 @@
 }
 
 .dg-switcher {
-  padding: 12px;
-  width: min(360px, calc(100vw - 16px));
+  padding: 14px;
+  width: min(372px, calc(100vw - 16px));
 }
 .dg-switcher__head {
   display: block;
-  margin-bottom: 10px;
+  margin: 2px 4px 12px;
 }
 .dg-switcher__grid {
   display: grid;
@@ -234,26 +265,27 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   padding: 10px 4px;
+  border-radius: 16px;
   color: var(--bone-dim);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease);
 }
 .dg-switcher__item:hover,
 .dg-switcher__item:focus-visible {
-  background: var(--mud-800);
-  color: var(--bone);
-}
-.dg-switcher__item:hover .dg-insignia {
+  background: var(--mud-850);
   color: var(--bone);
 }
 .dg-switcher__item--current {
   color: var(--bone);
 }
 .dg-switcher__item--current .dg-patch {
-  border-color: var(--chem);
+  border-color: transparent;
+  background: var(--chem);
+  color: var(--chem-ink);
 }
 
 .dg-tabbar {
@@ -264,8 +296,13 @@
   z-index: 38;
   height: calc(var(--tabbar-h) + var(--safe-bottom));
   padding-bottom: var(--safe-bottom);
-  border-top: 1px solid var(--line);
-  background: var(--mud-950);
+  border-top: 1px solid var(--maw-glass-edge);
+  background: color-mix(in srgb, var(--mud-950) 72%, transparent);
+  backdrop-filter: blur(var(--maw-blur)) saturate(1.3);
+  -webkit-backdrop-filter: blur(var(--maw-blur)) saturate(1.3);
+}
+:root:not([data-theme='ink']) .dg-tabbar {
+  background: color-mix(in srgb, var(--maw-ice) 70%, transparent);
 }
 .dg-tabbar ul {
   display: flex;
@@ -286,15 +323,24 @@
   height: 100%;
   color: var(--bone-faint);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 .dg-tabbar__icon {
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  transition: background-color var(--dur-micro) var(--ease);
 }
 .dg-tabbar__item--active {
   color: var(--bone);
-  box-shadow: inset 0 2px 0 var(--chem);
+}
+.dg-tabbar__item--active .dg-tabbar__icon {
+  background: var(--chem);
+  color: var(--chem-ink);
 }
 @media (min-width: 768px) {
   .dg-tabbar {
@@ -307,16 +353,17 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 20px;
-  padding: 20px;
+  gap: 10px 24px;
+  padding: 24px 20px calc(24px + var(--safe-bottom));
   border-top: 1px solid var(--line);
-  color: var(--bone-faint);
+  background: var(--maw-ink);
+  color: color-mix(in srgb, var(--maw-ice) 70%, transparent);
   font-size: var(--text-xs);
 }
 .dg-footer__note {
   margin: 0;
   font-family: var(--font-mono);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 .dg-footer__links {
   display: flex;
@@ -326,11 +373,14 @@
   list-style: none;
 }
 .dg-footer__links a {
-  color: var(--bone-dim);
+  color: color-mix(in srgb, var(--maw-ice) 82%, transparent);
   text-decoration: none;
 }
 .dg-footer__links a:hover {
-  color: var(--bone);
+  color: var(--maw-ice);
+}
+.dg-footer :focus-visible {
+  outline-color: var(--maw-cyan-hi);
 }
 
 /* Boot (hub only) */
@@ -363,7 +413,7 @@
   color: var(--bone);
 }
 .dg-boot__prompt {
-  color: var(--chem);
+  color: var(--bone-dim);
 }
 .dg-boot__skip {
   align-self: flex-start;

@@ -2,13 +2,14 @@ import { APP_URLS, BRAND, getEnv, type AppName } from '@degen/config';
 import { LayoutGrid, Search } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
+import { Mark } from '../brand/Brand';
 import { INSIGNIA, SWITCHER_APPS, type InsigniaApp } from '../insignia/paths';
 import { Insignia } from '../insignia/Insignia';
 import { cn } from '../lib/cn';
 import { formatHeight } from '../lib/format';
 import { links } from '../lib/links';
 import { isPlaceholderUrl } from '../lib/sanitize';
-import type { Density } from '../tokens';
+import type { Density, Theme } from '../tokens';
 import { CommandPalette, type CommandPaletteProps, type SearchFn } from './CommandPalette';
 import { LiveDot, type LiveStatus } from './feedback';
 import { Popover } from './overlay';
@@ -24,8 +25,8 @@ export interface NetworkState {
 // ---------------------------------------------------------------------------------------------
 
 /**
- * 24px TESTNET strip on top of every page; cannot be hidden (03 §8.1). `note` replaces the block
- * height where there is no live chain to read (the pre-launch site).
+ * 24px ink TESTNET strip on top of every page; cannot be hidden (03 §8.1). `note` replaces the
+ * block height where there is no live chain to read.
  */
 export function TestnetBar({
   chainId,
@@ -38,7 +39,7 @@ export function TestnetBar({
 }) {
   return (
     <div className="dg-testnet" role="note" aria-label="Testnet notice">
-      <span className="dg-testnet__tag">[ TESTNET ]</span>
+      <span className="dg-testnet__tag">Testnet</span>
       <span>Tokens have no value</span>
       <span className="dg-testnet__sep" aria-hidden>
         ·
@@ -54,7 +55,7 @@ export function TestnetBar({
   );
 }
 
-/** Chem dot + block height; amber `[ RECONNECTING ]` when the feed drops (03 §5). */
+/** Live dot + block height; amber "Reconnecting" when the feed drops (03 §5). */
 export function NetworkPill({
   status,
   height,
@@ -77,7 +78,7 @@ export function NetworkPill({
         <span className="dg-mono">{height === null ? '…' : formatHeight(height)}</span>
       ) : (
         <span className="dg-mark dg-netpill__mark">
-          {status === 'reconnecting' ? '[ RECONNECTING ]' : '[ OFFLINE ]'}
+          {status === 'reconnecting' ? 'Reconnecting' : 'Offline'}
         </span>
       )}
     </span>
@@ -145,7 +146,7 @@ function defaultFooterLinks(): FooterLink[] {
 
 // ---------------------------------------------------------------------------------------------
 
-/** Grid of app patches linking to every product (03 §8.2). */
+/** Grid of app icons on glass, linking to every product (03 §8.2). */
 export function AppSwitcher({ current }: { current?: InsigniaApp }) {
   const urls = APP_URLS[getEnv()];
   return (
@@ -165,7 +166,7 @@ export function AppSwitcher({ current }: { current?: InsigniaApp }) {
     >
       {(close) => (
         <nav className="dg-switcher" aria-label="Apps">
-          <span className="dg-mark dg-switcher__head">[ {BRAND.short.toUpperCase()} NETWORK ]</span>
+          <span className="dg-mark dg-switcher__head">{BRAND.name} apps</span>
           <ul className="dg-switcher__grid">
             {SWITCHER_APPS.map((app: AppName) => (
               <li key={app}>
@@ -179,12 +180,7 @@ export function AppSwitcher({ current }: { current?: InsigniaApp }) {
                   onClick={close}
                 >
                   <span className="dg-patch">
-                    <Insignia
-                      app={app}
-                      size={24}
-                      title={null}
-                      tone={app === current ? 'bone' : 'khaki'}
-                    />
+                    <Insignia app={app} size={22} title={null} tone="bone" />
                   </span>
                   <span className="dg-switcher__label">{INSIGNIA[app].label}</span>
                 </a>
@@ -244,7 +240,7 @@ export interface TopBarProps {
   nav?: ReactNode;
 }
 
-/** Patch + app name → app switcher → ⌘K → network → wallet (03 §8.2). */
+/** MAW mark + app name → app switcher → nav → ⌘K → network → wallet (03 §8.2). */
 export function TopBar({ app, network, wallet, onSearch, nav }: TopBarProps) {
   const label = INSIGNIA[app].label;
   return (
@@ -254,11 +250,10 @@ export function TopBar({ app, network, wallet, onSearch, nav }: TopBarProps) {
         href={links().app(app === 'bot' ? 'hub' : app)}
         aria-label={`${BRAND.short} ${label}, home`}
       >
-        <span className="dg-patch dg-patch--sm">
-          <Insignia app={app} size={20} title={null} live={network.status === 'live'} />
-        </span>
+        <Mark size={24} title={null} className="dg-topbar__mark" />
         <span className="dg-topbar__name">
-          <span className="dg-topbar__brandname">{BRAND.short}</span> {label}
+          <span className="dg-topbar__brandname">{BRAND.short}</span>{' '}
+          <span className="dg-topbar__appname">{label}</span>
         </span>
       </a>
       <AppSwitcher current={app} />
@@ -305,6 +300,8 @@ export interface AppShellProps {
   nav?: ReactNode;
   /** sets data-density on <html> (03 §7) */
   density?: Density;
+  /** `glass` (default) or the dark `ink` variant; sets data-theme on <html> (03 §2.3) */
+  theme?: Theme;
   footerExtra?: ReactNode;
   children: ReactNode;
 }
@@ -323,10 +320,22 @@ export function AppShell({
   tabs,
   nav,
   density = 'comfort',
+  theme,
   footerExtra,
   children,
 }: AppShellProps) {
   const [paletteOpen, setPaletteOpen] = useState(false);
+  useEffect(() => {
+    if (!theme) return;
+    const html = document.documentElement;
+    const prev = html.dataset.theme;
+    if (theme === 'ink') html.dataset.theme = 'ink';
+    else delete html.dataset.theme;
+    return () => {
+      if (prev === undefined) delete html.dataset.theme;
+      else html.dataset.theme = prev;
+    };
+  }, [theme]);
   useEffect(() => {
     const html = document.documentElement;
     const prev = html.dataset.density;

@@ -1,6 +1,7 @@
-import { BadgeCheck, RotateCw } from 'lucide-react';
+import { BadgeCheck, RotateCw, TriangleAlert } from 'lucide-react';
 import type { CSSProperties, ElementType, HTMLAttributes, ReactNode } from 'react';
 import { fnv1a } from '../lib/hash';
+import { unbracket } from '../lib/label';
 import { cn } from '../lib/cn';
 import { Button } from './Button';
 
@@ -60,16 +61,16 @@ export function Badge({ kind, tone, children, className, title, ...rest }: Badge
 }
 
 // ---------------------------------------------------------------------------------------------
-// Stencil marking `[ LIVE ]`
+// Mono labels
 
 export interface StencilLabelProps extends HTMLAttributes<HTMLSpanElement> {
   children: ReactNode;
   tone?: 'faint' | 'chem' | 'wait' | 'bone';
-  /** live chem dot before the text */
+  /** live dot before the text */
   dot?: boolean;
 }
 
-/** Crate marking: mono 11px, uppercase, wide tracking, `[ TEXT ]` (03 §3). */
+/** Status label: mono 11px caps, 0.08em tracking, no brackets (03 §3). The name is historic. */
 export function StencilLabel({
   children,
   tone = 'faint',
@@ -79,15 +80,15 @@ export function StencilLabel({
 }: StencilLabelProps) {
   return (
     <span className={cn('dg-stencil', `dg-stencil--${tone}`, className)} {...rest}>
-      {dot && <LiveDot status={tone === 'wait' ? 'reconnecting' : 'live'} size="sm" />}[ {children}{' '}
-      ]
+      {dot && <LiveDot status={tone === 'wait' ? 'reconnecting' : 'live'} size="sm" />}
+      {unbracket(children)}
     </span>
   );
 }
 
 /**
- * Eyebrow label for the MAW theme (03 §11): mono caps without the stencil brackets, with an
- * optional index ("01") and a short rule before the text.
+ * Eyebrow (03 §3): mono caps with an optional index ("01") and a short rule before the text.
+ * Section heads, page heroes and card kickers use it.
  */
 export function Eyebrow({
   children,
@@ -100,7 +101,7 @@ export function Eyebrow({
     <Tag className={cn('dg-eyebrow', className)} {...rest}>
       {index && <span className="dg-eyebrow__index">{index}</span>}
       {index && <span className="dg-eyebrow__rule" aria-hidden />}
-      <span>{children}</span>
+      <span>{unbracket(children)}</span>
     </Tag>
   );
 }
@@ -110,7 +111,7 @@ export function Eyebrow({
 
 export type LiveStatus = 'live' | 'reconnecting' | 'offline';
 
-/** Chem dot with a 2 s glow pulse; amber while reconnecting (03 §5). */
+/** Green dot with a 2 s soft pulse while live; amber while reconnecting, grey offline (03 §5). */
 export function LiveDot({
   status = 'live',
   size = 'md',
@@ -131,13 +132,13 @@ export function LiveDot({
 }
 
 // ---------------------------------------------------------------------------------------------
-// NotchedCard
+// GlassCard (NotchedCard is its older name)
 
 export interface NotchedCardProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   as?: ElementType;
-  /** heavier border for the block that holds attention (03 §4) */
+  /** a denser glass fill for the block that holds attention (03 §4) */
   strong?: boolean;
-  /** decorative crate marking top-right, e.g. "LOT 0042" */
+  /** small mono label top-right, e.g. "LOT 0042" or "Live" */
   marking?: ReactNode;
   title?: ReactNode;
   /** right side of the header */
@@ -146,8 +147,11 @@ export interface NotchedCardProps extends Omit<HTMLAttributes<HTMLElement>, 'tit
   flush?: boolean;
 }
 
-/** Card with crate corners (top-right and bottom-left cut, `--notch: 6px`). */
-export function NotchedCard({
+/**
+ * Frosted glass card (03 §4): ice fill, white 1px edge, inner highlight, soft shadow, 20px radius.
+ * `GlassCard` and `NotchedCard` are the same component; new code uses `GlassCard`.
+ */
+export function GlassCard({
   as: Tag = 'section',
   strong,
   marking,
@@ -168,7 +172,7 @@ export function NotchedCard({
           {title && <h3 className="dg-card__title">{title}</h3>}
           <div className="dg-card__actions">
             {actions}
-            {marking && <span className="dg-mark">{marking}</span>}
+            {marking && <span className="dg-mark">{unbracket(marking)}</span>}
           </div>
         </header>
       )}
@@ -176,6 +180,10 @@ export function NotchedCard({
     </Tag>
   );
 }
+
+/** @deprecated The earlier name of {@link GlassCard}; kept so existing screens compile. */
+export const NotchedCard = GlassCard;
+export type GlassCardProps = NotchedCardProps;
 
 // ---------------------------------------------------------------------------------------------
 // Skeleton
@@ -211,12 +219,12 @@ export function SkeletonText({ lines = 3, className }: { lines?: number; classNa
 // ---------------------------------------------------------------------------------------------
 // Empty / error states
 
-/** Phrase bank for empty states (03 §9). */
+/** Phrase bank for empty states (03 §9): plain and calm. */
 export const EMPTY_PHRASES = [
-  'No movement in the trench.',
-  'Radio silent. Waiting for the first trade.',
-  'Nothing deployed yet.',
-  'Hold the line — syncing…',
+  'Nothing here yet.',
+  'Quiet for now. Waiting for the first trade.',
+  'Nothing launched yet.',
+  'Still syncing. One moment.',
 ] as const;
 
 export interface EmptyStateProps {
@@ -230,7 +238,7 @@ export interface EmptyStateProps {
   compact?: boolean;
 }
 
-/** Empty state on the 24px cross grid (03 §4) with a phrase from the bank. */
+/** Empty state on fluted glass ribs (03 §4) with a phrase from the bank. */
 export function EmptyState({
   phrase,
   seed = '',
@@ -245,7 +253,6 @@ export function EmptyState({
       className={cn('dg-empty dg-crosses', compact && 'dg-empty--compact', className)}
       role="status"
     >
-      <span className="dg-mark">[ NO DATA ]</span>
       <p className="dg-empty__phrase">{text}</p>
       {hint && <p className="dg-empty__hint">{hint}</p>}
       {action && <div className="dg-empty__action">{action}</div>}
@@ -264,8 +271,8 @@ export interface ErrorStateProps {
 }
 
 export function ErrorState({
-  title = 'Signal lost',
-  message = 'Could not load this data.',
+  title = 'Could not load',
+  message = 'Check your connection and try again.',
   onRetry,
   retrying,
   className,
@@ -273,7 +280,9 @@ export function ErrorState({
 }: ErrorStateProps) {
   return (
     <div className={cn('dg-error-state', compact && 'dg-empty--compact', className)} role="alert">
-      <span className="dg-mark dg-error-state__mark">[ ERROR ]</span>
+      <span className="dg-error-state__icon" aria-hidden>
+        <TriangleAlert size={18} strokeWidth={1.75} />
+      </span>
       <p className="dg-error-state__title">{title}</p>
       <p className="dg-empty__hint">{message}</p>
       {onRetry && (

@@ -105,7 +105,7 @@ export function ConnectWalletModal({
       open={open}
       onClose={onClose}
       title="Connect wallet"
-      eyebrow="[ COMMS ]"
+      eyebrow="Testnet"
       size="sm"
       dismissible={!connecting}
       description="Keys stay in your wallet. Testnet only: tokens have no value."
@@ -242,7 +242,7 @@ export function WalletButton({
       {(close) => (
         <div className="dg-menu">
           <div className="dg-menu__head">
-            <span className="dg-mark">[ CONNECTED ]</span>
+            <span className="dg-mark">Connected</span>
             <span className="dg-mono dg-menu__addr">{shortAddress(account.address)}</span>
           </div>
           <button

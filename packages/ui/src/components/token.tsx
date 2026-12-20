@@ -300,7 +300,7 @@ export function RiskPanel({ risk, thresholds, loading, hints, className }: RiskP
       <header className="dg-risk__head">
         <span className="dg-risk__title">Risk</span>
         <span className={cn('dg-mark', flags > 0 && 'dg-tone--wait')}>
-          [ {flags === 0 ? 'NO FLAGS' : `${flags} FLAG${flags > 1 ? 'S' : ''}`} ]
+          {flags === 0 ? 'No flags' : `${flags} flag${flags > 1 ? 's' : ''}`}
         </span>
       </header>
       <dl className="dg-risk__list">

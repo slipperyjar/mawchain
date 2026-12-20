@@ -35,8 +35,8 @@ describe('OG renderer (satori → resvg)', () => {
     const { sparkSvg } = await import('../src/og/index');
     const up = sparkSvg(['0.0001', '0.00015', '0.00012', '0.0002']);
     const down = sparkSvg(['0.0002', '0.0001']);
-    expect(up).toContain('stroke="#3FD07F"');
-    expect(down).toContain('stroke="#FF5260"');
+    expect(up).toContain('stroke="#12A150"');
+    expect(down).toContain('stroke="#F2555F"');
     expect(sparkSvg(['1'])).toBeNull();
     const png = await renderOg({ title: 'Trench Rat', spark: ['1', '2', '1.5', '3'] });
     expect([...png.slice(0, 8)]).toEqual(PNG_MAGIC);

@@ -1,34 +1,45 @@
-/* Design tokens «Trench Ops» — 03-design-system.md §2. The ONLY file allowed to carry raw colours.
-   Mirrored in src/tokens.ts (charts, OG); test/tokens.test.ts keeps them in sync. */
+/* Design tokens «MAW» — 03-design-system.md §2. Cyan fluted glass, ink type, white light.
+   The only files allowed to carry raw colours are this one and theme-ink.css. Mirrored in
+   src/tokens.ts (charts, OG, brand export); test/tokens.test.ts keeps them in sync and checks
+   AA contrast.
+
+   The token names are older than the brand (mud = surfaces, bone = text, chem = the accent) and
+   stay as they are: every app and component already speaks them. 03 §2 maps each name to its
+   MAW role. The default theme is the light glass one; <html data-theme="ink"> switches to the
+   dark ink variant (theme-ink.css). data-theme="maw" is accepted and changes nothing. */
 :root {
-  /* mud — backgrounds and surfaces */
-  --mud-950: #0a0b08; /* page */
-  --mud-900: #10120d; /* surface */
-  --mud-850: #161912; /* raised / cards */
-  --mud-800: #1d2018; /* inputs / hover */
-  --line: #2a2e22;
-  --line-strong: #3a3f2f;
+  /* surfaces: the page is a cyan field, cards are frosted ice over it */
+  --mud-950: #14b8e9; /* page */
+  --mud-900: rgba(242, 253, 255, 0.55); /* glass: cards, panels */
+  --mud-850: rgba(242, 253, 255, 0.72); /* glass: raised, popovers */
+  --mud-800: rgba(255, 255, 255, 0.88); /* glass: inputs, hover */
+  --line: rgba(4, 22, 31, 0.14);
+  --line-strong: rgba(4, 22, 31, 0.26);
 
-  /* crate — secondary brand */
-  --olive: #59603c;
-  --khaki: #a39e7a;
+  /* secondary brand: deep cyan for drawings, ink-dim for secondary icons */
+  --olive: #0493c7;
+  --khaki: #06384d;
 
-  /* bone — text */
-  --bone: #ece6d2;
-  --bone-dim: #b4ae97;
-  --bone-faint: #87826d;
+  /* text: ink (AA on the page and on every glass fill) */
+  --bone: #04161f;
+  --bone-dim: #06384d;
+  --bone-faint: #08405a;
 
-  /* chemlight — the only accent */
-  --chem: #4c8dff;
-  --chem-ink: #0a1a3a;
-  --chem-glow: rgba(76, 141, 255, 0.35);
+  /* the accent is ink: primary buttons, focus, links, the active tab. White is the light. */
+  --chem: #04161f;
+  --chem-ink: #f2fdff;
+  --chem-glow: rgba(255, 255, 255, 0.6);
 
-  /* semantic — meaning only */
-  --up: #3fd07f;
-  --down: #ff5260;
-  --wait: #e9b23c;
+  /* semantic text: meaning only, darkened until they pass AA as text on the page and on glass */
+  --up: #013f22;
+  --down: #7a0b1f;
+  --wait: #4f3000;
+  /* semantic fills: Buy and Sell buttons, candles, bars, row flashes (ink text on them passes AA) */
+  --up-fill: #12a150;
+  --down-fill: #f2555f;
+  --wait-fill: #f0b429;
 
-  /* tracker palette (P13) */
+  /* tracker palette (P13): stored with user data, so the values never change */
   --tag-1: #c792ea;
   --tag-2: #f78c6c;
   --tag-3: #89ddff;
@@ -38,25 +49,49 @@
   --tag-7: #c3e88d;
   --tag-8: #82aaff;
 
-  /* hard «stamp» shadow (03 §4) */
-  --stamp: #000000;
+  /* a soft ink contact line under buttons */
+  --stamp: rgba(4, 22, 31, 0.16);
 
-  /* derived — computed from the palette above, never new hues */
-  --flash-up: color-mix(in srgb, var(--up) 10%, transparent);
-  --flash-down: color-mix(in srgb, var(--down) 10%, transparent);
-  --up-soft: color-mix(in srgb, var(--up) 14%, transparent);
-  --down-soft: color-mix(in srgb, var(--down) 14%, transparent);
-  --wait-soft: color-mix(in srgb, var(--wait) 14%, transparent);
-  --chem-soft: color-mix(in srgb, var(--chem) 14%, transparent);
+  /* brand constants: the same in every theme */
+  --maw-cyan: #0aafe0;
+  --maw-cyan-hi: #3ed4fb;
+  --maw-cyan-deep: #0493c7;
+  --maw-ice: #f2fdff;
+  --maw-ink: #04161f;
+  --maw-white: #ffffff;
+  /* material: fluted glass ribs (a lit edge and a shaded edge), the glass edge, the drop shadow */
+  --maw-rib-light: rgba(255, 255, 255, 0.34);
+  --maw-rib-shade: rgba(3, 92, 140, 0.16);
+  --maw-glass-edge: rgba(255, 255, 255, 0.7);
+  --maw-shadow: rgba(3, 60, 90, 0.32);
+  --maw-blur: 18px;
+  /* the page light: a white bloom top right, a deep cyan pool bottom left */
+  --page-light: rgba(62, 212, 251, 1);
+  --page-pool: rgba(4, 147, 199, 0.45);
+
+  /* derived: computed from the palette above, never new hues */
+  --flash-up: color-mix(in srgb, var(--up-fill) 22%, transparent);
+  --flash-down: color-mix(in srgb, var(--down-fill) 22%, transparent);
+  --up-soft: color-mix(in srgb, var(--up-fill) 18%, transparent);
+  --down-soft: color-mix(in srgb, var(--down-fill) 18%, transparent);
+  --wait-soft: color-mix(in srgb, var(--wait-fill) 22%, transparent);
+  --chem-soft: color-mix(in srgb, var(--chem) 10%, transparent);
   --cross: color-mix(in srgb, var(--bone) 4%, transparent);
-  --scrim: color-mix(in srgb, var(--mud-950) 72%, transparent);
-  /* 24px «+» grid at 4% bone for empty states */
-  --cross-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12.5 8v9M8 12.5h9' stroke='%23ECE6D2' stroke-opacity='.04'/%3E%3C/svg%3E");
+  --scrim: color-mix(in srgb, var(--maw-ink) 38%, transparent);
+  /* empty states: fluted ribs, 24px period, white light on the glass */
+  --cross-pattern: repeating-linear-gradient(
+    90deg,
+    var(--maw-rib-light) 0,
+    transparent 6px,
+    transparent 16px,
+    var(--maw-rib-shade) 22px,
+    transparent 24px
+  );
 
-  /* type */
-  --font-display: 'Saira Stencil One', 'Barlow Semi Condensed', system-ui, sans-serif;
-  --font-ui: 'Barlow Semi Condensed', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Chivo Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* type: Geist for display and UI, Geist Mono for numbers, labels and addresses */
+  --font-display: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-ui: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --font-emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
   --fs-12: 12px;
   --fs-13: 13px;
@@ -66,14 +101,21 @@
   --fs-22: 22px;
   --fs-28: 28px;
   --fs-36: 36px;
-  --fs-hero: clamp(48px, 9vw, 152px);
-  --tracking-mark: 0.12em;
+  --fs-hero: clamp(56px, 11vw, 168px);
+  --tracking-mark: 0.08em;
+  --tracking-display: -0.045em;
 
-  /* shape */
-  --notch: 6px;
-  --radius-input: 2px;
-  --shadow-stamp: 0 2px 0 var(--stamp);
-  --shadow-stamp-pressed: 0 1px 0 var(--stamp);
+  /* shape: soft radii, pills, no cut corners (--notch stays 0 for old call sites) */
+  --notch: 0px;
+  --radius-sm: 8px;
+  --radius-input: 12px;
+  --radius-card: 20px;
+  --radius-panel: 24px;
+  --radius-pill: 999px;
+  --shadow-stamp: 0 1px 0 var(--stamp);
+  --shadow-stamp-pressed: none;
+  --shadow-glass: inset 0 1px 0 var(--maw-glass-edge), 0 24px 48px -28px var(--maw-shadow);
+  --shadow-pop: inset 0 1px 0 var(--maw-glass-edge), 0 28px 64px -24px var(--maw-shadow);
 
   /* motion (03 §5) */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -84,7 +126,17 @@
 
   /* chrome */
   --testnet-bar-h: 24px;
-  --topbar-h: 52px;
+  --topbar-h: 56px;
   --tabbar-h: 56px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  color-scheme: light;
+}
+
+/* Dense screens (tables, order books, charts) read better through near-opaque glass. */
+:root:not([data-theme='ink'])[data-density='dense'],
+:root:not([data-theme='ink']) [data-density='dense'] {
+  --mud-900: rgba(242, 253, 255, 0.8);
+  --mud-850: rgba(242, 253, 255, 0.9);
+  --mud-800: rgba(255, 255, 255, 0.96);
 }

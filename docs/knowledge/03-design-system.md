@@ -1,64 +1,131 @@
-# 03 · Design system "Trench Ops"
+# 03 · Design system «MAW»
 
-> One world for the whole ecosystem; each app has its own "patch". The implementation lives in `@degen/ui` (P07). Apps take tokens and components from there and do not invent their own.
-> The factory's shared rules still apply: the three-font set, palette via tokens, red/green/amber only with meaning, `prefers-reduced-motion`, sound off by default, the bans from §10.
+> One world for the whole ecosystem: cyan fluted glass, ink type, white light and one black mark. The implementation lives in `@degen/ui`. Apps take tokens and components from there and do not invent their own.
+> Owner decision 2026-12-20: the MAW look, first built for the pre-launch site, is the design of every app. It replaces «Trench Ops» (olive, bone, stencil type, crate corners), which is retired. The shared rules still apply: palette via tokens, red/green/amber only with meaning, `prefers-reduced-motion`, sound off by default, the bans from §10.
 
 ---
 
 ## §1. North star
 
-**"Trench HQ."** A signaller's field console in a trench at night: muddy olive darkness, bone stencil markings like on ammo crates, dense data like on a radio set. The only light is the **blue chemlight** (glow stick): it highlights everything live and everything clickable.
+**Calm, expensive, technical.** Light falling through ribbed glass onto a cyan field, black ink type, one black mark in white ripples. The interface is a precise instrument behind frosted glass: dense data stays crisp, everything live is obvious, nothing shouts.
 
 Feelings:
 - **0–5 s:** "a serious tool, not a casino";
 - **20 s:** "everything is instant, the data is live";
-- **on leaving:** "I want to get back to the trench".
+- **on leaving:** "I want to come back".
 
-We do not repeat the palettes of the factory's previous sites. An olive-and-bone base with stencil typography and a blue chemlight has not appeared in the catalog yet.
+The brand assets this system follows: the avatar (the ink mark inside white rings on cyan) and the banner (vertical fluted glass with a white light on the right), both in `brand/` and on the pre-launch site.
 
 ---
 
-## §2. Color (tokens on `:root`, a single dark theme)
+## §2. Color
+
+The token names are older than the brand and stay as they are, because every app already speaks them: **mud** = surfaces, **bone** = text, **chem** = the accent. The table in §2.4 maps every name to its role.
+
+### §2.1 Brand constants
+
+The same in every theme. Mirrored in `MAW_COLORS` (`src/tokens.ts`).
+
+| Role | Token | Value |
+|---|---|---|
+| Cyan / highlight / deep | `--maw-cyan`, `--maw-cyan-hi`, `--maw-cyan-deep` | `#0AAFE0`, `#3ED4FB`, `#0493C7` |
+| Ink (the mark, type, the testnet strip, the footer) | `--maw-ink` | `#04161F` |
+| Ice and white (the light) | `--maw-ice`, `--maw-white` | `#F2FDFF`, `#FFFFFF` |
+
+### §2.2 Glass (the default theme)
 
 ```css
 :root {
-  /* mud: backgrounds and surfaces */
-  --mud-950: #0A0B08;   /* page */
-  --mud-900: #10120D;   /* surface */
-  --mud-850: #161912;   /* raised / cards */
-  --mud-800: #1D2018;   /* inputs / hover */
-  --line:        #2A2E22;
-  --line-strong: #3A3F2F;
+  /* surfaces: the page is a cyan field, cards are frosted ice over it */
+  --mud-950: #14B8E9;                    /* page */
+  --mud-900: rgba(242, 253, 255, 0.55);  /* glass: cards, panels */
+  --mud-850: rgba(242, 253, 255, 0.72);  /* glass: raised, popovers */
+  --mud-800: rgba(255, 255, 255, 0.88);  /* glass: inputs, hover */
+  --line:        rgba(4, 22, 31, 0.14);
+  --line-strong: rgba(4, 22, 31, 0.26);
 
-  /* crate: secondary brand colors */
-  --olive: #59603C;     /* crate, patches, inactive insignia */
-  --khaki: #A39E7A;     /* secondary icons */
+  /* secondary brand */
+  --olive: #0493C7;   /* deep cyan: drawings, chart accents */
+  --khaki: #06384D;   /* secondary icons */
 
-  /* bone: text */
-  --bone:       #ECE6D2;
-  --bone-dim:   #B4AE97;
-  --bone-faint: #87826D;
+  /* text: ink */
+  --bone:       #04161F;
+  --bone-dim:   #06384D;
+  --bone-faint: #08405A;
 
-  /* chemlight: the only accent */
-  --chem:      #4C8DFF;
-  --chem-ink:  #0A1A3A;               /* text on chem */
-  --chem-glow: rgba(76,141,255,.35);  /* glow, focus, "live" */
+  /* the accent is ink; the light is white */
+  --chem:      #04161F;
+  --chem-ink:  #F2FDFF;                   /* text on the accent */
+  --chem-glow: rgba(255, 255, 255, 0.6);
 
-  /* semantic: only with meaning */
-  --up:   #3FD07F;   /* buy, rise, success */
-  --down: #FF5260;   /* sell, fall, error */
-  --wait: #E9B23C;   /* pending, warning */
+  /* semantic text: only with meaning */
+  --up:   #013F22;
+  --down: #7A0B1F;
+  --wait: #4F3000;
 
-  /* tracker palette: labels of tracked wallets (P13) */
+  /* semantic fills: Buy and Sell, candles, bars, row flashes */
+  --up-fill:   #12A150;
+  --down-fill: #F2555F;
+  --wait-fill: #F0B429;
+
+  /* tracker palette: labels of tracked wallets (P13); stored with user data, never changes */
   --tag-1: #C792EA; --tag-2: #F78C6C; --tag-3: #89DDFF; --tag-4: #FFCB6B;
   --tag-5: #A6ACCD; --tag-6: #F07178; --tag-7: #C3E88D; --tag-8: #82AAFF;
 }
 ```
+
+Dense screens (`data-density="dense"`) raise the glass fills to 80 %, 90 % and 96 % so tables and order books stay crisp.
+
+### §2.3 Ink (the dark variant)
+
+`<html data-theme="ink">` (or `<AppShell theme="ink">`, or `degenUi({ theme: 'ink' })`). The same brand at night, meant for dense screens such as the terminal and the screener. Surfaces are opaque: glass over a dark field buys nothing but repaints. Mirrored in `INK_COLORS`.
+
+```css
+:root[data-theme='ink'] {
+  --mud-950: #04161F;
+  --mud-900: #071E2A;
+  --mud-850: #0A2635;
+  --mud-800: #0E3042;
+  --line:        rgba(158, 226, 247, 0.12);
+  --line-strong: rgba(158, 226, 247, 0.24);
+  --olive: #0493C7;
+  --khaki: #A7C6D2;
+  --bone:       #EAF9FD;
+  --bone-dim:   #A7C6D2;
+  --bone-faint: #84A8B7;
+  --chem:      #3ED4FB;
+  --chem-ink:  #04161F;
+  --chem-glow: rgba(62, 212, 251, 0.35);
+  --up:   #3FD98A;
+  --down: #FF6B7A;
+  --wait: #F5B83D;
+  --up-fill:   #3FD98A;
+  --down-fill: #FF6B7A;
+  --wait-fill: #F5B83D;
+}
+```
+
+`data-theme="maw"`, which the pre-launch pages carried before MAW became the default, is accepted and changes nothing.
+
+### §2.4 Token names and their roles
+
+| Token | Role |
+|---|---|
+| `--mud-950` | the page |
+| `--mud-900` / `--mud-850` / `--mud-800` | glass fills: card, raised, field and hover |
+| `--line`, `--line-strong` | hairlines; the stronger one on fields and on the block that holds attention |
+| `--bone`, `--bone-dim`, `--bone-faint` | text: primary, secondary, captions and placeholders |
+| `--chem`, `--chem-ink`, `--chem-glow` | the accent (primary button, focus, links, active tab), text on it, its glow |
+| `--up`, `--down`, `--wait` | semantic text |
+| `--up-fill`, `--down-fill`, `--wait-fill` | semantic fills |
+| `--olive`, `--khaki` | secondary brand: deep cyan drawings, secondary icons |
+| `--maw-*` | brand constants and material (ribs, glass edge, shadow, blur) |
+
 **Rules:**
-- `--chem` is spent sparingly: the main CTA, focus, live indicators, the chart cursor, the active tab. No more than 1–2 chem-filled elements per screen.
-- `--up` and `--down` are used only for price, trade direction and tx status. The Buy and Sell buttons are filled with up and down; that is their meaning.
-- A gradient is allowed only as the chemlight glow: `radial-gradient(var(--chem-glow), transparent 60%)` behind live elements. As in the factory rules, a gradient is a scalpel.
-- Text contrast AA: `--bone-dim` on `--mud-900` passes; `--bone-faint` (#87826D) gives 4.6–5.1:1 on `--mud-950…850` and suits secondary captions and markings. On `--mud-800` (fields, hover) use it only for placeholders. P07 raised it from #7A7663 (4.3:1) for AA, see DECISIONS.md.
+- The accent is spent sparingly: the main CTA, focus, the active tab or segment. No more than 1–2 accent-filled elements per screen.
+- `--up` and `--down` are used only for price, trade direction and tx status; the Buy and Sell buttons are filled with `--up-fill` and `--down-fill`, with ink text. The live dot is `--up-fill` (the network is up).
+- Text contrast AA everywhere: every text token passes 4.5:1 on the page and on every glass fill (glass over the page), in both themes; ink text passes on every fill. `test/tokens.test.ts` enforces it.
+- Gradients exist only as light: the page light (a white bloom top right, a deep pool bottom left), the fluted glass of `GlassBackdrop`, the ripple. No colour gradients on controls or text.
 
 ---
 
@@ -66,49 +133,52 @@ We do not repeat the palettes of the factory's previous sites. An olive-and-bone
 
 | Role | Font | Usage |
 |---|---|---|
-| Display | **Saira Stencil One** (Google Fonts) | uppercase only: the hub hero, section headings, app names in patches, big stat numbers on marketing pages. Not used in dense interfaces |
-| UI | **Barlow Semi Condensed** 400/500/600/700 | the whole interface; narrow, DIN-like, holds density well |
-| Mono | **Chivo Mono** 400/500 | prices, amounts, addresses, TAs, hashes, timers, labels; always `font-variant-numeric: tabular-nums` |
+| Display | **Geist** 600 | heroes, page and section titles, big stat numbers. Sentence case, tight tracking (−0.04 to −0.055 em). On a hero the second word of a name can drop to 400 and ink-dim ("MAW Chain") |
+| UI | **Geist** 400/500/600 | the whole interface |
+| Mono | **Geist Mono** 400/500 | prices, amounts, addresses, TAs, hashes, timers, labels; always `font-variant-numeric: tabular-nums` |
+
+Self-hosted from `packages/ui/fonts/` (OFL). The `degenUi()` Vite plugin preloads Geist 400 and Geist Mono 400.
 
 **Scale:**
 - UI: 12 / 13 / 14 / 16 / 18 / 22 / 28 / 36;
-- Display: `clamp(48px, 9vw, 152px)` in the hero, 28–44 in sections.
+- Display: `clamp(56px, 11vw, 168px)` in a hero, 34–64 in sections.
 
-**"Marking" labels:** mono 10–11px, uppercase, `letter-spacing: .12em`, color `--bone-faint`, format `[ LIVE ]`, `[ ON CURVE ]`, `[ TESTNET ]`.
+**Labels and eyebrows:** mono 11–12px, uppercase, `letter-spacing: .08em`, ink-dim or ink-faint, no brackets: `LIVE`, `ON CURVE`, `TESTNET`. `<Eyebrow index="01">` adds an index and a short rule; `<StencilLabel>` (a historic name) is the inline status label. `unbracket()` turns a label written for the old look (`[ LIVE ]`) into `LIVE`.
 
 ---
 
-## §4. Shapes and UI language
+## §4. Shapes and material
 
-- **Crate corners:** cards, modals and CTA buttons have a cut corner via `clip-path` (`--notch: 6px`, cut top-right and bottom-left). Inputs have 2px rounded corners; nothing is rounder.
-- **Lines:** 1px `--line`. A block that "holds" attention gets `--line-strong`.
-- **Shadows:** there are no soft shadows. Buttons have a hard "stamp" `0 2px 0 #000`; on press `translateY(1px)` and a `0 1px 0` shadow.
-- **Stencil markings:** section numbers and IDs in the style of `UNIT-03`, `LOT 0042`. These are decorative mono labels; do not confuse them with data.
+- **Radii:** 8 px small pieces, 12 px fields, 20 px cards, 24 px panels and sheets, pill buttons, pill tabs, pill badges. No cut corners (`--notch` is 0 and stays only for old call sites).
+- **Glass:** cards are frosted ice: a `--mud-900` fill, a white 1 px edge (`--maw-glass-edge`), an inner top highlight and a soft deep-cyan shadow (`--shadow-glass`), `backdrop-filter: blur(18px) saturate(1.2)`. Popovers, menus and toasts use `--mud-850` and `--shadow-pop`. Never more than two layers of glass on glass.
+- **Lines:** 1 px `--line`. Fields and the block that holds attention get `--line-strong`.
+- **Shadows:** a soft ink contact line under buttons (`--shadow-stamp`); glass shadows as above. No hard black stamps.
 - **Background:**
-  - in apps: flat `--mud-950`;
-  - in empty states: a grid of `+` crosses with a 24px step at 4% opacity;
-  - in the hub and the Pump hero: procedural topographic contour lines (SVG from noise) and 3% grain.
-- **App patches (insignia).** Each app has its own monochrome SVG mark in the style of a sleeve patch (bone outline, a chem dot of "life"):
-  | App | Mark |
+  - in apps: the cyan field with its light (`html` background, scrolls with the page);
+  - in heroes: `<GlassBackdrop variant="hero|page|band">`, fluted glass (vertical ribs, a 28 px period, a lit edge and a shaded edge) over a slow drifting white light, CSS gradients only;
+  - in empty states: the same ribs, flat (`.dg-crosses`, a historic class name);
+  - emblems: `<MawRipple>`, the ink mark inside white rings that follow its outline and fade outwards.
+- **The mark:** two triangles, one up and one down, overlapping in the middle (`MAW_MARK_PATH`). On cyan and glass it is ink; on ink it is cyan-highlight. The top bar shows the mark, "MAW" and the app name.
+- **App icons (`Insignia`).** Each app has a monochrome line glyph on a 24 px grid with a 1.5 px stroke and one small accent dot. They sit on small glass tiles (`.dg-patch`) in the app switcher, and the current app's tile is filled with the accent.
+
+  | App | Glyph |
   |---|---|
   | Hub | compass |
-  | Wallet | ammo pouch |
-  | Swap | two chevron arrows |
-  | Bridge | pontoon |
-  | Pump | signal flare |
-  | Terminal | crosshair |
+  | Wallet | wallet |
+  | Swap | two opposed arrows |
+  | Bridge | arch over water |
+  | Pump | rocket |
+  | Terminal | candles in a crosshair |
   | Screener | radar |
-  | Market | crate |
-  | Scan | binoculars |
-  | Faucet | canteen |
-  | Names | dog tag |
-  | Quests | ribbon bar |
-  | Docs | field manual |
-  | Bot | radio set |
-  | Waitlist (pre-launch site) | bugle |
-
-  Patches are drawn by hand on a 24px grid with a 1.5px stroke. They also serve as icons in the app switcher.
-- **Utility icons:** Lucide, adjusted to a 1.5px stroke and the `--bone-dim` color. Emoji are forbidden in the UI; the emoji address (§6) is the one exception.
+  | Market | framed picture |
+  | Scan | magnifier |
+  | Faucet | drop |
+  | Names | at sign tag |
+  | Quests | star badge |
+  | Docs | open book |
+  | Bot | chat bubble |
+  | Waitlist (pre-launch site) | ticket |
+- **Utility icons:** Lucide at a 1.5–1.75 px stroke in `--bone-dim`. Emoji are forbidden in the UI; the emoji address (§6) is the one exception.
 
 ---
 
@@ -116,13 +186,14 @@ We do not repeat the palettes of the factory's previous sites. An olive-and-bone
 
 - **Durations:** micro 120 ms, panels 180 ms, sheets 240 ms. Easing `cubic-bezier(.22,1,.36,1)`. Springs without bounce: this is a tool, not a toy.
 - **Live data:**
-  - a new trade: the row flashes `--up`/`--down` at 10% opacity and fades over 600 ms;
+  - a new trade: the row flashes `--up-fill`/`--down-fill` at about 20 % and fades over 600 ms;
   - a price change: the digits roll rather than flicker;
-  - a new card in Pulse slides in from the top in 180 ms.
-- **Live indicator:** a chem dot with a glow pulse every 2 s. If the WS drops, the dot turns `--wait` and a `[ RECONNECTING ]` label appears next to it.
-- **Boot** only in the hub: the lines "Establishing comms… / Syncing block {height}…" for no more than 3 s, skippable, shown once per session.
-- **Sound** is synthesized with WebAudio (a "radio click" when a trade executes, a quiet tick on copy), off by default, with a toggle in settings.
-- With `prefers-reduced-motion` flashes, rolls and glow pulses are turned off; values change instantly.
+  - a new card in a live feed slides in from the top in 180 ms.
+- **Live indicator:** a green dot (`--up-fill`) with a soft pulse every 2 s. If the WS drops, the dot turns `--wait-fill` and the word "Reconnecting" appears next to it.
+- **Light:** the fluted-glass light drifts slowly (22 s, alternate); ripples fade in once.
+- **Boot** only in the hub: "Connecting to the network… / Syncing block {height}…" for no more than 3 s, skippable, shown once per session.
+- **Sound** is synthesized with WebAudio (a soft click when a trade executes, a quiet tick on copy), off by default, with a toggle in settings.
+- With `prefers-reduced-motion` flashes, rolls, drifts and pulses are turned off; values change instantly.
 
 ---
 
@@ -131,17 +202,18 @@ We do not repeat the palettes of the factory's previous sites. An olive-and-bone
 - **Compact numbers:** `1.24K`, `3.4M`, `1.02B`. The full value is shown in a tooltip.
 - **Small prices with subscript zeros:** `0.0₅4231` (5 zeros after the point). Implementation: `formatPrice()` in the SDK, rendering in `<Price/>`.
 - **Percentages:** with a sign and color, `+12.4%` / `−3.1%` (a typographic minus).
-- **Addresses:** `maw1` + 4 characters + `…` + the last 4 (`maw1qx8k…k9p4`). One-click copy: a "Copied" toast and a chem pulse around the icon. If there is a name, `anon.degen` is shown and the address moves to the tooltip.
+- **Addresses:** `maw1` + 4 characters + `…` + the last 4 (`maw1qx8k…k9p4`). One-click copy: a "Copied" toast and a short accent pulse around the icon. If there is a name, `anon.degen` is shown and the address moves to the tooltip.
 - **TA** is displayed the same way, plus a `TA` marker badge on hover to tell a token from a wallet.
-- **Emoji address** (02 §8.1, owner decision 2026-12-20): the only emoji allowed in the UI. `<EmojiAddress>` from `@degen/ui` shows all 22 emoji in the system emoji font (`--font-emoji`), wrapping between emoji, with its own copy button ("Copy emoji address"); `display="short"` shows the first and last four. It sits next to the `maw1…` address, never instead of it, and where an emoji address is typed the resolved `maw1…` is shown next to it. Screen readers hear "Emoji address" (`role="img"`), not 22 emoji names. QR codes and links keep `maw1…`. Glyphs differ by platform (iOS, Android, Windows): the code points are what count.
+- **Emoji address** (02 §8.1, owner decision 2026-12-20): the only emoji allowed in the UI. `<EmojiAddress>` from `@degen/ui` shows all 22 emoji in the system emoji font (`--font-emoji`), wrapping between emoji, with its own copy button ("Copy emoji address"); `display="short"` shows the first and last four. It sits next to the `maw1…` address, never instead of it, and where an emoji address is typed the resolved `maw1…` is shown next to it (`<AddressInput>`). Screen readers hear "Emoji address" (`role="img"`), not 22 emoji names. QR codes and links keep `maw1…`. Glyphs differ by platform (iOS, Android, Windows): the code points are what count.
 - **Time:** relative (`12s`, `4m`, `3h`, `2d`) in tables, absolute in the tooltip.
-- **Currency:** the main unit is DEGEN (its own mono coin icon, not an emoji). USD appears only when `simUsdRate != null` and only with a `SIM` badge.
+- **Currency:** the main unit is the native coin (its own mono coin icon, not an emoji). USD appears only when `simUsdRate != null` and only with a `SIM` badge.
 
 **Charts (Lightweight Charts):**
-- transparent background, `--line` grid at 50%, axis text `--bone-faint` (Chivo Mono 11);
-- candles `--up`/`--down`, volume in the same colors at 35%;
-- a dashed `--chem` crosshair, a `--chem` last-price line;
-- markers of your own trades are up/down triangles labeled with the amount;
+- transparent background on a glass panel, a `--line` grid at 50 %, axis text `--bone-faint` (Geist Mono 11);
+- candles `--up-fill`/`--down-fill`, volume in the same colors at 35 %;
+- a dashed accent crosshair with accent labels, an accent last-price line;
+- markers of your own trades are up/down arrows labeled with the amount;
+- colours follow the page theme (`useTheme()`, `themeColors()`), so a chart is right on glass and on ink;
 - no watermarks.
 
 **Sparklines** are drawn in our own SVG: 1.5px, colored by the sign of the change.
@@ -155,29 +227,29 @@ We do not repeat the palettes of the factory's previous sites. An olive-and-bone
 | **dense** | Terminal, Screener, Scan, pools in Swap | 32 px | 13 px |
 | **comfort** | Pump, Market, Wallet, Names, Bridge, Faucet, Quests, Hub | 44–56 px | 14–16 px |
 
-Switched with the `data-density` attribute on `<html>`; spacing tokens come from `@degen/ui`.
+Switched with the `data-density` attribute on `<html>`; spacing tokens come from `@degen/ui`. Dense raises the glass fills (§2.2). Touch screens never get tap targets under 44 px.
 
 ---
 
 ## §8. The shared "chrome" in all apps
 
-1. **The TESTNET strip**, 24px high at the top: `[ TESTNET ] Tokens have no value · {chainId} · block {height}`. It cannot be hidden in any app. The one exception is the pre-launch site (§11.4).
-2. **Top bar:** the app patch and name → **app switcher** (a grid of patches leading to other apps) → global search ⌘K → network status (a chem dot and the block height) → the wallet button.
-3. **Wallet button:** `Connect` → after connecting, the name or address, the DEGEN balance, a menu (Copy, Scan, Portfolio, Disconnect).
-4. **On mobile:** a bottom tab bar (4–5 items per app, 56px high plus the safe area). Trade panels open as bottom sheets.
-5. **Footer:** `Testnet. Not financial advice. Tokens have no monetary value.` and links to Docs, Status, X, Telegram.
-6. **Tx toasts:** `Pending…` (`--wait`) → `Confirmed in block N` (`--up`, a link to Scan) or `Failed: {humanized}` (`--down`).
+1. **The TESTNET strip**, 24px high at the top, ink with ice type: `TESTNET  Tokens have no value · {chainId} · block {height}`, the tag in cyan-highlight. It cannot be hidden in any app. The one exception is the pre-launch site (§11.4).
+2. **Top bar**, frosted glass: the MAW mark, "MAW" and the app name → **app switcher** (a grid of app icons on glass tiles) → section links as pills → global search ⌘K → network status (a live dot and the block height in a glass pill) → the wallet button.
+3. **Wallet button:** `Connect` → after connecting, the name or address, the balance, a menu (Copy, Scan, Portfolio, Disconnect).
+4. **On mobile:** a frosted bottom tab bar (4–5 items, 56px high plus the safe area); the active item's icon sits in an accent pill. Trade panels open as bottom sheets.
+5. **Footer**, ink with ice type: `Testnet. Not financial advice. Tokens have no monetary value.` and links to Docs, Status, X, Telegram.
+6. **Tx toasts** on glass, each with a round tone chip: `Pending…` (wait) → `Confirmed in block N` (up, a link to Scan) or `Failed: {humanized}` (down).
 
 ---
 
 ## §9. Copy
 
-- The language is English: short and imperative, like field radio traffic. Headings up to 6 words, explanatory text up to 20.
-- Trench slang only as accents: empty states, loaders, the hub. Actions are named plainly:
+- The language is English: plain, calm and short. Headings up to 6 words in sentence case, explanatory text up to 20 words. No military or trench vocabulary.
+- Actions are named plainly:
 
   | Action | Button text |
   |---|---|
-  | Create a token | **Deploy coin** |
+  | Create a token | **Launch coin** |
   | Buy / Sell | **Buy** / **Sell** |
   | Swap | **Swap** |
   | Bridge | **Bridge** |
@@ -185,8 +257,9 @@ Switched with the `data-density` attribute on `<html>`; spacing tokens come from
   | Listing | **List** |
   | Offer | **Make offer** |
   | Name registration | **Claim name** |
+  | Join the waitlist | **Join the waitlist** |
 
-- A phrase bank for empty states: "No movement in the trench.", "Radio silent. Waiting for the first trade.", "Nothing deployed yet.", "Hold the line — syncing…".
+- A phrase bank for empty states (`EMPTY_PHRASES`): "Nothing here yet.", "Quiet for now. Waiting for the first trade.", "Nothing launched yet.", "Still syncing. One moment." An error state says "Could not load" and "Check your connection and try again."
 - Banned words: revolutionary, 100x, guaranteed, free money, moon (in promises), safe, risk-free.
 
 ---
@@ -194,9 +267,11 @@ Switched with the `data-density` attribute on `<html>`; spacing tokens come from
 ## §10. Anti-patterns (instant fail)
 
 - a template crypto landing page: a centered hero, 3 cards, a logo cloud;
-- the default shadcn or SaaS look, soft shadows, radii of 12px and more, pastel glassmorphism;
-- rainbow and neon gradients, emoji in the UI (except the emoji address, §6);
-- default Chart.js, Recharts and Lightweight Charts styles without a theme;
+- the default shadcn or SaaS look: grey cards on white, generic drop shadows, a purple accent;
+- rainbow and neon gradients, colored text other than ink and the semantic set, emoji in the UI (except the emoji address, §6);
+- leftovers of the retired look: stencil type, bracketed labels, crate corners, olive or bone colors, military vocabulary;
+- glass on glass more than two layers deep;
+- default Chart.js, Recharts and Lightweight Charts styles without the theme;
 - fake prices, caps, holders, volumes, "live" fake trades (synthetic data is allowed only with `SIM` or `DEMO`);
 - other brands' logos and brands;
 - dead buttons, "Coming soon" without a date or a point;
@@ -204,50 +279,38 @@ Switched with the `data-density` attribute on `<html>`; spacing tokens come from
 
 ---
 
-## §11. MAW theme (the public brand, pre-launch site first)
+## §11. Implementation and the pre-launch site
 
-> Owner decision 2026-12-20: the public name is **MAW Chain** and the public look is cyan fluted glass with ink type and the ripple mark. A page opts in with `<html data-theme="maw">`; today that is the pre-launch site (`apps/waitlist`). Every other app keeps «Trench Ops» until it is moved over (backlog in 04 §3). On a MAW page this section overrides §1–§4, §9 and the radius and glass bans of §10.
+### §11.1 Where things live
 
-**North star.** Calm, expensive, technical: light falling through ribbed glass onto a cyan field, black ink type, one black mark in white ripples. No stencil, no military vocabulary, no crate corners.
+| Piece | File |
+|---|---|
+| Tokens (glass, default) | `packages/ui/src/styles/tokens.css` |
+| Ink variant | `packages/ui/src/styles/theme-ink.css` |
+| TS mirror (OG, canvas, brand export) | `packages/ui/src/tokens.ts`: `COLORS`, `INK_COLORS`, `MAW_COLORS`, `themeColors()` |
+| Fonts | `packages/ui/src/styles/fonts.css`, `packages/ui/fonts/` |
+| Components | `packages/ui/src/components/*`, styles in `packages/ui/src/styles/components/*` |
+| Brand (mark, ripple, wordmark, glass backdrop) | `packages/ui/src/brand/*` |
+| Checks | `packages/ui/test/tokens.test.ts` (sync with this file, AA contrast in both themes) |
 
-**Implementation.** Tokens: `packages/ui/src/styles/theme-maw.css` (scoped to `:root[data-theme='maw']`, remaps the shared token names so every `@degen/ui` component re-colours without new code). Shapes: `packages/ui/src/styles/components/theme-maw.css`. Mirror for TS, OG and the brand kit: `MAW_COLORS`, `MAW_GLASS`, `MAW_FONT_FAMILY` in `src/tokens.ts`. `test/theme-maw.test.ts` keeps the CSS and TS in sync, checks AA contrast and checks the scoping.
+### §11.2 Components by name
 
-### §11.1 Colour
+Every component keeps its name and props from P07, so screens built earlier compile unchanged. A few carry historic names: `NotchedCard` is `GlassCard`, `StencilLabel` is the inline status label, `.dg-patch` is the app icon tile, `.dg-crosses` is the flat rib pattern. New code uses `GlassCard`, `Eyebrow`, `SectionHead`, `GlassBackdrop`, `MawRipple` and `AddressInput`.
 
-| Role | Token | Value |
-|---|---|---|
-| Page (cyan field) | `--mud-950` | `#14B8E9` |
-| Cyan / highlight / deep | `--maw-cyan`, `--maw-cyan-hi`, `--maw-cyan-deep` | `#0AAFE0`, `#3ED4FB`, `#0493C7` |
-| Glass fills (frosted ice over the page) | `--mud-900`, `--mud-850`, `--mud-800` | ice at 55 %, ice at 72 %, white at 88 % |
-| Ink text: primary, dim, faint | `--bone`, `--bone-dim`, `--bone-faint` | `#04161F`, `#06384D`, `#08405A` |
-| Accent (buttons, focus, links) | `--chem` | ink `#04161F`; the light is white |
-| Ice and white | `--maw-ice`, `--maw-white` | `#F2FDFF`, `#FFFFFF` |
-| Semantic up / down / wait (text-safe on cyan) | `--up`, `--down`, `--wait` | `#013F22`, `#7A0B1F`, `#4F3000` |
+### §11.3 Theme switches
 
-Every text colour passes WCAG AA (4.5:1) on the page and on every glass fill; ice and cyan-highlight pass AA on ink (the testnet strip and the footer).
+Glass is the default; nothing needs to be set. `data-theme="ink"` on `<html>` switches to the ink variant; `AppShell` (`theme` prop) and the `degenUi()` Vite plugin (`theme` option) set it for the first paint. `useTheme()` reports the active theme to canvas code.
 
-### §11.2 Type
+### §11.4 Copy on the pre-launch site
 
-- Geist (400, 500, 600) for display and UI, Geist Mono (400, 500) for numbers, labels and addresses. Self-hosted from `packages/ui/fonts/` (OFL).
-- Display titles: weight 600, tight tracking (−0.04 to −0.055 em), sentence case. On the home hero the second word of the name drops to 400 and ink-dim.
-- Eyebrows (`<Eyebrow index="01">`): Geist Mono caps, 0.08 em tracking, an optional index and a short rule. They replace the bracketed stencil label on MAW pages.
-
-### §11.3 Shape and material
-
-- No notch: radius 12 px on inputs, 20 px on cards, 24 px on the waitlist panel, pill buttons.
-- Cards are frosted glass: an ice fill, a white 1 px edge, an inner top highlight and a soft deep-cyan shadow, `backdrop-filter: blur(18px)`.
-- Fluted glass (`GlassBackdrop`): vertical ribs, 28 px period (a lit edge and a shaded edge), over a slow drifting white light. CSS gradients only.
-- The ripple (`<MawRipple>`): the ink mark inside white rings that follow its outline and fade outwards. It is the emblem of every page hero and the brand avatar.
-- The mark: two triangles, one up and one down, overlapping in the middle (`MAW_MARK_PATH`). On cyan it is ink; on ink it is cyan-highlight.
-
-### §11.4 Copy
-
-- Plain, calm English. Headings up to 6 words, sentence case. No trench slang: "Join the waitlist", "Your spot", "Invite friends", "Launch a coin".
-- The honesty lines stay word for word: the TESTNET strip, "Testnet. Not financial advice.", "Waitlist points have no promised value."
+- The honesty lines stay word for word in the apps: the TESTNET strip, "Testnet. Not financial advice.", "Points have no promised value."
 - **Exception: the pre-launch site (`apps/waitlist`).** Until the testnet is announced it is a landing about the chain: no TESTNET strip, no chain id, and the word "testnet" appears only in the roadmap (the /roadmap/ page and the roadmap teaser on the home page). Its honesty lines are the footer "Not financial advice." and "Nothing is for sale", "Your spot only sets the order of early access" and "There is nothing to buy". The waitlist has no points (owner decision 2026-12-20, block `waitlist queue`), so the points line is not used there. The apps keep the strip and the full footer.
 
-### §11.5 Anti-patterns on MAW pages
+---
 
-- stencil type, bracketed labels, crate notches, olive or bone colours;
-- rainbow gradients, neon glows, coloured text other than ink and the semantic trio;
-- glass on glass more than two layers deep.
+## Changelog
+
+| Date | Change | Blocks affected |
+|---|---|---|
+| 2026-12-20 | MAW becomes the design of every app and replaces «Trench Ops». Glass tokens move to `:root`; the ink variant is added; Geist replaces Saira Stencil One, Barlow Semi Condensed and Chivo Mono; fill tokens `--up-fill`, `--down-fill`, `--wait-fill` are added; labels lose their brackets; the copy loses the trench vocabulary. Token names and component APIs are unchanged. | P07, P08–P18, waitlist |
+| 2026-12-20 | The MAW theme for the pre-launch site (scoped to `data-theme="maw"`). | P07, waitlist |
