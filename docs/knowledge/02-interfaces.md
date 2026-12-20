@@ -24,7 +24,7 @@
 **§1.7 Versions.** All paths start with `/v1`. A breaking change gets a new `/v2` prefix, and `/v1` lives on for another 30 days.
 
 **§1.8 HTTP.**
-- CORS: allowlist `https://*.{DOMAIN}`, `https://{DOMAIN}` and the localhost ports from 00 §6.
+- CORS: allowlist `https://*.{DOMAIN}`, `https://{DOMAIN}` and `ALLOWED_ORIGINS`; localhost only where people develop: any port on `local`, the app ports from 00 §6 on `devnet`, never on testnet or mainnet.
 - Public GETs: `cache-control: public, max-age=1..10`.
 - Authorized responses: `no-store`.
 
@@ -808,7 +808,7 @@ export type ProviderEventPayload = { address: Address; pubKey: string; name: str
 ## §7. Media
 
 - `POST /media` (multipart, field `file`):
-  - formats png, jpeg, webp, gif; up to 2 MB (gif up to 4 MB); a session is required.
+  - formats png, jpeg, webp, gif; up to 2 MB (gif up to 4 MB) and 25 megapixels, every frame of an animation counted (checked from the header before decoding); a session is required.
 - The server:
   - checks the magic bytes;
   - re-encodes to webp (gif becomes an animated webp);
@@ -1097,3 +1097,4 @@ The screener lists its app routes one by one with `frame-ancestors 'none'` and g
 | 2026-12-20 | wallet MAW | §8.1 "Where it appears": the wallet shows the emoji spelling in more places (Your address, the balance card, the account list, request windows, account addresses in tx reviews, the Send preview of a typed `maw1…`). `<EmojiAddress>` gains `display="grid"`. Display only: no wire format, DTO or provider change. | P08 (wallet) |
 | 2026-12-20 | waitlist queue | §3.3: the waitlist is a plain line by sign-up order. Removed: tasks (`POST /tasks/:id/open`, `POST /tasks/:id/verify`), points, recruits and `?ref=` codes, `GET /leaderboard`, the post check (`X_BEARER_TOKEN`, `X_VERIFY_POSTS`, `X_LAUNCH_POST_ID`). New: `GET /me/avatar` (the caller's X picture through the Worker, for the share card drawn in the browser) and `WaitlistMe.avatar`. `spot` is the sign-up order among entrants in line. TS: `WaitlistTask`, `WaitlistTaskState`, `WaitlistVerification`, `WaitlistRules`, `WaitlistVerifyResult`, `WaitlistLeaderboard`, `WaitlistLeaderboardEntry` removed; `WaitlistMe` loses `refCode`, `refLink`, `points`, `recruits` and gains `avatar`; `WaitlistState` loses `rules` and `tasks`; `WaitlistDenyReason` drops the task reasons and gains `NO_AVATAR`. D1 migration `0002_queue.sql`. | waitlist |
 | 2026-12-20 | MAW apps | §3 `GET /search`: an emoji address (§8.1) in `q` is read as the `maw1…` account it spells, so ⌘K finds it in every app; a broken one stays free text. The address result's `sub` and the name label use the TLD from config instead of a literal. Response shape unchanged. §1, §8: the domain is `mawchain.com` (01 §17). Affects: P06, P09, P16 and every app with ⌘K |
+| 2026-12-20 | security | §3.3: the waitlist session token is bound to the entrant's X account and session epoch; `POST /auth/logout` ends every copy of the session; Turnstile tokens must come from `SITE_URL`'s hostname (D1 migration `0003_session_epoch.sql`; old session cookies are refused once). §3.2 and §12.1: `POST /internal/session/revoked` (`{sig}` → `{revoked}`), and the quests functions treat a session signed out at the API as no session. §4: the hub runs in its own API processes (`API_ROLE=ws`/`rest`), invisible to clients. §1.8: localhost origins only on local and devnet. §7: uploads over 25 megapixels (all frames counted) are refused. SDK clients (`DegenApi`, `DegenFaucet`, `DegenQuests`, `DegenWaitlist`) raise `BAD_RESPONSE` (502) for a 2xx answer that is not JSON. Affects: P05, P06, P17, waitlist, P19 |

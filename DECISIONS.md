@@ -1921,3 +1921,59 @@ No new dependencies: the four apps take the MAW look from `@degen/ui` (MAW is th
   card of the old look.
 - **Names hides the 1–5 year price table on phones** — the term picker already shows the price, and the table pushed
   the claim button below the fold.
+
+## security · Module breaker, bridge queue lanes, RPC guard and session hardening — 2026-12-20
+
+### Versions (checked 2026-12-20: `go list -m -versions`)
+
+| Dependency                     | Version | Note                                                                                                |
+| ------------------------------ | ------- | --------------------------------------------------------------------------------------------------- |
+| `cosmossdk.io/x/circuit`       | v0.2.0  | latest; the line for Cosmos SDK 0.53                                                                |
+| `github.com/gorilla/websocket` | v1.5.3  | latest; already in the module graph through CometBFT, now a direct dependency of `degend rpc-guard` |
+
+### Decisions
+
+- **x/circuit is the module breaker** — it is the SDK's own emergency stop: it refuses a disabled Msg in the ante
+  handler and in the message router, nested `authz.MsgExec` included, and needs no change in our modules. A
+  per-module guardian pause would have meant a new message, a param and a check in every keeper.
+- **The breakable list is computed, not hand-written** — `app.CircuitBreakableMsgURLs` takes every `degen.*` Msg from
+  the interface registry, so a new message is breakable on the day it lands; a new message whose signer field is
+  `authority` fails the build's test until it is classified as gov-only or user-signed.
+- **Gov-only messages and the bridge pause stay out of a breaker's reach** — parameter updates, asset registration
+  and `MsgUpdateBridgeParams` are how governance fixes an incident, and the guardian's `MsgPause` is itself an
+  emergency control; a breaker key that leaked must not be able to block either. Gov keeps every permission.
+- **No breaker account in the default genesis** — who holds the breaker is an operator decision per network;
+  `degend genesis set-circuit-breaker` adds one during the ceremony and gov can authorize more later. The runbook
+  asks for one per on-call operator.
+- **Bridge deposits wait in per-asset lanes, served round-robin** — one asset's full window used to hold back every
+  later deposit in the shared queue scan. Lanes keep FIFO within an asset (a new deposit never jumps its own lane)
+  and let other assets mint in the same block; the 50-attempt cap per block stays. Consensus version 2 builds the
+  lanes from the existing queue, and a new invariant checks they match.
+- **Validation walks slices, not map literals** — Go randomizes map order, so the first error a node reported could
+  differ between nodes. The static checks now fail on any map-literal range in module code.
+- **The public RPC goes through `degend rpc-guard`** — nginx can filter paths but not JSON-RPC bodies or WebSocket
+  messages, and CometBFT accepts every method in all three forms. The guard decodes requests exactly as CometBFT does
+  (encoding/json, the same field tags, batch first), so duplicate or differently cased keys cannot smuggle a
+  method past it. It ships inside `degend` so RPC hosts need no new artifact; a release without the command makes
+  the proxy role warn and fall back to the direct proxy instead of failing the deploy.
+- **`net_info`, `unconfirmed_txs`, `broadcast_tx_commit` and `broadcast_evidence` are closed to the public** — no app,
+  wallet, indexer or state sync path uses them; they expose peers and the mempool or hold connections open.
+  Operators still reach every route on 127.0.0.1:26657.
+- **The WS hub runs apart from REST (`API_ROLE`)** — one process can serve both (`all`, the default for local work
+  and small hosts); production runs `rest` and `ws` replicas behind one host so a burst of live frames never queues
+  REST requests. Clients see no change.
+- **Uploads are refused above 25 megapixels, every frame counted** — logos, banners and NFT media never need more;
+  the size is read from the header first, so an oversized image costs no decode.
+- **Localhost origins only on local and devnet** — on the public networks any local process could pass the CSRF
+  check from there. A developer running an app locally against testnet adds that origin to `ALLOWED_ORIGINS`.
+- **SDK clients treat a non-JSON 2xx answer as `BAD_RESPONSE`** — a misrouted deploy answers API paths with the app
+  shell; failing in the client lets every app show its error state instead of reading fields of a string.
+- **The quests functions ask the API whether a session was signed out** — they verify the shared cookie themselves
+  and have no access to the API's Redis. The signature travels in a POST body to stay out of URLs and logs. Reads
+  degrade to signed out when the API cannot answer; writes fail.
+- **Waitlist sessions carry the X account and a session epoch** — a row id alone could name another person after
+  a row is deleted, and a copied cookie outlived sign-out. Signing out moves the epoch on, ending every copy;
+  old-format cookies are refused, which signs everyone out once after the deploy.
+- **Turnstile tokens must come from the site's hostname** — Cloudflare reports where a token was solved; checking it
+  stops tokens farmed on another page with our site key. Cloudflare's documented test secrets report `example.com`
+  for every page, so the check is skipped for them.

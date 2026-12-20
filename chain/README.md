@@ -184,6 +184,15 @@ degend q nftmarket listings <collection>                   # also: listing, offe
 degend tx names register anon 1 --from alice               # also: renew, transfer, set-primary
 degend tx names set-records anon --x https://x.com/anon --avatar nft:<collection>/<id> --from alice
 degend q names resolve anon.degen                           # also: reverse, by-owner, price
+
+# Emergency stop (x/circuit, 01 §5; procedure: infra/runbooks/module-vulnerability.md)
+degend circuit-msgs                                         # the Msg type URLs a breaker may disable
+degend genesis set-circuit-breaker <address>                # grant them in a new genesis
+degend tx circuit disable <type-url>... --from breaker      # also: reset; authorize (gov)
+degend q circuit disabled-list                              # also: accounts, account <address>
+
+# Public RPC guard (P04 proxy role runs it behind nginx on RPC nodes)
+degend rpc-guard --listen 127.0.0.1:26670 --upstream http://127.0.0.1:26657
 ```
 
 ## Tests (P02)
