@@ -119,9 +119,46 @@
   letter-spacing: 0.04em;
   overflow-wrap: anywhere;
   min-width: 0;
+  /* emoji are pictures: no synthetic bold or italic, no text colour */
+  font-weight: 400;
+  font-style: normal;
+  font-variant-emoji: emoji;
 }
 .dg-emoji-addr--short .dg-emoji-addr__glyphs {
   white-space: nowrap;
+}
+/* grid: 22 tiles, 11 to a row, sized by the container so it fits a 360 px popup */
+.dg-emoji-addr--grid {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  container-type: inline-size;
+}
+.dg-emoji-addr__grid {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+}
+.dg-emoji-addr__tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--mud-850);
+  font-family: var(--font-emoji);
+  font-weight: 400;
+  font-style: normal;
+  font-variant-emoji: emoji;
+  font-size: clamp(13px, 5.2cqi, 26px);
+  line-height: 1;
+}
+.dg-emoji-addr--grid > .dg-copy {
+  align-self: center;
 }
 
 /* Address / TA label */

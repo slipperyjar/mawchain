@@ -128,6 +128,7 @@ export const EmojiAddresses: StoryObj = {
     <div style={{ display: 'grid', gap: 14, maxWidth: 360 }}>
       <EmojiAddress emoji={DEMO_EMOJI} />
       <EmojiAddress emoji={DEMO_EMOJI} display="short" />
+      <EmojiAddress emoji={DEMO_EMOJI} display="grid" />
     </div>
   ),
 };

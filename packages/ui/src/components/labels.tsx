@@ -157,15 +157,24 @@ export function AddressLabel({
 export interface EmojiAddressProps {
   /** the emoji form of an account address (SDK `toEmojiAddress`, 02 §8.1) */
   emoji: string;
-  /** `full` wraps all 22 emoji; `short` shows the first and last four, the full form in the title */
-  display?: 'full' | 'short';
+  /**
+   * `full` wraps all 22 emoji inline; `short` shows the first and last four, the full form in the
+   * title; `grid` lays the 22 emoji out as tiles, 11 to a row, for Receive and onboarding.
+   */
+  display?: 'full' | 'short' | 'grid';
   copy?: boolean;
   className?: string;
+  'data-testid'?: string;
+}
+
+/** The emoji of an emoji address, one entry per code point, spaces and variation selectors dropped. */
+function emojiList(emoji: string): string[] {
+  return [...emoji.replace(/[\s\uFE0E\uFE0F]/gu, '')];
 }
 
 /** First and last four emoji (same as SDK `shortEmojiAddress`). */
 function shortEmoji(emoji: string): string {
-  const list = [...emoji.replace(/\s/g, '')];
+  const list = emojiList(emoji);
   return list.length <= 9
     ? list.join('')
     : `${list.slice(0, 4).join('')}…${list.slice(-4).join('')}`;
@@ -173,22 +182,38 @@ function shortEmoji(emoji: string): string {
 
 /**
  * The emoji address (03 §6): the one place emoji appear in the UI. It sits next to the `maw1…`
- * address, never instead of it. Screen readers hear "Emoji address", not 22 emoji names.
+ * address, never instead of it. Screen readers hear "Emoji address", not 22 emoji names. The
+ * copy button always copies all 22 emoji, without separators, whatever the display.
  */
 export function EmojiAddress({
   emoji,
   display = 'full',
   copy = true,
   className,
+  'data-testid': testId,
 }: EmojiAddressProps) {
-  const text = display === 'short' ? shortEmoji(emoji) : emoji;
+  const list = emojiList(emoji);
+  const value = list.join('');
   return (
-    <span className={cn('dg-emoji-addr', `dg-emoji-addr--${display}`, className)}>
-      <span className="dg-emoji-addr__glyphs" role="img" aria-label="Emoji address" title={emoji}>
-        {text}
-      </span>
+    <span
+      className={cn('dg-emoji-addr', `dg-emoji-addr--${display}`, className)}
+      data-testid={testId}
+    >
+      {display === 'grid' ? (
+        <span className="dg-emoji-addr__grid" role="img" aria-label="Emoji address" title={value}>
+          {list.map((e, i) => (
+            <span key={i} className="dg-emoji-addr__tile" aria-hidden>
+              {e}
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span className="dg-emoji-addr__glyphs" role="img" aria-label="Emoji address" title={value}>
+          {display === 'short' ? shortEmoji(value) : value}
+        </span>
+      )}
       {copy && (
-        <CopyButton value={emoji} label="Copy emoji address" toastText="Emoji address copied" />
+        <CopyButton value={value} label="Copy emoji address" toastText="Emoji address copied" />
       )}
     </span>
   );
