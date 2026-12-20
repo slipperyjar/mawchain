@@ -19,6 +19,7 @@ func (k Keeper) Invariants() []invariants.Invariant {
 		{Module: types.ModuleName, Name: "supply", Check: k.CheckSupplyInvariant},
 		{Module: types.ModuleName, Name: "window", Check: k.CheckWindowInvariant},
 		{Module: types.ModuleName, Name: "outbound-index", Check: k.CheckOutboundIndexInvariant},
+		{Module: types.ModuleName, Name: "queue-index", Check: k.CheckQueueIndexInvariant},
 	}
 }
 
@@ -125,6 +126,44 @@ func (k Keeper) CheckOutboundIndexInvariant(ctx context.Context) error {
 	}
 	if indexed != count {
 		return fmt.Errorf("status index has %d entries for %d outbounds", indexed, count)
+	}
+	return nil
+}
+
+// CheckQueueIndexInvariant: every queue entry is a QUEUED inbound indexed under its asset, and the
+// per-asset index holds nothing else.
+func (k Keeper) CheckQueueIndexInvariant(ctx context.Context) error {
+	count := 0
+	err := k.Queue.Walk(ctx, nil, func(seq uint64, key types.InboundKey) (bool, error) {
+		count++
+		in, err := k.GetInbound(ctx, key.Chain, key.OriginTxId, key.EventIndex)
+		if err != nil {
+			return true, err
+		}
+		if in.Status != types.INBOUND_STATUS_QUEUED {
+			return true, fmt.Errorf("queue entry %d is %s, not queued", seq, in.Status)
+		}
+		has, err := k.QueueByTA.Has(ctx, collections.Join(in.Ta, seq))
+		if err != nil {
+			return true, err
+		}
+		if !has {
+			return true, fmt.Errorf("queue entry %d missing from the per-asset index", seq)
+		}
+		return false, nil
+	})
+	if err != nil {
+		return err
+	}
+	indexed := 0
+	if err := k.QueueByTA.Walk(ctx, nil, func(collections.Pair[string, uint64]) (bool, error) {
+		indexed++
+		return false, nil
+	}); err != nil {
+		return err
+	}
+	if indexed != count {
+		return fmt.Errorf("per-asset queue index has %d entries for %d queued mints", indexed, count)
 	}
 	return nil
 }

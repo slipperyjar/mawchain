@@ -37,4 +37,7 @@ var (
 	WindowUsedKey = collections.NewPrefix(9)
 	// TotalsKey maps ta bytes → AssetTotals.
 	TotalsKey = collections.NewPrefix(10)
+	// QueueByTAKey is the set of (ta string, queue sequence): the mint queue indexed per asset, so
+	// the end blocker walks every asset's own head (consensus version 2).
+	QueueByTAKey = collections.NewPrefix(11)
 )

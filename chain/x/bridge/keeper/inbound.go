@@ -168,15 +168,17 @@ func (k Keeper) finalizeInbound(ctx context.Context, p types.Params, asset types
 	if err != nil {
 		return err
 	}
-	if fitsInbound(used, in.Payload.Amount, asset.DailyLimit) {
-		return k.mintInbound(ctx, p, ta, in, votes)
-	}
-	in.Status = types.INBOUND_STATUS_QUEUED
-	seq, err := k.QueueSeq.Next(ctx)
+	// FIFO per asset: while older mints of the asset wait in the queue, a new one waits behind them
+	// even if it would fit the window on its own.
+	waiting, err := k.hasQueued(ctx, asset.Ta)
 	if err != nil {
 		return err
 	}
-	if err := k.Queue.Set(ctx, seq, types.InboundKey{Chain: in.Chain, OriginTxId: in.OriginTxId, EventIndex: in.EventIndex}); err != nil {
+	if !waiting && fitsInbound(used, in.Payload.Amount, asset.DailyLimit) {
+		return k.mintInbound(ctx, p, ta, in, votes)
+	}
+	in.Status = types.INBOUND_STATUS_QUEUED
+	if err := k.enqueue(ctx, in.Ta, types.InboundKey{Chain: in.Chain, OriginTxId: in.OriginTxId, EventIndex: in.EventIndex}); err != nil {
 		return err
 	}
 	return emit(ctx, &types.EventInboundQueued{
@@ -213,10 +215,60 @@ func (k Keeper) mintInbound(ctx context.Context, p types.Params, ta []byte, in *
 	})
 }
 
-// ProcessQueue mints queued inbounds whose asset window has room, oldest first (end blocker).
-// An asset whose oldest queued mint does not fit blocks its later ones (FIFO per asset); other
-// assets go on. Nothing is minted while the bridge is paused or for a disabled asset. Each mint
-// runs in a cached context: a failing entry is logged and stays queued, it never halts the chain.
+// enqueue appends an inbound to the mint queue and to the asset's index.
+func (k Keeper) enqueue(ctx context.Context, ta string, key types.InboundKey) error {
+	seq, err := k.QueueSeq.Next(ctx)
+	if err != nil {
+		return err
+	}
+	if err := k.Queue.Set(ctx, seq, key); err != nil {
+		return err
+	}
+	return k.QueueByTA.Set(ctx, collections.Join(ta, seq))
+}
+
+// dequeue removes a queue entry and its index entry.
+func (k Keeper) dequeue(ctx context.Context, ta string, seq uint64) error {
+	if err := k.Queue.Remove(ctx, seq); err != nil {
+		return err
+	}
+	return k.QueueByTA.Remove(ctx, collections.Join(ta, seq))
+}
+
+// hasQueued reports whether mints of the asset wait in the queue.
+func (k Keeper) hasQueued(ctx context.Context, ta string) (bool, error) {
+	iter, err := k.QueueByTA.Iterate(ctx, collections.NewPrefixedPairRange[string, uint64](ta))
+	if err != nil {
+		return false, err
+	}
+	defer iter.Close()
+	return iter.Valid(), nil
+}
+
+// queuedHead returns up to n queue sequences of an asset, oldest first.
+func (k Keeper) queuedHead(ctx context.Context, ta string, n int) ([]uint64, error) {
+	iter, err := k.QueueByTA.Iterate(ctx, collections.NewPrefixedPairRange[string, uint64](ta))
+	if err != nil {
+		return nil, err
+	}
+	defer iter.Close()
+	var out []uint64
+	for ; iter.Valid() && len(out) < n; iter.Next() {
+		key, err := iter.Key()
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, key.K2())
+	}
+	return out, nil
+}
+
+// ProcessQueue mints queued inbounds whose asset window has room (end blocker), at most
+// maxQueuedPerBlock per block. Every asset has its own FIFO: an asset whose oldest queued mint does
+// not fit blocks its later ones, never the queue of another asset. Assets take turns one mint at a
+// time in params order, so a long queue of one asset cannot use up a block. Nothing is minted while
+// the bridge is paused or for a disabled asset. Each mint runs in a cached context: a failing entry
+// is logged and stays queued, it never halts the chain.
 func (k Keeper) ProcessQueue(ctx context.Context) error {
 	p, err := k.Params.Get(ctx)
 	if err != nil {
@@ -225,54 +277,78 @@ func (k Keeper) ProcessQueue(ctx context.Context) error {
 	if p.Paused {
 		return nil
 	}
-	type queued struct {
-		seq uint64
-		key types.InboundKey
+	type lane struct {
+		asset types.Asset
+		seqs  []uint64
+		next  int
 	}
-	var batch []queued
-	err = k.Queue.Walk(ctx, nil, func(seq uint64, key types.InboundKey) (bool, error) {
-		batch = append(batch, queued{seq, key})
-		return len(batch) >= maxQueuedPerBlock, nil
-	})
-	if err != nil {
-		return err
+	var lanes []*lane
+	for _, asset := range p.Assets {
+		if !asset.Enabled {
+			continue
+		}
+		seqs, err := k.queuedHead(ctx, asset.Ta, maxQueuedPerBlock)
+		if err != nil {
+			return err
+		}
+		if len(seqs) > 0 {
+			lanes = append(lanes, &lane{asset: asset, seqs: seqs})
+		}
 	}
 	sdkCtx := sdk.UnwrapSDKContext(ctx)
-	blocked := map[string]bool{}
-	for _, q := range batch {
-		ik := inboundKey(q.key.Chain, q.key.OriginTxId, q.key.EventIndex)
-		in, err := k.Inbounds.Get(ctx, ik)
-		if err != nil {
-			return err
+	for done := 0; done < maxQueuedPerBlock && len(lanes) > 0; {
+		open := lanes[:0]
+		for _, l := range lanes {
+			if done >= maxQueuedPerBlock {
+				break
+			}
+			seq := l.seqs[l.next]
+			done++
+			minted, err := k.mintQueued(sdkCtx, p, l.asset, seq)
+			if err != nil {
+				return err
+			}
+			if !minted {
+				continue // the head does not fit (or failed): this asset waits for the next block
+			}
+			if l.next++; l.next < len(l.seqs) {
+				open = append(open, l)
+			}
 		}
-		if blocked[in.Ta] {
-			continue
-		}
-		asset, ok := p.AssetByTA(in.Ta)
-		if !ok || !asset.Enabled {
-			blocked[in.Ta] = true
-			continue
-		}
-		cacheCtx, write := sdkCtx.CacheContext()
-		minted, err := k.tryMintQueued(cacheCtx, p, asset, &in)
-		if err != nil {
-			sdkCtx.Logger().Error("bridge: queued mint failed", "inbound", q.key.Label(), "err", err)
-			blocked[in.Ta] = true
-			continue
-		}
-		if !minted {
-			blocked[in.Ta] = true
-			continue
-		}
-		if err := k.Inbounds.Set(cacheCtx, ik, in); err != nil {
-			return err
-		}
-		if err := k.Queue.Remove(cacheCtx, q.seq); err != nil {
-			return err
-		}
-		write()
+		lanes = open
 	}
 	return nil
+}
+
+// mintQueued tries the queue entry seq of asset in a cached context; true when it was minted and
+// left the queue.
+func (k Keeper) mintQueued(sdkCtx sdk.Context, p types.Params, asset types.Asset, seq uint64) (bool, error) {
+	key, err := k.Queue.Get(sdkCtx, seq)
+	if err != nil {
+		return false, err
+	}
+	ik := inboundKey(key.Chain, key.OriginTxId, key.EventIndex)
+	in, err := k.Inbounds.Get(sdkCtx, ik)
+	if err != nil {
+		return false, err
+	}
+	cacheCtx, write := sdkCtx.CacheContext()
+	minted, err := k.tryMintQueued(cacheCtx, p, asset, &in)
+	if err != nil {
+		sdkCtx.Logger().Error("bridge: queued mint failed", "inbound", key.Label(), "err", err)
+		return false, nil
+	}
+	if !minted {
+		return false, nil
+	}
+	if err := k.Inbounds.Set(cacheCtx, ik, in); err != nil {
+		return false, err
+	}
+	if err := k.dequeue(cacheCtx, asset.Ta, seq); err != nil {
+		return false, err
+	}
+	write()
+	return true, nil
 }
 
 func (k Keeper) tryMintQueued(ctx context.Context, p types.Params, asset types.Asset, in *types.Inbound) (bool, error) {

@@ -53,6 +53,8 @@ type Keeper struct {
 	// Queue maps sequence → key of a QUEUED inbound (mint order).
 	Queue    collections.Map[uint64, types.InboundKey]
 	QueueSeq collections.Sequence
+	// QueueByTA indexes Queue per asset: (ta string, sequence).
+	QueueByTA collections.KeySet[collections.Pair[string, uint64]]
 	// Window maps (ta, sequence) → entry of the rolling limit window; sequences grow with block
 	// time, so the first entries of an asset are its oldest.
 	Window     collections.Map[collections.Pair[[]byte, uint64], types.WindowEntry]
@@ -95,6 +97,8 @@ func NewKeeper(
 			collections.TripleKeyCodec(collections.StringKey, collections.Int32Key, collections.Uint64Key)),
 		Queue:    collections.NewMap(sb, types.QueueKey, "queue", collections.Uint64Key, codec.CollValue[types.InboundKey](cdc)),
 		QueueSeq: collections.NewSequence(sb, types.QueueSeqKey, "queue_seq"),
+		QueueByTA: collections.NewKeySet(sb, types.QueueByTAKey, "queue_by_ta",
+			collections.PairKeyCodec(collections.StringKey, collections.Uint64Key)),
 		Window: collections.NewMap(sb, types.WindowKey, "window",
 			collections.PairKeyCodec(collections.BytesKey, collections.Uint64Key), codec.CollValue[types.WindowEntry](cdc)),
 		WindowSeq:  collections.NewSequence(sb, types.WindowSeqKey, "window_seq"),
