@@ -60,13 +60,9 @@ function spendable(denom: string, balance: bigint): bigint {
 export function LiquidityPanel({ pool, token0, token1, myShares }: LiquidityPanelProps) {
   const [mode, setMode] = useState<Mode>('add');
   return (
-    <NotchedCard
-      title="Liquidity"
-      marking={`POOL #${pool.id}`}
-      actions={<SwapSettings showMode={false} />}
-      strong
-    >
-      <div className="grid gap-gap" data-testid="liquidity-panel">
+    <NotchedCard title="Liquidity" actions={<SwapSettings showMode={false} />} strong>
+      {/* one shrinkable column: an implicit `auto` track let the inputs push past the card */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-gap" data-testid="liquidity-panel">
         <Tabs<Mode>
           label="Liquidity action"
           variant="boxed"
@@ -158,7 +154,7 @@ function AddForm({ pool, token0, token1, myShares }: LiquidityPanelProps) {
   };
 
   return (
-    <div className="grid gap-gap" data-testid="add-form">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-gap" data-testid="add-form">
       {empty && (
         <p className="swap-warn swap-warn--down" role="alert">
           This pool has no reserves, so there is no price to deposit at.
@@ -294,7 +290,7 @@ function RemoveForm({ pool, token0, token1, myShares }: LiquidityPanelProps) {
   };
 
   return (
-    <div className="grid gap-gap" data-testid="remove-form">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-gap" data-testid="remove-form">
       <AmountInput
         label="Burn LP shares"
         value={value}

@@ -6,8 +6,10 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useDebounced } from '@degen/react';
+import { BRAND } from '@degen/config';
 import { Skeleton, Tabs, useIsMobile } from '@degen/ui';
 import { chartDenom } from '../lib/chart.ts';
+import { PageHead } from '../components/PageHead.tsx';
 import { SwapCard } from '../components/SwapCard.tsx';
 import { intentFromSearch, searchFromIntent } from '../lib/deeplink.ts';
 
@@ -77,9 +79,18 @@ export function SwapPage() {
     </Suspense>
   );
 
+  const head = (
+    <PageHead
+      eyebrow={`${BRAND.short} Swap · best route`}
+      title="Swap any token"
+      lead="Bonding curves and pools in one form. The router finds the best path."
+    />
+  );
+
   if (isMobile) {
     return (
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 px-3 py-3">
+      <div className="swap-page">
+        {head}
         <Tabs<MobileTab>
           label="Swap view"
           fill
@@ -97,15 +108,19 @@ export function SwapPage() {
   }
   if (!chartDenom(denomIn, denomOut)) {
     return (
-      <div className="mx-auto grid w-full max-w-[480px] grid-cols-[minmax(0,1fr)] gap-gap-lg px-4 py-6">
+      <div className="swap-page swap-page--narrow">
+        {head}
         {card}
       </div>
     );
   }
   return (
-    <div className="mx-auto grid w-full max-w-[1320px] items-start gap-gap-lg px-4 py-5 md:px-6 lg:grid-cols-[440px_minmax(0,1fr)]">
-      <div className="lg:sticky lg:top-4">{card}</div>
-      <div className="min-w-0">{panel}</div>
+    <div className="swap-page swap-page--wide">
+      {head}
+      <div className="grid items-start gap-5 lg:grid-cols-[440px_minmax(0,1fr)]">
+        <div className="lg:sticky lg:top-4">{card}</div>
+        <div className="min-w-0">{panel}</div>
+      </div>
     </div>
   );
 }

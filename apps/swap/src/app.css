@@ -1,94 +1,114 @@
-/* Degen Swap styles: Tailwind v4 + the @degen/ui preset (P07 §1). Colours only from tokens. */
+/*
+ * MAW Swap styles: Tailwind v4 + the @degen/ui preset (P07 §1), MAW look (03 §11): cyan field,
+ * frosted glass, ink type, pill controls. Colours only from tokens; mobile first (390 px).
+ */
 @import 'tailwindcss';
 @import '@degen/ui/tailwind';
 @import '@degen/ui/styles.css';
 
 @source "./";
 
-/* Picker rows and other full-width list buttons. */
-.swap-row {
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--bone);
-  cursor: pointer;
-  min-height: 44px;
-  transition: background-color 120ms var(--ease);
-}
-.swap-row:hover,
-.swap-row:focus-visible {
-  border-color: var(--line);
-  background: var(--mud-800);
-}
-.swap-row--active {
-  border-color: var(--chem);
-  background: var(--mud-850);
-}
-
-/* Token button inside a swap field. */
-.swap-tokenbtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  max-width: 60%;
-  padding: 0 10px;
-  border: 1px solid var(--line-strong);
-  background: var(--mud-850);
-  color: var(--bone);
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: var(--shadow-stamp);
-}
-.swap-tokenbtn:hover {
-  border-color: var(--khaki);
-}
-.swap-tokenbtn:active {
-  transform: translateY(1px);
-  box-shadow: var(--shadow-stamp-pressed);
-}
-.swap-tokenbtn--empty {
-  border-color: var(--chem);
-  color: var(--chem);
-}
-
-/* The flip button sits on the seam between the two fields. */
-.swap-flip {
-  display: flex;
-  justify-content: center;
-  margin: -6px 0;
+/* ------------------------------------------------------------------ page stage */
+/* The top of every page sits on a fluted glass band (GlassBackdrop); content scrolls over it. */
+.swap-stage {
   position: relative;
-  z-index: 1;
+  isolation: isolate;
+  min-width: 0;
 }
-.swap-flip button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--line-strong);
-  background: var(--mud-900);
-  color: var(--bone-dim);
-  cursor: pointer;
+.swap-stage__glass {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 340px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(180deg, var(--maw-ink) 55%, transparent);
 }
-.swap-flip button:hover {
-  color: var(--chem);
-  border-color: var(--chem);
+.swap-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 12px 32px;
+}
+.swap-page--narrow {
+  max-width: 520px;
+}
+.swap-page--mid {
+  max-width: 1100px;
+}
+.swap-page--wide {
+  max-width: 1320px;
+}
+@media (min-width: 768px) {
+  .swap-page {
+    gap: 20px;
+    padding: 32px 24px 48px;
+  }
 }
 
-.swap-field {
+/* Page head: eyebrow, display title, one lead line (03 §11.2). */
+.swap-head {
   display: grid;
   gap: 8px;
-  padding: 12px;
+  min-width: 0;
+}
+.swap-head__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.swap-head__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 8vw, 52px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--bone);
+  overflow-wrap: anywhere;
+}
+.swap-head__lead {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--bone-dim);
+}
+
+/* --------------------------------------------------------------------- swap card */
+.swap-card .dg-card__title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* One side of the swap: a white glass well with the token pill and a large mono amount. */
+.swap-field {
+  display: grid;
+  gap: 10px;
+  padding: 14px 14px 12px;
   border: 1px solid var(--line);
-  background: var(--mud-900);
+  border-radius: 16px;
+  background: var(--mud-800);
+  transition:
+    border-color var(--dur-micro) var(--ease),
+    box-shadow var(--dur-micro) var(--ease);
 }
 .swap-field:focus-within {
   border-color: var(--line-strong);
+  box-shadow: 0 0 0 3px var(--chem-glow);
+}
+.swap-field--readonly {
+  background: var(--mud-850);
 }
 .swap-field__row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 .swap-field__amount {
   flex: 1;
@@ -99,27 +119,234 @@
   background: transparent;
   color: var(--bone);
   font-family: var(--font-mono);
-  font-size: 24px;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   text-align: right;
   outline: none;
 }
 .swap-field__amount::placeholder {
   color: var(--bone-faint);
+  opacity: 0.55;
 }
 .swap-field__amount[readonly] {
   color: var(--bone-dim);
 }
+.swap-field__max {
+  min-height: 28px;
+  margin-left: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill, 999px);
+  background: transparent;
+  color: var(--bone);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.swap-field__max:hover:not(:disabled) {
+  background: var(--mud-850);
+}
+.swap-field__max:disabled {
+  color: var(--bone-faint);
+  cursor: not-allowed;
+}
 
+/* Token pill inside a field: avatar, symbol, chevron. Empty: the ink "Select token" pill. */
+.swap-tokenbtn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: 60%;
+  padding: 0 12px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--mud-850);
+  color: var(--bone);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-stamp);
+  transition:
+    background-color var(--dur-micro) var(--ease),
+    transform var(--dur-micro) var(--ease);
+}
+.swap-tokenbtn:hover {
+  background: var(--mud-900);
+  border-color: var(--line-strong);
+}
+.swap-tokenbtn:active {
+  transform: translateY(1px);
+  box-shadow: var(--shadow-stamp-pressed);
+}
+.swap-tokenbtn--empty {
+  padding: 0 14px 0 16px;
+  border-color: var(--chem);
+  background: var(--chem);
+  color: var(--chem-ink);
+}
+.swap-tokenbtn--empty:hover {
+  background: var(--chem);
+  border-color: var(--chem);
+  filter: brightness(1.15);
+}
+
+/* The flip button sits on the seam between the two fields. */
+.swap-flip {
+  display: flex;
+  justify-content: center;
+  height: 0;
+  position: relative;
+  z-index: 1;
+}
+.swap-flip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border: 4px solid var(--maw-ice, var(--mud-850));
+  border-radius: 14px;
+  background: var(--chem);
+  color: var(--chem-ink);
+  cursor: pointer;
+  transition: transform var(--dur-panel) var(--ease);
+}
+.swap-flip button:hover {
+  transform: rotate(180deg);
+}
+.swap-flip button:focus-visible {
+  outline: 2px solid var(--chem);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ notes, rows */
 .swap-warn {
   margin: 0;
-  padding: 8px 12px;
-  border: 1px solid var(--wait);
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--wait) 30%, transparent);
+  border-radius: 12px;
   background: var(--wait-soft);
   color: var(--bone);
   font-size: 13px;
+  line-height: 1.45;
 }
 .swap-warn--down {
-  border-color: var(--down);
+  border-color: color-mix(in srgb, var(--down) 30%, transparent);
   background: var(--down-soft);
+}
+.swap-warn--info {
+  border-color: var(--line);
+  background: var(--mud-850);
+}
+.swap-warn a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.swap-foot {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--bone-faint);
+}
+
+/* Picker rows and other full-width list buttons. */
+.swap-row {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--bone);
+  cursor: pointer;
+  min-height: 52px;
+  transition: background-color var(--dur-micro) var(--ease);
+}
+.swap-row:hover,
+.swap-row:focus-visible {
+  border-color: var(--line);
+  background: var(--mud-800);
+}
+.swap-row--active {
+  border-color: var(--line-strong);
+  background: var(--mud-850);
+}
+
+/* The connected wallet under a page title: maw1… and its emoji spelling (02 §8.1). */
+.swap-owner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--bone-dim);
+}
+
+/* Pool header: the pair, its fee and source. */
+.swap-pairhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap-flip button,
+  .swap-tokenbtn {
+    transition: none;
+  }
+  .swap-flip button:hover {
+    transform: none;
+  }
+}
+
+/* The "+" between the two sides of a new pool: same seam as the flip button, not clickable. */
+.swap-flip__plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border: 4px solid var(--maw-ice, var(--mud-850));
+  border-radius: 14px;
+  background: var(--mud-850);
+  color: var(--bone-dim);
+}
+
+/* Pool page: on phones the forms come right after the reserves; on desktop they stick on the right. */
+.swap-poolgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'stats' 'side' 'chart';
+  gap: 20px;
+  align-items: start;
+}
+.swap-poolgrid__stats {
+  grid-area: stats;
+  min-width: 0;
+}
+.swap-poolgrid__chart {
+  grid-area: chart;
+}
+.swap-poolgrid__side {
+  grid-area: side;
+}
+@media (min-width: 1024px) {
+  .swap-poolgrid {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'stats side' 'chart side';
+  }
+  .swap-poolgrid__side {
+    position: sticky;
+    top: 16px;
+  }
 }

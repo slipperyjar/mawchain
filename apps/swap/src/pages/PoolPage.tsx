@@ -18,17 +18,17 @@ import {
   Compact,
   EmptyState,
   ErrorState,
+  Eyebrow,
   MonoValue,
   NotchedCard,
   Skeleton,
-  StencilLabel,
   TradeFeed,
   formatBps,
   formatPct,
   formatPrice,
   type ChartMode,
 } from '@degen/ui';
-import { DENOM } from '@degen/config';
+import { BRAND, DENOM } from '@degen/config';
 import { ExternalButton, RouteButton } from '../components/LinkButton.tsx';
 import { LiquidityPanel } from '../components/LiquidityPanel.tsx';
 import { PairLabel, orderedPair } from '../components/PairLabel.tsx';
@@ -38,7 +38,7 @@ import { humanizeError } from '../lib/errors.ts';
 import { spotPrice0In1 } from '../lib/price.ts';
 import { displaySymbol, isNative, type SwapToken } from '../lib/tokens.ts';
 
-export const GRADUATED_NOTE = 'LP burned at graduation — liquidity is permanent';
+export const GRADUATED_NOTE = 'LP burned at graduation: this liquidity is permanent.';
 
 const POOL_CANDLES_REFRESH_MS = 15_000;
 
@@ -49,10 +49,10 @@ export function PoolPage() {
 
   if (id === null || (pool.error instanceof ApiError && pool.error.status === 404)) {
     return (
-      <div className="mx-auto w-full max-w-[720px] px-3 py-6">
-        <NotchedCard title="Pool not found" className="crosses">
+      <div className="swap-page swap-page--narrow">
+        <NotchedCard title="Pool not found">
           <EmptyState
-            phrase="No pool at these coordinates."
+            phrase="No pool with this number."
             hint="Check the pool number or pick one from the list."
             action={<RouteButton to="/pools">All pools</RouteButton>}
           />
@@ -62,7 +62,7 @@ export function PoolPage() {
   }
   if (pool.isError) {
     return (
-      <div className="mx-auto w-full max-w-[720px] px-3 py-6">
+      <div className="swap-page swap-page--narrow">
         <ErrorState
           message={humanizeError(pool.error).title}
           onRetry={() => void pool.refetch()}
@@ -73,7 +73,7 @@ export function PoolPage() {
   }
   if (!pool.pool) {
     return (
-      <div className="mx-auto grid w-full max-w-[1320px] gap-gap-lg px-3 py-4 md:px-6">
+      <div className="swap-page swap-page--wide">
         <Skeleton height={56} />
         <Skeleton height={360} />
       </div>
@@ -95,46 +95,55 @@ function PoolView({ pool }: { pool: Pool }) {
   const [a, b] = orderedPair(pool.denom0, pool.denom1);
 
   return (
-    <div className="mx-auto grid w-full max-w-[1320px] gap-gap-lg px-3 py-4 md:px-6 md:py-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <PairLabel denom0={pool.denom0} denom1={pool.denom1} size="md" live />
+    <div className="swap-page swap-page--wide">
+      <header className="swap-head">
+        <Eyebrow>
+          {BRAND.short} Swap · pool #{pool.id}
+        </Eyebrow>
+        <div className="swap-head__row">
+          <h1 className="swap-head__title swap-pairhead">
+            <PairLabel denom0={pool.denom0} denom1={pool.denom1} size="lg" live />
+          </h1>
+          <div className="flex flex-wrap gap-2">
+            <RouteButton
+              to="/"
+              search={{ in: b, out: a }}
+              size="sm"
+              variant="primary"
+              icon={<ArrowLeftRight size={14} aria-hidden />}
+            >
+              Swap
+            </RouteButton>
+            <ExternalButton
+              href={links().scan.pool(pool.id)}
+              size="sm"
+              icon={<ExternalLink size={14} aria-hidden />}
+            >
+              Scan
+            </ExternalButton>
+          </div>
+        </div>
+        <div className="swap-pairhead">
           <Badge tone="olive">{formatBps(pool.feeBps, 2)} fee</Badge>
           {pool.source === 'graduation' && <Badge kind="GRADUATED" />}
-          <StencilLabel>Pool #{pool.id}</StencilLabel>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <RouteButton
-            to="/"
-            search={{ in: b, out: a }}
-            size="sm"
-            variant="primary"
-            icon={<ArrowLeftRight size={14} aria-hidden />}
-          >
-            Swap
-          </RouteButton>
-          <ExternalButton
-            href={links().scan.pool(pool.id)}
-            size="sm"
-            icon={<ExternalLink size={14} aria-hidden />}
-          >
-            Scan
-          </ExternalButton>
         </div>
       </header>
 
       {pool.source === 'graduation' && (
-        <p className="swap-warn m-0" data-testid="graduated-note">
+        <p className="swap-warn swap-warn--info" data-testid="graduated-note">
           {GRADUATED_NOTE}
         </p>
       )}
 
-      <div className="grid items-start gap-gap-lg lg:grid-cols-[minmax(0,1fr)_400px]">
-        <div className="grid min-w-0 gap-gap-lg">
+      {/* phones: reserves, then the forms, then chart and trades; desktop: forms on the right */}
+      <div className="swap-poolgrid">
+        <div className="swap-poolgrid__stats">
           <PoolStats pool={pool} t0={t0} t1={t1} />
+        </div>
+        <div className="swap-poolgrid__chart grid min-w-0 gap-5">
           <PoolChart pool={pool} />
         </div>
-        <div className="grid gap-gap-lg lg:sticky lg:top-4">
+        <div className="swap-poolgrid__side grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
           {wallet.account && t0 && t1 && (
             <PositionCard pool={pool} t0={t0} t1={t1} position={position} />
           )}
@@ -158,7 +167,7 @@ function PoolStats({ pool, t0, t1 }: { pool: Pool; t0: SwapToken | null; t1: Swa
     ? spotPrice0In1(pool.reserve1, t1.decimals, pool.reserve0, t0.decimals)
     : spotPrice0In1(pool.reserve0, t0.decimals, pool.reserve1, t1.decimals);
   return (
-    <NotchedCard title="Pool" marking="RESERVES" data-testid="pool-stats">
+    <NotchedCard title="Reserves" data-testid="pool-stats">
       <dl className="dg-kv m-0">
         <div className="dg-kv__row">
           <dt>Price</dt>
@@ -243,7 +252,7 @@ function PoolChart({ pool }: { pool: Pool }) {
 
   if (!ta || !token) {
     return (
-      <NotchedCard title="Chart" className="crosses">
+      <NotchedCard title="Chart">
         <EmptyState
           phrase="No chart for this pair."
           hint={`Charts and trades cover pools with a ${DENOM.display} side.`}
@@ -265,9 +274,9 @@ function PoolChart({ pool }: { pool: Pool }) {
         error={candles.isError ? 'Chart data is unavailable.' : undefined}
         onRetry={() => void candles.refetch()}
         toolbarEnd={
-          <StencilLabel tone="faint">
+          <Eyebrow>
             {displaySymbol(token)} in {DENOM.display}
-          </StencilLabel>
+          </Eyebrow>
         }
       />
       <NotchedCard title="Pool trades" flush>
@@ -299,7 +308,7 @@ function PositionCard({
 }) {
   if (position.shares <= 0n) {
     return (
-      <NotchedCard title="Your position" marking={`LP${pool.id}`}>
+      <NotchedCard title="Your position">
         <p className="m-0 text-14 text-bone-dim" data-testid="no-position">
           No liquidity from this wallet yet. Deposit both sides to earn {formatBps(pool.feeBps, 2)}{' '}
           of every swap through this pool.
@@ -308,7 +317,7 @@ function PositionCard({
     );
   }
   return (
-    <NotchedCard title="Your position" marking={`LP${pool.id}`} data-testid="position">
+    <NotchedCard title="Your position" data-testid="position">
       <dl className="dg-kv m-0">
         <div className="dg-kv__row">
           <dt>LP shares</dt>

@@ -21,8 +21,9 @@ import {
   formatPct,
   type Column,
 } from '@degen/ui';
-import { DENOM } from '@degen/config';
+import { BRAND, DENOM } from '@degen/config';
 import { ExternalButton, RouteButton } from '../components/LinkButton.tsx';
+import { PageHead } from '../components/PageHead.tsx';
 import { PairLabel } from '../components/PairLabel.tsx';
 import { humanizeError } from '../lib/errors.ts';
 
@@ -91,11 +92,7 @@ const COLUMNS: Array<Column<Pool>> = [
     align: 'right',
     hideOnMobile: true,
     cell: (p) =>
-      p.source === 'graduation' ? (
-        <Badge kind="GRADUATED" />
-      ) : (
-        <span className="text-12 uppercase tracking-wide text-bone-faint">User</span>
-      ),
+      p.source === 'graduation' ? <Badge kind="GRADUATED" /> : <Badge tone="khaki">User</Badge>,
   },
 ];
 
@@ -105,23 +102,32 @@ export function PoolsPage() {
   const pools = usePools(sort);
 
   return (
-    <div className="mx-auto grid w-full max-w-[1320px] gap-gap-lg px-3 py-4 md:px-6 md:py-5">
-      <NotchedCard
+    <div className="swap-page swap-page--wide">
+      <PageHead
+        eyebrow={`${BRAND.short} Swap · liquidity`}
         title="Pools"
-        marking="UNIT-02 / POOLS"
+        lead={`Every pool on the network. Values are in ${DENOM.display}.`}
+        aside={
+          <RouteButton
+            to="/create"
+            size="sm"
+            variant="primary"
+            icon={<Plus size={14} aria-hidden />}
+          >
+            Create pool
+          </RouteButton>
+        }
+      />
+      <NotchedCard
+        title="All pools"
         actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <SegmentedControl<PoolSort>
-              label="Sort pools"
-              size="sm"
-              options={SORTS}
-              value={sort}
-              onChange={setSort}
-            />
-            <RouteButton to="/create" size="sm" icon={<Plus size={14} aria-hidden />}>
-              Create pool
-            </RouteButton>
-          </div>
+          <SegmentedControl<PoolSort>
+            label="Sort pools"
+            size="sm"
+            options={SORTS}
+            value={sort}
+            onChange={setSort}
+          />
         }
         flush
       >
@@ -138,7 +144,7 @@ export function PoolsPage() {
           onEndReached={() => {
             if (pools.hasMore && !pools.isFetchingNextPage) void pools.loadMore();
           }}
-          height="calc(100dvh - 260px)"
+          height="calc(100dvh - 340px)"
           empty={
             <EmptyState
               phrase={POOLS_EMPTY}

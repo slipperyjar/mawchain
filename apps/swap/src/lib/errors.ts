@@ -10,6 +10,13 @@ export interface UiError {
   hint: string;
 }
 
+/** What browsers throw when a request never reaches the server (offline, DNS, CORS, a node down). */
+const NETWORK_RE = /failed to fetch|networkerror|load failed|network request failed/i;
+const NETWORK_DOWN: UiError = {
+  title: 'Network unreachable',
+  hint: 'Check your connection, then retry',
+};
+
 export function humanizeError(e: unknown): UiError {
   if (e instanceof TxError) return { title: e.title, hint: e.hint };
   if (e instanceof RouteError || e instanceof WalletError || e instanceof MathError)
@@ -17,6 +24,7 @@ export function humanizeError(e: unknown): UiError {
   if (e instanceof ApiError) return { title: 'Indexer unavailable', hint: cleanRawLog(e.message) };
   const msg = e instanceof Error ? e.message : String(e);
   if (/reject|denied|cancel/i.test(msg)) return { title: 'Request rejected', hint: '' };
+  if (NETWORK_RE.test(msg)) return NETWORK_DOWN;
   return { title: 'Something went wrong', hint: cleanRawLog(msg) };
 }
 

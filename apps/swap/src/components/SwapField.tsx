@@ -5,7 +5,7 @@
 import { useId } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { amountToInput, formatAmount, sanitizeAmountTyping } from '@degen/ui';
-import type { SwapToken } from '../lib/tokens.ts';
+import { displaySymbol, type SwapToken } from '../lib/tokens.ts';
 import { TokenChip } from './TokenChip.tsx';
 
 export interface SwapFieldProps {
@@ -22,6 +22,8 @@ export interface SwapFieldProps {
   max?: bigint | null;
   onMax?: (display: string) => void;
   error?: string | null;
+  /** while a tx is in flight: the amount and the token button are locked */
+  disabled?: boolean;
   testId: string;
 }
 
@@ -37,12 +39,16 @@ export function SwapField({
   max,
   onMax,
   error,
+  disabled = false,
   testId,
 }: SwapFieldProps) {
   const id = useId().replace(/:/g, '');
   const decimals = token?.decimals ?? 0;
   return (
-    <div className="swap-field" data-testid={testId}>
+    <div
+      className={editable ? 'swap-field' : 'swap-field swap-field--readonly'}
+      data-testid={testId}
+    >
       <div className="dg-field__top">
         <label htmlFor={`${id}-amt`} className="dg-field__label">
           {label}
@@ -56,8 +62,8 @@ export function SwapField({
             {max !== undefined && max !== null && onMax && (
               <button
                 type="button"
-                className="dg-amountin__max ml-2 min-h-[28px]"
-                disabled={max <= 0n}
+                className="swap-field__max"
+                disabled={disabled || max <= 0n}
                 onClick={() => onMax(amountToInput(max, decimals))}
               >
                 MAX
@@ -71,7 +77,10 @@ export function SwapField({
           type="button"
           className={token ? 'swap-tokenbtn' : 'swap-tokenbtn swap-tokenbtn--empty'}
           onClick={onPickToken}
-          aria-label={token ? `${label}: change token` : `${label}: select token`}
+          disabled={disabled}
+          aria-label={
+            token ? `${label}: ${displaySymbol(token)}, change token` : `${label}: select token`
+          }
           data-testid={`${testId}-token`}
         >
           {token ? (
@@ -90,6 +99,7 @@ export function SwapField({
           placeholder="0.0"
           value={value}
           readOnly={!editable}
+          disabled={disabled}
           tabIndex={editable ? 0 : -1}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-err` : undefined}

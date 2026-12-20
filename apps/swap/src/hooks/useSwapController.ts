@@ -20,6 +20,7 @@ import { recheckQuote } from '../lib/recheck.ts';
 import { useSwapSettings } from '../lib/settings.ts';
 import {
   FEE_RESERVE,
+  fitAmount,
   swapButtonState,
   type QuotePhase,
   type SwapButtonState,
@@ -113,6 +114,13 @@ export function useSwapController({
 
   const typedDecimals = (mode === 'exactIn' ? tokenIn.token : tokenOut.token)?.decimals ?? null;
   const amount = typedDecimals === null ? null : parseAmountInput(typed, typedDecimals);
+
+  // The typed side changed token (flip, pick, link): keep the amount parseable for it.
+  useEffect(() => {
+    if (typedDecimals === null) return;
+    const fitted = fitAmount(typed, typedDecimals);
+    if (fitted !== typed) setTyped(fitted);
+  }, [typed, typedDecimals, setTyped]);
   const canQuote =
     !!denomIn && !!denomOut && denomIn !== denomOut && amount !== null && amount > 0n;
 

@@ -1,11 +1,12 @@
 /**
- * App chrome of Degen Swap (03 §8): TESTNET strip, top bar with the two-chevron patch, ⌘K search,
- * network status, wallet button and connect modal, mobile tab bar, footer, toasts.
+ * App chrome of MAW Swap (03 §8, §11): TESTNET strip, top bar with the swap mark, ⌘K search,
+ * network status, wallet button and connect modal, mobile tab bar, footer, toasts. Pages render on
+ * a fluted glass stage under the top bar.
  */
 import { useCallback, useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import { Link, Outlet, useRouter, useRouterState } from '@tanstack/react-router';
 import { ArrowLeftRight, Layers, PlusSquare, Wallet } from 'lucide-react';
-import { CHAIN, getEnv } from '@degen/config';
+import { BRAND, CHAIN, getEnv } from '@degen/config';
 import { useDegen, useNetworkStatus, useWallet } from '@degen/react';
 import type { SocketStatus, WalletKind } from '@degen/sdk';
 import type { SearchResult } from '@degen/types';
@@ -89,6 +90,14 @@ function useInternalLinks() {
   }, [router]);
 }
 
+/** Tab title per route: "Pools · MAW Swap". */
+export function pageTitle(pathname: string): string {
+  const app = `${BRAND.short} Swap`;
+  const hit = NAV.find((n) => n.to !== '/' && n.match(pathname));
+  if (pathname.startsWith('/pool/')) return `Pool · ${app}`;
+  return hit ? `${hit.label} · ${app}` : app;
+}
+
 export function SwapShell() {
   const { api } = useDegen();
   const wallet = useWallet();
@@ -98,6 +107,10 @@ export function SwapShell() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const search = useCallback((q: string, signal: AbortSignal) => api.search(q, signal), [api]);
   useInternalLinks();
+
+  useEffect(() => {
+    document.title = pageTitle(pathname);
+  }, [pathname]);
 
   useEffect(() => {
     if (wallet.status === 'connected') closeConnect();
@@ -151,7 +164,10 @@ export function SwapShell() {
         />
       }
     >
-      <Outlet />
+      <div className="swap-stage">
+        <div className="swap-stage__glass" aria-hidden />
+        <Outlet />
+      </div>
       <ConnectWalletModal
         open={modal.open}
         onClose={closeConnect}

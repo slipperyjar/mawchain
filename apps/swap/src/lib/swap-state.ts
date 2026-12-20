@@ -6,7 +6,7 @@
 import { DENOM } from '@degen/config';
 import { IMPACT_CONFIRM_BPS } from './impact.ts';
 
-/** DEGEN kept aside for gas when MAX is used or DEGEN is sold: 0.05 DEGEN (P07 TradePanel default). */
+/** Native coin kept aside for gas when MAX is used or it is sold: 0.05 of it (P07 TradePanel default). */
 export const FEE_RESERVE = 50_000n;
 
 export type QuoteErrorCode =
@@ -74,7 +74,7 @@ const ROUTE_LABEL: Partial<Record<QuoteErrorCode, string>> = {
   NO_ROUTE: 'No route for this pair',
   INSUFFICIENT_LIQUIDITY: 'Not enough liquidity',
   AMOUNT_TOO_SMALL: 'Amount too small',
-  ON_CURVE: 'Trade it against DEGEN',
+  ON_CURVE: `Trade it against ${DENOM.display}`,
   SAME_DENOM: 'Pick two different tokens',
 };
 
@@ -84,6 +84,18 @@ const state = (
   disabled: boolean,
   variant: SwapButtonState['variant'] = 'primary',
 ): SwapButtonState => ({ kind, label, disabled, variant });
+
+/**
+ * The typed amount cut to the decimals of the token it now belongs to. A flip, a new token or a
+ * deep link can leave more fraction digits than the token has: the field would show a number the
+ * form cannot parse ("Enter amount" next to "0.1234567"). Truncates toward zero; returns the
+ * input itself when it already fits.
+ */
+export function fitAmount(typed: string, decimals: number): string {
+  const dot = typed.indexOf('.');
+  if (dot === -1 || typed.length - dot - 1 <= decimals) return typed;
+  return decimals === 0 ? typed.slice(0, dot) : typed.slice(0, dot + 1 + decimals);
+}
 
 /** What the input side needs: exact-in is the typed amount, exact-out the quote's max in. */
 export function requiredIn(

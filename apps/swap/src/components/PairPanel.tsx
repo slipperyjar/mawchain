@@ -10,9 +10,9 @@ import type { Timeframe } from '@degen/types';
 import {
   CandleChart,
   EmptyState,
+  Eyebrow,
   NotchedCard,
   OpenIn,
-  StencilLabel,
   TradeFeed,
   type ChartMode,
 } from '@degen/ui';
@@ -38,9 +38,9 @@ export function PairPanel({
 
   if (!ta || !token) {
     return (
-      <NotchedCard title="Chart" className="crosses">
+      <NotchedCard title="Chart">
         <EmptyState
-          phrase="Hold the line — pick a token."
+          phrase="Pick a token to see its chart."
           hint={`Charts show a token's price in ${DENOM.display}.`}
         />
       </NotchedCard>
@@ -66,9 +66,9 @@ export function PairPanel({
         onRetry={() => void candles.refetch()}
         toolbarEnd={
           !pairWithNative ? (
-            <StencilLabel tone="faint">
+            <Eyebrow>
               {displaySymbol(token)} in {DENOM.display}
-            </StencilLabel>
+            </Eyebrow>
           ) : undefined
         }
       />
