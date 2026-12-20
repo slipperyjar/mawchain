@@ -11,6 +11,7 @@ import {
   toLocalInput,
   validatePhases,
   type PhaseDraft,
+  mintOpening,
 } from '../src/lib/phases';
 
 const ph = (index: number, start: number, end: number | null): MintPhase => ({
@@ -66,6 +67,19 @@ describe('phases on the chain clock', () => {
     const t = new Date(2027, 0, 2, 3, 4).getTime();
     expect(fromLocalInput(toLocalInput(t))).toBe(t);
     expect(Number.isNaN(fromLocalInput('tomorrow'))).toBe(true);
+  });
+});
+
+describe('mint button at a phase start', () => {
+  it('waits for a block inside the phase, never for a stale status', () => {
+    const start = 1_000_000;
+    // the clock says live, the latest block is still before the start: hold
+    expect(mintOpening(start, start - 800, start + 200)).toBe(true);
+    // a block inside the phase: go
+    expect(mintOpening(start, start, start + 200)).toBe(false);
+    // no block time yet, or a status older than the grace period: do not hold
+    expect(mintOpening(start, null, start + 200)).toBe(false);
+    expect(mintOpening(start, start - 800, start - 800 + 15_000)).toBe(false);
   });
 });
 

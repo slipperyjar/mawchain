@@ -1,7 +1,7 @@
 /**
  * `/drops/$addr` (P15 §3): the mint page. Art, name, creator, description, mint progress, phases
  * with chain-synced timers, the allowlist check and Mint × N. Right after a deploy it shows the
- * DEPLOYED stamp and a share line.
+ * "Launched" seal and a share line.
  */
 import { useNftCollection } from '@degen/react';
 import { addressKind, ApiError } from '@degen/sdk';
@@ -9,11 +9,13 @@ import {
   Badge,
   CopyButton,
   ErrorState,
+  Eyebrow,
   Skeleton,
   cleanMultiline,
   cleanText,
   formatBps,
 } from '@degen/ui';
+import { Check } from 'lucide-react';
 import { useParams, useSearch } from '@tanstack/react-router';
 import { useImitation } from '../hooks/useVerified';
 import { LinkButton } from '../components/LinkButton';
@@ -37,7 +39,7 @@ function Drop({ addr }: { addr: string }) {
   if (isError) return <ErrorState onRetry={() => void refetch()} className="m-6" />;
   if (isLoading || !c)
     return (
-      <div className="mx-auto grid w-full max-w-[1100px] gap-gap-lg px-4 py-5 md:grid-cols-2 md:px-6">
+      <div className="nft-page max-w-[1100px] md:grid-cols-2">
         <Skeleton height={420} />
         <Skeleton height={420} />
       </div>
@@ -45,24 +47,27 @@ function Drop({ addr }: { addr: string }) {
   const name = cleanText(c.name, 64) || c.symbol;
   const about = cleanMultiline(c.description, 1000);
   return (
-    <div className="mx-auto grid w-full max-w-[1100px] gap-gap-lg px-4 py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:px-6">
-      <div className="grid content-start gap-3">
-        <NftImage src={c.image} alt={name} loading="eager" className="notch border border-line" />
+    <div className="nft-page max-w-[1100px] md:grid-cols-2">
+      <div className="grid content-start gap-3 md:sticky md:top-[calc(var(--testnet-bar-h)+var(--topbar-h)+16px)]">
+        <NftImage src={c.image} alt={name} loading="eager" className="nft-frame" />
         {!c.revealed && (
-          <p className="m-0 text-13 text-bone-faint">
-            <Badge tone="wait">UNREVEALED</Badge> Items show a placeholder until the creator reveals
+          <p className="m-0 flex flex-wrap items-center gap-2 text-13 text-bone-faint">
+            <Badge tone="wait">Unrevealed</Badge> Items show a placeholder until the creator reveals
             the art.
           </p>
         )}
       </div>
       <div className="grid content-start gap-4">
         {search.deployed === 1 && (
-          <div className="grid gap-2 border border-chem p-card">
-            <span className="nft-stamp text-chem">Deployed</span>
+          <div className="nft-glass grid justify-items-start gap-2 p-card">
+            <span className="nft-stamp">
+              <Check size={14} strokeWidth={2.25} aria-hidden />
+              Launched
+            </span>
             <p className="m-0 text-14 text-bone-dim">
               Your collection is on chain. Share the drop link:
             </p>
-            <span className="flex items-center gap-2 font-mono text-13 text-bone">
+            <span className="flex max-w-full items-center gap-2 font-mono text-13 text-bone">
               <span className="truncate">
                 {window.location.origin}/drops/{c.address}
               </span>
@@ -73,18 +78,18 @@ function Drop({ addr }: { addr: string }) {
             </span>
           </div>
         )}
-        <header className="grid gap-1">
-          <span className="mark">[ DROP ] {cleanText(c.symbol, 10)}</span>
-          <h1 className="m-0 text-28 font-semibold text-bone">{name}</h1>
+        <header className="grid gap-2">
+          <Eyebrow>Drop · {cleanText(c.symbol, 10)}</Eyebrow>
+          <h1 className="nft-title">{name}</h1>
           <span className="flex flex-wrap items-center gap-2 text-13 text-bone-faint">
             by <ProfileLink address={c.creator} name={c.creatorName} />
-            {c.verified ? <Badge kind="VERIFIED" /> : <Badge tone="olive">UNVERIFIED</Badge>}
+            {c.verified ? <Badge kind="VERIFIED" /> : <Badge tone="olive">Unverified</Badge>}
             <span>Royalty {formatBps(c.royaltyBps, 2)}</span>
-            {!c.transferable && <Badge tone="khaki">SOULBOUND</Badge>}
+            {!c.transferable && <Badge tone="khaki">Soulbound</Badge>}
           </span>
         </header>
         {imitation && (
-          <p role="alert" className="m-0 border border-down bg-down-soft p-3 text-14 text-bone">
+          <p role="alert" className="nft-note nft-note--down m-0 text-14 text-bone">
             <strong>Possible imitation.</strong> Reads like the verified{' '}
             <a href={`/c/${imitation.address}`} className="text-chem">
               {cleanText(imitation.name, 64)}

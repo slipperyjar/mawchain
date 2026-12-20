@@ -1,12 +1,17 @@
 /** `/cart` (P15 §1): the sweep cart as a page (the same panel the bottom sheet shows). */
 import { GlassCard } from '@degen/ui';
 import { CartPanel } from '../components/Cart';
+import { PageHead } from '../components/PageHead';
 
 export function CartPage() {
   return (
-    <div className="mx-auto grid w-full max-w-[720px] gap-gap-lg px-4 py-5 md:px-6">
-      <h1 className="m-0 font-display text-28 uppercase text-bone">Sweep cart</h1>
-      <GlassCard marking="[ CART ]">
+    <div className="nft-page max-w-[720px]">
+      <PageHead
+        eyebrow="Cart"
+        title="Sweep cart"
+        lead="Every listing in the cart is bought in one transaction, or none is."
+      />
+      <GlassCard>
         <CartPanel />
       </GlassCard>
     </div>

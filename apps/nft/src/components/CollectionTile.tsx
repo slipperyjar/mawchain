@@ -4,7 +4,7 @@
  */
 import { DENOM } from '@degen/config';
 import type { NftCollection } from '@degen/types';
-import { Badge, cleanText, MonoValue } from '@degen/ui';
+import { Badge, cleanText, LiveDot, MonoValue } from '@degen/ui';
 import { useChainClock } from '../hooks/useChainClock';
 import { fmtDegen } from '../lib/money';
 import { activePhaseIndex, dropState, nextPhase } from '../lib/phases';
@@ -29,25 +29,25 @@ export function CollectionTile({
   const target =
     href ?? (state === 'live' || state === 'upcoming' ? `/drops/${c.address}` : `/c/${c.address}`);
   return (
-    <article className="notch relative isolate grid border border-line bg-mud-850 transition-colors hover:border-line-strong focus-within:border-chem">
+    <article className="nft-card">
       <NftImage src={c.image} alt={name} />
-      <div className="grid gap-2 p-card">
+      <div className="grid gap-2 p-3 md:p-card">
         <div className="flex items-center gap-2">
           <a
             href={target}
-            className="min-w-0 flex-1 truncate font-semibold text-bone no-underline after:absolute after:inset-0 after:content-['']"
+            className="min-w-0 flex-1 truncate text-16 font-semibold tracking-tight text-bone no-underline after:absolute after:inset-0 after:content-['']"
           >
             {name}
           </a>
           {c.verified && <Badge kind="VERIFIED" />}
         </div>
-        <span className="text-13 text-bone-faint">
+        <span className="truncate text-13 text-bone-faint">
           by <ProfileLink address={c.creator} name={c.creatorName} />
         </span>
         <MintProgress minted={c.minted} max={c.maxSupply} size="sm" />
         {phase && state !== 'sold-out' && (
-          <div className="flex items-center justify-between gap-2 text-13">
-            <span className="text-bone-dim">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-13">
+            <span className="min-w-0 truncate text-bone-dim">
               {cleanText(phase.name, 32)}{' '}
               <MonoValue className="text-bone">
                 {BigInt(phase.price) === 0n ? 'Free' : `${fmtDegen(phase.price)} ${DENOM.display}`}
@@ -59,7 +59,10 @@ export function CollectionTile({
                   ends <Timer to={phase.end} className="text-bone-dim" />
                 </span>
               ) : (
-                <span className="mark text-chem">[ LIVE ]</span>
+                <span className="nft-pill nft-pill--live">
+                  <LiveDot status="live" size="sm" />
+                  Live
+                </span>
               )
             ) : (
               <span className="text-bone-faint">

@@ -1,5 +1,5 @@
 /**
- * Root layout: the shared chrome of @degen/ui (TESTNET strip, top bar with the crate patch, app
+ * Root layout: the shared chrome of @degen/ui (TESTNET strip, top bar with the Market icon, app
  * switcher, ⌘K search, network status, wallet button, mobile tab bar, footer, toasts), the wallet
  * picker, the cart bar and the cart sheet every page can open.
  */

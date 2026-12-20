@@ -28,6 +28,19 @@ export function nextPhase(phases: readonly MintPhase[], now: number): MintPhase 
   return phases.find((x) => x.start > now) ?? null;
 }
 
+/** How stale a block time may be before the mint button stops waiting for the next block. */
+export const OPENING_GRACE_MS = 15_000;
+
+/**
+ * True while the chain clock says a phase has started but the latest block is still older than
+ * its start: a mint is simulated against that block and would fail "mint not live". A stale block
+ * time (no status for `OPENING_GRACE_MS`) never holds the button.
+ */
+export function mintOpening(start: number, blockTime: number | null, now: number): boolean {
+  if (blockTime === null || blockTime >= start) return false;
+  return now - blockTime < OPENING_GRACE_MS;
+}
+
 export function dropState(
   c: Pick<NftCollection, 'phases' | 'minted' | 'maxSupply'>,
   now: number,

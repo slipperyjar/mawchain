@@ -36,8 +36,11 @@ PW_CHROMIUM_PATH=/path/to/chromium pnpm --filter @degen/nft e2e
 - `test/filters.test.ts`: trait filters, sorts, price range and tabs round-trip through the URL.
 - `test/fees.test.ts`: "You receive" (royalty floor, market fee ceil, as the chain does), sweep and
   mint totals, offer escrow.
-- `test/allowlist.test.ts`: allowlist CSV parsing and maw1 validation, roots and proofs against
-  `packages/config/vectors/merkle.json`, the mint-page allowlist check.
+- `test/allowlist.test.ts`: allowlist CSV parsing (maw1 in any case or emoji addresses, stored
+  canonical), roots and proofs against `packages/config/vectors/merkle.json`, the mint-page
+  allowlist check.
+- `test/accounts.test.ts`: emoji addresses (02 §8.1): the `/u/<emoji>` redirect target, the emoji
+  form of an account, admin-mint recipient lists (lines, commas, spaces, duplicates, junk).
 - `test/cart.test.ts`: cart rebuild against the chain (sold, cancelled, repriced, expired, own
   listings), the 20-item cap, sweep fill.
 - `test/phases.test.ts`: phase status by chain time (start inclusive, end exclusive), active phase,
@@ -75,12 +78,22 @@ test-only variables of the E2E run.
 | `/c/:addr?traits=…&listed=1` | Items with trait filters, Listed only, price range, sort and view in the URL               |
 | `/c/:addr/:id`               | Item: art, owner, traits with rarity %, rank, Buy, offers, history, more from collection   |
 | `/drops/:addr`               | Mint page: phases with chain-synced timers, allowlist check with proof, Mint × N           |
-| `/drops/:addr?deployed=1`    | Same, right after a deploy: DEPLOYED stamp                                                 |
-| `/create`                    | Launch wizard: Collection, Assets, Phases, Reveal, Deploy                                  |
+| `/drops/:addr?deployed=1`    | Same, right after a launch: the "Launched" seal and the drop link                          |
+| `/create`                    | Launch wizard: Collection, Assets, Phases, Reveal, Launch                                  |
 | `/u/:addr`                   | Profile: Owned (bulk list), Listed (cancel all), Offers made / received, Activity, Created |
+| `/u/:emoji`                  | An emoji address (02 §8.1) opens the same profile under its canonical `maw1…` URL          |
 | `/cart`                      | Sweep cart as a page (elsewhere it opens as a sheet from the cart bar)                     |
 
 ## How it works
+
+- **Look**: MAW (03 §11) from `@degen/ui`: a fluted-glass hero with the featured drop inside the
+  ripple, glass tiles and item cards, pill labels (`#12`, `Rank 3 / 1000`, `Live`), section heads
+  with an eyebrow, and calm copy. Market-only pieces live in `src/app.css` (`nft-*` classes, kit
+  tokens only). Pages use `.nft-page`, a one-column frame that never grows past a phone screen.
+- **Emoji addresses** (02 §8.1): the profile shows the `maw1…` address with its emoji form, account
+  links show both in their tooltip, and every address field takes either spelling: the royalty
+  recipient (with the resolved `maw1…` under an emoji value), admin-mint recipients and allowlist
+  CSVs. The chain, URLs and allowlist roots always get the canonical `maw1…`.
 
 - **Chain time**: phase states, timers and the active phase use the chain's latest block time (the
   clock offset from `/v1/status`), not the device clock, so a wrong phone clock cannot show a phase
@@ -88,7 +101,7 @@ test-only variables of the E2E run.
 - **Mint**: the allowlist of the active phase is found by its root (`GET /v1/nft/allowlists/:root`)
   or loaded from a JSON file; the app checks the root against the chain before building the proof
   with the SDK merkle helpers. `MsgMint{quantity}` carries the proof; the toast names the minted
-  lots from the tx events.
+  items from the tx events.
 - **Wizard**: art is uploaded image by image to `POST /v1/media` (kind `nft`, SVG rasterized in the
   browser first), then `POST /v1/media/collection` writes the metadata folder, the placeholder and
   the allowlists; `MsgCreateCollection` follows with memo `degen:app=nft;v=1`. Uploads are cached

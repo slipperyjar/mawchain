@@ -5,7 +5,7 @@
  */
 import { DENOM } from '@degen/config';
 import { useDegen, useWallet } from '@degen/react';
-import { addressKind, msgs } from '@degen/sdk';
+import { msgs } from '@degen/sdk';
 import type { NftCollection } from '@degen/types';
 import {
   amountToInput,
@@ -27,6 +27,7 @@ import { useChainClock } from '../hooks/useChainClock';
 import { useChainCollection, type ChainCollection } from '../hooks/useChainCollection';
 import { useUploader } from '../hooks/useEnsureSession';
 import { useTxAction } from '../hooks/useTxAction';
+import { parseAccountList } from '../lib/accounts';
 import { errorLine } from '../lib/errors';
 import { fmtDegen } from '../lib/money';
 import { baseUriIssue, clearPendingReveal, pendingReveal } from '../lib/reveal';
@@ -85,7 +86,7 @@ function EditPhases({ chain, onDone }: { chain: ChainCollection; onDone: () => v
     };
   }, [api, chain]);
 
-  if (!forms) return <p className="mark m-0">[ LOADING PHASES ]</p>;
+  if (!forms) return <p className="m-0 text-13 text-bone-faint">Loading phases…</p>;
   const issues = phaseIssues(forms, now);
   const save = async () => {
     const creator = wallet.address;
@@ -156,15 +157,15 @@ export function CreatorPanel({ c }: { c: NftCollection }) {
     setBaseUri(pendingReveal(c.address) ?? '');
   }, [c.address]);
 
-  const rcpt = useMemo(
-    () =>
-      recipients
-        .split(/[\s,;]+/)
-        .map((s) => s.trim())
-        .filter(Boolean),
-    [recipients],
-  );
-  const badRcpt = rcpt.filter((a) => addressKind(a) !== 'account');
+  // maw1… or emoji addresses (02 §8.1); the chain gets the canonical maw1…
+  const parsed = useMemo(() => parseAccountList(recipients), [recipients]);
+  const rcpt = parsed.accounts;
+  const badRcpt = parsed.bad;
+  const rcptError = badRcpt.length
+    ? `${badRcpt.length === 1 ? `"${badRcpt[0]}" is` : `${badRcpt.length} entries are`} not a wallet address`
+    : rcpt.length > 100
+      ? `At most 100 wallets per mint (${rcpt.length} entered)`
+      : undefined;
 
   if (!chain || !me || chain.creator !== me) return null;
   const locked = chain.phases.length > 0 && (chain.phases[0]?.start ?? 0) <= now;
@@ -182,7 +183,7 @@ export function CreatorPanel({ c }: { c: NftCollection }) {
 
   return (
     <section aria-label="Creator panel" className="grid gap-gap-lg md:grid-cols-2">
-      <Section title="Proceeds" marking="[ CREATOR ]">
+      <Section title="Proceeds" marking="Creator">
         <p className="m-0 text-14 text-bone-dim">
           <MonoValue className="text-22 text-bone">{fmtDegen(proceeds)}</MonoValue> {DENOM.display}{' '}
           from mints, after the platform fee.
@@ -204,7 +205,7 @@ export function CreatorPanel({ c }: { c: NftCollection }) {
         </Button>
       </Section>
 
-      <Section title={chain.revealed ? 'Metadata' : 'Reveal'} marking="[ METADATA ]">
+      <Section title={chain.revealed ? 'Metadata' : 'Reveal'} marking="Metadata">
         {chain.metadataFrozen ? (
           <p className="m-0 text-14 text-bone-dim">Metadata is frozen. Nobody can change it.</p>
         ) : (
@@ -255,7 +256,7 @@ export function CreatorPanel({ c }: { c: NftCollection }) {
         )}
       </Section>
 
-      <Section title="Mint phases" marking="[ SCHEDULE ]">
+      <Section title="Mint phases" marking="Schedule">
         {locked ? (
           <p className="m-0 text-14 text-bone-dim">
             The first phase has started: phases are locked.
@@ -275,15 +276,21 @@ export function CreatorPanel({ c }: { c: NftCollection }) {
       </Section>
 
       {chain.adminMint && (
-        <Section title="Admin mint" marking="[ AIRDROP ]">
+        <Section title="Admin mint" marking="Airdrop">
           <Textarea
             label="Recipients"
-            hint="1–100 wallet addresses; each gets one NFT for free."
+            hint={
+              rcpt.length
+                ? `${rcpt.length} ${rcpt.length === 1 ? 'wallet' : 'wallets'}${
+                    parsed.duplicates ? `, ${parsed.duplicates} repeated skipped` : ''
+                  }. Each gets one NFT for free.`
+                : 'One wallet per line: maw1… or an emoji address. Up to 100, one NFT each, free.'
+            }
             rows={4}
             className="font-mono text-12"
             value={recipients}
             onChange={(e) => setRecipients(e.target.value)}
-            error={badRcpt.length ? `${badRcpt.length} are not wallet addresses` : undefined}
+            error={rcptError}
           />
           <Button
             variant="primary"
@@ -313,7 +320,7 @@ export function CreatorPanel({ c }: { c: NftCollection }) {
         </Section>
       )}
 
-      <Section title="Banner" marking="[ PROFILE ]">
+      <Section title="Banner" marking="Profile">
         <p className="m-0 text-13 text-bone-faint">
           Wide image, at least 1500 px. PNG, JPEG, WebP or GIF up to 2 MB.
         </p>
@@ -357,7 +364,7 @@ export function CreatorPanel({ c }: { c: NftCollection }) {
         open={freezeOpen}
         onClose={() => setFreezeOpen(false)}
         title="Freeze metadata?"
-        eyebrow="[ IRREVERSIBLE ]"
+        eyebrow="Cannot be undone"
         size="sm"
         description="After this nobody, you included, can change the metadata of this collection. This cannot be undone."
         footer={

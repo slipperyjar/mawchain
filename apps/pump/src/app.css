@@ -11,25 +11,26 @@
 /* One column that never grows past the viewport: a grid's implicit `auto` column takes the
    min-content width of its widest child (the tab row), which scrolled the whole page sideways
    on phones. */
-.pump-page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--gap-lg);
-  width: 100%;
-  margin-inline: auto;
-  padding: 20px 16px 32px;
-}
-@media (min-width: 768px) {
-  .pump-page {
-    padding: 28px 24px 48px;
-  }
-}
-
-/* Every Tailwind grid inside a page gets one shrinkable column unless it sets its own columns:
-   the implicit `auto` column grows to the min-content of wide children (amount fields, tab rows)
-   and pushes cards past the screen edge on phones. In the components layer, so any grid-cols-*
-   utility still wins. */
+/* Layered so page utilities (pb-*, gap-*, grid-cols-*) still win over the frame. */
 @layer components {
+  .pump-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-lg);
+    width: 100%;
+    margin-inline: auto;
+    padding: 20px 16px 32px;
+  }
+  @media (min-width: 768px) {
+    .pump-page {
+      padding: 28px 24px 48px;
+    }
+  }
+
+  /* Every Tailwind grid inside a page gets one shrinkable column unless it sets its own columns:
+     the implicit `auto` column grows to the min-content of wide children (amount fields, tab rows)
+     and pushes cards past the screen edge on phones. In the components layer, so any grid-cols-*
+     utility still wins. */
   .pump-page .grid:not([class*='grid-flow-col']) {
     grid-template-columns: minmax(0, 1fr);
   }

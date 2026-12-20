@@ -13,6 +13,7 @@ import {
   ErrorState,
   MonoValue,
   GlassCard,
+  SectionHead,
   Skeleton,
   cleanText,
   formatPct,
@@ -26,7 +27,7 @@ import { AcceptOfferDialog } from '../components/dialogs/AcceptOfferDialog';
 import { ListDialog } from '../components/dialogs/ListDialog';
 import { OfferDialog } from '../components/dialogs/OfferDialog';
 import { ItemCard, RankPlate } from '../components/ItemCard';
-import { lotLabel, NftImage } from '../components/NftImage';
+import { itemLabel, NftImage } from '../components/NftImage';
 import { OffersList } from '../components/OffersList';
 import { ProfileLink } from '../components/ProfileLink';
 import { nftKeys } from '../hooks/keys';
@@ -97,7 +98,7 @@ function PriceBox({ item, c }: { item: NftItem; c: NftCollection }) {
       await run(
         [msgs.nftmarket.cancelListing({ seller: me, listingId: String(item.listing.id) })],
         {
-          description: `Cancelling the listing of ${lotLabel(item.id)}`,
+          description: `Cancelling the listing of ${itemLabel(item.id)}`,
           collection: c.address,
           invalidate: [nftKeys.item(c.address, item.id)],
         },
@@ -108,11 +109,11 @@ function PriceBox({ item, c }: { item: NftItem; c: NftCollection }) {
   };
 
   return (
-    <GlassCard marking={item.listing ? '[ LISTED ]' : '[ NOT LISTED ]'} strong>
+    <GlassCard marking={item.listing ? 'Listed' : 'Not listed'} strong>
       <div className="grid gap-3">
         {item.listing ? (
           <div className="grid gap-1">
-            <span className="mark">Price</span>
+            <span className="text-13 text-bone-faint">Price</span>
             <MonoValue className="text-28 text-bone">
               {fmtDegen(item.listing.price)}{' '}
               <span className="text-16 text-bone-faint">{DENOM.display}</span>
@@ -210,7 +211,7 @@ function PriceBox({ item, c }: { item: NftItem; c: NftCollection }) {
           </p>
         )}
         {notice && (
-          <p role="status" className="m-0 border border-wait bg-wait-soft p-2 text-13 text-bone">
+          <p role="status" className="nft-note nft-note--wait m-0 text-13 text-bone">
             {notice}
           </p>
         )}
@@ -301,19 +302,19 @@ function Item({ addr, id }: { addr: string; id: string }) {
   const item = q.data;
   if (!item || !c)
     return (
-      <div className="mx-auto grid w-full max-w-[1200px] gap-gap-lg px-4 py-5 md:grid-cols-2 md:px-6">
+      <div className="nft-page max-w-[1200px] md:grid-cols-2">
         <Skeleton height={460} />
         <Skeleton height={460} />
       </div>
     );
-  const name = cleanText(item.name, 64) || `#${item.id}`;
+  const name = cleanText(item.name, 64) || itemLabel(item.id);
   const mine = !!me && (item.owner === me || item.listing?.seller === me);
   const itemOffers = (offers.data ?? []).filter(
     (o) => o.kind === 'collection' || o.nftId === item.id,
   );
 
   return (
-    <div className="mx-auto grid w-full max-w-[1200px] gap-gap-lg px-4 py-5 md:px-6">
+    <div className="nft-page max-w-[1200px]">
       <div className="grid gap-gap-lg md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <NftImage
           src={item.image}
@@ -321,19 +322,20 @@ function Item({ addr, id }: { addr: string; id: string }) {
           alt={name}
           loading="eager"
           unrevealed={!c.revealed}
-          className="notch border border-line"
+          className="nft-frame self-start md:sticky md:top-[calc(var(--testnet-bar-h)+var(--topbar-h)+16px)]"
         />
         <div className="grid content-start gap-4">
-          <header className="grid gap-1">
+          <header className="grid gap-2">
             <a
               href={`/c/${c.address}`}
-              className="flex items-center gap-2 text-14 text-chem no-underline"
+              className="flex min-w-0 items-center gap-2 text-14 font-medium text-bone-dim no-underline hover:text-bone"
             >
-              {cleanText(c.name, 64)} {c.verified && <Badge kind="VERIFIED" />}
+              <span className="truncate">{cleanText(c.name, 64)}</span>
+              {c.verified && <Badge kind="VERIFIED" />}
             </a>
-            <h1 className="m-0 text-28 font-semibold text-bone">{name}</h1>
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="mark">{lotLabel(item.id)}</span>
+            <h1 className="nft-title break-words">{name}</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="nft-pill">{itemLabel(item.id)}</span>
               <RankPlate rank={item.rarityRank} of={c.minted} />
             </div>
             <span className="text-13 text-bone-faint">
@@ -342,7 +344,10 @@ function Item({ addr, id }: { addr: string; id: string }) {
             </span>
           </header>
           <PriceBox item={item} c={c} />
-          <GlassCard title="Traits" marking={`[ ${item.attributes.length} ]`}>
+          <GlassCard
+            title="Traits"
+            marking={item.attributes.length === 1 ? '1 trait' : `${item.attributes.length} traits`}
+          >
             {item.attributes.length === 0 ? (
               <p className="m-0 text-13 text-bone-faint">
                 {c.revealed ? 'No traits in the metadata.' : 'Traits appear after the reveal.'}
@@ -352,11 +357,10 @@ function Item({ addr, id }: { addr: string; id: string }) {
                 {item.attributes.map((a) => {
                   const floor = floorOf.get(`${a.trait_type}\u0000${a.value}`) ?? null;
                   return (
-                    <li
-                      key={a.trait_type}
-                      className="grid gap-0.5 border border-line bg-mud-900 p-2"
-                    >
-                      <span className="mark truncate">{cleanText(a.trait_type, 64)}</span>
+                    <li key={a.trait_type} className="nft-line grid gap-0.5 px-3 py-2">
+                      <span className="truncate text-12 text-bone-faint">
+                        {cleanText(a.trait_type, 64)}
+                      </span>
                       <span className="truncate text-14 text-bone">{cleanText(a.value, 64)}</span>
                       <span className="font-mono text-12 text-bone-faint">
                         {formatPct(a.pct)} have this
@@ -371,8 +375,8 @@ function Item({ addr, id }: { addr: string; id: string }) {
         </div>
       </div>
 
-      <section className="grid gap-2" aria-label="Offers">
-        <h2 className="m-0 text-18 font-semibold text-bone">Offers</h2>
+      <section className="grid gap-3" aria-labelledby="item-offers">
+        <SectionHead id="item-offers" mark="Bids" title="Offers" className="nft-sh--sm" />
         <OffersList
           label="Offers on this item"
           offers={itemOffers}
@@ -385,14 +389,19 @@ function Item({ addr, id }: { addr: string; id: string }) {
         />
       </section>
 
-      <section className="grid gap-2" aria-label="History">
-        <h2 className="m-0 text-18 font-semibold text-bone">History</h2>
+      <section className="grid gap-3" aria-labelledby="item-history">
+        <SectionHead id="item-history" mark="Activity" title="History" className="nft-sh--sm" />
         <ActivityTab address={c.address} nftId={item.id} />
       </section>
 
       {(more.data?.items.filter((x) => x.id !== item.id).length ?? 0) > 0 && (
-        <section className="grid gap-2" aria-label="More from the collection">
-          <h2 className="m-0 text-18 font-semibold text-bone">More from {cleanText(c.name, 40)}</h2>
+        <section className="grid gap-3" aria-labelledby="item-more">
+          <SectionHead
+            id="item-more"
+            mark="Collection"
+            title={`More from ${cleanText(c.name, 40)}`}
+            className="nft-sh--sm"
+          />
           <div className="grid grid-cols-2 gap-gap md:grid-cols-4">
             {more.data?.items
               .filter((x) => x.id !== item.id)

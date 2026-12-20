@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { useTxAction } from '../hooks/useTxAction';
 import { Degen } from './Degen';
 import { AcceptOfferDialog } from './dialogs/AcceptOfferDialog';
-import { lotLabel } from './NftImage';
+import { itemLabel } from './NftImage';
 import { ProfileLink } from './ProfileLink';
 
 export function OffersList({
@@ -68,7 +68,7 @@ export function OffersList({
             href={`/c/${o.collection}/${o.nftId}`}
             className="font-mono text-bone no-underline hover:text-chem"
           >
-            {lotLabel(o.nftId)}
+            {itemLabel(o.nftId)}
           </a>
         ) : (
           <span className="text-bone">Any item</span>
@@ -145,7 +145,7 @@ export function OffersList({
         onRetry={onRetry}
         manualSort
         height={480}
-        empty={<EmptyState compact phrase="No offers on the table." hint={emptyHint} />}
+        empty={<EmptyState compact phrase="No offers yet." hint={emptyHint} />}
       />
       <AcceptOfferDialog
         open={accepting !== null}

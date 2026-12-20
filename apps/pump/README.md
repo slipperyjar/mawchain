@@ -60,14 +60,22 @@ test-only variables of the E2E run.
 
 | Route               | Page                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------------------ |
-| `/`                 | Board: King of the Trench, tabs Trending / New / About to graduate / Graduated, filters    |
+| `/`                 | Board: hero with the coin closest to graduation, tabs, filters, How it works               |
 | `/?tab=new`         | Board tab (`new`, `stretch`, `migrated`; Trending is the default)                          |
-| `/create`           | Deploy form: image with 1:1 crop, name, ticker, description, socials, dev buy, vanity TA   |
+| `/create`           | Launch form: image with 1:1 crop, name, ticker, description, socials, first buy, vanity TA |
 | `/t/:ta`            | Coin page: chart, trade panel, curve progress, thread, trades, holders, info, creator fees |
-| `/t/:ta?deployed=1` | Same, right after a deploy: DEPLOYED stamp and Share on X                                  |
+| `/t/:ta?deployed=1` | Same, right after a launch: the "Deployed" seal and Share on X                             |
 | `/profile/:addr`    | Profile: created coins, held coins, replies; editing your own profile                      |
+| `/profile/:emoji`   | An emoji address (02 §8.1) opens the same profile under its canonical `maw1…` URL          |
 
 ## How it works
+
+- **Look**: MAW (03 §11) from `@degen/ui`: a fluted-glass hero (`GlassBackdrop`) with the coin
+  closest to graduation inside the ripple, glass coin cards with a `$TICKER` pill, a filters panel,
+  How it works in three steps, page heads with an eyebrow, and calm copy ("Launch coin"). Pump-only
+  pieces live in `src/app.css` (`pump-*` classes, kit tokens only). Pages use `.pump-page`, a
+  one-column frame that never grows past a phone screen; on phones the launch form and the coin
+  page keep their main action in a glass bar above the tab bar.
 
 - **Quotes** use `math.curve` of `@degen/sdk` (bit for bit with x/launchpad) on the live curve
   state (`token:{ta}` stats + the curve's fixed `initial_real_token`). Right before signing, the

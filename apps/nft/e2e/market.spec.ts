@@ -20,7 +20,7 @@ test.describe.configure({ mode: 'serial' });
 
 const mnemonics = loadMnemonics();
 const tag = Date.now().toString(36).slice(-4).toUpperCase();
-const NAME = `Trench Crates ${tag}`;
+const NAME = `Glass Shells ${tag}`;
 const SYMBOL = `TC${tag}`;
 const SUPPLY = 20;
 const contexts: BrowserContext[] = [];
@@ -48,7 +48,7 @@ async function openAs(browser: Browser, account: TestAccount, path: string): Pro
 
 const addressOf = (account: TestAccount) => signerFor(account, mnemonics).address;
 /** The lot label of an item id, as the app prints it. */
-const lotLabel = (id: number) => `LOT #${String(id).padStart(4, '0')}`;
+const itemLabel = (id: number) => `#${id}`;
 
 /** Small PNGs drawn in the page (no binary fixtures in the repo). */
 async function pngs(page: Page, names: string[]) {
@@ -135,7 +135,7 @@ test('the creator launches a 20-item drop with an allowlist phase', async ({ bro
   // 1 Collection
   await page.getByLabel('Name', { exact: true }).fill(NAME);
   await page.getByLabel('Symbol').fill(SYMBOL);
-  await page.getByLabel('Description').fill('E2E drop: twenty crates from the trench.');
+  await page.getByLabel('Description').fill('E2E drop: twenty shells from the shallows.');
   const [avatar] = await pngs(page, ['avatar.png']);
   await page
     .locator('input[type=file]')
@@ -157,7 +157,7 @@ test('the creator launches a 20-item drop with an allowlist phase', async ({ bro
     ),
   );
   await page.locator('input[type=file][multiple]').setInputFiles(files);
-  await expect(page.getByText(`[ ${SUPPLY} ITEMS · 2 TRAIT TYPES ]`)).toBeVisible();
+  await expect(page.getByText(`${SUPPLY} items · 2 trait types`)).toBeVisible();
   await page.getByRole('button', { name: 'Next' }).click();
 
   // 3 Phases: Allowlist (BOB, 1 DEGEN, 2 per wallet) for 2 minutes, then Public (2 DEGEN, 5)
@@ -185,13 +185,13 @@ test('the creator launches a 20-item drop with an allowlist phase', async ({ bro
     .setInputFiles(placeholder ?? []);
   await page.getByRole('button', { name: 'Next' }).click();
 
-  // 5 Deploy: session, uploads, metadata and allowlist, then MsgCreateCollection
-  await txConfirmed(page, () => page.getByRole('button', { name: 'Deploy collection' }).click());
+  // 5 Launch: session, uploads, metadata and allowlist, then MsgCreateCollection
+  await txConfirmed(page, () => page.getByRole('button', { name: 'Launch collection' }).click());
   await page.waitForURL(/\/drops\/[a-z0-9]+\?deployed=1$/, { timeout: 60_000 });
   collection = new URL(page.url()).pathname.split('/').pop() ?? '';
   expect(collection.startsWith(`${BECH32.prefix}1`)).toBe(true);
-  await expect(page.getByText('Deployed')).toBeVisible();
-  await expect(page.getByText('UNREVEALED').first()).toBeVisible();
+  await expect(page.getByText('Launched')).toBeVisible();
+  await expect(page.getByText('Unrevealed').first()).toBeVisible();
   await expect(page.getByRole('region', { name: 'Mint phases' })).toContainText('Allowlist');
 });
 
@@ -213,7 +213,7 @@ test('the allowlisted wallet mints 2, others are refused until the public phase'
 
   await bob.getByRole('button', { name: 'More' }).click();
   await txConfirmed(bob, () => bob.getByRole('button', { name: 'Mint × 2' }).click());
-  await expect(bob.getByText(`Minted ${lotLabel(1)}, ${lotLabel(2)}`)).toBeVisible();
+  await expect(bob.getByText(`Minted ${itemLabel(1)}, ${itemLabel(2)}`)).toBeVisible();
   await expect(bob.getByRole('button', { name: 'Mint limit reached' })).toBeDisabled();
 
   // public phase: 5 for FAUCET
@@ -223,7 +223,7 @@ test('the allowlisted wallet mints 2, others are refused until the public phase'
   for (let i = 0; i < 4; i++) await faucet.getByRole('button', { name: 'More' }).click();
   await txConfirmed(faucet, () => faucet.getByRole('button', { name: 'Mint × 5' }).click());
   await expect(
-    faucet.getByText(`Minted ${[3, 4, 5, 6, 7].map(lotLabel).join(', ')}`),
+    faucet.getByText(`Minted ${[3, 4, 5, 6, 7].map(itemLabel).join(', ')}`),
   ).toBeVisible();
 });
 
@@ -279,7 +279,7 @@ test('a collection offer is accepted from a listed item', async ({ browser }) =>
   const sell = faucet.getByRole('dialog', { name: 'Accept offer' });
   await sell.getByRole('list', { name: 'Your items' }).getByRole('button').first().click();
   await expect(sell.getByText('Accepting removes that listing.')).toBeVisible();
-  await txConfirmed(faucet, () => sell.getByRole('button', { name: /^Sell LOT #/ }).click());
+  await txConfirmed(faucet, () => sell.getByRole('button', { name: /^Sell #\d+$/ }).click());
 });
 
 test('the creator withdraws mint proceeds', async ({ browser }) => {

@@ -14,6 +14,7 @@ import {
   DataTable,
   EmptyState,
   ErrorState,
+  Eyebrow,
   Input,
   SegmentedControl,
   Select,
@@ -45,7 +46,7 @@ import { useCart } from '../../state/cart';
 import { useUi } from '../../state/ui';
 import { Degen } from '../Degen';
 import { ItemCard, RankPlate } from '../ItemCard';
-import { lotLabel, NftImage } from '../NftImage';
+import { itemLabel, NftImage } from '../NftImage';
 import { ProfileLink } from '../ProfileLink';
 import { TraitChips, TraitFilters } from './TraitFilters';
 
@@ -54,7 +55,7 @@ const SORTS: Array<{ value: NftItemSort; label: string }> = [
   { value: 'price_desc', label: 'Price: high to low' },
   { value: 'rarity', label: 'Rarity' },
   { value: 'recent', label: 'Recently minted' },
-  { value: 'id', label: 'Lot number' },
+  { value: 'id', label: 'Item number' },
 ];
 
 export function gridColumns(width: number, size: 'm' | 'l'): number {
@@ -82,7 +83,7 @@ function PriceRange({
       : false;
   return (
     <form
-      className="flex items-end gap-2"
+      className="flex w-full items-start gap-2 sm:w-auto"
       onSubmit={(e) => {
         e.preventDefault();
         commit();
@@ -92,24 +93,24 @@ function PriceRange({
         label="Min price"
         mono
         inputMode="decimal"
-        placeholder="Min"
+        placeholder="0"
         value={lo}
         onChange={(e) => setLo(sanitizeAmountTyping(e.target.value, 6))}
         onBlur={commit}
         suffix={DENOM.display}
-        wrapperClassName="w-32"
+        wrapperClassName="min-w-0 flex-1 sm:w-44 sm:flex-none"
       />
       <Input
         label="Max price"
         mono
         inputMode="decimal"
-        placeholder="Max"
+        placeholder="Any"
         value={hi}
         onChange={(e) => setHi(sanitizeAmountTyping(e.target.value, 6))}
         onBlur={commit}
         suffix={DENOM.display}
         error={bad ? 'Max below min' : undefined}
-        wrapperClassName="w-32"
+        wrapperClassName="min-w-0 flex-1 sm:w-44 sm:flex-none"
       />
     </form>
   );
@@ -153,8 +154,8 @@ function SweepBar({
   const n = Math.min(mine.length, cap);
   if (c.stats.listed === 0 || !c.transferable) return null;
   return (
-    <div className="flex flex-wrap items-center gap-3 border border-line bg-mud-900 px-3 py-2">
-      <span className="mark text-chem">[ SWEEP ]</span>
+    <div className="nft-glass flex flex-wrap items-center gap-3 px-4 py-3">
+      <span className="text-14 font-semibold text-bone">Sweep</span>
       <label className="flex min-w-[180px] flex-1 items-center gap-3">
         <span className="dg-sr-only">Number of cheapest listings to sweep</span>
         <input
@@ -328,12 +329,18 @@ export function ItemsTab({
       width: 'minmax(200px, 2fr)',
       cell: (it) => (
         <span className="flex min-w-0 items-center gap-3">
-          <NftImage src={it.image} id={it.id} alt="" className="w-10 shrink-0" unrevealed={false} />
+          <NftImage
+            src={it.image}
+            id={it.id}
+            alt=""
+            className="nft-thumb w-10 shrink-0"
+            unrevealed={false}
+          />
           <span className="min-w-0">
             <span className="block truncate text-bone">
-              {cleanText(it.name, 64) || `#${it.id}`}
+              {cleanText(it.name, 64) || itemLabel(it.id)}
             </span>
-            <span className="mark">{lotLabel(it.id)}</span>
+            <span className="font-mono text-12 text-bone-faint">{itemLabel(it.id)}</span>
           </span>
         </span>
       ),
@@ -380,7 +387,9 @@ export function ItemsTab({
           aria-label="Trait filters"
           className="hidden self-start md:block md:sticky md:top-[calc(var(--testnet-bar-h)+var(--topbar-h)+12px)]"
         >
-          <span className="mark">[ TRAITS ]</span>
+          <Eyebrow as="p" className="mb-2">
+            Traits
+          </Eyebrow>
           {filters}
         </aside>
       )}
@@ -408,7 +417,7 @@ export function ItemsTab({
             options={SORTS}
             value={sort}
             onChange={(e) => set({ sort: e.target.value as NftItemSort })}
-            wrapperClassName="w-48"
+            wrapperClassName="w-full min-w-0 sm:w-56"
           />
           <PriceRange
             min={search.min}
@@ -442,11 +451,14 @@ export function ItemsTab({
         </div>
         <TraitChips selection={traits} onChange={setTraits} />
         <SweepBar c={c} me={me} traits={traits} min={min} max={max} />
-        <p className="mark m-0" aria-live="polite">
-          [ {formatCount(items.length)}
-          {hasMore ? '+' : ''} {listed ? 'LISTED' : 'ITEMS'} ]
+        <p className="m-0 text-13 text-bone-dim" aria-live="polite">
+          <span className="font-mono text-bone">
+            {formatCount(items.length)}
+            {hasMore ? '+' : ''}
+          </span>{' '}
+          {listed ? 'listed' : items.length === 1 && !hasMore ? 'item' : 'items'}
           {ranged &&
-            ` ${min !== null ? fmtDegen(min) : '0'}–${max !== null ? fmtDegen(max) : '∞'} ${DENOM.display}`}
+            ` · ${min !== null ? fmtDegen(min) : '0'}–${max !== null ? fmtDegen(max) : '∞'} ${DENOM.display}`}
         </p>
         {q.isError ? (
           <ErrorState onRetry={() => void q.refetch()} />
@@ -491,7 +503,7 @@ export function ItemsTab({
         open={filtersOpen}
         onClose={() => setFiltersOpen(false)}
         title="Traits"
-        eyebrow="[ FILTERS ]"
+        eyebrow="Filters"
       >
         {filters}
         <Button className="mt-3 w-full" onClick={() => setFiltersOpen(false)}>

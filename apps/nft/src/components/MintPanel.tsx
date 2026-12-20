@@ -9,9 +9,19 @@ import { DENOM } from '@degen/config';
 import { useDegen, useWallet } from '@degen/react';
 import { msgs } from '@degen/sdk';
 import type { NftCollection } from '@degen/types';
-import { Badge, Button, MonoValue, Skeleton, cleanText, cn, formatBps, toast } from '@degen/ui';
+import {
+  Badge,
+  Button,
+  Eyebrow,
+  LiveDot,
+  MonoValue,
+  Skeleton,
+  cleanText,
+  formatBps,
+  toast,
+} from '@degen/ui';
 import { useQuery } from '@tanstack/react-query';
-import { Minus, Plus, Upload } from 'lucide-react';
+import { Check, Minus, Plus, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { nftKeys } from '../hooks/keys';
 import { useChainClock } from '../hooks/useChainClock';
@@ -23,10 +33,10 @@ import { errorLine } from '../lib/errors';
 import { mintedIds } from '../lib/events';
 import { mintCost } from '../lib/fees';
 import { fmtDegen } from '../lib/money';
-import { activePhaseIndex, maxMintable, phaseStatus } from '../lib/phases';
+import { activePhaseIndex, maxMintable, mintOpening, phaseStatus } from '../lib/phases';
 import { useUi } from '../state/ui';
 import { MintProgress } from './MintProgress';
-import { lotLabel } from './NftImage';
+import { itemLabel } from './NftImage';
 import { Timer } from './Timer';
 
 /** `{root, addresses}` (the published file) or a bare array of addresses. */
@@ -54,33 +64,29 @@ function PhaseRow({
 }) {
   const status = phaseStatus(p, now);
   return (
-    <li
-      className={cn(
-        'grid gap-1 border p-3',
-        live ? 'border-chem bg-chem-soft' : 'border-line bg-mud-900',
-      )}
-    >
+    <li className="nft-phase" data-live={live}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-2 text-14 font-semibold text-bone">
           {cleanText(p.name, 32)}
-          {p.merkleRoot ? <Badge tone="khaki">ALLOWLIST</Badge> : <Badge tone="bone">PUBLIC</Badge>}
+          {p.merkleRoot ? <Badge tone="khaki">Allowlist</Badge> : <Badge tone="bone">Public</Badge>}
         </span>
         {status === 'live' ? (
-          <span className="mark text-chem">
-            [ LIVE ]
+          <span className="nft-pill nft-pill--live">
+            <LiveDot status="live" size="sm" />
+            Live
             {p.end !== null && (
               <>
                 {' '}
-                ENDS <Timer to={p.end} />
+                · ends <Timer to={p.end} />
               </>
             )}
           </span>
         ) : status === 'upcoming' ? (
-          <span className="mark">
-            STARTS <Timer to={p.start} className="text-chem" />
+          <span className="nft-pill">
+            Starts in <Timer to={p.start} className="text-bone" />
           </span>
         ) : (
-          <span className="mark">[ ENDED ]</span>
+          <span className="nft-pill">Ended</span>
         )}
       </div>
       <div className="flex flex-wrap gap-x-4 text-13 text-bone-dim">
@@ -106,7 +112,7 @@ export function MintPanel({ c }: { c: NftCollection }) {
   const wallet = useWallet();
   const me = wallet.address;
   const openConnect = useUi((s) => s.openConnect);
-  const { now, synced } = useChainClock();
+  const { now, synced, blockTime } = useChainClock();
   const { chain, isLoading } = useChainCollection(c.address);
   const feeBps = useMintFeeBps();
   const { run, busy } = useTxAction();
@@ -156,25 +162,30 @@ export function MintPanel({ c }: { c: NftCollection }) {
   const balance = wallet.balance !== null ? BigInt(wallet.balance) : null;
   const short = cost !== null && balance !== null && cost.paid > balance;
 
+  // The timer runs on the estimated chain clock, but a mint is simulated against the latest block:
+  // until a block inside the phase exists the chain still answers "mint not live".
+  const opening = !!phase && mintOpening(phase.start, blockTime, now);
   const blocked: string | null = soldOut
     ? 'Sold out'
     : !phase
       ? 'Mint not live'
-      : !me
-        ? null
-        : root && published.isLoading && !fileList
-          ? 'Checking allowlist…'
-          : root && !addresses
-            ? 'Allowlist not published'
-            : check?.status === 'root-mismatch'
-              ? 'Allowlist does not match the chain'
-              : check?.status === 'not-listed'
-                ? `Not on allowlist for ${cleanText(phase.name, 32)}`
-                : max === 0
-                  ? 'Mint limit reached'
-                  : short
-                    ? `Not enough ${DENOM.display}`
-                    : null;
+      : opening
+        ? 'Opening…'
+        : !me
+          ? null
+          : root && published.isLoading && !fileList
+            ? 'Checking allowlist…'
+            : root && !addresses
+              ? 'Allowlist not published'
+              : check?.status === 'root-mismatch'
+                ? 'Allowlist does not match the chain'
+                : check?.status === 'not-listed'
+                  ? `Not on allowlist for ${cleanText(phase.name, 32)}`
+                  : max === 0
+                    ? 'Mint limit reached'
+                    : short
+                      ? `Not enough ${DENOM.display}`
+                      : null;
 
   const mint = async () => {
     if (!me) {
@@ -205,7 +216,7 @@ export function MintPanel({ c }: { c: NftCollection }) {
       const ids = tx ? mintedIds(tx.events, c.address) : [];
       setReceived(ids);
       if (ids.length)
-        toast.success(`Minted ${ids.map((id) => lotLabel(id)).join(', ')}`, {
+        toast.success(`Minted ${ids.map((id) => itemLabel(id)).join(', ')}`, {
           action: { label: 'Open item', href: `/c/${c.address}/${ids[0]}` },
         });
     } catch (e) {
@@ -229,10 +240,15 @@ export function MintPanel({ c }: { c: NftCollection }) {
   return (
     <div className="grid gap-4">
       <MintProgress minted={minted} max={maxSupply} />
-      {!synced && <p className="mark m-0 text-wait">[ SYNCING CHAIN CLOCK ]</p>}
+      {!synced && (
+        <p className="m-0 flex items-center gap-2 text-13 text-bone-dim">
+          <LiveDot status="reconnecting" size="sm" />
+          Syncing the chain clock…
+        </p>
+      )}
 
       {phase && !soldOut && (
-        <div className="grid gap-3 border border-line-strong bg-mud-850 p-card">
+        <div className="nft-glass grid gap-3 p-card">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="text-16 font-semibold text-bone">{cleanText(phase.name, 32)}</span>
             <MonoValue className="text-22 text-bone">
@@ -272,11 +288,7 @@ export function MintPanel({ c }: { c: NftCollection }) {
             </div>
           )}
           <div className="flex items-center gap-3">
-            <div
-              className="flex items-center border border-line"
-              role="group"
-              aria-label="Quantity"
-            >
+            <div className="nft-stepper" role="group" aria-label="Quantity">
               <button
                 type="button"
                 className="grid h-11 w-11 place-items-center text-bone disabled:text-bone-faint"
@@ -328,14 +340,20 @@ export function MintPanel({ c }: { c: NftCollection }) {
       )}
 
       {received && (
-        <div className="grid gap-2 border border-up p-card">
-          <span className="nft-stamp text-up">Minted</span>
+        <div className="nft-glass grid justify-items-start gap-2 p-card">
+          <span className="nft-stamp">
+            <Check size={14} strokeWidth={2.25} aria-hidden />
+            Minted
+          </span>
           {received.length ? (
             <ul className="m-0 flex flex-wrap gap-2 p-0">
               {received.map((id) => (
                 <li key={id} className="list-none">
-                  <a href={`/c/${c.address}/${id}`} className="font-mono text-chem">
-                    {lotLabel(id)}
+                  <a
+                    href={`/c/${c.address}/${id}`}
+                    className="nft-pill no-underline hover:text-bone"
+                  >
+                    {itemLabel(id)}
                   </a>
                 </li>
               ))}
@@ -354,7 +372,7 @@ export function MintPanel({ c }: { c: NftCollection }) {
       )}
 
       <section aria-label="Mint phases" className="grid gap-2">
-        <span className="mark">[ PHASES ]</span>
+        <Eyebrow as="p">Phases</Eyebrow>
         <ol className="m-0 grid list-none gap-2 p-0">
           {phases.map((p) => (
             <PhaseRow

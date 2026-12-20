@@ -1,18 +1,19 @@
 /**
  * NFT art (P15 §5): only https images (plus loopback http on the localnet) are loaded, never
- * `data:` or SVG; a broken or unsafe image falls back to the crate stencil with the lot number.
- * Before the reveal every item shows the placeholder art with an `UNREVEALED` badge.
+ * `data:` or SVG; a broken or unsafe image falls back to fluted glass with the item number.
+ * Before the reveal every item shows the placeholder art with an `Unrevealed` badge.
  */
 import { getEnv } from '@degen/config';
 import { Badge, cn } from '@degen/ui';
 import { useState } from 'react';
 import { safeImageUrl } from '../lib/images';
 
-export const lotLabel = (id: string | number) => `LOT #${String(id).padStart(4, '0')}`;
+/** `#12`: how an item is named when its metadata has no name. */
+export const itemLabel = (id: string | number) => `#${String(id)}`;
 
 export interface NftImageProps {
   src: string | null | undefined;
-  /** item id for the stencil (null for a collection avatar) */
+  /** item id for the fallback (null for a collection avatar) */
   id?: string | null;
   alt: string;
   unrevealed?: boolean;
@@ -59,7 +60,7 @@ export function NftImage({
           aria-label={alt}
           role="img"
         >
-          <span className="mark">{id ? lotLabel(id) : '[ NO IMAGE ]'}</span>
+          <span className="nft-pill">{id ? itemLabel(id) : 'No image'}</span>
         </div>
       )}
       {unrevealed && (
@@ -68,7 +69,7 @@ export function NftImage({
           className="absolute left-2 top-2"
           title="Art is revealed by the creator later"
         >
-          UNREVEALED
+          Unrevealed
         </Badge>
       )}
     </div>

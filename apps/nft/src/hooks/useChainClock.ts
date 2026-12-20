@@ -45,6 +45,8 @@ export function useChainClock(periodMs = 1000): {
   now: number;
   synced: boolean;
   height: number | null;
+  /** time of the latest block (ms), null until known: what a simulation or CheckTx sees */
+  blockTime: number | null;
 } {
   const { status } = useNetworkStatus();
   useEffect(() => {
@@ -52,5 +54,10 @@ export function useChainClock(periodMs = 1000): {
   }, [status?.blockTime]);
   const offset = useSyncExternalStore(subscribe, clockOffset, clockOffset);
   const local = useNow(periodMs);
-  return { now: local + (offset ?? 0), synced: offset !== null, height: status?.height ?? null };
+  return {
+    now: local + (offset ?? 0),
+    synced: offset !== null,
+    height: status?.height ?? null,
+    blockTime: status?.blockTime || null,
+  };
 }

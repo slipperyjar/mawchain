@@ -2022,3 +2022,37 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   chart's own toolbar and credit line under Geist, so the time axis ran under the caption.
 - **App titles, the embed caption and notifications use `BRAND.short`** — "Degen Screener" was hardcoded and
   survived the rebrand.
+
+## pump, nft · The MAW redesign — 2026-12-20
+
+### Versions
+
+No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the kit's default since the same day).
+
+### Decisions
+
+- **The board and Explore open with a fluted-glass hero, and the most interesting item sits inside the ripple** —
+  the coin closest to graduation on Pump, the drop minting now (or the next one) on the Market. It replaces the
+  "King of the Trench" plate and gives the first screen one thing to look at, the way the MAW site does.
+- **Calm copy and no `[ … ]` markings** — "Launch coin", "Launch collection", "No sales yet." instead of
+  "Deploy coin", "Radio silent…", `[ UNIT-02 ]`; the trench vocabulary belonged to «Trench Ops». Items without a
+  name read `#12`, not `LOT #0012`, because the number is what people type and share.
+- **Pages use one shrinkable grid column (`.pump-page`, `.nft-page`), in the components layer** — a grid's
+  implicit `auto` track grew to the min-content of tab rows and amount fields and scrolled 390 px phones sideways;
+  the frame is layered so `pb-*`, `gap-*` and `grid-cols-*` on a page still win (unlayered, it cancelled the
+  bottom padding that keeps content above the sticky trade and launch bars).
+- **Emoji addresses are accepted wherever a person types an account and never leave the app** — the royalty
+  recipient, admin-mint recipients and allowlist CSVs take `maw1…` (any case) or the emoji form, and the chain,
+  URLs and allowlist roots get the canonical lowercase `maw1…`, so an allowlist pasted in emoji has the same root
+  as the same list in `maw1…`. Emoji routes (`/profile/<emoji>`, `/u/<emoji>`) redirect to the `maw1…` URL so
+  links stay one shape.
+- **A recipient list is split by lines, commas and semicolons first, and by spaces only for `maw1…` chunks** —
+  the SDK ignores spaces inside an emoji address, and a copied emoji address with gaps must stay one recipient.
+- **A genesis account shows no join date** — the indexer has no first-seen time for genesis accounts and the API
+  answers `joinedAt: 0`, which rendered as "joined 57y ago".
+- **The mint button opens with the first block inside the phase, not with the timer** — the timer runs on the
+  estimated chain clock, but the wallet simulates the mint against the latest block, which can be a block older
+  than the start; a click at 00:00:00 failed "mint not live". The button reads "Opening…" until a block in the
+  phase exists, and a status older than 15 s never holds it.
+- **Position wrappers around images instead of `absolute` on the image** — `NftImage` sets `relative`, and with
+  plain class joining `relative` won, so the collection avatar never overlapped its banner.

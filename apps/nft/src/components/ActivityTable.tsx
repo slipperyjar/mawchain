@@ -5,7 +5,7 @@
 import type { NftActivity } from '@degen/types';
 import { DataTable, links, shortHash, TimeAgo, type Column } from '@degen/ui';
 import { Degen } from './Degen';
-import { lotLabel } from './NftImage';
+import { itemLabel } from './NftImage';
 import { ProfileLink } from './ProfileLink';
 
 const KIND: Record<NftActivity['kind'], string> = {
@@ -55,7 +55,7 @@ export function ActivityTable({
             href={`/c/${a.collection}/${a.nftId}`}
             className="font-mono text-bone no-underline hover:text-chem"
           >
-            {lotLabel(a.nftId)}
+            {itemLabel(a.nftId)}
           </a>
         ) : showCollection ? (
           <a href={`/c/${a.collection}`} className="text-bone-dim no-underline hover:text-chem">

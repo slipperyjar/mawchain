@@ -1,18 +1,343 @@
-/* Market styles: Tailwind v4 + the @degen/ui preset (P07 §1) plus the few Market-only rules. */
+/* Market styles: Tailwind v4 + the @degen/ui preset (P07 §1) plus the Market-only pieces of the
+   MAW look (03 §11): the Explore hero, glass tiles and item cards, the cart bar, the sweep slider
+   and the mint seal. Colours come only from @degen/ui tokens. */
 @import 'tailwindcss';
 @import '@degen/ui/tailwind';
 @import '@degen/ui/styles.css';
 
 @source "./";
 
+/* ------------------------------------------------------------------ page frame */
+/* One column that never grows past the viewport (a grid's implicit `auto` column takes the
+   min-content width of its widest child and pushed pages sideways on phones). */
+/* Layered so page utilities (pb-*, gap-*, grid-cols-*) still win over the frame. */
+@layer components {
+  .nft-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-lg);
+    width: 100%;
+    margin-inline: auto;
+    padding: 20px 16px 32px;
+  }
+  @media (min-width: 768px) {
+    .nft-page {
+      padding: 28px 24px 48px;
+    }
+  }
+  /* Every Tailwind grid in a page gets one shrinkable column unless it sets its own: in the
+     components layer, so any grid-cols-* utility still wins. */
+  .nft-page .grid:not([class*='grid-flow-col']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.nft-head {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.nft-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(32px, 7vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--bone);
+}
+.nft-title__soft {
+  font-weight: 400;
+  color: var(--bone-dim);
+}
+.nft-title__soft--break {
+  display: block;
+}
+.nft-lead {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--bone-dim);
+}
+
+/* Section heads below the page title: one step (md) or two steps (sm) smaller than the kit's. */
+.nft-sh--md .dg-sectionhead__title {
+  font-size: clamp(26px, 4.4vw, 40px);
+}
+.nft-sh--sm {
+  gap: 8px;
+}
+.nft-sh--sm .dg-sectionhead__title {
+  font-size: clamp(22px, 3.6vw, 28px);
+  letter-spacing: -0.03em;
+}
+
+/* ------------------------------------------------------------------ glass */
+.nft-glass {
+  position: relative;
+  border: 1px solid var(--maw-glass-edge, var(--line));
+  border-radius: var(--radius-card, 0);
+  background: var(--mud-900);
+  box-shadow: var(--shadow-glass, none);
+  backdrop-filter: blur(var(--maw-blur, 0)) saturate(1.2);
+}
+
+/* ------------------------------------------------------------------ Explore hero */
+.nft-hero {
+  position: relative;
+  display: grid;
+  gap: 28px;
+  padding: 28px 20px;
+  overflow: hidden;
+  border: 1px solid var(--maw-glass-edge, var(--line));
+  border-radius: calc(var(--radius-card, 0) + 8px);
+  background: color-mix(in srgb, var(--mud-900) 60%, transparent);
+  box-shadow: var(--shadow-glass, none);
+}
+.nft-hero > :not(.dg-glass) {
+  position: relative;
+}
+.nft-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.nft-hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--bone-dim);
+}
+.nft-hero__facts b {
+  font-weight: 500;
+  color: var(--bone);
+}
+@media (min-width: 960px) {
+  .nft-hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    padding: 48px 44px;
+  }
+}
+
+/* The featured drop: its art inside rings that follow its outline and fade outwards (the MAW
+   ripple, 03 §11.3). */
+.nft-feature {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.nft-feature__info {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+.nft-feature .dg-eyebrow {
+  white-space: normal;
+}
+.nft-rings {
+  --art: 72px;
+  --step: 11px;
+  display: grid;
+  place-items: center;
+  width: calc(var(--art) + 8 * var(--step));
+  aspect-ratio: 1;
+}
+.nft-rings > * {
+  grid-area: 1 / 1;
+}
+.nft-rings > span:not(.nft-rings__art) {
+  width: calc(var(--art) + var(--k) * 2 * var(--step));
+  aspect-ratio: 1;
+  border: 1.5px solid var(--maw-white, var(--line-strong));
+  border-radius: calc(var(--art) * 0.18 + var(--k) * var(--step) * 0.9);
+  opacity: var(--o);
+}
+.nft-rings__art {
+  width: var(--art);
+  overflow: hidden;
+  border-radius: calc(var(--art) * 0.18);
+  box-shadow: 0 18px 40px -18px var(--maw-shadow, transparent);
+}
+@media (min-width: 960px) {
+  .nft-feature {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+  .nft-feature__info {
+    justify-items: center;
+  }
+  .nft-rings {
+    --art: 152px;
+    --step: 20px;
+  }
+}
+
+/* ------------------------------------------------------------------ tiles and cards */
+/* Collection tiles and item cards: frosted glass, the art fills the top edge to edge. */
+.nft-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--maw-glass-edge, var(--line));
+  border-radius: var(--radius-card, 0);
+  background: var(--mud-900);
+  box-shadow: var(--shadow-glass, none);
+  backdrop-filter: blur(var(--maw-blur, 0)) saturate(1.2);
+  transition:
+    background-color var(--dur-micro) var(--ease),
+    transform var(--dur-panel) var(--ease);
+}
+.nft-card:hover {
+  background: var(--mud-850);
+  transform: translateY(-2px);
+}
+.nft-card:focus-within {
+  outline: 2px solid var(--chem);
+  outline-offset: 2px;
+}
+.nft-card[data-selected='true'] {
+  outline: 2px solid var(--chem);
+  outline-offset: 2px;
+}
+
+/* Rounded art frame for single images (drop art, item art, collection avatar). */
+.nft-frame {
+  overflow: hidden;
+  border: 1px solid var(--maw-glass-edge, var(--line));
+  border-radius: var(--radius-card, 0);
+  box-shadow: var(--shadow-glass, none);
+}
+.nft-frame--avatar {
+  border-width: 3px;
+  border-color: var(--maw-ice, var(--line));
+  border-radius: 22px;
+}
+
+/* Small mono pill: item number, rarity rank, status. */
+.nft-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill, 0);
+  background: color-mix(in srgb, var(--bone) 8%, transparent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--bone-dim);
+  white-space: nowrap;
+}
+.nft-pill--live {
+  background: var(--chem);
+  color: var(--chem-ink);
+}
+
+/* A thin share meter (top holders). */
+.nft-meter {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill, 0);
+  background: var(--mud-800);
+}
+.nft-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--chem);
+}
+
+/* A removable filter chip. */
+.nft-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill, 0);
+  background: var(--mud-900);
+  font-size: 13px;
+  color: var(--bone);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease);
+}
+.nft-chip:hover {
+  background: var(--chem-soft);
+}
+
+/* ------------------------------------------------------------------ cart, sweep, mint */
 /* The cart counter bar sits above the app tab bar and the safe area on mobile. */
 .nft-cart-bar {
   bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 8px);
+  border-radius: var(--radius-pill, 0);
+  box-shadow: var(--shadow-pop, none);
 }
 @media (min-width: 768px) {
   .nft-cart-bar {
     bottom: 16px;
   }
+}
+
+.nft-cart-bar__btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 18px;
+  border: 1px solid var(--maw-glass-edge, var(--line-strong));
+  border-radius: var(--radius-pill, 0);
+  background: var(--mud-pop, var(--mud-850));
+  backdrop-filter: blur(var(--maw-blur, 0)) saturate(1.2);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease);
+}
+.nft-cart-bar__btn:hover {
+  background: var(--mud-850);
+}
+.nft-cart-bar__btn:focus-visible {
+  outline: 2px solid var(--chem);
+  outline-offset: 2px;
+}
+
+/* A row in a list of lines (cart, offers, airdrop recipients) and the small art beside it. */
+.nft-line {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input, 0);
+  background: var(--mud-900);
+}
+.nft-thumb {
+  border-radius: var(--radius-sm, 0);
+}
+
+/* A one-line notice inside a panel. */
+.nft-note {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input, 0);
+}
+.nft-note--down {
+  border-color: var(--down);
+  background: var(--down-soft);
+}
+.nft-note--wait {
+  border-color: var(--wait);
+  background: var(--wait-soft);
 }
 
 /* Sweep slider: a plain range input in the kit's colours. */
@@ -21,27 +346,115 @@
   accent-color: var(--chem);
 }
 
-/* "MINTED" stencil stamp after a mint (lands once, no bounce). */
+/* A mint phase row; the live one is lifted onto brighter glass. */
+.nft-phase {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input, 0);
+  background: var(--mud-900);
+}
+.nft-phase[data-live='true'] {
+  border-color: var(--line-strong);
+  background: var(--mud-850);
+  box-shadow: var(--shadow-glass, none);
+}
+
+.nft-phase--bad {
+  border-color: var(--down);
+}
+
+/* Launchpad wizard steps: numbered pills; the current one is ink, done ones carry a check. */
+.nft-steps {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 2px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.nft-steps::-webkit-scrollbar {
+  display: none;
+}
+.nft-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill, 0);
+  background: var(--mud-900);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bone-dim);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease),
+    color var(--dur-micro) var(--ease);
+}
+.nft-step:hover:not(:disabled) {
+  background: var(--mud-850);
+  color: var(--bone);
+}
+.nft-step:disabled {
+  color: var(--bone-faint);
+  cursor: default;
+}
+.nft-step[aria-current='step'] {
+  border-color: var(--chem);
+  background: var(--chem);
+  color: var(--chem-ink);
+}
+.nft-step__n {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bone) 10%, transparent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.nft-step[aria-current='step'] .nft-step__n {
+  background: color-mix(in srgb, var(--chem-ink) 18%, transparent);
+}
+
+/* Quantity stepper: − n + in one pill. */
+.nft-stepper {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill, 0);
+  background: var(--mud-900);
+}
+
+/* "Minted" seal after a mint: an ink pill that settles once, no bounce. */
 .nft-stamp {
-  display: inline-block;
-  border: 2px solid currentColor;
-  padding: 2px 10px;
-  font-family: var(--font-display);
-  letter-spacing: var(--tracking-mark);
-  text-transform: uppercase;
-  transform: rotate(-6deg);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill, 0);
+  background: var(--chem);
+  color: var(--chem-ink);
+  font-size: 13px;
+  font-weight: 600;
   animation: nft-stamp var(--dur-sheet) var(--ease) both;
 }
 @keyframes nft-stamp {
   from {
     opacity: 0;
-    transform: rotate(-6deg) scale(1.6);
+    transform: scale(1.25);
   }
 }
 
 /* Drop zone of the launchpad wizard. */
 .nft-drop {
   border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card, 0);
 }
 .nft-drop[data-over='true'] {
   border-color: var(--chem);
@@ -51,5 +464,11 @@
 @media (prefers-reduced-motion: reduce) {
   .nft-stamp {
     animation: none;
+  }
+  .nft-card {
+    transition: none;
+  }
+  .nft-card:hover {
+    transform: none;
   }
 }

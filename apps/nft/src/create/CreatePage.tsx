@@ -8,11 +8,12 @@
 import { DENOM } from '@degen/config';
 import { useDegen, useWallet } from '@degen/react';
 import { deriveCollectionAddress, msgs, toHex } from '@degen/sdk';
-import { Button, GlassCard, cleanText, cn, formatBps, formatCount } from '@degen/ui';
+import { Button, GlassCard, cleanText, formatBps, formatCount } from '@degen/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { Check, Circle, Loader } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { Degen } from '../components/Degen';
+import { PageHead } from '../components/PageHead';
 import { useChainClock } from '../hooks/useChainClock';
 import { useMintFeeBps } from '../hooks/useChainParams';
 import { useUploader } from '../hooks/useEnsureSession';
@@ -31,6 +32,7 @@ import {
   itemName,
   revealIssues,
   royaltyBps,
+  royaltyRecipientOf,
   STEPS,
   supplyOf,
   type WizardState,
@@ -205,13 +207,13 @@ export function CreatePage() {
             placeholderUri: s.reveal === 'later' ? (pub?.placeholderUri ?? undefined) : undefined,
             maxSupply: supply,
             royaltyBps: royaltyBps(s.royalty) ?? 0,
-            royaltyRecipient: s.royaltyRecipient || undefined,
+            royaltyRecipient: royaltyRecipientOf(s),
             transferable: s.transferable,
             adminMint: s.adminMint,
             phases,
           }),
         ],
-        { description: `Deploying ${cleanText(s.name, 40)}` },
+        { description: `Launching ${cleanText(s.name, 40)}` },
       );
       const tx = await client.getTx(r.txHash).catch(() => null);
       const address = (tx && createdCollection(tx.events)) || expected;
@@ -228,12 +230,14 @@ export function CreatePage() {
   const firstPrice = parseDegen(s.phases[0]?.price ?? '0');
 
   return (
-    <div className="mx-auto grid w-full max-w-[960px] gap-gap-lg px-4 py-5 md:px-6">
-      <header className="grid gap-1">
-        <span className="mark">[ LAUNCHPAD ]</span>
-        <h1 className="m-0 font-display text-36 uppercase text-bone">Launch collection</h1>
-      </header>
-      <ol className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Steps">
+    <div className="nft-page max-w-[960px]">
+      <PageHead
+        eyebrow="Launchpad"
+        title="Launch a collection"
+        soft="in five steps"
+        lead="Art, traits, mint phases and the reveal. Everything is checked before one transaction puts it on chain."
+      />
+      <ol className="nft-steps" aria-label="Steps">
         {STEPS.map((label, i) => (
           <li key={label}>
             <button
@@ -241,25 +245,22 @@ export function CreatePage() {
               disabled={busy || i > step}
               aria-current={i === step ? 'step' : undefined}
               onClick={() => setStep(i)}
-              className={cn(
-                'border px-3 py-1 text-13',
-                i === step
-                  ? 'border-chem text-bone'
-                  : i < step
-                    ? 'border-line text-bone-dim hover:border-line-strong'
-                    : 'border-line text-bone-faint',
-              )}
+              className="nft-step"
             >
-              <span className="font-mono">{i + 1}</span> {label}
-              {i < step && stepOk(i) && (
-                <Check size={12} className="ml-1 inline text-up" aria-label="done" />
-              )}
+              <span className="nft-step__n">
+                {i < step && stepOk(i) ? (
+                  <Check size={12} strokeWidth={2.5} aria-label="done" />
+                ) : (
+                  i + 1
+                )}
+              </span>
+              {label}
             </button>
           </li>
         ))}
       </ol>
 
-      <GlassCard title={STEPS[step]} marking={`[ STEP ${step + 1} / ${STEPS.length} ]`}>
+      <GlassCard title={STEPS[step]} marking={`Step ${step + 1} of ${STEPS.length}`}>
         {step === 0 && <StepCollection s={s} patch={patch} me={me} />}
         {step === 1 && <StepAssets s={s} patch={patch} />}
         {step === 2 && (
@@ -282,8 +283,13 @@ export function CreatePage() {
               <dt className="text-bone-faint">Supply</dt>
               <dd className="m-0 font-mono text-bone">{formatCount(supply)}</dd>
               <dt className="text-bone-faint">Royalty</dt>
-              <dd className="m-0 text-bone">
-                {formatBps(royaltyBps(s.royalty) ?? 0, 2)} to {s.royaltyRecipient || 'your wallet'}
+              <dd className="m-0 min-w-0 break-all text-bone">
+                {formatBps(royaltyBps(s.royalty) ?? 0, 2)} to{' '}
+                {royaltyRecipientOf(s) ? (
+                  <span className="font-mono text-13">{royaltyRecipientOf(s)}</span>
+                ) : (
+                  'your wallet'
+                )}
               </dd>
               <dt className="text-bone-faint">Transfers</dt>
               <dd className="m-0 text-bone">{s.transferable ? 'Transferable' : 'Soulbound'}</dd>
@@ -324,7 +330,7 @@ export function CreatePage() {
               </ul>
             )}
             {(busy || done.size > 0) && (
-              <ol className="m-0 grid list-none gap-1 p-0 text-14" aria-label="Deploy progress">
+              <ol className="m-0 grid list-none gap-1 p-0 text-14" aria-label="Launch progress">
                 {STAGES.map((st) => (
                   <li key={st.id} className="flex items-center gap-2">
                     {done.has(st.id) ? (
@@ -378,7 +384,7 @@ export function CreatePage() {
             disabled={!allOk}
             onClick={() => void deploy()}
           >
-            {me ? (error ? 'Retry deploy' : 'Deploy collection') : 'Connect to deploy'}
+            {me ? (error ? 'Try again' : 'Launch collection') : 'Connect to launch'}
           </Button>
         )}
       </div>

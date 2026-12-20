@@ -4,7 +4,7 @@
  */
 import { useNftCollection, useWallet } from '@degen/react';
 import { addressKind, ApiError } from '@degen/sdk';
-import { Button, ErrorState, Skeleton, Tabs, type TabItem } from '@degen/ui';
+import { Button, ErrorState, LiveDot, Skeleton, Tabs, type TabItem } from '@degen/ui';
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { ActivityTab } from '../components/collection/ActivityTab';
@@ -39,7 +39,7 @@ function Collection({ addr }: { addr: string }) {
   if (isError) return <ErrorState onRetry={() => void refetch()} className="m-6" />;
   if (isLoading || !c)
     return (
-      <div className="mx-auto grid w-full max-w-[1320px] gap-gap-lg px-4 py-5 md:px-6">
+      <div className="nft-page max-w-[1320px]">
         <Skeleton height={180} />
         <Skeleton height={420} />
       </div>
@@ -57,12 +57,12 @@ function Collection({ addr }: { addr: string }) {
     {
       id: 'mint',
       label: 'Mint',
-      badge: state === 'live' ? <span className="text-chem">●</span> : undefined,
+      badge: state === 'live' ? <LiveDot status="live" size="sm" /> : undefined,
     },
   ];
 
   return (
-    <div className="mx-auto grid w-full max-w-[1320px] gap-gap-lg px-4 py-5 md:px-6">
+    <div className="nft-page max-w-[1320px]">
       <CollectionHeader
         c={c}
         actions={

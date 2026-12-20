@@ -25,7 +25,7 @@ import { DURATIONS, expiryFrom, type DurationValue } from '../../lib/durations';
 import { errorLine } from '../../lib/errors';
 import { youReceive } from '../../lib/fees';
 import { fmtDegen, parseDegen } from '../../lib/money';
-import { lotLabel, NftImage } from '../NftImage';
+import { itemLabel, NftImage } from '../NftImage';
 
 export interface ListTarget {
   collection: string;
@@ -108,7 +108,7 @@ export function ListDialog({
       await run(out, {
         description:
           targets.length === 1
-            ? `Listing ${cleanText(single?.name ?? '', 40) || lotLabel(single?.id ?? '')}`
+            ? `Listing ${cleanText(single?.name ?? '', 40) || itemLabel(single?.id ?? '')}`
             : `Listing ${targets.length} NFTs`,
         collection: collections.length === 1 ? collections[0] : undefined,
       });
@@ -122,7 +122,7 @@ export function ListDialog({
     v ? (
       <button
         type="button"
-        className="border border-line px-2 py-0.5 text-12 text-bone-dim hover:border-chem hover:text-bone"
+        className="nft-chip text-12 text-bone-dim"
         onClick={() => {
           setPrices({});
           setCommon(amountToInput(v, DENOM.exponent));
@@ -138,7 +138,7 @@ export function ListDialog({
       onClose={onClose}
       dismissible={!busy}
       title={targets.length === 1 ? 'List for sale' : `List ${targets.length} NFTs`}
-      eyebrow="[ LIST ]"
+      eyebrow="List"
       size="md"
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
@@ -178,12 +178,12 @@ export function ListDialog({
           <ul className="grid max-h-64 gap-2 overflow-y-auto">
             {lines.map((l) => (
               <li key={key(l.t)} className="grid grid-cols-[40px_1fr_120px] items-center gap-2">
-                <NftImage src={l.t.image} id={l.t.id} alt="" />
+                <NftImage src={l.t.image} id={l.t.id} alt="" className="nft-thumb" />
                 <span className="min-w-0 truncate text-13 text-bone">
-                  {cleanText(l.t.name, 48) || lotLabel(l.t.id)}
+                  {cleanText(l.t.name, 48) || itemLabel(l.t.id)}
                 </span>
                 <Input
-                  label={`Price of ${lotLabel(l.t.id)}`}
+                  label={`Price of ${itemLabel(l.t.id)}`}
                   hideLabel
                   mono
                   inputMode="decimal"

@@ -57,7 +57,7 @@ export function AnalyticsTab({ c }: { c: NftCollection }) {
     <div className="grid gap-gap-lg lg:grid-cols-2">
       <GlassCard
         title="Floor and volume"
-        marking="[ CHART-01 ]"
+        marking="History"
         className="lg:col-span-2"
         actions={
           <SegmentedControl
@@ -77,7 +77,11 @@ export function AnalyticsTab({ c }: { c: NftCollection }) {
         ) : history.isLoading ? (
           <Skeleton height={260} />
         ) : !hasSales ? (
-          <EmptyState compact phrase="Radio silent. Waiting for the first trade." />
+          <EmptyState
+            compact
+            phrase="No trades yet."
+            hint="The chart starts with the first sale."
+          />
         ) : (
           <>
             <FloorVolumeChart points={points} tf={tf} />
@@ -110,7 +114,7 @@ export function AnalyticsTab({ c }: { c: NftCollection }) {
         )}
       </GlassCard>
 
-      <GlassCard title="Listing prices" marking="[ CHART-02 ]">
+      <GlassCard title="Listing prices" marking="Distribution">
         {listings.isError ? (
           <ErrorState compact onRetry={() => void listings.refetch()} />
         ) : listings.isLoading ? (
@@ -120,14 +124,14 @@ export function AnalyticsTab({ c }: { c: NftCollection }) {
         ) : (
           <>
             <PriceHistogram bins={bins} />
-            <p className="mark m-0 mt-1">
-              [ {formatCount(bins.reduce((s, b) => s + b.count, 0))} CHEAPEST LISTINGS ]
+            <p className="m-0 mt-1 text-12 text-bone-faint">
+              Cheapest {formatCount(bins.reduce((s, b) => s + b.count, 0))} listings
             </p>
           </>
         )}
       </GlassCard>
 
-      <GlassCard title="Top holders" marking="[ CHART-03 ]">
+      <GlassCard title="Top holders" marking="Owners">
         {holders.isError ? (
           <ErrorState compact onRetry={() => void holders.refetch()} />
         ) : holders.isLoading ? (
@@ -144,11 +148,8 @@ export function AnalyticsTab({ c }: { c: NftCollection }) {
                 <span className="font-mono text-bone-faint">{i + 1}</span>
                 <span className="grid gap-0.5">
                   <ProfileLink address={h.address} name={h.name} />
-                  <span className="block h-1 bg-mud-800" aria-hidden>
-                    <span
-                      className="block h-1 bg-khaki"
-                      style={{ width: `${Math.min(100, Number.parseFloat(h.pct) || 0)}%` }}
-                    />
+                  <span className="nft-meter" aria-hidden>
+                    <span style={{ width: `${Math.min(100, Number.parseFloat(h.pct) || 0)}%` }} />
                   </span>
                 </span>
                 <span className="text-right font-mono text-bone">
