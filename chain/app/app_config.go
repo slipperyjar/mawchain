@@ -6,6 +6,7 @@ import (
 	authmodulev1 "cosmossdk.io/api/cosmos/auth/module/v1"
 	authzmodulev1 "cosmossdk.io/api/cosmos/authz/module/v1"
 	bankmodulev1 "cosmossdk.io/api/cosmos/bank/module/v1"
+	circuitmodulev1 "cosmossdk.io/api/cosmos/circuit/module/v1"
 	consensusmodulev1 "cosmossdk.io/api/cosmos/consensus/module/v1"
 	distrmodulev1 "cosmossdk.io/api/cosmos/distribution/module/v1"
 	evidencemodulev1 "cosmossdk.io/api/cosmos/evidence/module/v1"
@@ -19,6 +20,8 @@ import (
 	txconfigv1 "cosmossdk.io/api/cosmos/tx/config/v1"
 	upgrademodulev1 "cosmossdk.io/api/cosmos/upgrade/module/v1"
 	"cosmossdk.io/depinject/appconfig"
+	_ "cosmossdk.io/x/circuit" // import for side-effects
+	circuittypes "cosmossdk.io/x/circuit/types"
 	_ "cosmossdk.io/x/evidence" // import for side-effects
 	evidencetypes "cosmossdk.io/x/evidence/types"
 	"cosmossdk.io/x/feegrant"
@@ -160,6 +163,7 @@ var appConfig = appconfig.Compose(&appv1alpha1.Config{
 					authz.ModuleName,
 					feegrant.ModuleName,
 					upgradetypes.ModuleName,
+					circuittypes.ModuleName,
 					ibcexported.ModuleName,
 					ibctransfertypes.ModuleName,
 					tokentypes.ModuleName,
@@ -205,6 +209,11 @@ var appConfig = appconfig.Compose(&appv1alpha1.Config{
 		{Name: feegrant.ModuleName, Config: appconfig.WrapAny(&feegrantmodulev1.Module{})},
 		{Name: govtypes.ModuleName, Config: appconfig.WrapAny(&govmodulev1.Module{})},
 		{Name: consensustypes.ModuleName, Config: appconfig.WrapAny(&consensusmodulev1.Module{})},
+		// x/circuit is the emergency stop of every module (01 §4): gov, and the accounts gov
+		// authorizes, disable Msg type URLs one by one; baseapp refuses disabled messages, nested
+		// ones in authz.MsgExec included. See CircuitBreakableMsgURLs and
+		// infra/runbooks/module-vulnerability.md.
+		{Name: circuittypes.ModuleName, Config: appconfig.WrapAny(&circuitmodulev1.Module{})},
 		{Name: tokentypes.ModuleName, Config: appconfig.WrapAny(&tokentypes.Module{})},
 		{Name: ammtypes.ModuleName, Config: appconfig.WrapAny(&ammtypes.Module{})},
 		{Name: launchpadtypes.ModuleName, Config: appconfig.WrapAny(&launchpadtypes.Module{})},

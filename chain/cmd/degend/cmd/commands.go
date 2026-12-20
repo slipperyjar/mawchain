@@ -34,12 +34,14 @@ func initRootCmd(rootCmd *cobra.Command, txConfig client.TxConfig, basicManager 
 		snapshot.Cmd(newApp),
 		NewIdentityCmd(),
 		NewConfigTemplatesCmd(),
+		NewCircuitMsgsCmd(),
 	)
 
 	server.AddCommandsWithStartCmdOptions(rootCmd, app.DefaultNodeHome, newApp, appExport, server.StartCmdOptions{})
 
 	genesisCmd := genutilcli.Commands(txConfig, basicManager, app.DefaultNodeHome)
-	genesisCmd.AddCommand(NewApplyAllocationsCmd(app.DefaultNodeHome), NewValidatorStakeCmd(), NewSetBridgeParamsCmd(app.DefaultNodeHome))
+	genesisCmd.AddCommand(NewApplyAllocationsCmd(app.DefaultNodeHome), NewValidatorStakeCmd(), NewSetBridgeParamsCmd(app.DefaultNodeHome),
+		NewSetCircuitBreakerCmd(app.DefaultNodeHome))
 
 	rootCmd.AddCommand(
 		server.StatusCommand(),
