@@ -60,7 +60,11 @@ export default function Gainers() {
             ]}
           />
         }
-        empty={<p className="py-6 text-center text-14 text-bone-dim">No movement in the trench.</p>}
+        empty={
+          <p className="py-6 text-center text-14 text-bone-dim">
+            No price moves in this window yet.
+          </p>
+        }
       />
     </div>
   );

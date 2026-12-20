@@ -8,13 +8,16 @@ import { DENOM } from '@degen/config';
 import { useDebounced, useHolders, useTopTraders, useTrades } from '@degen/react';
 import { links } from '@degen/sdk/links';
 import { parseAmountInput, sanitizeAmountTyping } from '@degen/sdk/amount';
+import { parseAccountInput, toEmojiAddress } from '@degen/sdk/core';
 import type { Address, Pool, TokenWithStats, TopTrader } from '@degen/types';
 import {
+  AddressInput,
   AddressLabel,
   Amount,
   Badge,
   Compact,
   DataTable,
+  EmojiAddress,
   EmptyState,
   HolderBars,
   IconButton,
@@ -59,6 +62,7 @@ export function TradesTab({
   const [side, setSide] = useState<SideFilter>('all');
   const [minInput, setMinInput] = useState('');
   const [minDebounced] = useDebounced(minInput, 350);
+  const [makerInput, setMakerInput] = useState('');
   const q = useTrades(token.ta, {
     side: side === 'all' ? undefined : side,
     minQuote: minQuoteOf(minDebounced),
@@ -90,14 +94,32 @@ export function TradesTab({
           onChange={(e) => setMinInput(sanitizeAmountTyping(e.target.value, DENOM.exponent))}
           wrapperClassName="w-36"
         />
-        {maker && (
-          <span className="inline-flex items-center gap-1 border border-chem bg-chem-soft py-0.5 pl-2 pr-0.5 text-13">
+        {maker ? (
+          <span className="chip chip--chem gap-1.5 py-0.5 pl-3 pr-0.5 text-13">
             <span className="mark">Maker</span>
             <AddressLabel address={maker} href={null} copy={false} />
+            <EmojiAddress emoji={toEmojiAddress(maker)} display="short" copy={false} />
             <IconButton size="sm" label="Show all makers" onClick={() => onMaker(null)}>
               <X size={14} strokeWidth={1.5} />
             </IconButton>
           </span>
+        ) : (
+          // a pasted maw1… or emoji address filters at once; the chip above replaces the field
+          <AddressInput
+            label="Maker"
+            hideLabel
+            hint={null}
+            placeholder="Maker: maw1… or emoji"
+            value={makerInput}
+            onValueChange={setMakerInput}
+            parse={parseAccountInput}
+            onResolved={(a) => {
+              if (!a) return;
+              setMakerInput('');
+              onMaker(a);
+            }}
+            wrapperClassName="w-full sm:w-72"
+          />
         )}
       </div>
       <TradeFeed
@@ -403,7 +425,10 @@ export function InfoTab({ token }: { token: TokenWithStats }) {
       </Row>
       <Row label="Creator">
         {token.creator ? (
-          <AddressLabel address={token.creator} name={token.creatorName} />
+          <span className="grid gap-1">
+            <AddressLabel address={token.creator} name={token.creatorName} />
+            <EmojiAddress emoji={toEmojiAddress(token.creator)} display="short" />
+          </span>
         ) : (
           <span className="text-bone-faint">None</span>
         )}

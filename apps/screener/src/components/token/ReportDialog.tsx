@@ -79,7 +79,7 @@ export function ReportDialog({
     <Modal
       open={open}
       onClose={onClose}
-      eyebrow="[ REPORT ]"
+      eyebrow="Report"
       title={`Report ${symbol}`}
       description="Moderators can hide tokens that break the rules. Reports need a signed-in wallet."
       dismissible={!busy}

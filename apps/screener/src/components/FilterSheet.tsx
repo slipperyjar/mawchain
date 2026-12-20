@@ -81,7 +81,7 @@ export function FilterSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      eyebrow="[ FILTERS ]"
+      eyebrow="Filters"
       title="Filter tokens"
       description={`Txns, volume and makers use the ${WINDOW_LABEL[w]} window.`}
       footer={

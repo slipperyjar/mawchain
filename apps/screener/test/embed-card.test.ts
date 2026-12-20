@@ -26,6 +26,8 @@ describe('embed link', () => {
       tf: EMBED_DEFAULTS.tf,
       mode: 'price',
     });
+    expect(parseEmbedUrl(`/embed/${TA}`, '?theme=light').theme).toBe('light');
+    expect(parseEmbedUrl(`/embed/${TA}`, '?theme=neon').theme).toBe('dark');
     expect(parseEmbedUrl('/embed/not-a-ta', '').ta).toBeNull();
     expect(parseEmbedUrl('/t/abc', '').ta).toBeNull();
   });
@@ -33,6 +35,9 @@ describe('embed link', () => {
   it('builds the iframe code with escaped user text', () => {
     expect(embedUrl(TA, { tf: '1h' })).toBe(
       `${links().screener.embed(TA)}?tf=1h&mode=price&theme=dark`,
+    );
+    expect(embedUrl(TA, { theme: 'light' })).toBe(
+      `${links().screener.embed(TA)}?tf=15m&mode=price&theme=light`,
     );
     const html = iframeSnippet(TA, '"><script>x</script>', { height: 320 });
     expect(html).toContain('height="320"');

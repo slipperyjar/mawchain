@@ -1,18 +1,20 @@
 /**
- * Screener chrome (03 §8): TESTNET strip, top bar with the radar patch, ⌘K search, network status,
- * wallet; desktop nav and a 5-item mobile tab bar. Same-origin links route inside the SPA.
+ * Screener chrome (03 §8): TESTNET strip, top bar with the MAW mark, ⌘K search, network status,
+ * theme switch, wallet; desktop nav and a 5-item mobile tab bar. Same-origin links route inside the
+ * SPA.
  */
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { Link, useRouter, useRouterState } from '@tanstack/react-router';
-import { Flame, Rocket, Sparkles, Star, TrendingUp } from 'lucide-react';
+import { Flame, Moon, Rocket, Sparkles, Star, Sun, TrendingUp } from 'lucide-react';
 import { CHAIN, getEnv } from '@degen/config';
 import { useDegen, useNetworkStatus } from '@degen/react';
 import { links } from '@degen/sdk/links';
 import type { SearchResult } from '@degen/types';
-import { AppShell, type MobileTab } from '@degen/ui';
+import { AppShell, COLORS, INK_COLORS, IconButton, type MobileTab, type Theme } from '@degen/ui';
 import { AlertWatcher } from '../data/alerts';
 import { useSocketLive } from '../data/live';
 import { useWatchlistSync } from '../data/watchlist-sync';
+import { useScreenerTheme } from '../lib/theme';
 import { WalletControl } from './WalletControl';
 
 const NAV: Array<{ to: string; label: string; icon: ReactNode }> = [
@@ -63,12 +65,37 @@ function useInternalLinks() {
   }, [router]);
 }
 
+/** The browser bar follows the page colour of the theme (`index.html` sets it for first paint). */
+function useThemeColorMeta(theme: Theme) {
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    meta?.setAttribute('content', theme === 'ink' ? INK_COLORS['mud-950'] : COLORS['mud-950']);
+  }, [theme]);
+}
+
+function ThemeToggle() {
+  const theme = useScreenerTheme((s) => s.theme);
+  const toggle = useScreenerTheme((s) => s.toggle);
+  const next = theme === 'ink' ? 'glass' : 'ink';
+  return (
+    <IconButton label={`Switch to the ${next} theme`} onClick={toggle}>
+      {theme === 'ink' ? (
+        <Sun size={18} strokeWidth={1.5} aria-hidden />
+      ) : (
+        <Moon size={18} strokeWidth={1.5} aria-hidden />
+      )}
+    </IconButton>
+  );
+}
+
 export function ScreenerShell({ children }: { children: ReactNode }) {
   const { api } = useDegen();
   const { status } = useNetworkStatus();
   const live = useSocketLive();
   useInternalLinks();
   useWatchlistSync();
+  const theme = useScreenerTheme((s) => s.theme);
+  useThemeColorMeta(theme);
   const path = useRouterState({ select: (s) => s.location.pathname });
 
   const tabs: MobileTab[] = useMemo(
@@ -86,6 +113,7 @@ export function ScreenerShell({ children }: { children: ReactNode }) {
     <AppShell
       app="screener"
       density="dense"
+      theme={theme}
       network={{
         chainId: status?.chainId ?? CHAIN.chainIds[getEnv()],
         height: status?.height ?? null,
@@ -111,7 +139,12 @@ export function ScreenerShell({ children }: { children: ReactNode }) {
           </Link>
         </>
       }
-      wallet={<WalletControl />}
+      wallet={
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <WalletControl />
+        </div>
+      }
       footerExtra={
         <Link to="/api" className="text-bone-dim underline-offset-4 hover:underline">
           Public API

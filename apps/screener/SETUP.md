@@ -1,4 +1,4 @@
-# Degen Screener — setup
+# MAW Screener — setup
 
 Manual steps to put the screener on Netlify. The app has no secrets: every value below is public configuration.
 

@@ -1,8 +1,10 @@
 /**
- * P12 e2e on localnet: the table fills from the indexer, a row opens the token page, the embed
- * renders inside a third-party iframe, and only the creator can edit the token profile.
+ * P12 e2e on localnet: the table fills from the indexer, a row opens the token page, an emoji
+ * address filters the transactions by maker, the embed renders inside a third-party iframe, and
+ * only the creator can edit the token profile.
  */
-import { ENDPOINTS } from '@degen/config';
+import { BRAND, ENDPOINTS } from '@degen/config';
+import { toEmojiAddress } from '@degen/sdk/core';
 import { expect, test } from '@playwright/test';
 import { BASE } from './base';
 import { ALICE, BOB, connectWallet, createCoin, installWallet, type Coin } from './fixtures';
@@ -36,13 +38,25 @@ test('a table row opens the token page', async ({ page }) => {
   await expect(page.getByText('Risk', { exact: false }).first()).toBeVisible();
 });
 
+test('an emoji address filters the transactions by maker', async ({ page }) => {
+  await page.goto(`/t/${coin.ta}`);
+  await page.getByRole('textbox', { name: 'Maker' }).fill(toEmojiAddress(ALICE.address));
+  const clear = page.getByRole('button', { name: 'Show all makers' });
+  await expect(clear).toBeVisible();
+  const chip = clear.locator('xpath=..');
+  await expect(chip).toContainText(ALICE.address.slice(0, 8));
+  await expect(chip).toContainText(ALICE.address.slice(-4));
+  await clear.click();
+  await expect(page.getByRole('textbox', { name: 'Maker' })).toHaveValue('');
+});
+
 test('the embed renders inside a third-party iframe', async ({ page }) => {
   await page.setContent(
     `<!doctype html><title>host</title>` +
       `<iframe title="chart" src="${BASE}/embed/${coin.ta}?tf=1m&mode=price" width="640" height="360"></iframe>`,
   );
   const frame = page.frameLocator('iframe[title="chart"]');
-  await expect(frame.getByText('via Degen Screener')).toBeVisible();
+  await expect(frame.getByText(`via ${BRAND.short} Screener`)).toBeVisible();
   await expect(frame.getByText(coin.symbol).first()).toBeVisible();
   await expect(frame.getByRole('img', { name: 'Price chart, 1m candles' })).toBeVisible();
 });

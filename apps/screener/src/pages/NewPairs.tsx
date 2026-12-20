@@ -28,7 +28,7 @@ export default function NewPairs() {
         defaultWindow="m5"
         windowTitle="Stats"
         onEndReached={list.loadMore}
-        empty={<p className="py-6 text-center text-14 text-bone-dim">Nothing deployed yet.</p>}
+        empty={<p className="py-6 text-center text-14 text-bone-dim">No new tokens yet.</p>}
       />
     </div>
   );

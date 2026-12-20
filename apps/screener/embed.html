@@ -4,7 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Chart · Degen Screener</title>
+    <title>Chart · %BRAND_SHORT% Screener</title>
+    <script>
+      // `?theme=light` draws the embed in the glass look; dark (ink) is the default.
+      try {
+        if (new URLSearchParams(location.search).get('theme') === 'light') {
+          document.documentElement.removeAttribute('data-theme');
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body class="embed">
     <div id="root"></div>

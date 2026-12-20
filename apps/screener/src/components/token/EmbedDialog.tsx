@@ -2,7 +2,13 @@
 import { useState } from 'react';
 import type { Timeframe } from '@degen/types';
 import { CopyButton, Modal, SegmentedControl } from '@degen/ui';
-import { EMBED_TIMEFRAMES, embedUrl, iframeSnippet, type EmbedMode } from '../../lib/embed';
+import {
+  EMBED_TIMEFRAMES,
+  embedUrl,
+  iframeSnippet,
+  type EmbedMode,
+  type EmbedTheme,
+} from '../../lib/embed';
 
 const HEIGHTS = ['320', '420', '560'] as const;
 type Height = (typeof HEIGHTS)[number];
@@ -21,13 +27,14 @@ export function EmbedDialog({
   const [tf, setTf] = useState<Timeframe>('15m');
   const [mode, setMode] = useState<EmbedMode>('price');
   const [height, setHeight] = useState<Height>('420');
-  const snippet = iframeSnippet(ta, symbol, { tf, mode, height: Number(height) });
+  const [theme, setTheme] = useState<EmbedTheme>('dark');
+  const snippet = iframeSnippet(ta, symbol, { tf, mode, theme, height: Number(height) });
   return (
     <Modal
       open={open}
       onClose={onClose}
       size="lg"
-      eyebrow="[ EMBED ]"
+      eyebrow="Embed"
       title={`Embed the ${symbol} chart`}
       description="Paste the code into any site. The chart stays live and links back to the screener."
     >
@@ -50,6 +57,16 @@ export function EmbedDialog({
               { value: 'mcap', label: 'MCap' },
             ]}
           />
+          <SegmentedControl<EmbedTheme>
+            label="Theme"
+            size="sm"
+            value={theme}
+            onChange={setTheme}
+            options={[
+              { value: 'dark', label: 'Dark' },
+              { value: 'light', label: 'Light' },
+            ]}
+          />
           <SegmentedControl<Height>
             label="Height"
             size="sm"
@@ -59,12 +76,12 @@ export function EmbedDialog({
           />
         </div>
         <iframe
-          key={`${tf}-${mode}`}
-          src={embedUrl(ta, { tf, mode })}
+          key={`${tf}-${mode}-${theme}`}
+          src={embedUrl(ta, { tf, mode, theme })}
           title={`${symbol} chart preview`}
           width="100%"
           height={Number(height)}
-          className="border border-line"
+          className="rounded-card border border-line"
           loading="lazy"
         />
         <div className="relative">

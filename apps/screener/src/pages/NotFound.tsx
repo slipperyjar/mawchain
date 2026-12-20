@@ -5,7 +5,7 @@ export function NotFound() {
   return (
     <div className="page">
       <EmptyState
-        phrase="Off the map."
+        phrase="Nothing here."
         hint="This page does not exist."
         action={
           <Link to="/" className="text-chem underline-offset-4 hover:underline">

@@ -2,6 +2,7 @@
 import { useMemo } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { BRAND } from '@degen/config';
 import { degenKeys, useDegen, useSession } from '@degen/react';
 import type { TokenWithStats } from '@degen/types';
 import { EmptyState } from '@degen/ui';
@@ -34,13 +35,13 @@ export default function Watchlist() {
         <h1 className="text-22 font-semibold text-bone">Watchlist</h1>
         <p className="text-13 text-bone-dim">
           {isSignedIn && matchesWallet
-            ? 'Synced to your wallet session across Degen apps.'
+            ? `Synced to your wallet session across ${BRAND.short} apps.`
             : 'Saved in this browser. Connect a wallet and sign in to sync it.'}
         </p>
       </header>
       {tas.length === 0 ? (
         <EmptyState
-          phrase="Radio silent."
+          phrase="Your watchlist is empty."
           hint="Star a token in any table to watch it here."
           action={
             <Link to="/" className="text-chem underline-offset-4 hover:underline">
