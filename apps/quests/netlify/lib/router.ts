@@ -53,11 +53,27 @@ export function depsFromEnv(
   };
 }
 
-function sessionAddress(req: Request, secret: string | null, now: number): string | null {
+/**
+ * The session address, or null. A valid cookie is also checked against the API's sign-out list
+ * (the functions have no access to its Redis): a signed-out cookie is no session here either. When
+ * the API cannot answer, reads go on signed out and writes fail.
+ */
+async function sessionAddress(req: Request, d: RouterDeps): Promise<string | null> {
+  const secret = d.env.sessionSecret;
   if (!secret) return null;
   const value = readCookie(req.headers.get('cookie') ?? undefined, SESSION_COOKIE);
   if (!value) return null;
-  return verifySession(value, secret, now)?.addr ?? null;
+  const s = verifySession(value, secret, d.now());
+  if (!s) return null;
+  try {
+    return (await d.indexer.revoked(s.sig)) ? null : s.addr;
+  } catch (e) {
+    if (req.method !== 'GET') throw e;
+    d.log(
+      `session check failed, serving signed out: ${e instanceof Error ? e.message : String(e)}`,
+    );
+    return null;
+  }
 }
 
 const PUBLIC_CACHE = { 'cache-control': 'public, max-age=300' };
@@ -107,7 +123,7 @@ export async function handle(req: Request, ctx: { ip: string }, d: RouterDeps): 
 
     checkCsrf(req, d.isAllowedOrigin);
     const caller: Caller = {
-      address: sessionAddress(req, d.env.sessionSecret, d.now()),
+      address: await sessionAddress(req, d),
       ipKey: ipKey(ctx.ip, d.env.sessionSecret ?? ''),
     };
 

@@ -17,6 +17,7 @@ import { forbidden, notConfigured, unauthorized } from '../errors.ts';
 import { zAccount } from '../guards.ts';
 import { ipAllowlist } from '../net.ts';
 import { checkQuest, parseQuest, QUEST_TYPES } from '../quests.ts';
+import { isRevoked } from '../session.ts';
 import { HIDE_KINDS, setHidden } from './admin.ts';
 
 export { ipAllowlist };
@@ -65,6 +66,24 @@ export async function internalRoutes(app: App, d: Deps): Promise<void> {
       const { type, params } = parseQuest(req.query.quest, req.query.params);
       reply.header('cache-control', 'no-store');
       return checkQuest(d, req.query.address, type, params);
+    },
+  );
+
+  // Sign-out revocation for services that check the session cookie themselves without our Redis
+  // (the quests functions, P17): the signature goes in the body, never in a URL or a log line.
+  app.post(
+    '/internal/session/revoked',
+    {
+      schema: {
+        ...internal,
+        body: z.object({ sig: z.string().regex(/^[A-Za-z0-9_-]{43}$/) }),
+        response: { 200: z.object({ revoked: z.boolean() }) },
+      },
+    },
+    async (req, reply) => {
+      await guard(req);
+      reply.header('cache-control', 'no-store');
+      return { revoked: await isRevoked(d.redis, req.body.sig) };
     },
   );
 

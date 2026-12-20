@@ -1,8 +1,9 @@
 /**
  * The Indexer API's internal endpoints (02 §12.1), reached with `INTERNAL_TOKEN`:
- * `GET /v1/internal/address/:addr/meta` (X link, first funder, cluster size) and
- * `GET /v1/internal/quests/check` (on-chain quest checks). The browser never sees these answers raw:
- * the functions decide.
+ * `GET /v1/internal/address/:addr/meta` (X link, first funder, cluster size),
+ * `GET /v1/internal/quests/check` (on-chain quest checks) and `POST /v1/internal/session/revoked`
+ * (was the session cookie signed out). The browser never sees these answers raw: the functions
+ * decide.
  */
 import { request, type FetchLike } from '@degen/sdk/core';
 import { HttpError } from './http.ts';
@@ -28,6 +29,8 @@ export interface QuestCheck {
 export interface Indexer {
   meta(address: string): Promise<AddressMeta>;
   check(address: string, quest: string, params: Record<string, unknown>): Promise<QuestCheck>;
+  /** True when the API signed out the session whose cookie carries this signature. */
+  revoked(sig: string): Promise<boolean>;
 }
 
 /** Indexer quest types that accept `since` (02 §12.1): all but `stake` and `validator_active`. */
@@ -98,6 +101,18 @@ export function createIndexer(opts: {
       );
       if (res.status !== 200) throw fail(res.status, `the ${quest} check`);
       return res.body as QuestCheck;
+    },
+    async revoked(sig) {
+      const res = await request(
+        opts.baseUrl,
+        '/v1/internal/session/revoked',
+        { method: 'POST', body: { sig }, retry: true },
+        http,
+      );
+      const body = res.body as { revoked?: unknown } | null;
+      if (res.status !== 200 || typeof body?.revoked !== 'boolean')
+        throw fail(res.status, 'the session check');
+      return body.revoked;
     },
   };
 }

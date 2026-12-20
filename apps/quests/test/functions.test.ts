@@ -47,6 +47,13 @@ function meta(over: Partial<AddressMeta> = {}): AddressMeta {
 class FakeIndexer implements Indexer {
   metas = new Map<string, AddressMeta>();
   checks = new Map<string, QuestCheck>();
+  /** Signatures the API signed out; `down` makes the session check fail. */
+  revokedSigs = new Set<string>();
+  down = false;
+  async revoked(sig: string) {
+    if (this.down) throw new Error('indexer down');
+    return this.revokedSigs.has(sig);
+  }
   calls: Array<{ address: string; quest: string; params: Record<string, unknown> }> = [];
   async meta(address: string) {
     return this.metas.get(address) ?? meta({ x: null, xLinked: false, firstFunder: null });
@@ -221,6 +228,22 @@ describe.skipIf(!hasDb)('quests functions (P17 §6)', () => {
     expect(payload).toBeTruthy();
     const ok = await call<QuestsState>('GET', '/api/state', { cookie: good });
     expect(ok.body.address).toBe(A);
+  });
+
+  it('a session signed out at the API is no session here; reads survive an API outage', async () => {
+    await joinAs(A);
+    const cookie = cookieOf(A);
+    expect((await call<QuestsState>('GET', '/api/state', { cookie })).body.me?.address).toBe(A);
+    indexer.down = true;
+    const outage = await call<QuestsState>('GET', '/api/state', { cookie });
+    expect(outage.status).toBe(200);
+    expect(outage.body.me).toBeNull();
+    expect((await call('POST', '/api/daily', { cookie })).status).toBe(500);
+    indexer.down = false;
+    indexer.revokedSigs.add(cookie.split('.')[1] ?? '');
+    expect((await call<QuestsState>('GET', '/api/state', { cookie })).body.me).toBeNull();
+    const write = await call('POST', '/api/daily', { cookie });
+    expect(write.status).toBe(401);
   });
 
   it('health lists the missing variables by name only', async () => {

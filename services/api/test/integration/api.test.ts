@@ -258,6 +258,18 @@ describe.skipIf(!hasIntegrationEnv)('API on the e2e fixture', () => {
     expect(again.json()).toMatchObject({ error: { message: 'nonce is unknown, used or expired' } });
 
     const cookie = await signIn(c, k);
+    const sig = cookie.split('.')[1] ?? '';
+    const revoked = (token = INTERNAL_TOKEN, body: unknown = { sig }) =>
+      c.app.inject({
+        method: 'POST',
+        url: '/v1/internal/session/revoked',
+        remoteAddress: '127.0.0.1',
+        headers: { authorization: `Bearer ${token}` },
+        payload: body as Record<string, string>,
+      });
+    expect((await revoked()).json()).toEqual({ revoked: false });
+    expect((await revoked('wrong-token-wrong-token-xx')).statusCode).toBe(401);
+    expect((await revoked(INTERNAL_TOKEN, { sig: 'short' })).statusCode).toBe(400);
     const me = await get('/v1/auth/me', cookie);
     expect(me.statusCode).toBe(200);
     expect(me.json()).toMatchObject({ address: k.address, x: null });
@@ -267,6 +279,8 @@ describe.skipIf(!hasIntegrationEnv)('API on the e2e fixture', () => {
     expect(String(out.headers['set-cookie'])).toContain('Max-Age=0');
     expect((await get('/v1/auth/me', cookie)).statusCode).toBe(401);
     expect((await get('/v1/auth/me', 'degen_session=forged.value')).statusCode).toBe(401);
+    // services that check the cookie themselves (quests) learn about the sign-out
+    expect((await revoked()).json()).toEqual({ revoked: true });
   });
 
   it('CSRF: foreign origins, cookie without origin and non-JSON bodies are refused', async () => {
