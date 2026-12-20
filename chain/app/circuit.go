@@ -25,6 +25,12 @@ var govOnlyMsgs = map[protoreflect.Name]bool{
 	"MsgRegisterExternal":   true,
 }
 
+// safetyMsgs are emergency controls themselves: the bridge guardian's pause. A breaker must never
+// be able to stop it (unpausing stays breakable: tripping it keeps a pause in place).
+var safetyMsgs = map[protoreflect.Name]bool{
+	"MsgPause": true,
+}
+
 // userAuthorityMsgs name their user signer "authority" but are signed by users (the metadata
 // admin of a token). TestCircuitBreakableMsgURLs fails when a new "authority" message is in
 // neither list.
@@ -49,7 +55,7 @@ func CircuitBreakableMsgURLs(reg codectypes.InterfaceRegistry) ([]string, error)
 		if !ok {
 			return nil, fmt.Errorf("%s is not a message", url)
 		}
-		if govOnlyMsgs[md.Name()] {
+		if govOnlyMsgs[md.Name()] || safetyMsgs[md.Name()] {
 			continue
 		}
 		signers, _ := proto.GetExtension(md.Options(), msgv1.E_Signer).([]string)

@@ -25,9 +25,11 @@ func TestCircuitBreakableMsgURLs(t *testing.T) {
 	for _, want := range []string{
 		"/degen.amm.v1.MsgSwapExactIn", "/degen.launchpad.v1.MsgBuy", "/degen.bridge.v1.MsgBridgeOut",
 		"/degen.nftmarket.v1.MsgBuy", "/degen.names.v1.MsgRegister", "/degen.token.v1.MsgUpdateMetadata",
+		"/degen.bridge.v1.MsgUnpause",
 	} {
 		require.Contains(t, urls, want)
 	}
+	require.NotContains(t, urls, "/degen.bridge.v1.MsgPause", "the guardian pause stays available")
 	for _, u := range urls {
 		require.True(t, strings.HasPrefix(u, "/degen."), u)
 		for _, gov := range []string{"MsgUpdateParams", "MsgUpdateBridgeParams", "MsgRegisterExternal"} {

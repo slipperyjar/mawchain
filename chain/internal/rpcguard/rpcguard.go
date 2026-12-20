@@ -134,11 +134,10 @@ func (g *Guard) Allowed(method string, ws bool) bool {
 }
 
 func (g *Guard) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	path := r.URL.Path
-	switch {
-	case path == "/websocket":
+	switch path := r.URL.Path; path {
+	case "/websocket":
 		g.serveWebSocket(w, r)
-	case path == "/" || path == "":
+	case "/", "":
 		if r.Method != http.MethodPost {
 			// GET / is CometBFT's route index, unsafe routes included.
 			writeError(w, http.StatusNotFound, nil, codeMethodNotFound, "Method not found", "POST a JSON-RPC request")
