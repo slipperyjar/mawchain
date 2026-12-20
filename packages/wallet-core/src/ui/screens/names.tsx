@@ -38,7 +38,8 @@ export function Names() {
   return (
     <div className="wl-stack" data-testid="names">
       <ScreenHeader
-        mark="UNIT-06"
+        back
+        mark="Your names"
         title="Names"
         action={
           <Button
@@ -138,7 +139,7 @@ export function Sites() {
   const sites = [...view.sites].sort((a, b) => b.lastUsedAt - a.lastUsedAt);
   return (
     <div className="wl-stack" data-testid="sites">
-      <ScreenHeader mark="UNIT-07" title="Connected sites" />
+      <ScreenHeader back mark="Permissions" title="Connected sites" />
       <p className="wl-muted">
         Connected sites can see your address and ask for signatures. Each signature still needs your
         approval.

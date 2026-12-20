@@ -6,15 +6,18 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Clock } from 'lucide-react';
 import {
   Button,
+  EmojiAddress,
+  Eyebrow,
   NotchedCard,
   SkeletonText,
-  StencilLabel,
   TxReview,
   cleanMultiline,
+  cleanText,
   shortAddress,
   useNow,
 } from '@degen/ui';
 import type { RequestView } from '../../backend.ts';
+import { useEmojiAddress } from '../address.tsx';
 import { Notice, OriginHeader, RiskPanel, TxDetails, toReviewMessages } from '../components.tsx';
 import { errorText, useAccount, useBackend, usePlatform, useView } from '../context.tsx';
 
@@ -46,10 +49,15 @@ export function RequestQueue({ origin, idle }: { origin?: string; idle?: ReactNo
   }
   return (
     <div className="wl-stack" data-testid="request-queue">
-      {requests.length > 1 && <StencilLabel>REQUEST 1 OF {requests.length}</StencilLabel>}
+      {requests.length > 1 && <Eyebrow>{`Request 1 of ${requests.length}`}</Eyebrow>}
       <RequestCard key={first.id} request={first} />
     </div>
   );
+}
+
+function SignInEmoji({ address }: { address: string }) {
+  const emoji = useEmojiAddress(address);
+  return emoji ? <EmojiAddress emoji={emoji} display="short" copy={false} /> : null;
 }
 
 function Expiry({ at }: { at: number }) {
@@ -74,6 +82,7 @@ const TITLES: Record<RequestView['payload']['kind'], string> = {
 function RequestCard({ request }: { request: RequestView }) {
   const backend = useBackend();
   const account = useAccount();
+  const accountEmoji = useEmojiAddress(account?.address);
   const [ack, setAck] = useState(false);
   const [originAck, setOriginAck] = useState(false);
   const [busy, setBusy] = useState<'approve' | 'reject' | null>(null);
@@ -96,12 +105,12 @@ function RequestCard({ request }: { request: RequestView }) {
           <li>Ask you to sign transactions and messages. Each one waits for your approval</li>
         </ul>
         {account && (
-          <p className="wl-muted">
-            Account{' '}
-            <span className="dg-mono">
-              {account.name} · {shortAddress(account.address)}
-            </span>
-          </p>
+          <div className="wl-connect-acct">
+            <span className="wl-label">Account</span>
+            <span className="wl-connect-acct__name">{cleanText(account.name)}</span>
+            <span className="dg-mono wl-muted">{shortAddress(account.address)}</span>
+            {accountEmoji && <EmojiAddress emoji={accountEmoji} display="short" copy={false} />}
+          </div>
         )}
       </NotchedCard>
     );
@@ -177,7 +186,10 @@ function RequestCard({ request }: { request: RequestView }) {
               </div>
               <div className="dg-kv__row">
                 <dt>Address</dt>
-                <dd className="dg-mono wl-break">{p.assessment.signIn.address}</dd>
+                <dd className="wl-field-value">
+                  <span className="dg-mono wl-break">{p.assessment.signIn.address}</span>
+                  <SignInEmoji address={p.assessment.signIn.address} />
+                </dd>
               </div>
               <div className="dg-kv__row">
                 <dt>Issued</dt>
@@ -225,7 +237,7 @@ function RequestCard({ request }: { request: RequestView }) {
   return (
     <div className="wl-stack" data-testid={`request-${p.kind}`}>
       <div className="wl-request-head">
-        <StencilLabel>{TITLES[p.kind]}</StencilLabel>
+        <Eyebrow>{TITLES[p.kind]}</Eyebrow>
         <Expiry at={request.expiresAt} />
       </div>
       <OriginHeader check={request.originCheck} />

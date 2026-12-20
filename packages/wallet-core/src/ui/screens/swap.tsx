@@ -102,7 +102,7 @@ export function Swap() {
   return (
     <div className="wl-stack" data-testid="swap">
       <ScreenHeader
-        mark="UNIT-04"
+        mark="Trade on chain"
         title="Swap"
         action={
           <Button

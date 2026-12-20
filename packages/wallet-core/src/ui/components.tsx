@@ -3,17 +3,27 @@
  */
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import QRCode from 'qrcode';
-import { AlertTriangle, Eye, EyeOff, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  Info,
+  ShieldAlert,
+  ShieldCheck,
+} from 'lucide-react';
 import { DENOM } from '@degen/config';
 import type { DecodedMsg as SdkDecodedMsg, DecodedField } from '@degen/sdk/decode';
 import {
   Badge,
-  COLORS,
   Checkbox,
+  EmojiAddress,
+  Eyebrow,
   IconButton,
   Input,
+  MAW_COLORS,
   NotchedCard,
-  StencilLabel,
   TxReview,
   cleanText,
   cn,
@@ -25,6 +35,7 @@ import type { PreparedTxView } from '../backend.ts';
 import { passwordStrength } from '../password.ts';
 import type { OriginCheck } from '../phishing.ts';
 import type { RiskFinding, TxAssessment } from '../risk.ts';
+import { emojiOf, leadingAddress } from './address.tsx';
 import { DenomAmount } from './format.tsx';
 
 // --------------------------------------------------------------------------------- headings
@@ -33,15 +44,24 @@ export function ScreenHeader({
   mark,
   title,
   action,
+  back,
 }: {
-  mark: string;
+  /** eyebrow above the title (plain words, no stencil brackets) */
+  mark?: string;
   title: ReactNode;
   action?: ReactNode;
+  /** a back arrow to Home for screens outside the tab bar (Receive, Names, Sites) */
+  back?: boolean;
 }) {
   return (
     <header className="wl-head">
-      <div>
-        <StencilLabel>{mark}</StencilLabel>
+      {back && (
+        <Link to="/" className="wl-head__back" aria-label="Back to Home">
+          <ArrowLeft size={18} strokeWidth={1.5} aria-hidden />
+        </Link>
+      )}
+      <div className="wl-head__text">
+        {mark && <Eyebrow className="wl-head__mark">{mark}</Eyebrow>}
         <h1 className="wl-head__title">{title}</h1>
       </div>
       {action && <div className="wl-head__action">{action}</div>}
@@ -65,7 +85,11 @@ export function Notice({
       className={cn('wl-notice', `wl-notice--${tone}`)}
       role={role ?? (tone === 'info' ? 'note' : 'alert')}
     >
-      <AlertTriangle size={16} strokeWidth={1.5} aria-hidden className="wl-notice__icon" />
+      {tone === 'info' ? (
+        <Info size={16} strokeWidth={1.5} aria-hidden className="wl-notice__icon" />
+      ) : (
+        <AlertTriangle size={16} strokeWidth={1.5} aria-hidden className="wl-notice__icon" />
+      )}
       <div>
         <p className="wl-notice__title">{title}</p>
         {children && <div className="wl-notice__body">{children}</div>}
@@ -179,7 +203,17 @@ function FieldValue({ field }: { field: DecodedField }) {
     field.kind === 'amount' ||
     field.kind === 'bytes' ||
     field.kind === 'number';
-  return <span className={cn(mono && 'dg-mono', 'wl-break')}>{field.value}</span>;
+  // An account address also shows its emoji form, so a recipient can be checked at a glance
+  // against the emoji address the user was given (02 §8.1).
+  const emoji = field.kind === 'address' ? emojiOf(leadingAddress(field.value)) : null;
+  return (
+    <span className="wl-field-value">
+      <span className={cn(mono && 'dg-mono', 'wl-break')}>{field.value}</span>
+      {emoji && (
+        <EmojiAddress emoji={emoji} display="short" copy={false} className="wl-field-emoji" />
+      )}
+    </span>
+  );
 }
 
 /** SDK decode output → the `TxReview` rows of `@degen/ui`. */
@@ -216,6 +250,11 @@ export function BalanceChanges({ changes }: { changes: BalanceChange[] }) {
   );
 }
 
+/** "Simulation failed: <reason>", without repeating the prefix when the reason already has it. */
+export function simulateTitle(reason: string): string {
+  return /^simulation failed/i.test(reason.trim()) ? reason.trim() : `Simulation failed: ${reason}`;
+}
+
 /** Review block of a prepared tx: what it does, simulated balance changes, fee, risk. */
 export function TxDetails({
   prepared,
@@ -244,7 +283,7 @@ export function TxDetails({
       />
       <NotchedCard title="Simulated balance change">
         {prepared.simulateError ? (
-          <Notice tone="danger" title={`Simulation failed: ${prepared.simulateError.title}`}>
+          <Notice tone="danger" title={simulateTitle(prepared.simulateError.title)}>
             {prepared.simulateError.hint || 'The network would reject this transaction.'}
           </Notice>
         ) : (
@@ -357,7 +396,7 @@ export function QrCode({
       type: 'svg',
       margin: 1,
       errorCorrectionLevel: 'M',
-      color: { dark: COLORS['mud-950'], light: COLORS.bone },
+      color: { dark: MAW_COLORS.ink, light: MAW_COLORS.white },
     })
       .then((svg) => live && setSrc(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`))
       .catch(() => live && setSrc(null));

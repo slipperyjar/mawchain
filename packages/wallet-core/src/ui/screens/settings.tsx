@@ -4,9 +4,10 @@
  */
 import { useState } from 'react';
 import { Eye, EyeOff, Lock, Plus, RefreshCw } from 'lucide-react';
-import { ENVS, type DegenEnv } from '@degen/config';
+import { BRAND, ENVS, type DegenEnv } from '@degen/config';
 import {
   Button,
+  EmojiAddress,
   Input,
   Modal,
   NotchedCard,
@@ -25,6 +26,7 @@ import { parsePrivateKey } from '../../keyring.ts';
 import { isValidMnemonic, normalizeMnemonic } from '../../mnemonic.ts';
 import { passwordStrength } from '../../password.ts';
 import type { NumberStyle } from '../../settings.ts';
+import { useEmojiAddress } from '../address.tsx';
 import { Notice, PasswordField, ScreenHeader } from '../components.tsx';
 import { errorText, useBackend, usePlatform, useView } from '../context.tsx';
 import { CopySecretButton, PhraseGrid } from './onboarding.tsx';
@@ -41,7 +43,7 @@ const ENV_LABEL: Record<DegenEnv, string> = {
 export function Settings() {
   return (
     <div className="wl-stack" data-testid="settings">
-      <ScreenHeader mark="UNIT-08" title="Settings" />
+      <ScreenHeader mark={`${BRAND.short} Wallet`} title="Settings" />
       <AccountsSection />
       <SecuritySection />
       <NetworkSection />
@@ -98,6 +100,7 @@ function AccountRow({ account, selected }: { account: AccountView; selected: boo
   const backend = useBackend();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(account.name);
+  const emoji = useEmojiAddress(account.address);
   return (
     <li className="wl-row wl-row--top">
       <div className="wl-row__main">
@@ -135,6 +138,7 @@ function AccountRow({ account, selected }: { account: AccountView; selected: boo
           {shortAddress(account.address)} ·{' '}
           {account.keyringKind === 'mnemonic' ? `phrase #${account.index + 1}` : 'imported key'}
         </span>
+        {emoji && <EmojiAddress emoji={emoji} display="short" className="wl-row__emoji" />}
       </div>
       <div className="wl-row__end wl-row__end--row">
         {selected ? (
@@ -213,7 +217,7 @@ function ImportAccountModal({ open, onClose }: { open: boolean; onClose: () => v
     <Modal
       open={open}
       onClose={close}
-      eyebrow="[ IMPORT ]"
+      eyebrow="Import"
       title="Import account"
       footer={
         <div className="wl-actions">
@@ -337,7 +341,7 @@ function RevealModal({ account, onClose }: { account: AccountView | null; onClos
     <Modal
       open={!!account}
       onClose={close}
-      eyebrow="[ SECRET ]"
+      eyebrow="Secret"
       title={isPhrase ? 'Secret phrase' : 'Private key'}
       footer={
         secret ? (
@@ -413,7 +417,7 @@ function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => 
     <Modal
       open={open}
       onClose={close}
-      eyebrow="[ PASSWORD ]"
+      eyebrow="Password"
       title="Change password"
       footer={
         <div className="wl-actions">
@@ -635,7 +639,7 @@ function ResetSection() {
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        eyebrow="[ RESET ]"
+        eyebrow="Reset"
         title="Reset this wallet"
         description="Without your secret phrase the funds are gone for good. Write it down first."
         footer={

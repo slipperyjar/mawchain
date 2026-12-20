@@ -102,7 +102,7 @@ export function QrScanner({
     <Modal
       open={open}
       onClose={onClose}
-      eyebrow="[ SCAN ]"
+      eyebrow="Scan"
       title="Scan an address"
       footer={
         <Button variant="ghost" onClick={onClose}>

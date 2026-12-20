@@ -36,6 +36,14 @@ web wallet page ── createPopupBridge ── WalletEngine (vault in IndexedDB
 The engine owns every decision: origin permissions, the request queue (5 minutes, then `4002`), simulation and balance
 changes, risk levels, auto-lock. The UI and the transports pass intents and JSON only.
 
+## Addresses
+
+Every screen that shows the user's own address shows both spellings (02 §8.1): `maw1…` and the 22-emoji form, each
+with its own copy button (`src/ui/address.tsx`: `AddressSpellings` in full on Receive and "Meet your address",
+`AddressPair` in short on the balance card; the short emoji also marks the signing account in request windows and
+every account address in a tx review). Send accepts `maw1…`, an emoji address or a name, and shows what it resolved
+to before anything is built. QR codes, payment links and everything signed keep `maw1…`.
+
 ## Security checklist (P08 §6)
 
 | Rule                                                                                                            | Where                                                                        | Test                                                               |

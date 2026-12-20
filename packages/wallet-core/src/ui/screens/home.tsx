@@ -1,5 +1,6 @@
 /**
- * Home (P08 §2.2): DEGEN balance, quick actions, Tokens / NFTs / Activity.
+ * Home (P08 §2.2): the balance card (native balance, both address spellings, quick actions), then
+ * Tokens / NFTs / Activity.
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import { useInfiniteQuery, useQueries } from '@tanstack/react-query';
@@ -28,12 +29,10 @@ import {
 import { formatName } from '@degen/sdk';
 import type { Activity, NftItem, Position, TokenWithStats } from '@degen/types';
 import {
-  AddressLabel,
   Badge,
   Button,
   EmptyState,
   ErrorState,
-  NotchedCard,
   SkeletonText,
   Tabs,
   TimeAgo,
@@ -44,6 +43,7 @@ import {
   safeHttpUrl,
   shortHash,
 } from '@degen/ui';
+import { AddressPair } from '../address.tsx';
 import { useAccount, useView } from '../context.tsx';
 import { DecValue, DenomAmount, Num, shortDenom, useDenomMeta } from '../format.tsx';
 
@@ -58,28 +58,35 @@ export function Home() {
   if (!account) return null;
   return (
     <div className="wl-stack" data-testid="home">
-      <NotchedCard strong marking={`ACCT ${String(account.index).padStart(2, '0')}`}>
-        <div className="wl-balance">
-          <span className="wl-balance__label">{cleanText(account.name)}</span>
-          <AddressLabel
-            address={account.address}
-            name={name ? formatName(name) : null}
-            copy
-            href={null}
-          />
-          <div className="wl-balance__value" data-testid="native-balance">
-            {isLoading && balance === null ? (
-              <span className="wl-muted">…</span>
-            ) : (
-              <Num value={balance ?? '0'} decimals={DENOM.exponent} />
-            )}
-          </div>
+      <section className="wl-wallet-card" aria-label="Balance">
+        <span className="wl-wallet-card__glass" aria-hidden />
+        <div className="wl-wallet-card__top">
+          <span className="wl-wallet-card__acct">{cleanText(account.name)}</span>
+          {name && <span className="wl-wallet-card__name">{formatName(name)}</span>}
         </div>
+        <div className="wl-balance__value" data-testid="native-balance">
+          {isLoading && balance === null ? (
+            <span className="wl-balance__loading" role="status" aria-label="Loading balance" />
+          ) : (
+            <Num value={balance ?? '0'} decimals={DENOM.exponent} />
+          )}
+        </div>
+        <AddressPair
+          address={account.address}
+          className="wl-wallet-card__addr"
+          testId="home-address"
+        />
         <nav className="wl-quick" aria-label="Quick actions">
-          <QuickLink to="/send" label="Send" icon={<ArrowUpRight size={18} strokeWidth={1.5} />} />
+          <QuickLink
+            to="/send"
+            label="Send"
+            primary
+            icon={<ArrowUpRight size={18} strokeWidth={1.5} />}
+          />
           <QuickLink
             to="/receive"
             label="Receive"
+            primary
             icon={<ArrowDownLeft size={18} strokeWidth={1.5} />}
           />
           <QuickLink
@@ -91,7 +98,7 @@ export function Home() {
           <QuickLink to="/names" label="Names" icon={<Tag size={18} strokeWidth={1.5} />} />
           <QuickLink to="/sites" label="Sites" icon={<Globe size={18} strokeWidth={1.5} />} />
         </nav>
-      </NotchedCard>
+      </section>
       <Tabs<HomeTab>
         label="Holdings"
         value={tab}
@@ -120,13 +127,15 @@ function QuickLink({
   to,
   label,
   icon,
+  primary,
 }: {
   to: '/send' | '/receive' | '/swap' | '/stake' | '/names' | '/sites';
   label: string;
   icon: ReactNode;
+  primary?: boolean;
 }) {
   return (
-    <Link to={to} className="wl-quick__item">
+    <Link to={to} className={primary ? 'wl-quick__item wl-quick__item--primary' : 'wl-quick__item'}>
       <span className="wl-quick__icon" aria-hidden>
         {icon}
       </span>
