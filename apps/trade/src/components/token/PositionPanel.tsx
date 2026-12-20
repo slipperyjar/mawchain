@@ -48,13 +48,13 @@ export function PositionPanel({
   const realizedPct = costSold > 0n && v.sells > 0 ? pctOf(v.realized, costSold) : null;
   return (
     <section
-      className={cn('grid gap-2 border border-line bg-mud-900 p-3', className)}
+      className={cn('panel panel--pad grid gap-2', className)}
       aria-label="Position"
       data-testid="position-panel"
     >
       <header className="flex items-center gap-2">
-        <h2 className="mark">[ POSITION ]</h2>
-        {pending > 0 && <Badge tone="wait">{pending} PENDING</Badge>}
+        <h2 className="panel-title">Position</h2>
+        {pending > 0 && <Badge tone="wait">{pending} pending</Badge>}
       </header>
       {v.bought === 0n && v.balance === 0n ? (
         <p className="text-13 text-bone-dim">No trades in this token yet.</p>
@@ -68,7 +68,7 @@ export function PositionPanel({
           </div>
           <div className="dg-kv__row">
             <dt>Avg entry</dt>
-            <dd>{v.balance > 0n ? <Price value={v.avgCost} unit="DEGEN" /> : '—'}</dd>
+            <dd>{v.balance > 0n ? <Price value={v.avgCost} unit={DENOM.display} /> : '—'}</dd>
           </div>
           <div className="dg-kv__row">
             <dt>Value</dt>

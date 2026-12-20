@@ -134,7 +134,7 @@ export class TradeEngine {
         // an outdated cache does not veto a buy: the chain refuses what the wallet cannot pay
         const known = this.cacheTrusted(w.address) ? this.d.balanceOf(w.address, DENOM.base) : null;
         if (known !== null && known < amount + FEE_RESERVE) {
-          skipped.push(`${w.meta.label}: not enough DEGEN`);
+          skipped.push(`${w.meta.label}: not enough ${DENOM.display}`);
           return;
         }
         if (amount > 0n) legs.push({ wallet: w, side: 'buy', amount, exactOut: false, held: 0n });

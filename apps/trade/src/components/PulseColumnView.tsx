@@ -157,17 +157,15 @@ export function PulseColumnView({
       data-testid={`pulse-col-${col}`}
       data-count={visible.length}
     >
-      <header className="flex items-center gap-2 border-b border-line px-2 py-1.5">
-        {!compactHeader && (
-          <h2 className="font-display text-14 uppercase tracking-mark text-bone">
-            {COLUMN_TITLE[col]}
-          </h2>
-        )}
+      <header className="pulse-col__head">
+        {!compactHeader && <h2 className="pulse-col__title">{COLUMN_TITLE[col]}</h2>}
         <LiveDot status={error ? 'offline' : live} size="sm" />
-        <span className="mark">{visible.length}</span>
+        <span className="pulse-col__count" aria-label={`${visible.length} tokens`}>
+          {visible.length}
+        </span>
         {frozen && (
-          <span className="mark text-wait" aria-live="polite">
-            paused{newCount > 0 ? ` · ${newCount} new` : ''}
+          <span className="eyebrow text-wait" aria-live="polite">
+            Paused{newCount > 0 ? ` · ${newCount} new` : ''}
           </span>
         )}
         <form

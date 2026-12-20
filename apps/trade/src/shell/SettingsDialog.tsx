@@ -3,6 +3,7 @@
  * thresholds, alerts and the price/mcap levels set on token pages. The synced part follows the
  * ADR-036 session of the main wallet; the rest stays in this browser.
  */
+import { DENOM } from '@degen/config';
 import { useEffect, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { useSession } from '@degen/react';
@@ -12,10 +13,12 @@ import {
   Button,
   IconButton,
   Input,
+  SegmentedControl,
   Switch,
   formatBps,
   parseAmountInput,
   toast,
+  type Theme,
 } from '@degen/ui';
 import { Dialog } from '../components/Dialog';
 import { BUY_PRESET_COUNT, MAX_SLIPPAGE_BPS, isBuyPreset, isSellPreset } from '../lib/presets';
@@ -64,8 +67,8 @@ function PresetsSection() {
 
   return (
     <section className="grid gap-gap" aria-labelledby="set-presets">
-      <h3 id="set-presets" className="mark">
-        [ Presets and slippage ]
+      <h3 id="set-presets" className="panel-title">
+        Presets and slippage
       </h3>
       <div className="grid grid-cols-4 gap-2">
         {buy.map((v, i) => (
@@ -74,7 +77,7 @@ function PresetsSection() {
             label={`Buy ${i + 1}`}
             mono
             inputMode="decimal"
-            suffix="DEGEN"
+            suffix={DENOM.display}
             value={v}
             error={isBuyPreset(v) ? undefined : 'Invalid'}
             onChange={(e) => setBuy(buy.map((x, j) => (j === i ? e.target.value.trim() : x)))}
@@ -151,8 +154,8 @@ function RiskSection() {
   const ok = parsed.every((p) => p.pair);
   return (
     <section className="grid gap-gap" aria-labelledby="set-risk">
-      <h3 id="set-risk" className="mark">
-        [ Risk line: warn / danger ]
+      <h3 id="set-risk" className="panel-title">
+        Risk line: warn / danger
       </h3>
       {RISK_ROWS.map((r) => (
         <div key={r.key} className="grid grid-cols-[1fr_80px_80px] items-end gap-2">
@@ -203,8 +206,8 @@ function AlertsSection() {
   const permission = typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
   return (
     <section className="grid gap-gap" aria-labelledby="set-alerts">
-      <h3 id="set-alerts" className="mark">
-        [ Alerts ]
+      <h3 id="set-alerts" className="panel-title">
+        Alerts
       </h3>
       <Switch
         checked={alerts.migration}
@@ -220,7 +223,7 @@ function AlertsSection() {
         label="Smallest tracked buy that alerts"
         mono
         inputMode="decimal"
-        suffix="DEGEN"
+        suffix={DENOM.display}
         value={minQuote}
         onChange={(e) => setMinQuote(e.target.value)}
         onBlur={() => {
@@ -266,7 +269,7 @@ function AlertsSection() {
             <li key={l.id} className="flex items-center gap-2 text-13">
               <span className="flex-1 text-bone">
                 ${l.symbol} {l.metric} {l.direction} <span className="font-mono">{l.level}</span>{' '}
-                DEGEN
+                {DENOM.display}
                 {l.firedAt && <span className="mark ml-2">fired</span>}
               </span>
               <IconButton
@@ -284,16 +287,23 @@ function AlertsSection() {
   );
 }
 
+const THEMES: Array<{ value: Theme; label: string }> = [
+  { value: 'ink', label: 'Ink' },
+  { value: 'glass', label: 'Glass' },
+];
+
 function GeneralSection() {
   const terminal = useSettings((s) => s.terminal);
   const setTerminal = useSettings((s) => s.setTerminal);
+  const theme = useSettings((s) => s.prefs.theme);
+  const setPrefs = useSettings((s) => s.setPrefs);
   const syncedFor = useSettings((s) => s.syncedFor);
   const set = useUi((s) => s.set);
   const { session } = useSession();
   return (
     <section className="grid gap-gap" aria-labelledby="set-general">
-      <h3 id="set-general" className="mark">
-        [ General ]
+      <h3 id="set-general" className="panel-title">
+        General
       </h3>
       <div className="flex items-center gap-gap">
         <Switch
@@ -314,6 +324,21 @@ function GeneralSection() {
         onChange={(v) => setTerminal({ sound: v })}
         label="Execution sound"
       />
+      <div className="flex flex-wrap items-center justify-between gap-gap">
+        <span className="text-14 text-bone">
+          Theme
+          <span className="block text-12 text-bone-dim">
+            Ink is dark for long sessions, glass is the light MAW look.
+          </span>
+        </span>
+        <SegmentedControl
+          label="Theme"
+          size="sm"
+          options={THEMES}
+          value={theme}
+          onChange={(v) => setPrefs({ theme: v })}
+        />
+      </div>
       <p className="text-13 text-bone-dim">
         {syncedFor && session ? (
           <>
@@ -335,7 +360,7 @@ export function SettingsDialog() {
     <Dialog
       open={open}
       onClose={() => set({ settings: false })}
-      eyebrow="[ SETTINGS ]"
+      eyebrow="Settings"
       title="Terminal settings"
       size="md"
     >

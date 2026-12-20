@@ -62,16 +62,13 @@ export function RiskLine({ risk, className }: { risk: TokenRisk | null; classNam
   const n = flags.filter((f) => f.level !== 'ok').length;
   return (
     <div
-      className={cn(
-        'risk-line items-baseline border border-line bg-mud-900 px-3 py-1.5',
-        className,
-      )}
+      className={cn('risk-line', className)}
       role="group"
       aria-label={`Risk: ${n === 0 ? 'no flags' : `${n} flags`}`}
       data-testid="risk-line"
     >
-      <span className={cn('mark', n > 0 && 'text-wait')}>
-        [ {n === 0 ? 'NO FLAGS' : `${n} FLAG${n > 1 ? 'S' : ''}`} ]
+      <span className={cn('risk-line__flags', n > 0 && 'risk-line__flags--on')}>
+        {n === 0 ? 'No flags' : `${n} flag${n > 1 ? 's' : ''}`}
       </span>
       {flags.map((f) => (
         <Item key={f.label} {...f} />

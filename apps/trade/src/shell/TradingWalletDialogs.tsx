@@ -9,6 +9,7 @@ import { Download, KeyRound, Lock, Plus, Trash2, Upload } from 'lucide-react';
 import { DENOM } from '@degen/config';
 import { useBalance, usePortfolio, useSendTx, useWallet } from '@degen/react';
 import { msgs } from '@degen/sdk';
+import { toEmojiAddress } from '@degen/sdk/core';
 import type { Address } from '@degen/types';
 import {
   AddressLabel,
@@ -17,6 +18,7 @@ import {
   Button,
   Checkbox,
   CopyButton,
+  EmojiAddress,
   ErrorState,
   Input,
   Select,
@@ -91,7 +93,9 @@ function AddWalletForm({ first, onDone }: { first: boolean; onDone?: () => void 
       setPassword('');
       setConfirm('');
       setLabel('');
-      toast.success(`${meta.label} ready`, { description: 'Deposit DEGEN to start trading' });
+      toast.success(`${meta.label} ready`, {
+        description: 'Deposit ${DENOM.display} to start trading',
+      });
       onDone?.();
     });
   };
@@ -260,7 +264,7 @@ function WalletRow({ meta, balance }: { meta: WalletMeta; balance: bigint | null
   const active = state.activeId === meta.id;
   const unlocked = state.status === 'unlocked';
   return (
-    <li className="grid gap-2 border border-line p-3" data-testid="trading-wallet-row">
+    <li className="tile grid gap-2 p-3" data-testid="trading-wallet-row">
       <div className="flex items-center gap-2">
         {state.multi ? (
           <Checkbox
@@ -314,8 +318,9 @@ function WalletRow({ meta, balance }: { meta: WalletMeta; balance: bigint | null
         )}
         <Amount value={balance} decimals={DENOM.exponent} symbol={DENOM.display} />
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <AddressLabel address={meta.address} copy />
+        <EmojiAddress emoji={toEmojiAddress(meta.address)} display="short" />
       </div>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -663,7 +668,7 @@ function ExportForm({ meta }: { meta: WalletMeta }) {
           request. Hidden in {left} s.
         </p>
         <code
-          className="block break-all border border-line bg-mud-950 p-3 font-mono text-13 text-bone"
+          className="tile block break-all p-3 font-mono text-13 text-bone"
           data-testid="exported-key"
         >
           {hex}
@@ -777,7 +782,7 @@ export function TradingWalletDialogs() {
       <Dialog
         open={d?.kind === 'manage'}
         onClose={close}
-        eyebrow="[ TRADING WALLETS ]"
+        eyebrow="Trading wallets"
         title="Trading wallets"
         size="md"
       >

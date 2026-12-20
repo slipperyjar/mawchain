@@ -165,7 +165,7 @@ export function TradeBox({ token, positions, flash, className }: TradeBoxProps) 
   return (
     <div
       ref={flashRef}
-      className={cn('grid gap-gap border border-line bg-mud-900 p-3', className)}
+      className={cn('panel panel--pad grid gap-gap', className)}
       data-testid="trade-box"
     >
       <Tabs

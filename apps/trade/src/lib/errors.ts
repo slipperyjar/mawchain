@@ -2,6 +2,7 @@
  * One humanizer for everything a terminal action can throw: chain tx errors (02 §10 through the
  * SDK), router and math refusals, vault errors, wallet, API and validation errors.
  */
+import { DENOM } from '@degen/config';
 import {
   ApiError,
   CryptoError,
@@ -41,7 +42,7 @@ const VAULT_TEXT: Record<VaultError['code'], string> = {
 };
 
 const ROUTE_TEXT: Record<string, Humanized> = {
-  ON_CURVE: { title: 'Coin is on its curve', hint: 'Trade it against DEGEN' },
+  ON_CURVE: { title: 'Coin is on its curve', hint: `Trade it against ${DENOM.display}` },
   NO_ROUTE: { title: 'No pool for this coin', hint: 'Nobody added liquidity yet' },
   AMOUNT_TOO_SMALL: { title: 'Amount too small', hint: 'Increase the amount' },
   INSUFFICIENT_LIQUIDITY: { title: 'Not enough liquidity', hint: 'Try a smaller amount' },
@@ -80,7 +81,10 @@ export function humanizeError(e: unknown): Humanized {
   if (e instanceof ValidationError)
     return { title: 'Invalid input', hint: e.issues.map((i) => i.message).join('; ') || e.message };
   if (e instanceof DegenError && e.code === 'ACCOUNT_NOT_FOUND')
-    return { title: 'Wallet is empty', hint: 'Deposit DEGEN into this trading wallet first' };
+    return {
+      title: 'Wallet is empty',
+      hint: `Deposit ${DENOM.display} into this trading wallet first`,
+    };
   if (e instanceof DOMException && e.name === 'AbortError')
     return { title: 'Cancelled', hint: null };
   if (e instanceof Error) return { title: 'Something went wrong', hint: e.message };

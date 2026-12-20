@@ -22,7 +22,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    degenUi({ density: 'dense' }),
+    degenUi({ density: 'dense', theme: 'ink' }),
     securityHeaders('trade'),
     brandHtml(),
   ],

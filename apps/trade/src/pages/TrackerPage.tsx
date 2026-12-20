@@ -3,12 +3,13 @@
  * palette), their live trades (`trades:wallet:{addr}`) with a manual "Copy buy {preset}", and JSON
  * import/export. Synced through `/v1/me/tracked-wallets` with a session.
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQueries, type UseQueryResult } from '@tanstack/react-query';
 import { Download, Trash2, Upload } from 'lucide-react';
 import { DENOM } from '@degen/config';
 import { useDegen, degenKeys } from '@degen/react';
+import { fromEmojiAddress, looksLikeEmojiAddress, toEmojiAddress } from '@degen/sdk/core';
 import { parseRecipient } from '@degen/sdk/names';
 import type { TokenWithStats, TrackedWallet, Trade } from '@degen/types';
 import {
@@ -16,6 +17,7 @@ import {
   Amount,
   Button,
   DataTable,
+  EmojiAddress,
   EmptyState,
   IconButton,
   Input,
@@ -58,6 +60,22 @@ const TAG_TEXT = [
   'text-tag-8',
 ];
 
+/** Under an emoji address the field shows the `maw1…` it stands for (02 §8.1). */
+function resolvedHint(input: string): ReactNode {
+  const raw = input.trim();
+  if (!raw || !looksLikeEmojiAddress(raw)) return undefined;
+  try {
+    return (
+      <span className="font-mono text-12 text-bone-dim">
+        <span aria-hidden>→ </span>
+        {fromEmojiAddress(raw)}
+      </span>
+    );
+  } catch {
+    return undefined;
+  }
+}
+
 function AddForm() {
   const { names } = useDegen();
   const add = useTracked((s) => s.add);
@@ -97,7 +115,11 @@ function AddForm() {
         mono
         value={who}
         error={error ?? undefined}
-        onChange={(e) => setWho(e.target.value)}
+        hint={resolvedHint(who)}
+        onChange={(e) => {
+          setWho(e.target.value);
+          setError(null);
+        }}
       />
       <Input
         label="Label"
@@ -128,11 +150,7 @@ function ColorPicker({ w }: { w: TrackedWallet }) {
           role="radio"
           aria-checked={tag === i + 1}
           aria-label={`Colour ${i + 1}`}
-          className={cn(
-            'h-4 w-4 border',
-            TAG_BG[i],
-            tag === i + 1 ? 'border-bone' : 'border-transparent',
-          )}
+          className={cn('swatch', TAG_BG[i])}
           onClick={() => update(w.address, { color: colorOfTag(i + 1) })}
         />
       ))}
@@ -146,16 +164,23 @@ function WalletList() {
   const remove = useTracked((s) => s.remove);
   if (wallets.length === 0)
     return (
-      <EmptyState compact hint="Track a wallet to see its trades live and copy them by hand." />
+      <EmptyState
+        compact
+        phrase="No wallets tracked yet."
+        hint="Track a wallet to see its trades live and copy them by hand."
+      />
     );
   return (
     <ul className="grid gap-1">
       {wallets.map((w) => (
         <li
           key={w.address}
-          className="grid items-center gap-2 border border-line px-2 py-1.5 md:grid-cols-[minmax(0,1fr)_200px_auto_auto]"
+          className="tile grid items-center gap-2 px-3 py-2 md:grid-cols-[minmax(0,1fr)_200px_auto_auto]"
         >
-          <AddressLabel address={w.address} tag={tagOf(w)} copy />
+          <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <AddressLabel address={w.address} tag={tagOf(w)} copy />
+            <EmojiAddress emoji={toEmojiAddress(w.address)} display="short" copy={false} />
+          </span>
           <Input
             label="Label"
             hideLabel
@@ -353,7 +378,7 @@ function Feed() {
   );
   return (
     <section className="grid gap-2" aria-label="Live feed">
-      <h2 className="mark">[ LIVE FEED ]</h2>
+      <h2 className="panel-title">Live feed</h2>
       {unfollowed > 0 && (
         <p className="text-12 text-wait">
           {unfollowed} wallets are not followed live: the connection is at its channel limit.
@@ -378,8 +403,11 @@ export default function TrackerPage() {
     <div className="page grid gap-gap lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <section className="grid content-start gap-gap" aria-label="Tracked wallets">
         <div className="flex items-center gap-2">
-          <h2 className="mark">
-            [ TRACKED {count}/{TRACKED_MAX} ]
+          <h2 className="panel-title">
+            Tracked wallets{' '}
+            <span className="font-mono text-13 font-normal text-bone-dim">
+              {count}/{TRACKED_MAX}
+            </span>
           </h2>
           <span className="ml-auto">
             <ImportExport />

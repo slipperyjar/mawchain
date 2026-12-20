@@ -5,7 +5,7 @@ export function NotFound() {
   return (
     <div className="page">
       <EmptyState
-        phrase="Nothing in this trench."
+        phrase="Nothing here."
         hint="The page does not exist."
         action={
           <Link to="/pulse" className="dg-btn dg-btn--primary dg-btn--md">

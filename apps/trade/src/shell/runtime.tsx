@@ -2,6 +2,7 @@
  * Background pieces of the shell: hotkeys (P13 §5), user activity for the auto-lock (P13 §1), the
  * sound switch ↔ synced setting bridge.
  */
+import { DENOM } from '@degen/config';
 import { useEffect } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { toast, useSound } from '@degen/ui';
@@ -43,7 +44,9 @@ export function HotkeysRuntime() {
         case 'preset': {
           const presets = useSettings.getState().terminal.presets.buy;
           useSettings.getState().setPrefs({ presetIdx: a.index });
-          toast.info(`Preset ${a.index + 1}: ${presets[a.index] ?? ''} DEGEN`, { duration: 1200 });
+          toast.info(`Preset ${a.index + 1}: ${presets[a.index] ?? ''} ${DENOM.display}`, {
+            duration: 1200,
+          });
           return;
         }
         case 'buy': {

@@ -69,14 +69,14 @@ export function DebugOverlay() {
   const last = [...latency.list()].slice(-8).reverse();
   return (
     <aside
-      className="fixed bottom-20 left-2 z-50 max-w-[calc(100vw-16px)] border border-line-strong bg-mud-950 p-3 font-mono text-12 text-bone md:bottom-4"
+      className="panel fixed bottom-20 left-2 z-50 max-w-[calc(100vw-16px)] p-3 font-mono text-12 text-bone md:bottom-4"
       aria-label="Latency debug"
       data-testid="latency-overlay"
     >
       <div className="mb-2 flex items-center justify-between gap-4">
         <span className="mark">
-          [ LATENCY · {s.clickToSent.n} trades · warm{' '}
-          {s.warmShare === null ? '—' : `${Math.round(s.warmShare * 100)}%`} ]
+          Latency · {s.clickToSent.n} trades · warm{' '}
+          {s.warmShare === null ? '—' : `${Math.round(s.warmShare * 100)}%`}
         </span>
         <IconButton label="Close the latency overlay" size="sm" onClick={() => setOpen(false)}>
           <X size={14} strokeWidth={1.5} />
