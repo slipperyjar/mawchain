@@ -1,14 +1,16 @@
 /**
  * The bridge form (P14 §6): From / To networks with their wallets, asset, amount with balance and
- * MAX, recipient (defaults to the connected wallet on the target side; `name.degen` resolves),
- * preview and the CTA. Address checks stop a transfer to an address of the wrong network.
+ * MAX, recipient (defaults to the connected wallet on the target side; a name, a `maw1…` address
+ * or its emoji spelling for deposits, 02 §8.1), preview and the CTA. Address checks stop a
+ * transfer to an address of the wrong network. A deposit always shows the account it lands on in
+ * both spellings, so a typo in either one is visible before signing.
  */
-import { useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { ArrowDownUp } from 'lucide-react';
 import { useNavigate } from '@tanstack/react-router';
-import { BECH32, type BridgeChainKind } from '@degen/config';
-import { amountToInput, sanitizeAmountTyping } from '@degen/sdk/core';
-import { Amount, Button, IconButton, Input, NotchedCard, Select, toast } from '@degen/ui';
+import { BECH32, CHAIN, type BridgeChainKind } from '@degen/config';
+import { amountToInput, sanitizeAmountTyping, toEmojiAddress } from '@degen/sdk/core';
+import { Amount, Button, EmojiAddress, Input, NotchedCard, Select, toast } from '@degen/ui';
 import { STAGE_TEXT, type BridgeForm } from '../hooks/useBridgeForm.ts';
 import { humanizeError } from '../lib/errors.ts';
 import { DEGEN_ID, DEGEN_NAME, externalChains } from '../lib/networks.ts';
@@ -31,7 +33,7 @@ export function BridgeCard({ f }: { f: BridgeForm }) {
   const asset = f.asset;
   if (!chain || !asset)
     return (
-      <NotchedCard title="Bridge" strong>
+      <NotchedCard title="Transfer" strong className="bridge-card">
         <p className="bridge-dim">No bridge networks are configured for this environment.</p>
       </NotchedCard>
     );
@@ -143,11 +145,12 @@ export function BridgeCard({ f }: { f: BridgeForm }) {
     ) : null;
 
   const recipientHint = (() => {
-    if (f.resolvedName && f.recipient.ok) return `${f.resolvedName} → ${f.recipient.address}`;
+    if (f.dir === 'in' && f.recipient.ok)
+      return f.recipientTyped ? undefined : 'Your connected wallet';
     if (f.recipient.ok && f.recipient.note) return f.recipient.note;
     if (!f.recipientTyped && f.targetAddress) return 'Your connected wallet on the target side';
     return f.dir === 'in'
-      ? `A Degen wallet (${BECH32.accAddr}1…), its emoji address or a name`
+      ? `A ${DEGEN_NAME} wallet (${BECH32.accAddr}1…), its emoji address or a name`
       : `An address on ${chain.name}`;
   })();
   const recipientError =
@@ -156,38 +159,42 @@ export function BridgeCard({ f }: { f: BridgeForm }) {
       : undefined;
 
   return (
-    <NotchedCard title="Bridge" marking="PONTOON" strong>
-      <div className="grid gap-3">
-        <div className="bridge-side">
-          <Select
-            label="From"
-            value={fromValue}
-            options={SIDES}
-            onChange={(e) => onFrom(e.target.value)}
-            wrapperClassName="flex-1"
-            data-testid="from"
-          />
-          <div className="bridge-side__wallet">
+    <NotchedCard title="Transfer" strong className="bridge-card">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+        <div className="bridge-route">
+          <RouteSide label="From">
+            <Select
+              label="From"
+              hideLabel
+              value={fromValue}
+              options={SIDES}
+              onChange={(e) => onFrom(e.target.value)}
+              data-testid="from"
+            />
             <SideWallet chain={f.dir === 'in' ? chain : null} onConnectExternal={setWalletKind} />
+          </RouteSide>
+          <div className="bridge-flip">
+            <button
+              type="button"
+              className="bridge-flip__btn"
+              aria-label="Swap direction"
+              title="Swap direction"
+              onClick={f.flip}
+            >
+              <ArrowDownUp size={18} strokeWidth={1.75} aria-hidden />
+            </button>
           </div>
-        </div>
-        <div className="bridge-flip">
-          <IconButton label="Swap direction" variant="secondary" onClick={f.flip}>
-            <ArrowDownUp size={18} strokeWidth={1.5} />
-          </IconButton>
-        </div>
-        <div className="bridge-side">
-          <Select
-            label="To"
-            value={toValue}
-            options={SIDES}
-            onChange={(e) => onTo(e.target.value)}
-            wrapperClassName="flex-1"
-            data-testid="to"
-          />
-          <div className="bridge-side__wallet">
+          <RouteSide label="To">
+            <Select
+              label="To"
+              hideLabel
+              value={toValue}
+              options={SIDES}
+              onChange={(e) => onTo(e.target.value)}
+              data-testid="to"
+            />
             <SideWallet chain={f.dir === 'out' ? chain : null} onConnectExternal={setWalletKind} />
-          </div>
+          </RouteSide>
         </div>
         <Select
           label="Asset"
@@ -229,7 +236,11 @@ export function BridgeCard({ f }: { f: BridgeForm }) {
           autoComplete="off"
           autoCapitalize="off"
           placeholder={
-            f.dir === 'in' ? 'maw1… or name.degen' : chain.kind === 'evm' ? '0x…' : 'Base58 address'
+            f.dir === 'in'
+              ? `${BECH32.accAddr}1…, emoji or name.${CHAIN.codename}`
+              : chain.kind === 'evm'
+                ? '0x…'
+                : 'Base58 address'
           }
           value={f.recipientRaw}
           onChange={(e) => f.setRecipient(e.target.value)}
@@ -244,6 +255,13 @@ export function BridgeCard({ f }: { f: BridgeForm }) {
           }
           data-testid="recipient"
         />
+        {f.dir === 'in' && f.recipient.ok && (
+          <Destination
+            address={f.recipient.address}
+            name={f.resolvedName}
+            typedEmoji={f.recipientTyped && f.recipientRaw.trim() !== f.recipient.address}
+          />
+        )}
         <Preview f={f} />
         {ctaButton}
         {error && (
@@ -255,5 +273,58 @@ export function BridgeCard({ f }: { f: BridgeForm }) {
       </div>
       <ExternalWalletModal kind={walletKind} onClose={() => setWalletKind(null)} />
     </NotchedCard>
+  );
+}
+
+/** One end of the route: its label and wallet on top, the network select below. */
+function RouteSide({ label, children }: { label: string; children: [ReactNode, ReactNode] }) {
+  const [select, wallet] = children;
+  return (
+    <div className="bridge-side">
+      <div className="bridge-side__top">
+        <span className="bridge-side__label" aria-hidden>
+          {label}
+        </span>
+        <div className="bridge-side__wallet">{wallet}</div>
+      </div>
+      {select}
+    </div>
+  );
+}
+
+/**
+ * Where a deposit lands: the account in both spellings (02 §8.1). A typed name shows what it
+ * resolved to; a typed emoji address shows its `maw1…`; a typed `maw1…` shows its emoji form.
+ */
+function Destination({
+  address,
+  name,
+  typedEmoji,
+}: {
+  address: string;
+  name: string | null;
+  typedEmoji: boolean;
+}) {
+  const emoji = useMemo(() => {
+    try {
+      return toEmojiAddress(address);
+    } catch {
+      return null;
+    }
+  }, [address]);
+  return (
+    <div className="bridge-dest" data-testid="destination" aria-label="Deposit lands on">
+      <span className="bridge-dim">
+        {name ? `${name} resolves to` : typedEmoji ? 'Emoji address resolves to' : 'Lands on'}
+      </span>
+      <span className="bridge-dest__addr" data-testid="destination-address">
+        {address}
+      </span>
+      {emoji && (
+        <span className="bridge-dest__row">
+          <EmojiAddress emoji={emoji} display="short" />
+        </span>
+      )}
+    </div>
   );
 }

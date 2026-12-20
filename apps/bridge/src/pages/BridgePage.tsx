@@ -5,19 +5,38 @@ import { EmptyState, NotchedCard } from '@degen/ui';
 import { BridgeCard } from '../components/BridgeCard.tsx';
 import { History } from '../components/History.tsx';
 import { FaucetLinks, PauseBanner } from '../components/Notices.tsx';
+import { PageHead } from '../components/PageHead.tsx';
 import { useBridgeForm } from '../hooks/useBridgeForm.ts';
 import { intentFromSearch, searchFromIntent, type BridgeIntent } from '../lib/deeplink.ts';
-import { DEGEN_NAME } from '../lib/networks.ts';
+import { DEGEN_NAME, externalChains } from '../lib/networks.ts';
+
+/** "Local EVM and Local Solana" from the configured networks, never a hardcoded list. */
+function networkList(): string {
+  const names = externalChains().map((c) => c.name);
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+function Head() {
+  return (
+    <PageHead
+      eyebrow={`${DEGEN_NAME} Bridge · testnet`}
+      title="Bridge test coins"
+      lead={`Move test coins between ${networkList() || 'other test networks'} and ${DEGEN_NAME}.`}
+    />
+  );
+}
 
 export function BridgePage() {
   const search = useSearch({ from: '/' });
   const intent = intentFromSearch(search);
   if (!intent)
     return (
-      <div className="bridge-page">
-        <NotchedCard title="Bridge">
+      <div className="bridge-page bridge-page--narrow">
+        <Head />
+        <NotchedCard>
           <EmptyState
-            phrase="No crossings on this network."
+            phrase="No bridge on this network."
             hint="This environment has no bridge networks configured."
           />
         </NotchedCard>
@@ -42,6 +61,7 @@ function BridgeForm({ intent }: { intent: BridgeIntent }) {
   const where = f.degenPaused ? DEGEN_NAME : f.paused ? (f.chain?.name ?? null) : null;
   return (
     <div className="bridge-page">
+      <Head />
       <PauseBanner paused={f.paused} where={where} />
       <div className="bridge-grid">
         <BridgeCard f={f} />

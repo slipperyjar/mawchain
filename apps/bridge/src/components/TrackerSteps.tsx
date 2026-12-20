@@ -6,7 +6,7 @@ import type { Step } from '../lib/track.ts';
 const ICON = {
   done: <Check size={16} strokeWidth={2} aria-hidden />,
   failed: <X size={16} strokeWidth={2} aria-hidden />,
-  todo: <Circle size={12} strokeWidth={1.5} aria-hidden />,
+  todo: <Circle size={8} strokeWidth={2} aria-hidden />,
 } as const;
 
 export function TrackerSteps({ steps }: { steps: Step[] }) {
@@ -25,7 +25,8 @@ export function TrackerSteps({ steps }: { steps: Step[] }) {
           </span>
           <span className="bridge-step__body">
             <span className="bridge-step__label">
-              <span className="bridge-dim">{String(i + 1).padStart(2, '0')}</span> {s.label}
+              <span className="bridge-step__index">{String(i + 1).padStart(2, '0')}</span>
+              {s.label}
             </span>
             {s.detail && <span className="bridge-step__detail">{s.detail}</span>}
           </span>

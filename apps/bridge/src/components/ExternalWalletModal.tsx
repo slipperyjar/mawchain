@@ -56,14 +56,14 @@ export function ExternalWalletModal({ kind, onClose }: ExternalWalletModalProps)
       open={kind !== null}
       onClose={onClose}
       title={kind ? TITLE[kind] : ''}
-      eyebrow="[ EXTERNAL ]"
+      eyebrow="External wallet"
       description="Keys stay in your wallet. The bridge only asks it to sign."
       size="sm"
     >
       {list.length === 0 ? (
         <EmptyState
           compact
-          phrase="No wallet on this frequency."
+          phrase="No wallet found."
           hint={
             kind === 'evm'
               ? 'Install an EVM wallet extension, or open this page in a wallet app browser.'

@@ -2,8 +2,9 @@
 import { ExternalLink } from 'lucide-react';
 import type { BridgeChain } from '@degen/config';
 import { useWallet } from '@degen/react';
-import { NotchedCard, StencilLabel, links } from '@degen/ui';
+import { Eyebrow, NotchedCard, links } from '@degen/ui';
 import { DEGEN_NAME, externalChains } from '../lib/networks.ts';
+import { StateTag } from './PageHead.tsx';
 
 export const HONESTY_TEXT =
   'Testnet bridge operated by a federated set of attesters. Do not send mainnet assets.';
@@ -17,7 +18,7 @@ export function HonestyNote({
 }) {
   return (
     <div className="bridge-honesty" data-testid="honesty">
-      <StencilLabel tone="wait">FEDERATED</StencilLabel>
+      <Eyebrow>Federated testnet bridge</Eyebrow>
       <p>{HONESTY_TEXT}</p>
       {threshold !== null && attesters !== null && attesters > 0 && (
         <p className="bridge-dim">
@@ -33,7 +34,7 @@ export function PauseBanner({ paused, where }: { paused: boolean; where: string 
   if (!paused) return null;
   return (
     <div role="status" className="bridge-banner" data-testid="paused">
-      <StencilLabel tone="wait">PAUSED</StencilLabel>
+      <StateTag tone="wait">Paused</StateTag>
       <span>
         {where ? `The bridge on ${where} is paused.` : 'The bridge is paused.'} Deposits and
         withdrawals wait until the operators unpause it. Funds in flight are safe to leave.
@@ -50,7 +51,7 @@ export function FaucetLinks({ chains }: { chains?: BridgeChain[] }) {
     c.faucets.map((f) => ({ key: `${c.id}:${f.url}`, chain: c.name, ...f })),
   );
   return (
-    <NotchedCard title="Test coins" marking="SUPPLY">
+    <NotchedCard title="Test coins" className="bridge-card">
       <p className="bridge-dim mb-3">
         Bridge only test coins. Get them from a public faucet, then deposit. Withdrawals pay a small{' '}
         {DEGEN_NAME} fee.

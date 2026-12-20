@@ -6,21 +6,16 @@
 import { useQuery } from '@tanstack/react-query';
 import type { BridgeChain } from '@degen/config';
 import { useDegen } from '@degen/react';
-import { Amount, ErrorState, NotchedCard, SkeletonText, StencilLabel } from '@degen/ui';
+import { Amount, ErrorState, NotchedCard, SkeletonText } from '@degen/ui';
 import { HonestyNote } from '../components/Notices.tsx';
+import { PageHead, StateTag } from '../components/PageHead.tsx';
 import { useBridgeParams, useBridgeStatus, useExternalPaused, useLocked } from '../hooks/bridge.ts';
-import { humanizeError } from '../lib/errors.ts';
+import { errorStateProps } from '../lib/errors.ts';
 import { DEGEN_NAME, assetsOf, externalChains, type AssetInfo } from '../lib/networks.ts';
 
 function Flag({ on }: { on: boolean | null | undefined }) {
-  if (on === null || on === undefined) return <StencilLabel tone="faint">N/A</StencilLabel>;
-  return on ? (
-    <StencilLabel tone="wait">PAUSED</StencilLabel>
-  ) : (
-    <StencilLabel tone="chem" dot>
-      OPEN
-    </StencilLabel>
-  );
+  if (on === null || on === undefined) return <StateTag tone="faint">Unknown</StateTag>;
+  return on ? <StateTag tone="wait">Paused</StateTag> : <StateTag tone="ok">Open</StateTag>;
 }
 
 function ChainFlag({ chain }: { chain: BridgeChain }) {
@@ -32,7 +27,7 @@ function ChainFlag({ chain }: { chain: BridgeChain }) {
         {chain.bridgeAddress ? (
           <Flag on={q.data} />
         ) : (
-          <StencilLabel tone="faint">NOT DEPLOYED</StencilLabel>
+          <StateTag tone="faint">Not deployed</StateTag>
         )}
       </dd>
     </div>
@@ -69,11 +64,11 @@ function AssetRow({ a }: { a: AssetInfo }) {
       </td>
       <td>
         {backed === null ? (
-          <StencilLabel tone="faint">—</StencilLabel>
+          <span className="bridge-dim">—</span>
         ) : backed ? (
-          <StencilLabel tone="chem">BACKED</StencilLabel>
+          <StateTag tone="ok">Backed</StateTag>
         ) : (
-          <StencilLabel tone="wait">SHORT</StencilLabel>
+          <StateTag tone="down">Short</StateTag>
         )}
       </td>
       <td>
@@ -98,14 +93,19 @@ export function StatusPage() {
   const assets = chains.flatMap((c) => assetsOf(c.id));
   return (
     <div className="bridge-page">
-      <h1 className="bridge-h1">Bridge status</h1>
+      <PageHead
+        eyebrow={`${DEGEN_NAME} Bridge · status`}
+        title="Bridge status"
+        lead="Pause switches, the attester set and whether every wrapped coin is backed."
+      />
       <div className="bridge-grid">
-        <NotchedCard title="Circuit breakers" marking="STATUS">
+        <NotchedCard title="Circuit breakers" className="bridge-card">
           {status.isError ? (
             <ErrorState
               compact
-              message={humanizeError(status.error).title}
+              {...errorStateProps(status.error)}
               onRetry={() => void status.refetch()}
+              retrying={status.isFetching}
             />
           ) : (
             <dl className="bridge-preview">
@@ -127,7 +127,7 @@ export function StatusPage() {
             </dl>
           )}
         </NotchedCard>
-        <NotchedCard title="Attesters" marking="FEDERATION">
+        <NotchedCard title="Attesters" className="bridge-card">
           {params.isLoading ? (
             <SkeletonText lines={2} />
           ) : params.data ? (
@@ -146,14 +146,16 @@ export function StatusPage() {
           ) : (
             <ErrorState
               compact
+              title="Attesters unavailable"
               message="The chain did not answer."
               onRetry={() => void params.refetch()}
+              retrying={params.isFetching}
             />
           )}
           <HonestyNote threshold={null} attesters={null} />
         </NotchedCard>
       </div>
-      <NotchedCard title="Assets" marking="LEDGER" flush>
+      <NotchedCard title="Reserves by asset" flush className="bridge-card">
         <div className="overflow-x-auto">
           <table className="bridge-table">
             <thead>

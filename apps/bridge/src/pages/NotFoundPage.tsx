@@ -5,10 +5,10 @@ import { RouteButton } from '../components/LinkButton.tsx';
 export function NotFoundPage() {
   return (
     <div className="bridge-page bridge-page--narrow">
-      <NotchedCard title="404" marking="OFF THE MAP" className="crosses">
+      <NotchedCard title="404">
         <EmptyState
-          phrase="Nothing at these coordinates."
-          hint="The page moved or never existed."
+          phrase="Page not found."
+          hint="It moved or never existed."
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <RouteButton to="/" variant="primary" size="sm">

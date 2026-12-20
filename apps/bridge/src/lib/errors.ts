@@ -5,6 +5,14 @@
 import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError } from 'viem';
 import { ApiError, TxError, WalletError, cleanRawLog } from '@degen/sdk';
 import { solana as sol } from '@degen/bridge-kit';
+import { BRAND } from '@degen/config';
+
+/** What browsers throw when a request never reaches the server (offline, DNS, CORS, a node down). */
+const NETWORK_RE = /failed to fetch|networkerror|load failed|network request failed/i;
+const NETWORK_DOWN: UiError = {
+  title: 'Network unreachable',
+  hint: 'Check your connection, then retry',
+};
 
 export interface UiError {
   title: string;
@@ -26,7 +34,7 @@ const KNOWN: Record<string, UiError> = {
   },
   InvalidRecipient: {
     title: 'Bad recipient',
-    hint: 'The Degen address did not pass the contract check',
+    hint: `The ${BRAND.short} address did not pass the contract check`,
   },
   UseDepositNative: {
     title: 'Wrong deposit path',
@@ -40,6 +48,12 @@ const KNOWN: Record<string, UiError> = {
   DailyLimitExceeded: { title: 'Limit reached', hint: 'Try a smaller amount or later' },
   ConstraintSeeds: { title: 'Another deposit landed first', hint: 'Send it again' },
 };
+
+/** Props for the kit's `ErrorState`: the humanized title, and the hint (or a fallback) below it. */
+export function errorStateProps(e: unknown, fallback = 'The chain did not answer.') {
+  const h = humanizeError(e);
+  return { title: h.title, message: h.hint || fallback };
+}
 
 /** `custom program error: 0x1770` → 6000 → `Paused`. */
 function solanaErrorName(msg: string): string | null {
@@ -71,5 +85,6 @@ export function humanizeError(e: unknown): UiError {
   if (name) return { title: `Program error: ${name}`, hint: '' };
   if (/reject|denied|cancel/i.test(msg) || (e as { code?: number } | null)?.code === 4001)
     return { title: 'Request rejected', hint: '' };
+  if (NETWORK_RE.test(msg)) return NETWORK_DOWN;
   return { title: cleanRawLog(msg) || 'Something went wrong', hint: '' };
 }

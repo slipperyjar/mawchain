@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getAddress } from 'viem';
-import { bridgeNetwork } from '@degen/config';
+import { BECH32, BRAND, bridgeNetwork } from '@degen/config';
 import { toBech32 } from '@degen/sdk/address';
 import { toEmojiAddress } from '@degen/sdk/core';
 import { bridgeTA } from '@degen/sdk/ta';
@@ -98,7 +98,7 @@ describe('recipient checks', () => {
     expect(checkRecipient('in', evm, alice)).toEqual({ ok: true, address: alice, note: null });
     expect(checkRecipient('in', evm, lower)).toEqual({
       ok: false,
-      error: 'This is an EVM address. Enter a Degen wallet (maw1…)',
+      error: `This is an EVM address. Enter a ${BRAND.short} wallet (${BECH32.accAddr}1…)`,
     });
     expect(checkRecipient('in', evm, 'So11111111111111111111111111111111111111112')).toMatchObject({
       ok: false,
@@ -122,7 +122,10 @@ describe('recipient checks', () => {
       ok: false,
       error: 'That emoji address has a typo or belongs to another network',
     });
-    expect(checkRecipient('out', evm, emoji)).toMatchObject({ ok: false });
+    expect(checkRecipient('out', evm, emoji)).toEqual({
+      ok: false,
+      error: `This is a ${BRAND.short} emoji address; the destination is Local EVM`,
+    });
   });
 
   it('EVM withdrawals: checksummed, refuses bad checksums and burn addresses', () => {
@@ -147,7 +150,7 @@ describe('recipient checks', () => {
     expect(checkRecipient('out', evm, evm.bridgeAddress!)).toMatchObject({ ok: false });
     expect(checkRecipient('out', evm, alice)).toEqual({
       ok: false,
-      error: 'This is a Degen address; the destination is Local EVM',
+      error: `This is a ${BRAND.short} address; the destination is Local EVM`,
     });
   });
 
