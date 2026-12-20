@@ -70,6 +70,8 @@ export {
   toBars,
   toVolume,
   snapMarkers,
+  stackMarkers,
+  MAX_MARKERS_PER_BAR,
   diffCandles,
   priceLineValue,
 } from './components/chart-data';

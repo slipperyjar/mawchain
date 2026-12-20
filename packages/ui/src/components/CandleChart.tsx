@@ -24,6 +24,7 @@ import {
   diffCandles,
   priceLineValue,
   snapMarkers,
+  stackMarkers,
   toBars,
   toVolume,
   type ChartMarker,
@@ -289,7 +290,7 @@ export function CandleChart({
     }
     prev.current = candles;
     markerApi.current?.setMarkers(
-      snapMarkers(markers ?? [], bars).map((m) => {
+      stackMarkers(snapMarkers(markers ?? [], bars)).map((m) => {
         const tag = m.tag ? TAG_COLORS[(m.tag - 1) % TAG_COLORS.length] : undefined;
         return {
           time: toTime(m.time),
@@ -358,7 +359,7 @@ export function CandleChart({
           loading ? (
             <Skeleton height="100%" />
           ) : (
-            <EmptyState compact phrase="Radio silent. Waiting for the first trade." />
+            <EmptyState compact phrase="Quiet for now. Waiting for the first trade." />
           )
         ) : (
           <div
