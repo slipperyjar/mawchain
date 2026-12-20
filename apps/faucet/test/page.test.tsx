@@ -156,7 +156,7 @@ describe('faucet page', () => {
     await user.click(input);
     await user.paste(emoji);
     await waitFor(() => expect(stateOf(1)).toBe('done'));
-    expect(screen.getByTestId('emoji-resolved')).toHaveTextContent(OTHER);
+    expect(within(step(1)).getByText(OTHER)).toBeInTheDocument();
     await user.clear(input);
     await user.paste([...emoji].slice(1).join(''));
     expect(
