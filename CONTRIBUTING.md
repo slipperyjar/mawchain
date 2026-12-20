@@ -73,6 +73,11 @@ Found a vulnerability? Do not open a public issue: see [SECURITY.md](SECURITY.md
 Components come only from `@degen/ui`; raw colours live only in its token files. Mobile first: most traffic comes
 from the X in-app browser.
 
+## Branches
+
+Work happens on `dev`. Every change reaches `main` through a pull request from `dev` to `main`, merged with
+"Squash and merge". Keep `dev` after the merge and bring it up to date with `main` before the next change.
+
 ## Checks before a PR
 
 ```bash
