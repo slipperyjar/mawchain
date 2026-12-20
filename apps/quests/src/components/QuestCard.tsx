@@ -1,6 +1,6 @@
 /**
  * One quest card (P17 §5): the states `todo / in progress (x/y) / verifying… / done` plus the timer,
- * review and cooldown states. GO opens the app through its canonical link (`?ref=quests`); Verify
+ * review and cooldown states. Go opens the app through its canonical link (`?ref=quests`); Verify
  * asks the server to check. The browser never decides that a quest is done.
  */
 import type { QuestView } from '@degen/types';
@@ -174,12 +174,12 @@ export function QuestCard({ quest, joined, skew }: QuestCardProps) {
                 disabled={!joined}
                 iconEnd={<ExternalLink size={14} strokeWidth={1.5} />}
               >
-                GO
+                Go
               </Button>
             )
           ) : external ? (
             <LinkButton href={external} iconEnd={<ExternalLink size={14} strokeWidth={1.5} />}>
-              GO
+              Go
             </LinkButton>
           ) : null}
           {quest.verification !== 'invite' && quest.verification !== 'daily' && (
@@ -196,7 +196,7 @@ export function QuestCard({ quest, joined, skew }: QuestCardProps) {
       )}
       {verifying && (
         <p className="qs-verifying dg-mono text-12 text-chem" role="status">
-          [ VERIFYING… ]
+          Verifying…
         </p>
       )}
       {note && (

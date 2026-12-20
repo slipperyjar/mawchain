@@ -612,7 +612,7 @@ describe.skipIf(!hasDb)('quests functions (P17 §6)', () => {
       );
       const svg = await res.text();
       expect(res.headers.get('content-type')).toBe('image/svg+xml');
-      expect(svg).toContain('RECRUIT &lt;SCRIPT&gt;');
+      expect(svg).toContain('Recruit &lt;script&gt;');
       expect(svg).not.toContain('<script');
       const m = await call<{ name: string; image: string }>(
         'GET',

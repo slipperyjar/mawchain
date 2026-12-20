@@ -1,6 +1,6 @@
 /** The season hero (P17 §5): name, a countdown to the end, my points and rank, the honesty line. */
 import type { QuestSeason, QuestsMe } from '@degen/types';
-import { MonoValue, Skeleton, StencilLabel, formatCount, useNow } from '@degen/ui';
+import { GlassBackdrop, MonoValue, Skeleton, StencilLabel, formatCount, useNow } from '@degen/ui';
 import { Link } from '@tanstack/react-router';
 import { formatCountdown } from '../lib/words.ts';
 
@@ -20,7 +20,12 @@ export function SeasonHero({
   const notStarted = !!season && now < season.startsAt;
   const left = season ? (notStarted ? season.startsAt : season.endsAt) - now : 0;
   return (
-    <section className="qs-hero" aria-labelledby="season-title" aria-busy={loading || undefined}>
+    <section
+      className="qs-hero dg-glass-host"
+      aria-labelledby="season-title"
+      aria-busy={loading || undefined}
+    >
+      <GlassBackdrop variant="hero" />
       <div className="flex flex-wrap items-center gap-2">
         <StencilLabel tone="chem" dot={!!season?.active}>
           {season?.active ? 'LIVE' : loading ? 'LOADING' : 'STANDBY'}
@@ -42,7 +47,7 @@ export function SeasonHero({
       ) : loading ? (
         <Skeleton width={180} height={16} />
       ) : (
-        <p className="text-14 text-bone-dim">Hold the line. The next season starts soon.</p>
+        <p className="text-14 text-bone-dim">The next season starts soon.</p>
       )}
       <dl className="qs-hero__stats">
         <div>

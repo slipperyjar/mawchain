@@ -349,7 +349,14 @@
   }
 }
 
+/* The footer is ink in both themes. It re-maps the text tokens, so anything an app puts in the
+   `extra` slot with text-bone-faint, text-chem and so on stays readable on ink. */
 .dg-footer {
+  --bone: var(--maw-ice);
+  --bone-dim: color-mix(in srgb, var(--maw-ice) 78%, var(--maw-ink));
+  --bone-faint: color-mix(in srgb, var(--maw-ice) 64%, var(--maw-ink));
+  --chem: var(--maw-cyan-hi);
+  --line: color-mix(in srgb, var(--maw-ice) 14%, transparent);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

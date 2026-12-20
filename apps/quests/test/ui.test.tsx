@@ -40,7 +40,7 @@ describe('quests page', () => {
     expect(screen.getByTestId('gate-2')).toHaveAttribute('data-state', 'locked');
     await waitFor(() => expect(card('s1-deploy-coin')).toBeInTheDocument());
     expect(within(card('s1-deploy-coin')).getByRole('button', { name: 'Verify' })).toBeDisabled();
-    expect(within(card('s1-deploy-coin')).getByRole('link', { name: /GO/ })).toHaveAttribute(
+    expect(within(card('s1-deploy-coin')).getByRole('link', { name: /^Go\b/ })).toHaveAttribute(
       'href',
       'http://localhost:3003/create?ref=quests',
     );
@@ -126,7 +126,7 @@ describe('quests page', () => {
     );
   });
 
-  it('timer quests: GO opens X in the click and starts the server timer', async () => {
+  it('timer quests: Go opens X in the click and starts the server timer', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
     const fake = createFake({ session: signedIn, joined: true });
     renderApp(fake, { signer: true });
@@ -134,7 +134,7 @@ describe('quests page', () => {
     await waitFor(() =>
       expect(within(card('s1-follow-x')).getByRole('button', { name: 'Claim' })).toBeDisabled(),
     );
-    await user.click(within(card('s1-follow-x')).getByRole('button', { name: /GO/ }));
+    await user.click(within(card('s1-follow-x')).getByRole('button', { name: /^Go\b/ }));
     expect(open).toHaveBeenCalledWith(
       'https://x.com/intent/follow?screen_name=degen',
       '_blank',

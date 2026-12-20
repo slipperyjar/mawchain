@@ -11,6 +11,7 @@ import {
   DataTable,
   EmptyState,
   ErrorState,
+  Eyebrow,
   MonoValue,
   NotchedCard,
   SkeletonText,
@@ -79,11 +80,10 @@ export function ReferralsPage() {
 
   return (
     <main className="qs-page">
-      <header className="flex flex-col gap-2">
+      <header className="qs-head">
+        <Eyebrow>Testnet campaign</Eyebrow>
         <h1 className="qs-page__title">Referrals</h1>
-        <p className="text-14 text-bone-dim">
-          Bring trenchers in. You score when they get to work.
-        </p>
+        <p className="qs-head__lead">Bring trenchers in. You score when they get to work.</p>
       </header>
       {state.isPending ? (
         <NotchedCard>
@@ -121,7 +121,7 @@ export function ReferralsPage() {
               </div>
             </div>
           </NotchedCard>
-          <NotchedCard title="Rules" marking="ROE">
+          <NotchedCard title="Rules">
             <ul className="qs-rules text-14 text-bone-dim">
               <li>
                 An invitee counts once they finish{' '}

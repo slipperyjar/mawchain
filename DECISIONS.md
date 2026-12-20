@@ -1889,6 +1889,14 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   because «Trench Ops» had one dark theme; MAW has two. Content pages sit on a lifted reading sheet (ice on glass,
   a raised ink layer on ink) because long text on saturated cyan tires the eye; code blocks stay ink panels in both
   themes with one dark Expressive Code theme.
+- **The ink footer re-maps the text tokens inside itself** — apps put notes in `Footer extra` with
+  `text-bone-faint`, which is dark ink on the glass page and was invisible on the ink footer (Quests' points
+  note). Inside `.dg-footer`, `--bone*`, `--chem` and `--line` now take ice and cyan-highlight values.
+- **Quest badge art is a MAW glass tile** — the cyan field with fluted ribs, a frosted card, a pill ribbon with
+  five stripes from the badge id (the middle one ink, with a dot centred on it) and the title in Geist, not
+  uppercase. Still a plain SVG from the function: no fonts embedded, no user text besides the escaped title.
+- **The quests X follow quest is live** — `brand.x` is now the real profile (`@mawchain`), so the catalog lists
+  `s1-follow-x` with its follow intent; Telegram and the launch repost stay hidden until their values exist.
 
 ## scan, faucet, names, hub · The MAW redesign — 2026-12-20
 

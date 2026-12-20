@@ -78,7 +78,7 @@ export function Gate({ joined, xResult }: GateProps) {
   const x = xResult ? xResultText(xResult.result, xResult.reason) : null;
 
   return (
-    <NotchedCard strong title="Join the campaign" marking="UNIT-17" data-testid="gate">
+    <NotchedCard strong title="Join the campaign" data-testid="gate">
       <ol className="flex flex-col gap-4">
         <Step n={1} title="Connect a wallet" state={s1}>
           {s1 === 'now' ? (
