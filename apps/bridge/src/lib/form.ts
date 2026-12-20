@@ -12,6 +12,7 @@ import {
   formatAmount,
   fromEmojiAddress,
   looksLikeEmojiAddress,
+  moduleAccountName,
   parseAmountInput,
 } from '@degen/sdk/core';
 import type { AssetInfo, Direction } from './networks.ts';
@@ -40,6 +41,8 @@ const FAMILY_NAME: Record<AddressFamily, string> = {
 export type RecipientCheck =
   { ok: true; address: string; note: string | null } | { ok: false; error: string };
 
+const MODULE_ACCOUNT_ERROR = 'This is a protocol account of the chain, not a wallet. Enter your maw1… wallet';
+
 /** Sentinels that would burn funds: the zero address and the native-asset key. */
 const EVM_ZERO = '0x0000000000000000000000000000000000000000';
 const SOLANA_SYSTEM = '11111111111111111111111111111111';
@@ -57,15 +60,21 @@ export function checkRecipient(dir: Direction, chain: BridgeChain, raw: string):
   const family = addressFamily(v);
   if (dir === 'in') {
     if (looksLikeEmojiAddress(v)) {
+      let address: string;
       try {
-        const address = fromEmojiAddress(v);
-        return { ok: true, address, note: `Emoji address → ${address}` };
+        address = fromEmojiAddress(v);
       } catch {
         return { ok: false, error: 'That emoji address has a typo or belongs to another network' };
       }
+      if (moduleAccountName(address)) return { ok: false, error: MODULE_ACCOUNT_ERROR };
+      return { ok: true, address, note: `Emoji address → ${address}` };
     }
-    if (family === 'degen' && addressKind(v) === 'account')
+    if (family === 'degen' && addressKind(v) === 'account') {
+      // A module account is a 20-byte address without a key: the chain cannot mint to it, and the
+      // deposit would stay locked on the other network.
+      if (moduleAccountName(v)) return { ok: false, error: MODULE_ACCOUNT_ERROR };
       return { ok: true, address: v, note: null };
+    }
     if (family === 'degen')
       return { ok: false, error: `This is a token address, not a wallet. Enter a ${ACC} wallet` };
     if (family)

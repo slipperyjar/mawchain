@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getAddress } from 'viem';
 import { BECH32, BRAND, bridgeNetwork } from '@degen/config';
 import { toBech32 } from '@degen/sdk/address';
-import { toEmojiAddress } from '@degen/sdk/core';
+import { moduleAddress, toEmojiAddress } from '@degen/sdk/core';
 import { bridgeTA } from '@degen/sdk/ta';
 import {
   intentFromSearch,
@@ -109,6 +109,14 @@ describe('recipient checks', () => {
       error: expect.stringContaining('token address'),
     });
     expect(checkRecipient('in', evm, '')).toMatchObject({ ok: false });
+    // Module accounts are 20-byte addresses with no key: x/bridge cannot mint to them.
+    expect(checkRecipient('in', evm, moduleAddress('treasury'))).toMatchObject({
+      ok: false,
+      error: expect.stringContaining('protocol account'),
+    });
+    expect(checkRecipient('in', evm, toEmojiAddress(moduleAddress('bridge')))).toMatchObject({
+      ok: false,
+    });
   });
 
   it('deposits take an emoji address and name the address it stands for', () => {
