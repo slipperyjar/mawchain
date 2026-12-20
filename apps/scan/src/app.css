@@ -25,7 +25,6 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    border-bottom: 1px solid var(--maw-glass-edge);
   }
   .scan-hero__inner {
     position: relative;
@@ -91,45 +90,6 @@
       height: 480px;
       transform: translate(-50%, -50%);
     }
-  }
-
-  /* fluted glass behind the hero: a lit and a shaded rib edge over a soft white light */
-  .scan-glass {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-  }
-  .scan-glass::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(
-        34% 90% at 80% 40%,
-        color-mix(in srgb, var(--maw-white) 58%, transparent),
-        transparent 72%
-      ),
-      linear-gradient(
-        100deg,
-        color-mix(in srgb, var(--maw-cyan-deep) 55%, var(--maw-cyan)),
-        var(--maw-cyan) 45%,
-        var(--maw-cyan-hi)
-      );
-  }
-  .scan-glass::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(
-      90deg,
-      var(--maw-rib-light) 0,
-      transparent 7px,
-      transparent 17px,
-      var(--maw-rib-shade) 25px,
-      transparent 28px
-    );
   }
 
   /* ---------------------------------------------------------------- search */

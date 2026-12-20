@@ -13,6 +13,7 @@ import {
   Badge,
   EmptyState,
   Eyebrow,
+  GlassBackdrop,
   LiveDot,
   MawRipple,
   MonoValue,
@@ -197,7 +198,7 @@ export function HomePage() {
   return (
     <>
       <section className="scan-hero" aria-labelledby="scan-title">
-        <div className="scan-glass" aria-hidden />
+        <GlassBackdrop variant="hero" />
         <div className="scan-hero__inner">
           <div className="scan-hero__copy">
             <Eyebrow>
