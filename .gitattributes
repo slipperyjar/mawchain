@@ -1,0 +1,15 @@
+# Generated code: collapsed in diffs and left out of the language bar.
+packages/proto-ts/src/generated/** linguist-generated=true
+packages/sdk/src/generated/** linguist-generated=true
+packages/config/src/generated.ts linguist-generated=true
+packages/ui/src/brand/wordmark.generated.ts linguist-generated=true
+packages/bridge-kit/src/evm/abi.generated.ts linguist-generated=true
+chain/app/params/zz_generated.go linguist-generated=true
+**/*.pb.go linguist-generated=true
+**/*.pb.gw.go linguist-generated=true
+**/*.pulsar.go linguist-generated=true
+pnpm-lock.yaml linguist-generated=true
+
+# Docs and the generated brand kit: not counted as code.
+docs/** linguist-documentation=true
+brand/** linguist-documentation=true
