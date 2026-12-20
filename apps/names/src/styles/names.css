@@ -1,6 +1,6 @@
 /*
  * Names styles (P16): Tailwind v4 + the @degen/ui preset, plus names blocks in plain CSS on the
- * design tokens (03-design-system.md). No raw colours. Mobile first.
+ * design tokens (03-design-system.md, MAW §11). No raw colours. Mobile first.
  */
 @import 'tailwindcss';
 @import '@degen/ui/tailwind';
@@ -9,20 +9,31 @@
 @source "../";
 
 @layer components {
+  .nm-home {
+    display: flex;
+    flex-direction: column;
+  }
   .nm-page {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 28px;
+    width: 100%;
     max-width: 1080px;
     margin: 0 auto;
-    padding: 28px 16px 64px;
+    padding: 24px 16px 64px;
+  }
+  .nm-pagehead {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
   .nm-page__title {
     margin: 0;
     font-family: var(--font-display);
-    font-weight: 400;
-    font-size: var(--fs-36);
-    text-transform: uppercase;
+    font-weight: 600;
+    font-size: clamp(32px, 6vw, 52px);
+    line-height: 1;
+    letter-spacing: -0.04em;
     color: var(--bone);
   }
   .nm-muted {
@@ -49,7 +60,7 @@
     font-size: var(--fs-14);
   }
   .nm-link:hover {
-    text-decoration-color: var(--chem);
+    text-decoration-color: var(--bone);
   }
   .nm-nav__link {
     color: var(--bone-dim);
@@ -64,86 +75,150 @@
 
   /* ---------------------------------------------------------------- hero + search */
   .nm-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .nm-hero__inner {
+    display: grid;
+    gap: 24px;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 16px 28px;
+  }
+  .nm-hero__copy {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 16px 0 8px;
+    gap: 16px;
+    min-width: 0;
   }
   .nm-hero__title {
     margin: 0;
     font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(40px, 8vw, 96px);
-    line-height: 0.9;
-    text-transform: uppercase;
+    font-weight: 600;
+    font-size: clamp(40px, 9vw, 92px);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
     color: var(--bone);
+  }
+  .nm-hero__title span {
+    font-weight: 400;
+    color: var(--bone-dim);
   }
   .nm-hero__sub {
     max-width: 46ch;
     margin: 0;
     color: var(--bone-dim);
-    font-size: var(--fs-18);
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  .nm-hero__emblem {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    .nm-hero__inner {
+      padding: 48px 24px 40px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .nm-hero__inner {
+      grid-template-columns: minmax(0, 1fr) 240px;
+      align-items: center;
+      padding: 64px 24px 56px;
+    }
+    .nm-hero__emblem {
+      position: relative;
+      display: block;
+      justify-self: center;
+      width: 104px;
+      height: 104px;
+      color: var(--maw-ink);
+    }
+    .nm-hero__emblem .dg-ripple {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 416px;
+      height: 416px;
+      transform: translate(-50%, -50%);
+    }
+  }
+  .nm-search {
+    max-width: 720px;
   }
   .nm-search__field .dg-input {
     min-height: 64px;
-    border-color: var(--line-strong);
-    background: var(--mud-900);
+    padding: 0 8px 0 20px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: var(--radius-pill);
+    background: var(--mud-800);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--maw-blur));
+  }
+  .nm-search__field .dg-input:focus-within {
+    border-color: var(--maw-glass-edge);
+    box-shadow:
+      var(--shadow-glass),
+      0 0 0 3px color-mix(in srgb, var(--maw-ink) 22%, transparent);
+  }
+  .nm-search__field .dg-input__affix {
+    color: var(--bone-dim);
   }
   .nm-search__input {
     font-family: var(--font-mono);
-    font-size: var(--fs-28);
-    letter-spacing: 0.01em;
+    font-size: clamp(20px, 5vw, 28px);
+    letter-spacing: -0.01em;
   }
   .nm-search__tld {
-    color: var(--bone-faint);
-    font-size: var(--fs-22);
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--mud-900);
+    font-family: var(--font-mono);
+    font-size: clamp(14px, 3.6vw, 18px);
+    color: var(--bone-dim);
   }
   .nm-rules {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 16px;
+    gap: 6px;
     margin: 0;
     padding: 0;
     list-style: none;
-    color: var(--bone-faint);
     font-size: var(--fs-13);
   }
   .nm-rules__item {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: var(--radius-pill);
+    background: var(--mud-900);
+    color: var(--bone-dim);
   }
   .nm-rules__item.is-ok {
     color: var(--up);
+    background: var(--up-soft);
   }
   .nm-rules__item.is-bad {
     color: var(--down);
+    background: var(--down-soft);
   }
 
   /* ---------------------------------------------------------------- results */
   .nm-section {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
   }
-  .nm-section__title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: var(--fs-22);
-    text-transform: uppercase;
-    color: var(--bone);
+  .nm-section:empty {
+    display: none;
   }
-  .nm-result {
+  .nm-result.dg-card .dg-card__body {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 18px;
-    border: 1px solid var(--line-strong);
-    background: var(--mud-900);
-  }
-  .nm-result--free {
-    border-color: color-mix(in srgb, var(--up) 40%, var(--line-strong));
+    gap: 14px;
+    padding: 20px;
   }
   .nm-result__head {
     display: flex;
@@ -153,7 +228,7 @@
   }
   .nm-result__name {
     font-family: var(--font-mono);
-    font-size: var(--fs-22);
+    font-size: clamp(20px, 4vw, 26px);
     color: var(--bone);
     overflow-wrap: anywhere;
   }
@@ -167,45 +242,128 @@
   }
   .nm-result__grid {
     display: grid;
-    gap: 18px;
+    gap: 20px;
   }
   @media (min-width: 760px) {
     .nm-result__grid {
-      grid-template-columns: 220px minmax(0, 1fr);
+      grid-template-columns: 240px minmax(0, 1fr);
       align-items: start;
     }
   }
+  /* The term table repeats the picker's price, so phones get the picker alone. */
   .nm-prices {
+    display: none;
     width: 100%;
     border-collapse: collapse;
     font-size: var(--fs-14);
   }
+  @media (min-width: 760px) {
+    .nm-prices {
+      display: table;
+    }
+  }
   .nm-prices th,
   .nm-prices td {
-    padding: 8px 0;
+    padding: 9px 0;
     border-bottom: 1px solid var(--line);
     text-align: left;
+  }
+  .nm-prices th {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--bone-dim);
+  }
+  .nm-prices tr:last-child th,
+  .nm-prices tr:last-child td {
+    border-bottom: 0;
   }
   .nm-prices td {
     text-align: right;
   }
   .nm-tiers {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
+    gap: 8px;
     margin: 0;
-    border: 1px solid var(--line);
-    background: var(--line);
   }
-  .nm-tiers > div {
+  .nm-tier {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: 16px;
+    background: var(--mud-900);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--maw-blur));
+  }
+  .nm-tier__label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: var(--tracking-mark);
+    text-transform: uppercase;
+    color: var(--bone-dim);
+  }
+  .nm-tier__value {
+    margin: 0;
+    font-size: var(--fs-16);
+    color: var(--bone);
+  }
+  @media (min-width: 768px) {
+    .nm-tiers {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .nm-tier {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 18px 20px;
+    }
+    .nm-tier__value {
+      font-size: var(--fs-22);
+    }
+  }
+  .nm-how {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 768px) {
+    .nm-how {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .nm-how__item {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 12px;
+    padding: 18px 20px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: var(--radius-card);
     background: var(--mud-900);
   }
-  .nm-tiers dd {
+  .nm-how__index {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--bone-faint);
+  }
+  .nm-how__title {
     margin: 0;
+    font-size: var(--fs-18);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--bone);
+  }
+  .nm-how__body {
+    margin: 0;
+    color: var(--bone-dim);
+    font-size: var(--fs-14);
+    line-height: 1.5;
   }
 
   /* ---------------------------------------------------------------- register */
@@ -214,10 +372,17 @@
     flex-direction: column;
     gap: 14px;
   }
+  .nm-register.dg-card .dg-card__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 20px;
+  }
   .nm-register__price,
   .nm-kv {
     display: grid;
-    gap: 10px;
+    gap: 12px;
     margin: 0;
   }
   .nm-register__price {
@@ -228,23 +393,33 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
+  }
+  .nm-register__price dt,
+  .nm-kv dt {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: var(--tracking-mark);
+    text-transform: uppercase;
+    color: var(--bone-dim);
   }
   .nm-register__price dd,
   .nm-kv dd {
     margin: 0;
     color: var(--bone);
   }
-  .nm-register--done {
-    padding: 18px;
-    border: 1px solid color-mix(in srgb, var(--up) 40%, var(--line-strong));
-    background: var(--up-soft);
+  .nm-register__price dd {
+    font-size: var(--fs-18);
   }
   .nm-register__title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: var(--fs-28);
-    text-transform: uppercase;
+    font-weight: 600;
+    font-size: clamp(24px, 5vw, 32px);
+    letter-spacing: -0.03em;
     color: var(--bone);
+    overflow-wrap: anywhere;
   }
   .nm-register__followup {
     display: flex;
@@ -263,8 +438,9 @@
     align-items: flex-start;
     gap: 10px;
     margin: 0;
-    padding: 12px 14px;
-    border: 1px solid var(--line-strong);
+    padding: 12px 16px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: 14px;
     font-size: var(--fs-14);
     color: var(--bone);
   }
@@ -272,7 +448,6 @@
     margin: 0;
   }
   .nm-notice--wait {
-    border-color: color-mix(in srgb, var(--wait) 50%, transparent);
     background: var(--wait-soft);
   }
   .nm-notice--wait svg {
@@ -281,31 +456,46 @@
     margin-top: 2px;
   }
   .nm-notice--down {
-    border-color: color-mix(in srgb, var(--down) 50%, transparent);
     background: var(--down-soft);
   }
 
   /* ---------------------------------------------------------------- name page */
   .nm-name {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: flex;
     align-items: center;
     gap: 18px;
+    padding: 24px 20px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-glass);
+  }
+  @media (min-width: 768px) {
+    .nm-name {
+      gap: 24px;
+      padding: 36px 32px;
+    }
   }
   .nm-avatar {
     flex: none;
+    border-radius: 22px;
+    box-shadow: var(--shadow-glass);
   }
   .nm-name__text {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     min-width: 0;
   }
   .nm-name__title {
     margin: 0;
     font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(32px, 6vw, 64px);
-    line-height: 0.95;
+    font-weight: 600;
+    font-size: clamp(30px, 7vw, 64px);
+    line-height: 1;
+    letter-spacing: -0.045em;
     color: var(--bone);
     overflow-wrap: anywhere;
   }
@@ -314,14 +504,31 @@
     flex-wrap: wrap;
     gap: 6px;
   }
+  .nm-name__badges:empty {
+    display: none;
+  }
   .nm-grid {
     display: grid;
     gap: 16px;
+    align-items: start;
   }
   @media (min-width: 860px) {
     .nm-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+  .nm-kv__owner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+  }
+  .nm-resolves {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: var(--fs-14);
   }
   .nm-records {
     display: flex;
@@ -337,7 +544,6 @@
   .nm-records__list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -347,25 +553,41 @@
     grid-template-columns: 18px 84px minmax(0, 1fr);
     align-items: center;
     gap: 8px;
-    min-height: 28px;
+    min-height: 40px;
+    border-top: 1px solid var(--line);
   }
   .nm-records__icon {
-    color: var(--khaki);
+    color: var(--bone-dim);
+  }
+  .nm-records__key {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: var(--tracking-mark);
+    text-transform: uppercase;
+    color: var(--bone-dim);
   }
   .nm-records__value {
     color: var(--bone);
     overflow-wrap: anywhere;
   }
+  a.nm-records__value {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
   a.nm-records__value:hover {
-    color: var(--chem);
+    text-decoration-color: var(--bone);
   }
   .nm-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    padding-top: 8px;
-    border-top: 1px dashed var(--line-strong);
+    padding: 14px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: var(--radius-card);
+    background: var(--mud-900);
   }
   .nm-actions .nm-fine {
     flex-basis: 100%;
@@ -380,13 +602,24 @@
   .nm-recipient {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 6px;
-    padding: 12px;
-    border: 1px solid var(--line-strong);
+    padding: 14px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: 14px;
     background: var(--mud-850);
   }
   .nm-recipient p {
     margin: 0;
+  }
+  .nm-recipient__label,
+  .nm-avatars__legend {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: var(--tracking-mark);
+    text-transform: uppercase;
+    color: var(--bone-dim);
   }
   .nm-recipient__name {
     color: var(--bone);
@@ -401,6 +634,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    min-width: 0;
     margin: 0;
     padding: 0;
     border: 0;
@@ -417,19 +651,20 @@
     gap: 6px;
     min-height: 96px;
     padding: 8px 4px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: 14px;
     background: var(--mud-900);
     color: var(--bone-dim);
     font-size: var(--fs-12);
     cursor: pointer;
   }
   .nm-avatars__item:hover {
-    border-color: var(--line-strong);
+    background: var(--mud-850);
     color: var(--bone);
   }
   .nm-avatars__item[aria-checked='true'] {
-    border-color: var(--chem);
-    box-shadow: 0 0 0 1px var(--chem);
+    border-color: var(--maw-ink);
+    box-shadow: 0 0 0 1px var(--maw-ink);
     color: var(--bone);
   }
   .nm-avatars__item--none {
@@ -449,7 +684,11 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    border: 1px solid var(--line);
+    overflow: hidden;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: var(--radius-card);
+    background: var(--mud-900);
+    box-shadow: var(--shadow-glass);
   }
   .nm-owned__row {
     display: grid;
@@ -471,7 +710,7 @@
   }
   .nm-owned__row--wait {
     background: var(--wait-soft);
-    box-shadow: inset 2px 0 0 var(--wait);
+    box-shadow: inset 3px 0 0 var(--wait);
   }
   .nm-owned__name {
     grid-area: name;
@@ -481,7 +720,8 @@
     overflow-wrap: anywhere;
   }
   .nm-owned__name:hover {
-    color: var(--chem);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .nm-owned__badges {
     grid-area: badges;
@@ -505,9 +745,12 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 12px;
-    border: 1px solid var(--line-strong);
-    background: var(--mud-900);
+    padding: 12px 14px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: var(--radius-card);
+    background: var(--mud-800);
+    box-shadow: var(--shadow-pop);
+    backdrop-filter: blur(var(--maw-blur));
   }
   .nm-bulk__row {
     display: flex;

@@ -2,10 +2,11 @@
  * Register a free name (P16 §3): term 1–5 years priced by the chain (`Price`), optional "set as
  * primary" in the same tx (two msgs), and a "Set as primary?" follow-up when it was left off.
  */
+import { DENOM } from '@degen/config';
 import { useBalance, useName, useWallet } from '@degen/react';
 import { msgs, type EncodeObject } from '@degen/sdk';
 import { formatName } from '@degen/sdk/core';
-import { Button, Checkbox, Skeleton, links } from '@degen/ui';
+import { Badge, Button, Checkbox, GlassCard, Skeleton, links } from '@degen/ui';
 import { Link } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useInvalidateNames, useNameRecord, usePrice } from '../lib/queries.ts';
@@ -36,8 +37,8 @@ export function ClaimedPanel({ name, primary: initial }: { name: string; primary
   };
 
   return (
-    <div className="nm-register nm-register--done" role="status">
-      <span className="dg-mark">[ CLAIMED ]</span>
+    <GlassCard as="div" strong className="nm-register nm-register--done" role="status">
+      <Badge tone="up">Claimed</Badge>
       <p className="nm-register__title">{formatName(name)} is yours.</p>
       {record.data && (
         <p className="nm-muted">
@@ -55,7 +56,7 @@ export function ClaimedPanel({ name, primary: initial }: { name: string; primary
       <Link to="/$name" params={{ name }} className="nm-link">
         Open {formatName(name)} → records and avatar
       </Link>
-    </div>
+    </GlassCard>
   );
 }
 
@@ -108,11 +109,11 @@ export function RegisterPanel({
       <YearsPicker value={years} onChange={setYears} maxYears={maxYears} />
       <dl className="nm-register__price">
         <div>
-          <dt className="dg-mark">Price</dt>
+          <dt>Price</dt>
           <dd>{price.isLoading ? <Skeleton width={120} /> : <Degen value={cost} />}</dd>
         </div>
         <div>
-          <dt className="dg-mark">Per year</dt>
+          <dt>Per year</dt>
           <dd>
             {price.isLoading ? (
               <Skeleton width={90} />
@@ -134,9 +135,9 @@ export function RegisterPanel({
           />
           {short && (
             <p className="nm-notice nm-notice--down" role="alert">
-              Not enough DEGEN for this term.{' '}
+              Not enough {DENOM.display} for this term.{' '}
               <a href={links().faucet(owner)} className="nm-link">
-                Get test DEGEN
+                Get test {DENOM.display}
               </a>
             </p>
           )}

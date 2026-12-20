@@ -20,7 +20,7 @@ const rootRoute = createRootRoute({
   ),
   notFoundComponent: () => (
     <div className="nm-page">
-      <EmptyState phrase="Nothing on this map square." />
+      <EmptyState phrase="There is no page here." />
     </div>
   ),
 });

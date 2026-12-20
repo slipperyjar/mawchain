@@ -6,12 +6,19 @@
 import { BECH32 } from '@degen/config';
 import { useDegen, useDebounced, useWallet } from '@degen/react';
 import { msgs } from '@degen/sdk';
-import { TLD, ValidationError, formatName, parseRecipient, type Recipient } from '@degen/sdk/core';
+import {
+  TLD,
+  ValidationError,
+  formatName,
+  parseRecipient,
+  toEmojiAddress,
+  type Recipient,
+} from '@degen/sdk/core';
 import type { NftItem } from '@degen/types';
 import {
-  AddressLabel,
   Button,
   Checkbox,
+  EmojiAddress,
   EmptyState,
   Input,
   Modal,
@@ -152,7 +159,7 @@ function RenewDialog({
       open={open}
       onClose={onClose}
       dismissible={!tx.isBusy}
-      eyebrow="[ RENEW ]"
+      eyebrow="Renew"
       title={`Renew ${formatName(view.name)}`}
       description={`Adds whole years to the current term (ends ${dateText(view.expiresAt)}).`}
       footer={
@@ -171,7 +178,7 @@ function RenewDialog({
         <YearsPicker value={years} onChange={setYears} maxYears={params.data?.maxYears} />
         <dl className="nm-kv">
           <div>
-            <dt className="dg-mark">Price</dt>
+            <dt>Price</dt>
             <dd>
               {price.data ? (
                 <Degen value={price.data.price?.amount ?? null} />
@@ -181,7 +188,7 @@ function RenewDialog({
             </dd>
           </div>
           <div>
-            <dt className="dg-mark">New expiry</dt>
+            <dt>New expiry</dt>
             <dd className="dg-mono">{dateText(newExpiry)}</dd>
           </div>
         </dl>
@@ -252,7 +259,7 @@ function TransferDialog({
       open={open}
       onClose={onClose}
       dismissible={!tx.isBusy}
-      eyebrow="[ TRANSFER ]"
+      eyebrow="Transfer"
       title={`Give ${formatName(view.name)} away`}
       description="The new owner gets the name with empty records. Your primary name is removed if it was this one."
       footer={
@@ -284,18 +291,21 @@ function TransferDialog({
         />
         {target.isFetching && <Skeleton height={40} />}
         {recipient && (
-          <div className="nm-recipient">
-            <span className="dg-mark">[ SENDS TO ]</span>
+          <div className="nm-recipient" data-testid="transfer-recipient">
+            <span className="nm-recipient__label">Sends to</span>
             {recipient.kind === 'name' && (
               <p className="nm-recipient__name">{formatName(recipient.name)}</p>
             )}
-            {recipient.kind === 'emoji' && <p className="nm-recipient__name">Emoji address</p>}
             <p className="nm-recipient__addr dg-mono">{recipient.address}</p>
-            <AddressLabel
-              address={recipient.address}
-              copy
+            <EmojiAddress emoji={toEmojiAddress(recipient.address)} copy={false} />
+            <a
               href={links().scan.address(recipient.address)}
-            />
+              className="nm-link"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open in explorer
+            </a>
           </div>
         )}
         <Checkbox
@@ -337,7 +347,7 @@ function AvatarPicker({
   if (nfts.isLoading) return <Skeleton height={88} />;
   return (
     <fieldset className="nm-avatars">
-      <legend className="dg-mark">Avatar · from your NFTs</legend>
+      <legend className="nm-avatars__legend">Avatar from your NFTs</legend>
       {items.length === 0 ? (
         <EmptyState
           compact
@@ -431,7 +441,7 @@ function RecordsDialog({
       onClose={onClose}
       dismissible={!tx.isBusy}
       size="lg"
-      eyebrow="[ RECORDS ]"
+      eyebrow="Records"
       title={`Records of ${formatName(view.name)}`}
       description="Records are public and replaced as a whole. Leave a field empty to clear it."
       footer={
