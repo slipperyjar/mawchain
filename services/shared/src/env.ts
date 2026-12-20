@@ -78,7 +78,17 @@ export interface IndexerEnv extends CommonEnv {
   statsIntervalMs: number;
 }
 
+/**
+ * What one API process serves (`API_ROLE`): `all` (REST and the WS hub, the default), `rest`
+ * (REST only; WebSocket upgrades are refused) or `ws` (the WS hub and `/healthz` only). Production
+ * runs `rest` and `ws` replicas behind one host so the live fan-out never shares an event loop
+ * with REST (02 §4).
+ */
+export type ApiRole = 'all' | 'rest' | 'ws';
+export const API_ROLES: readonly ApiRole[] = ['all', 'rest', 'ws'];
+
 export interface ApiEnv extends CommonEnv {
+  role: ApiRole;
   port: number;
   host: string;
   metricsPort: number;
@@ -199,8 +209,12 @@ export function loadApiEnv(src: EnvSource = process.env): ApiEnv {
   const missing = Object.entries(API_FEATURE_ENV).flatMap(([feature, keys]) =>
     feature === 'media' && mediaDir ? [] : keys.filter((k) => !str(src, k)),
   );
+  const role = (str(src, 'API_ROLE')?.toLowerCase() ?? 'all') as ApiRole;
+  if (!API_ROLES.includes(role))
+    throw new Error(`API_ROLE must be one of ${API_ROLES.join(', ')}, got "${role}"`);
   return {
     ...c,
+    role,
     port: int(src, 'PORT', 8080, 0, 65535),
     host: str(src, 'HOST') ?? '0.0.0.0',
     metricsPort: int(src, 'METRICS_PORT', 9465, 0, 65535),

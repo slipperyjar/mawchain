@@ -105,8 +105,12 @@ export async function buildApp(d: Deps): Promise<App> {
   // ---------------------------------------------------------------- hooks
   app.addHook('onRequest', async (req) => {
     (req as FastifyRequest & { t0?: number }).t0 = performance.now();
-    if (req.method === 'OPTIONS') return;
     const path = req.url.split('?')[0] ?? '';
+    // A WS replica (API_ROLE=ws) answers only its probe: REST lives on the rest replicas.
+    if (d.env.role === 'ws' && path !== '/healthz') {
+      throw new ApiError(404, 'NOT_FOUND', 'this replica serves only the WebSocket hub /v1/ws');
+    }
+    if (req.method === 'OPTIONS') return;
     if (!NO_RATE_LIMIT.test(path)) await hit(d.redis, 'ip', req.ip, limits);
     if (UNSAFE.has(req.method)) {
       // CSRF (02 §6): browsers always send Origin on unsafe requests; it must be ours.

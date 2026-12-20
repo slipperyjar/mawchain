@@ -78,3 +78,30 @@ def test_alertmanager_config_renders_valid_yaml():
         assert config["route"]["receiver"] == ("telegram" if enabled else "blackhole")
         names = [r["name"] for r in config["receivers"]]
         assert ("telegram" in names) is enabled
+
+
+def test_services_vhost_sends_the_websocket_path_to_its_own_replicas():
+    env = jinja2.Environment(trim_blocks=True, undefined=jinja2.StrictUndefined)
+    text = (ANSIBLE_DIR / "roles" / "services" / "templates" / "degen-services.conf.j2").read_text()
+    out = env.from_string(text).render(
+        ansible_managed="test",
+        nginx_tls_fullchain="/etc/ssl/full.pem",
+        nginx_tls_privkey="/etc/ssl/key.pem",
+        degen_services_metrics_port=9102,
+        degen_monitoring_ips=["10.0.0.9"],
+        services_apps=[
+            {"name": "api", "port": 8080, "env": {"API_ROLE": "rest"},
+             "vhost": {"host": "api.example", "websocket": True, "ws_port": 8082}},
+            {"name": "api-ws", "port": 8082, "env": {"API_ROLE": "ws"}},
+            {"name": "faucet", "port": 8090, "vhost": {"host": "faucet.example"}},
+        ],
+    )
+    api = out.split("server_name api.example;")[1].split("server_name")[0]
+    ws_block = api.split("location = /v1/ws {")[1].split("}")[0]
+    assert "proxy_pass http://127.0.0.1:8082;" in ws_block
+    assert "proxy_set_header Upgrade $http_upgrade;" in ws_block
+    rest_block = api.split("location / {")[1].split("}")[0]
+    assert "proxy_pass http://127.0.0.1:8080;" in rest_block
+    faucet = out.split("server_name faucet.example;")[1]
+    assert "location = /v1/ws" not in faucet.split("server {")[0]
+    assert "server_name api-ws" not in out

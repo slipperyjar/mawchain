@@ -627,6 +627,8 @@ export interface WaitlistErrorBody {
 
 ## §4. WebSocket (`wss://api.{DOMAIN}/v1/ws`)
 
+The hub runs in its own API processes (`API_ROLE=ws`), apart from the REST processes (`API_ROLE=rest`): nginx sends `/v1/ws` to the WS replicas, so the live fan-out never shares an event loop with REST. Clients see one host and notice nothing.
+
 **Protocol:**
 ```jsonc
 // client → server
