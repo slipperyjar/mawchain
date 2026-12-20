@@ -1,10 +1,11 @@
-/** Live feed (P16 §1.5): "in the trench right now". Every row links to the app that owns it. */
+/** Live feed (P16 §1.5): what happens on the network right now. Every row links to the app that owns it. */
 import { DENOM } from '@degen/config';
 import { formatAmount } from '@degen/sdk/core';
 import {
   AddressLabel,
   EmptyState,
   LiveDot,
+  SectionHead,
   SkeletonText,
   TimeAgo,
   TokenAvatar,
@@ -38,7 +39,7 @@ function Row({ item }: { item: FeedItem }) {
     <li className={`hub-feed__row hub-feed__row--${item.kind}`}>
       <span className={`hub-feed__kind hub-tone--${tone}`}>
         <KindIcon item={item} />
-        <span className="dg-mark hub-feed__kindlabel">
+        <span className="hub-feed__kindlabel">
           {item.kind === 'trade' ? (item.side === 'sell' ? 'Sell' : 'Buy') : KIND_LABEL[item.kind]}
         </span>
       </span>
@@ -67,21 +68,23 @@ export const LiveFeed = memo(function LiveFeed({ live }: { live: LiveStatus }) {
   const { items, ready } = useLiveFeed(useNearViewport(ref));
   return (
     <section ref={ref} className="hub-section hub-feed" aria-labelledby="feed-title">
-      <header className="hub-section__head">
-        <span className="dg-mark">UNIT-03</span>
-        <h2 id="feed-title" className="hub-section__title">
-          In the trench now
-        </h2>
-        <p className="hub-section__lede hub-feed__live">
-          <LiveDot status={live} size="sm" /> New coins, graduations, large trades and mints, as
-          they land.
-        </p>
-      </header>
+      <SectionHead
+        id="feed-title"
+        index="03"
+        mark="Live"
+        title="On the network now"
+        sub={
+          <span className="hub-feed__live">
+            <LiveDot status={live} size="sm" /> New coins, graduations, large trades and mints, as
+            they land.
+          </span>
+        }
+      />
       <div className="hub-feed__panel">
         {!ready ? (
           <SkeletonText lines={6} />
         ) : items.length === 0 ? (
-          <EmptyState phrase="Radio silent. Waiting for the first trade." />
+          <EmptyState phrase="Quiet for now. The first trade shows up here." />
         ) : (
           <ul className="hub-feed__list" aria-live="polite" aria-relevant="additions">
             {items.map((it) => (

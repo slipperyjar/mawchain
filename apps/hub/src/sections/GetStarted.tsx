@@ -1,10 +1,17 @@
 /**
- * Get started (P16 §1.4): four steps with live state for the connected user. Check marks are SVG
- * icons (no emoji, 03 §10).
+ * Get started (P16 §1.4): four steps with live state for the connected user, laid out as glass
+ * cards with a numbered marker. Check marks are SVG icons (no emoji in chrome, 03 §10).
  */
-import { DENOM } from '@degen/config';
+import { BRAND, DENOM } from '@degen/config';
 import { TLD, formatAmount } from '@degen/sdk/core';
-import { Button, links, useWalletAvailability } from '@degen/ui';
+import {
+  Badge,
+  Button,
+  SectionHead,
+  links,
+  useWalletAvailability,
+  type BadgeTone,
+} from '@degen/ui';
 import { Check, CircleDashed, LoaderCircle } from 'lucide-react';
 import { memo, type ReactNode } from 'react';
 import {
@@ -18,14 +25,14 @@ import { useHubWallet } from '../shell/HubShell.tsx';
 const TEXT: Record<StepId, { title: string; body: string }> = {
   wallet: {
     title: 'Install wallet',
-    body: 'Degen Wallet, or Keplr / Leap with the network added.',
+    body: `${BRAND.short} Wallet, or Keplr / Leap with the network added.`,
   },
   degen: {
     title: `Get test ${DENOM.display}`,
     body: 'Claim from the faucet. Test tokens have no value.',
   },
   coin: {
-    title: 'Deploy or ape a coin',
+    title: 'Launch or buy a coin',
     body: 'Launch on a curve in one tx, or buy one that is live.',
   },
   name: {
@@ -41,11 +48,19 @@ const STATE_LABEL: Record<StepState, string> = {
   checking: 'Checking',
 };
 
-function StepIcon({ state }: { state: StepState }) {
-  if (state === 'done') return <Check size={18} strokeWidth={2} aria-hidden />;
+const STATE_TONE: Record<StepState, BadgeTone> = {
+  done: 'up',
+  current: 'chem',
+  todo: 'khaki',
+  checking: 'khaki',
+};
+
+function StepMarker({ state, n }: { state: StepState; n: number }) {
+  if (state === 'done') return <Check size={16} strokeWidth={2.25} aria-hidden />;
   if (state === 'checking')
-    return <LoaderCircle size={18} strokeWidth={1.5} className="hub-spin" aria-hidden />;
-  return <CircleDashed size={18} strokeWidth={1.5} aria-hidden />;
+    return <LoaderCircle size={16} strokeWidth={1.75} className="hub-spin" aria-hidden />;
+  if (state === 'todo') return <CircleDashed size={16} strokeWidth={1.75} aria-hidden />;
+  return <span aria-hidden>{n}</span>;
 }
 
 function Cta({
@@ -90,7 +105,7 @@ export const GetStarted = memo(function GetStarted() {
         if (!detected && !connected)
           return (
             <Cta href={links().wallet.home()} primary={primary}>
-              Get Degen Wallet
+              Get {BRAND.short} Wallet
             </Cta>
           );
         if (!connected)
@@ -114,7 +129,7 @@ export const GetStarted = memo(function GetStarted() {
       case 'coin':
         return (
           <Cta href={links().pump.create()} primary={primary}>
-            Deploy coin
+            Launch coin
           </Cta>
         );
       case 'name':
@@ -128,17 +143,17 @@ export const GetStarted = memo(function GetStarted() {
 
   return (
     <section id="get-started" className="hub-section hub-start" aria-labelledby="start-title">
-      <header className="hub-section__head">
-        <span className="dg-mark">UNIT-02</span>
-        <h2 id="start-title" className="hub-section__title">
-          Get started
-        </h2>
-        <p className="hub-section__lede">
-          {connected
+      <SectionHead
+        id="start-title"
+        index="02"
+        mark="Get started"
+        title="Four steps to your first coin"
+        sub={
+          connected
             ? 'Your progress updates live as you go.'
-            : 'Four moves from zero to your first coin. Connect to track them live.'}
-        </p>
-      </header>
+            : 'From zero to your first coin and name. Connect to track the steps live.'
+        }
+      />
       <ol className="hub-steps">
         {steps.map((s, i) => (
           <li
@@ -146,11 +161,14 @@ export const GetStarted = memo(function GetStarted() {
             className={`hub-step hub-step--${s.state}`}
             aria-current={s.state === 'current' ? 'step' : undefined}
           >
-            <span className="hub-step__num dg-mark" aria-hidden>
-              STEP {i + 1}
-            </span>
-            <span className="hub-step__icon">
-              <StepIcon state={s.state} />
+            <span className="hub-step__head">
+              <span className="hub-step__marker">
+                <StepMarker state={s.state} n={i + 1} />
+              </span>
+              <span className="hub-step__num">Step {i + 1}</span>
+              <Badge tone={STATE_TONE[s.state]} className="hub-step__state">
+                {STATE_LABEL[s.state]}
+              </Badge>
             </span>
             <h3 className="hub-step__title">{TEXT[s.id].title}</h3>
             <p className="hub-step__body">
@@ -161,7 +179,6 @@ export const GetStarted = memo(function GetStarted() {
                 ? `Balance: ${formatAmount(progress.nativeBalance, DENOM.exponent)} ${DENOM.display}`
                 : TEXT[s.id].body}
             </p>
-            <span className="hub-step__state dg-mark">[ {STATE_LABEL[s.state]} ]</span>
             <span className="hub-step__cta">{s.state !== 'done' && action(s.id, s.state)}</span>
           </li>
         ))}

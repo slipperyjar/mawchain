@@ -6,14 +6,30 @@ import { useQuery } from '@tanstack/react-query';
 import { getEnv } from '@degen/config';
 import { formatCount, formatPct, formatHeight } from '@degen/sdk/core';
 import { fetchPeersManifest, serviceUrls } from '@degen/sdk/health';
-import { CopyButton, NotchedCard, Skeleton, links } from '@degen/ui';
+import {
+  Badge,
+  CopyButton,
+  GlassCard,
+  SectionHead,
+  Skeleton,
+  links,
+  type BadgeTone,
+} from '@degen/ui';
 import type { NetworkStatus } from '@degen/types';
-import { BRIDGE_TEXT, bridgeState, useBridgeModule } from '../data/bridge.ts';
+import { BRIDGE_TEXT, bridgeState, useBridgeModule, type BridgeState } from '../data/bridge.ts';
+
+const BRIDGE_TONE: Record<BridgeState, BadgeTone> = {
+  checking: 'khaki',
+  operational: 'up',
+  paused: 'wait',
+  unknown: 'khaki',
+  'not-launched': 'khaki',
+};
 
 function Endpoint({ label, value }: { label: string; value: string }) {
   return (
     <div className="hub-endpoint">
-      <dt className="dg-mark">{label}</dt>
+      <dt className="hub-endpoint__label">{label}</dt>
       <dd className="hub-endpoint__value">
         <span className="dg-mono hub-endpoint__url">{value}</span>
         <CopyButton value={value} label={`Copy ${label} endpoint`} />
@@ -44,26 +60,26 @@ export function Network({ status }: { status: NetworkStatus | null }) {
 
   return (
     <section id="network" className="hub-section hub-network" aria-labelledby="network-title">
-      <header className="hub-section__head">
-        <span className="dg-mark">UNIT-04</span>
-        <h2 id="network-title" className="hub-section__title">
-          Network
-        </h2>
-        <p className="hub-section__lede">Public endpoints, validator set and node manifests.</p>
-      </header>
+      <SectionHead
+        id="network-title"
+        index="04"
+        mark="Network"
+        title="Run on it, build on it"
+        sub="Public endpoints, the validator set and node manifests."
+      />
       <div className="hub-network__grid">
-        <NotchedCard title="Validators" marking="VAL-SET" className="hub-network__vals">
+        <GlassCard title="Validators" className="hub-network__vals">
           <div className="hub-bignum">
             <span className="hub-bignum__value dg-mono">
               {status ? formatCount(status.validators) : <Skeleton width={48} height={32} />}
             </span>
-            <span className="dg-mark">active</span>
+            <span className="hub-bignum__unit">active</span>
           </div>
           <div className="hub-bignum">
             <span className="hub-bignum__value dg-mono">
               {status ? formatPct(status.bondedPct) : <Skeleton width={64} height={32} />}
             </span>
-            <span className="dg-mark">bonded</span>
+            <span className="hub-bignum__unit">bonded</span>
           </div>
           <a
             className="dg-btn dg-btn--secondary dg-btn--sm"
@@ -73,24 +89,19 @@ export function Network({ status }: { status: NetworkStatus | null }) {
               <span className="dg-btn__label">Run a validator</span>
             </span>
           </a>
-        </NotchedCard>
+        </GlassCard>
 
-        <NotchedCard title="Bridge" marking="BRG" className="hub-network__bridge">
+        <GlassCard title="Bridge" className="hub-network__bridge">
           <p className={`hub-state hub-state--${bridge}`}>
-            <span className="dg-mark">[ {BRIDGE_TEXT[bridge].label.toUpperCase()} ]</span>
+            <Badge tone={BRIDGE_TONE[bridge]}>{BRIDGE_TEXT[bridge].label}</Badge>
           </p>
           <p className="hub-muted">{BRIDGE_TEXT[bridge].note}</p>
           <a className="hub-link" href="/status/">
             Full status
           </a>
-        </NotchedCard>
+        </GlassCard>
 
-        <NotchedCard
-          title="Public endpoints"
-          marking="COMMS"
-          strong
-          className="hub-network__endpoints"
-        >
+        <GlassCard title="Public endpoints" strong className="hub-network__endpoints">
           <dl className="hub-endpoints">
             <Endpoint label="RPC" value={urls.rpc} />
             <Endpoint label="REST" value={urls.rest} />
@@ -107,9 +118,9 @@ export function Network({ status }: { status: NetworkStatus | null }) {
               </>
             )}
           </p>
-        </NotchedCard>
+        </GlassCard>
 
-        <NotchedCard title="Node manifest" marking="PEERS" className="hub-network__peers">
+        <GlassCard title="Node manifest" className="hub-network__peers">
           {local ? (
             <p className="hub-muted">
               Localnet has no public manifest: run `make -C chain localnet`.
@@ -119,23 +130,23 @@ export function Network({ status }: { status: NetworkStatus | null }) {
           ) : m ? (
             <dl className="hub-kv">
               <div>
-                <dt className="dg-mark">Chain ID</dt>
+                <dt>Chain ID</dt>
                 <dd className="dg-mono">{m.chainId}</dd>
               </div>
               <div>
-                <dt className="dg-mark">Binary</dt>
+                <dt>Binary</dt>
                 <dd className="dg-mono">
                   {latest ? `${latest.version} @ ${formatHeight(latest.height)}` : '—'}
                 </dd>
               </div>
               <div>
-                <dt className="dg-mark">Seeds / peers</dt>
+                <dt>Seeds / peers</dt>
                 <dd className="dg-mono">
                   {m.seeds.length} / {m.persistentPeers.length}
                 </dd>
               </div>
               <div>
-                <dt className="dg-mark">State sync</dt>
+                <dt>State sync</dt>
                 <dd className="dg-mono">
                   {m.stateSync?.enabled
                     ? m.stateSync.trustHeight > 0
@@ -150,7 +161,7 @@ export function Network({ status }: { status: NetworkStatus | null }) {
               Manifest not published yet. Operators: see the validator guide.
             </p>
           )}
-        </NotchedCard>
+        </GlassCard>
       </div>
     </section>
   );

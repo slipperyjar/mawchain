@@ -19,9 +19,9 @@ export function envForMode(mode: string): DegenEnv {
 }
 
 /** Hero subtitle (≤ 20 words, 03 §9). */
-export const TAGLINE = `A chain built for the trenches. Sub-second blocks. Your own address: ${BECH32.accAddr}1…`;
+export const TAGLINE = `One network for every app, with sub-second blocks and your own address: ${BECH32.accAddr}1…`;
 
-const HOME = { title: `${BRAND.name} — the testnet for trenchers`, description: TAGLINE };
+const HOME = { title: `${BRAND.name} · Testnet hub`, description: TAGLINE };
 
 const PAGES: Record<string, { title: string; description: string }> = {
   '/': HOME,
@@ -31,7 +31,7 @@ const PAGES: Record<string, { title: string; description: string }> = {
   },
   '/brand/': {
     title: `Brand kit · ${BRAND.name}`,
-    description: `Marks, wordmark, app insignia, colors and fonts of ${BRAND.name}. Download the kit.`,
+    description: `Mark, wordmark, app icons, colours and type of ${BRAND.name}. Download the kit.`,
   },
 };
 
