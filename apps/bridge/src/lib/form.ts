@@ -41,7 +41,7 @@ const FAMILY_NAME: Record<AddressFamily, string> = {
 export type RecipientCheck =
   { ok: true; address: string; note: string | null } | { ok: false; error: string };
 
-const MODULE_ACCOUNT_ERROR = 'This is a protocol account of the chain, not a wallet. Enter your maw1… wallet';
+const MODULE_ACCOUNT_ERROR = `This is a protocol account of the chain, not a wallet. Enter your ${ACC} wallet`;
 
 /** Sentinels that would burn funds: the zero address and the native-asset key. */
 const EVM_ZERO = '0x0000000000000000000000000000000000000000';

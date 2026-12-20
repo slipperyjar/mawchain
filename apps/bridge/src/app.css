@@ -15,14 +15,13 @@
   isolation: isolate;
   min-width: 0;
 }
+/* The band that holds the kit GlassBackdrop: the top 340px of the page, fading out (kit mask). */
 .bridge-stage__glass {
   position: absolute;
   inset: 0 0 auto;
   height: 340px;
   z-index: -1;
-  overflow: hidden;
   pointer-events: none;
-  mask-image: linear-gradient(180deg, var(--maw-ink) 55%, transparent);
 }
 
 .bridge-page {

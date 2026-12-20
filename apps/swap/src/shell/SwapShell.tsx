@@ -13,6 +13,7 @@ import type { SearchResult } from '@degen/types';
 import {
   AppShell,
   ConnectWalletModal,
+  GlassBackdrop,
   WalletButton,
   defaultSearchHref,
   type LiveStatus,
@@ -165,7 +166,9 @@ export function SwapShell() {
       }
     >
       <div className="swap-stage">
-        <div className="swap-stage__glass" aria-hidden />
+        <div className="swap-stage__glass">
+          <GlassBackdrop variant="page" />
+        </div>
         <Outlet />
       </div>
       <ConnectWalletModal

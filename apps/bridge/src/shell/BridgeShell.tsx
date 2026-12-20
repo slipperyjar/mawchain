@@ -13,6 +13,7 @@ import type { SocketStatus, WalletKind } from '@degen/sdk';
 import {
   AppShell,
   ConnectWalletModal,
+  GlassBackdrop,
   WalletButton,
   type LiveStatus,
   type MobileTab,
@@ -130,7 +131,9 @@ export function BridgeShell() {
       }
     >
       <div className="bridge-stage">
-        <div className="bridge-stage__glass" aria-hidden />
+        <div className="bridge-stage__glass">
+          <GlassBackdrop variant="page" />
+        </div>
         <Outlet />
       </div>
       <ConnectWalletModal

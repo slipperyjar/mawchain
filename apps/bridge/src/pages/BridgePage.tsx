@@ -14,7 +14,7 @@ import { DEGEN_NAME, externalChains } from '../lib/networks.ts';
 function networkList(): string {
   const names = externalChains().map((c) => c.name);
   if (names.length <= 1) return names.join('');
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`;
 }
 
 function Head() {
@@ -22,7 +22,7 @@ function Head() {
     <PageHead
       eyebrow={`${DEGEN_NAME} Bridge · testnet`}
       title="Bridge test coins"
-      lead={`Move test coins between ${networkList() || 'other test networks'} and ${DEGEN_NAME}.`}
+      lead={`Move test coins between ${DEGEN_NAME} and ${networkList() || 'other test networks'}.`}
     />
   );
 }
