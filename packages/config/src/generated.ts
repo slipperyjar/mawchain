@@ -26,8 +26,8 @@ export const CHAIN = {
 export const BRAND = {
   "name": "MAW Chain",
   "short": "MAW",
-  "domain": "degen.example",
-  "x": "https://x.com/<handle>",
+  "domain": "mawchain.com",
+  "x": "https://x.com/mawchain",
   "telegram": "https://t.me/<group>"
 } as const;
 
@@ -79,19 +79,19 @@ export const ENDPOINTS = {
   },
   "devnet": {
     "chainId": "degen-devnet-1",
-    "rpc": "https://rpc.devnet.degen.example",
-    "rpcWs": "wss://rpc.devnet.degen.example/websocket",
-    "rest": "https://rest.devnet.degen.example",
-    "api": "https://api.devnet.degen.example",
-    "apiWs": "wss://api.devnet.degen.example/v1/ws"
+    "rpc": "https://rpc.devnet.mawchain.com",
+    "rpcWs": "wss://rpc.devnet.mawchain.com/websocket",
+    "rest": "https://rest.devnet.mawchain.com",
+    "api": "https://api.devnet.mawchain.com",
+    "apiWs": "wss://api.devnet.mawchain.com/v1/ws"
   },
   "testnet": {
     "chainId": "degen-testnet-1",
-    "rpc": "https://rpc.degen.example",
-    "rpcWs": "wss://rpc.degen.example/websocket",
-    "rest": "https://rest.degen.example",
-    "api": "https://api.degen.example",
-    "apiWs": "wss://api.degen.example/v1/ws"
+    "rpc": "https://rpc.mawchain.com",
+    "rpcWs": "wss://rpc.mawchain.com/websocket",
+    "rest": "https://rest.mawchain.com",
+    "api": "https://api.mawchain.com",
+    "apiWs": "wss://api.mawchain.com/v1/ws"
   }
 } as const;
 
@@ -133,36 +133,36 @@ export const APP_URLS = {
     "waitlist": "http://localhost:3013"
   },
   "devnet": {
-    "hub": "https://devnet.degen.example",
-    "wallet": "https://wallet.devnet.degen.example",
-    "swap": "https://swap.devnet.degen.example",
-    "pump": "https://pump.devnet.degen.example",
-    "screener": "https://screener.devnet.degen.example",
-    "trade": "https://trade.devnet.degen.example",
-    "bridge": "https://bridge.devnet.degen.example",
-    "nft": "https://nft.devnet.degen.example",
-    "scan": "https://scan.devnet.degen.example",
-    "faucet": "https://faucet.devnet.degen.example",
-    "quests": "https://quests.devnet.degen.example",
-    "docs": "https://docs.devnet.degen.example",
-    "names": "https://names.devnet.degen.example",
-    "waitlist": "https://waitlist.devnet.degen.example"
+    "hub": "https://devnet.mawchain.com",
+    "wallet": "https://wallet.devnet.mawchain.com",
+    "swap": "https://swap.devnet.mawchain.com",
+    "pump": "https://pump.devnet.mawchain.com",
+    "screener": "https://screener.devnet.mawchain.com",
+    "trade": "https://trade.devnet.mawchain.com",
+    "bridge": "https://bridge.devnet.mawchain.com",
+    "nft": "https://nft.devnet.mawchain.com",
+    "scan": "https://scan.devnet.mawchain.com",
+    "faucet": "https://faucet.devnet.mawchain.com",
+    "quests": "https://quests.devnet.mawchain.com",
+    "docs": "https://docs.devnet.mawchain.com",
+    "names": "https://names.devnet.mawchain.com",
+    "waitlist": "https://waitlist.devnet.mawchain.com"
   },
   "testnet": {
-    "hub": "https://degen.example",
-    "wallet": "https://wallet.degen.example",
-    "swap": "https://swap.degen.example",
-    "pump": "https://pump.degen.example",
-    "screener": "https://screener.degen.example",
-    "trade": "https://trade.degen.example",
-    "bridge": "https://bridge.degen.example",
-    "nft": "https://nft.degen.example",
-    "scan": "https://scan.degen.example",
-    "faucet": "https://faucet.degen.example",
-    "quests": "https://quests.degen.example",
-    "docs": "https://docs.degen.example",
-    "names": "https://names.degen.example",
-    "waitlist": "https://waitlist.degen.example"
+    "hub": "https://mawchain.com",
+    "wallet": "https://wallet.mawchain.com",
+    "swap": "https://swap.mawchain.com",
+    "pump": "https://pump.mawchain.com",
+    "screener": "https://screener.mawchain.com",
+    "trade": "https://trade.mawchain.com",
+    "bridge": "https://bridge.mawchain.com",
+    "nft": "https://nft.mawchain.com",
+    "scan": "https://scan.mawchain.com",
+    "faucet": "https://faucet.mawchain.com",
+    "quests": "https://quests.mawchain.com",
+    "docs": "https://docs.mawchain.com",
+    "names": "https://names.mawchain.com",
+    "waitlist": "https://waitlist.mawchain.com"
   }
 } as const;
 
@@ -213,8 +213,8 @@ export const KEPLR_CHAIN_INFO = {
   "devnet": {
     "chainId": "degen-devnet-1",
     "chainName": "MAW Chain Devnet",
-    "rpc": "https://rpc.devnet.degen.example",
-    "rest": "https://rest.devnet.degen.example",
+    "rpc": "https://rpc.devnet.mawchain.com",
+    "rest": "https://rest.devnet.mawchain.com",
     "bip44": {
       "coinType": 118
     },
@@ -255,8 +255,8 @@ export const KEPLR_CHAIN_INFO = {
   "testnet": {
     "chainId": "degen-testnet-1",
     "chainName": "MAW Chain Testnet",
-    "rpc": "https://rpc.degen.example",
-    "rest": "https://rest.degen.example",
+    "rpc": "https://rpc.mawchain.com",
+    "rest": "https://rest.mawchain.com",
     "bip44": {
       "coinType": 118
     },

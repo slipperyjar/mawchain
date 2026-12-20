@@ -51,14 +51,14 @@ const MANIFEST = {
   network: 'testnet',
   chainId: 'degen-testnet-1',
   updatedAt: '2026-12-08T12:00:00Z',
-  genesis: { url: 'https://rpc.degen.example/genesis.json', sha256: 'ab'.repeat(32) },
+  genesis: { url: 'https://rpc.mawchain.com/genesis.json', sha256: 'ab'.repeat(32) },
   binaries: [
     {
       name: 'genesis',
       version: 'v0.1.0',
       height: 1,
       assets: {
-        'linux/amd64': { url: 'https://rpc.degen.example/bin/degend', sha256: 'cd'.repeat(32) },
+        'linux/amd64': { url: 'https://rpc.mawchain.com/bin/degend', sha256: 'cd'.repeat(32) },
       },
     },
   ],
@@ -66,13 +66,13 @@ const MANIFEST = {
   seeds: ['abc@1.2.3.4:26656'],
   persistentPeers: ['def@5.6.7.8:26656'],
   endpoints: {
-    rpc: ['https://rpc.degen.example'],
-    rest: ['https://rest.degen.example'],
-    grpc: ['grpc.degen.example:443'],
+    rpc: ['https://rpc.mawchain.com'],
+    rest: ['https://rest.mawchain.com'],
+    grpc: ['grpc.mawchain.com:443'],
   },
   stateSync: {
     enabled: true,
-    rpcServers: ['https://rpc.degen.example', 'https://rpc.degen.example'],
+    rpcServers: ['https://rpc.mawchain.com', 'https://rpc.mawchain.com'],
     trustHeight: 0,
     trustHash: '',
     trustPeriod: '16h0m0s',
@@ -84,8 +84,8 @@ const MANIFEST = {
 describe('probeRpc', () => {
   it('reads height, block time and network from /status', async () => {
     const f = fakeFetch(() => ({ status: 200, body: RPC_STATUS }));
-    const p = await probeRpc('https://rpc.degen.example/', { fetch: f, now: clock() });
-    expect(f.calls).toEqual(['https://rpc.degen.example/status']);
+    const p = await probeRpc('https://rpc.mawchain.com/', { fetch: f, now: clock() });
+    expect(f.calls).toEqual(['https://rpc.mawchain.com/status']);
     expect(p).toMatchObject({
       ok: true,
       height: 120345,
@@ -146,8 +146,8 @@ describe('probeApiHealth', () => {
         indexerLagBlocks: 1,
       },
     }));
-    const p = await probeApiHealth('https://api.degen.example/v1', { fetch: f });
-    expect(f.calls).toEqual(['https://api.degen.example/healthz']);
+    const p = await probeApiHealth('https://api.mawchain.com/v1', { fetch: f });
+    expect(f.calls).toEqual(['https://api.mawchain.com/healthz']);
     expect(p).toMatchObject({ ok: true, indexerHeight: 100, indexerLagBlocks: 1, httpStatus: 200 });
   });
 
@@ -178,12 +178,12 @@ describe('probeApiHealth', () => {
 
 describe('probeHttp', () => {
   it('is ok on 2xx and keeps the body', async () => {
-    const p = await probeHttp('https://faucet.degen.example/api', '/status', {
+    const p = await probeHttp('https://faucet.mawchain.com/api', '/status', {
       fetch: fakeFetch(() => ({ status: 200, body: { off: false } })),
     });
     expect(p).toMatchObject({
       ok: true,
-      url: 'https://faucet.degen.example/api/status',
+      url: 'https://faucet.mawchain.com/api/status',
       body: { off: false },
     });
   });
@@ -192,12 +192,12 @@ describe('probeHttp', () => {
 describe('serviceUrls', () => {
   it('derives every public URL from chain.json', () => {
     const t = serviceUrls('testnet');
-    expect(t.rpc).toBe('https://rpc.degen.example');
-    expect(t.grpc).toBe('grpc.degen.example:443');
-    expect(t.peersJson).toBe('https://rpc.degen.example/peers.json');
-    expect(t.faucetApi).toBe('https://faucet.degen.example/api');
-    expect(t.chainInfoJson).toBe('https://degen.example/chain-info.json');
-    expect(serviceUrls('devnet').grpc).toBe('grpc.devnet.degen.example:443');
+    expect(t.rpc).toBe('https://rpc.mawchain.com');
+    expect(t.grpc).toBe('grpc.mawchain.com:443');
+    expect(t.peersJson).toBe('https://rpc.mawchain.com/peers.json');
+    expect(t.faucetApi).toBe('https://faucet.mawchain.com/api');
+    expect(t.chainInfoJson).toBe('https://mawchain.com/chain-info.json');
+    expect(serviceUrls('devnet').grpc).toBe('grpc.devnet.mawchain.com:443');
     const l = serviceUrls('local');
     expect(l.peersJson).toBeNull();
     expect(l.grpc).toBe('127.0.0.1:9090');
@@ -211,7 +211,7 @@ describe('peers.json', () => {
     expect(m.chainId).toBe('degen-testnet-1');
     expect(m.binaries[0]?.assets['linux/amd64']?.sha256).toHaveLength(64);
     expect(m.stateSync?.trustHeight).toBe(0);
-    expect(m.endpoints.grpc).toEqual(['grpc.degen.example:443']);
+    expect(m.endpoints.grpc).toEqual(['grpc.mawchain.com:443']);
   });
 
   it('rejects unknown schema versions and missing checksums', () => {
@@ -225,7 +225,7 @@ describe('peers.json', () => {
     const f = fakeFetch((u) =>
       u.startsWith('https://rpc') ? new TypeError('fetch failed') : { status: 200, body: MANIFEST },
     );
-    const r = await fetchPeersManifest(['https://rpc.degen.example/peers.json', '/peers.json'], {
+    const r = await fetchPeersManifest(['https://rpc.mawchain.com/peers.json', '/peers.json'], {
       fetch: f,
     });
     expect(r.source).toBe('/peers.json');

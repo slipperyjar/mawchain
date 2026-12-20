@@ -43,7 +43,7 @@ export interface Product {
   line: string;
   /** three field-manual facts */
   facts: [string, string, string];
-  /** public host, e.g. swap.degen.example */
+  /** public host, e.g. swap.mawchain.com */
   host: string;
 }
 

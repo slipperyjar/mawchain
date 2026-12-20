@@ -137,7 +137,7 @@ describe('msgs', () => {
     };
     const m = msgs.nftlaunch.createCollection({
       ...base,
-      placeholderUri: 'https://media.degen.example/collections/ab/placeholder.json',
+      placeholderUri: 'https://media.mawchain.com/collections/ab/placeholder.json',
     });
     expect(m.value.baseUri).toBe('');
     expect(() => msgs.nftlaunch.createCollection(base)).toThrow(ValidationError);

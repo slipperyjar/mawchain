@@ -28,8 +28,8 @@
   "brand": {
     "name": "MAW Chain",
     "short": "MAW",
-    "domain": "degen.example",
-    "x": "https://x.com/<handle>",
+    "domain": "mawchain.com",
+    "x": "https://x.com/mawchain",
     "telegram": "https://t.me/<group>"
   },
   "bech32Prefix": "degen",
@@ -841,3 +841,4 @@ Off chain, the attesters reconcile every 5 minutes: the balance locked in the co
 | 2026-12-14 | P19 | §4: consensus params of the network genesis (`block.max_gas` 100 M, `block.max_bytes` 4 MiB, evidence age = unbonding), set by `degend init`; the faucet allocation is a cold reserve (allocations note). §12: the queue head-of-line gap (finding 006). §16: JSON-RPC POST bodies are not filtered by the proxy (finding 010). Affects: P04 (genesis ceremony re-run on devnet), P14, P19 |
 | 2026-12-16 | waitlist | §1: `apps.waitlist = 3013` in the `chain.json` listing (the pre-launch site, `waitlist.{DOMAIN}`). No module, message or event changes. Affects: P00 (codegen keys), P16 (app switcher stays without it), 00 §6 |
 | 2026-12-20 | rebrand | §1: public name `MAW Chain`, short `MAW` (`brand.name`, `brand.short` in `chain.json`, applied with `pnpm rename`). The ADR-036 sign-in message carries the name, so `packages/config/vectors/adr036.json` was regenerated. The owner then set the HRP to `maw` (`maw1…`, `mawvaloper1…`, `mawvalcons1…`, `mawpub1…`): `pnpm rename --prefix maw`, every vector regenerated (`ta.json`, `merkle.json`, `bridge.json` by `make -C chain vectors`, `adr036.json`, the amino golden), address literals in tests and fixtures re-encoded. Code name `degen`, denom `udegen`/`DEGEN`, chain IDs and domains are unchanged by the owner's choice. No module, message or event changes. Affects: every app's visible name and every address (genesis, wallets, bridge contracts' `recipientPrefix`, P01–P19 vectors and fixtures) |
+| 2026-12-20 | brand | §1: `brand.domain` = `mawchain.com` and `brand.x` = `https://x.com/mawchain` in `chain.json` (owner decision; applied with `pnpm rename --domain`). Every public URL, CORS origin and CSP host now uses `mawchain.com`; the ADR-036 vector (`Domain:` line) and the chain config templates were regenerated. No module, message or event changes. Affects: every app (links, CSP), P04 (TLS hosts, DNS), P06 (`API_PUBLIC_URL`, media host), P16 (`chain-info.json`) |

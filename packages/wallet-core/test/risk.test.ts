@@ -72,16 +72,16 @@ describe('ADR-036 sign-in check (02 §6)', () => {
     });
 
   it('accepts a sign-in for the requesting host', () => {
-    expect(assessArbitrary(msg('pump.degen.example'), 'pump.degen.example', me)).toMatchObject({
+    expect(assessArbitrary(msg('pump.mawchain.com'), 'pump.mawchain.com', me)).toMatchObject({
       kind: 'sign-in',
       risk: 'normal',
     });
   });
 
   it('flags a Domain that is not the requesting host', () => {
-    const a = assessArbitrary(msg('pump.degen.example'), 'evil.io', me);
+    const a = assessArbitrary(msg('pump.mawchain.com'), 'evil.io', me);
     expect(a.risk).toBe('danger');
-    expect(a.reasons[0]).toMatch(/pump\.degen\.example.*evil\.io/);
+    expect(a.reasons[0]).toMatch(/pump\.mawchain\.com.*evil\.io/);
   });
 
   it('flags another address or brand', () => {

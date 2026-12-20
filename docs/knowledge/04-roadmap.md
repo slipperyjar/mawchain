@@ -86,7 +86,7 @@ Statuses: ⬜ todo · 🟨 in progress · 🟦 done (mocks) · ✅ done · 🟥 
 ## §4. What is frozen before the public testnet (freeze before M2)
 
 These values cannot change after M2 launches: addresses, links and balances would break.
-- [ ] The final public name and domain (`brand.*` in `chain.json`): name and short set to `MAW Chain` / `MAW` on 2026-12-20; the domain is still a placeholder
+- [ ] The final public name and domain (`brand.*` in `chain.json`): name and short set to `MAW Chain` / `MAW` on 2026-12-20; the domain set to `mawchain.com` and X to `x.com/mawchain` the same day (Telegram is still a placeholder)
 - [ ] The Bech32 prefix (`bech32Prefix`): set to `maw` (`maw1…`) on 2026-12-20
 - [ ] COIN_TYPE: a free SLIP-44 number, `coinTypeStatus: "final"`
 - [ ] The base denom and ticker (`nativeDenom`)

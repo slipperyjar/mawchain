@@ -228,7 +228,7 @@ describe('DegenApi against the mock server (02 §3)', () => {
     ]);
     const up = await authed.uploadMedia(new Blob([png], { type: 'image/png' }), 'a.png');
     expect(up).toMatchObject({ width: 512, height: 256 });
-    expect(up.url).toBe(`https://media.degen.example/${up.sha256}.webp`);
+    expect(up.url).toBe(`https://media.mawchain.com/${up.sha256}.webp`);
     await expect(
       authed.uploadMedia(new Blob([new Uint8Array([1, 2, 3])]), 'x.bin'),
     ).rejects.toMatchObject({ status: 400 });

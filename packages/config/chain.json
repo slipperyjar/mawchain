@@ -3,8 +3,8 @@
   "brand": {
     "name": "MAW Chain",
     "short": "MAW",
-    "domain": "degen.example",
-    "x": "https://x.com/<handle>",
+    "domain": "mawchain.com",
+    "x": "https://x.com/mawchain",
     "telegram": "https://t.me/<group>"
   },
   "bech32Prefix": "maw",

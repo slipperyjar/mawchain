@@ -87,8 +87,8 @@ describe('social card and meta', () => {
 
   it('injects escaped meta tags into the SPA shell', () => {
     const t = token(1, { name: '<b>Bad</b>', symbol: 'A"B' });
-    const m = tokenMeta(t, 'https://screener.degen.example');
-    expect(m.image).toBe(`https://screener.degen.example/og/${TA}.png`);
+    const m = tokenMeta(t, 'https://screener.mawchain.com');
+    expect(m.image).toBe(`https://screener.mawchain.com/og/${TA}.png`);
     const html =
       '<html><head><title>Degen Screener</title>\n<meta name="description" content="x" />\n</head><body></body></html>';
     const out = injectMeta(html, m);
