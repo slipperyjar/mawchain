@@ -8,7 +8,7 @@
 import { DENOM } from '@degen/config';
 import { useDegen, useWallet } from '@degen/react';
 import { deriveCollectionAddress, msgs, toHex } from '@degen/sdk';
-import { Button, NotchedCard, cleanText, cn, formatBps, formatCount } from '@degen/ui';
+import { Button, GlassCard, cleanText, cn, formatBps, formatCount } from '@degen/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { Check, Circle, Loader } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
@@ -259,7 +259,7 @@ export function CreatePage() {
         ))}
       </ol>
 
-      <NotchedCard title={STEPS[step]} marking={`[ STEP ${step + 1} / ${STEPS.length} ]`}>
+      <GlassCard title={STEPS[step]} marking={`[ STEP ${step + 1} / ${STEPS.length} ]`}>
         {step === 0 && <StepCollection s={s} patch={patch} me={me} />}
         {step === 1 && <StepAssets s={s} patch={patch} />}
         {step === 2 && (
@@ -353,7 +353,7 @@ export function CreatePage() {
             )}
           </div>
         )}
-      </NotchedCard>
+      </GlassCard>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button variant="ghost" disabled={step === 0 || busy} onClick={() => setStep((x) => x - 1)}>

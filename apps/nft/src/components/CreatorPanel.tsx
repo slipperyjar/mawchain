@@ -13,7 +13,7 @@ import {
   Input,
   Modal,
   MonoValue,
-  NotchedCard,
+  GlassCard,
   Textarea,
   toast,
 } from '@degen/ui';
@@ -41,9 +41,9 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <NotchedCard title={title} marking={marking}>
+    <GlassCard title={title} marking={marking}>
       <div className="grid gap-3">{children}</div>
-    </NotchedCard>
+    </GlassCard>
   );
 }
 

@@ -8,7 +8,7 @@ import type { NftCollection } from '@degen/types';
 import {
   EmptyState,
   ErrorState,
-  NotchedCard,
+  GlassCard,
   SegmentedControl,
   Skeleton,
   formatCount,
@@ -55,7 +55,7 @@ export function AnalyticsTab({ c }: { c: NftCollection }) {
 
   return (
     <div className="grid gap-gap-lg lg:grid-cols-2">
-      <NotchedCard
+      <GlassCard
         title="Floor and volume"
         marking="[ CHART-01 ]"
         className="lg:col-span-2"
@@ -108,9 +108,9 @@ export function AnalyticsTab({ c }: { c: NftCollection }) {
             </details>
           </>
         )}
-      </NotchedCard>
+      </GlassCard>
 
-      <NotchedCard title="Listing prices" marking="[ CHART-02 ]">
+      <GlassCard title="Listing prices" marking="[ CHART-02 ]">
         {listings.isError ? (
           <ErrorState compact onRetry={() => void listings.refetch()} />
         ) : listings.isLoading ? (
@@ -125,9 +125,9 @@ export function AnalyticsTab({ c }: { c: NftCollection }) {
             </p>
           </>
         )}
-      </NotchedCard>
+      </GlassCard>
 
-      <NotchedCard title="Top holders" marking="[ CHART-03 ]">
+      <GlassCard title="Top holders" marking="[ CHART-03 ]">
         {holders.isError ? (
           <ErrorState compact onRetry={() => void holders.refetch()} />
         ) : holders.isLoading ? (
@@ -158,7 +158,7 @@ export function AnalyticsTab({ c }: { c: NftCollection }) {
             ))}
           </ol>
         )}
-      </NotchedCard>
+      </GlassCard>
     </div>
   );
 }

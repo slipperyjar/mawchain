@@ -12,7 +12,7 @@ import {
   Button,
   ErrorState,
   MonoValue,
-  NotchedCard,
+  GlassCard,
   Skeleton,
   cleanText,
   formatPct,
@@ -108,7 +108,7 @@ function PriceBox({ item, c }: { item: NftItem; c: NftCollection }) {
   };
 
   return (
-    <NotchedCard marking={item.listing ? '[ LISTED ]' : '[ NOT LISTED ]'} strong>
+    <GlassCard marking={item.listing ? '[ LISTED ]' : '[ NOT LISTED ]'} strong>
       <div className="grid gap-3">
         {item.listing ? (
           <div className="grid gap-1">
@@ -258,7 +258,7 @@ function PriceBox({ item, c }: { item: NftItem; c: NftCollection }) {
         royaltyBps={c.royaltyBps}
         presetId={item.id}
       />
-    </NotchedCard>
+    </GlassCard>
   );
 }
 
@@ -342,7 +342,7 @@ function Item({ addr, id }: { addr: string; id: string }) {
             </span>
           </header>
           <PriceBox item={item} c={c} />
-          <NotchedCard title="Traits" marking={`[ ${item.attributes.length} ]`}>
+          <GlassCard title="Traits" marking={`[ ${item.attributes.length} ]`}>
             {item.attributes.length === 0 ? (
               <p className="m-0 text-13 text-bone-faint">
                 {c.revealed ? 'No traits in the metadata.' : 'Traits appear after the reveal.'}
@@ -367,7 +367,7 @@ function Item({ addr, id }: { addr: string; id: string }) {
                 })}
               </ul>
             )}
-          </NotchedCard>
+          </GlassCard>
         </div>
       </div>
 
