@@ -1,0 +1,60 @@
+---
+# On every validator: add a deposit share (all but the proposer), wait until every deposit is in a
+# block (the proposal enters voting with the last one), then vote yes. One validator at a time keeps
+# each account's sequence simple. Gas is fixed: a simulation made before the previous deposit lands
+# misses the cost of starting the voting period and the transaction runs out of gas.
+- name: Proposal to vote on
+  ansible.builtin.set_fact:
+    _pid: "{{ upgrade_proposal_id | default(hostvars['localhost'].upgrade_proposal_id) }}"
+
+- name: Deposit share
+  ansible.builtin.command:
+    cmd: >-
+      /usr/local/bin/degend tx gov deposit {{ _pid }} {{ hostvars['localhost'].upgrade_deposit_share }}
+      --from {{ genesis_operator_key | default('validator') }} --keyring-backend file --home {{ degen_home }}
+      --chain-id {{ degen_chain_id }} --gas {{ upgrade_vote_gas }} --gas-prices {{ degen_min_gas_prices }}
+      --broadcast-mode sync --yes --output json
+    stdin: "{{ vault_keyring_passphrase }}"
+  become: true
+  become_user: "{{ degen_user }}"
+  when: inventory_hostname != groups['validators'] | first and hostvars['localhost'].upgrade_deposit_share is defined
+  register: _dep
+  changed_when: true
+  failed_when: _dep.rc != 0 or (_dep.stdout_lines | last | from_json).code | default(0) != 0
+  throttle: 1
+
+- name: Deposit is committed # noqa: no-handler
+  ansible.builtin.include_tasks: upgrade-wait-tx.yml
+  vars:
+    _txhash: "{{ (_dep.stdout_lines | last | from_json).txhash }}"
+  when: _dep is changed
+
+- name: Proposal is in its voting period
+  ansible.builtin.command: /usr/local/bin/degend q gov proposal {{ _pid }} --output json --home {{ degen_home }}
+  become: true
+  become_user: "{{ degen_user }}"
+  register: _prop
+  retries: 15
+  delay: 2
+  until: _prop.rc == 0 and (_prop.stdout | from_json).proposal.status == 'PROPOSAL_STATUS_VOTING_PERIOD'
+  changed_when: false
+
+- name: Vote yes
+  ansible.builtin.command:
+    cmd: >-
+      /usr/local/bin/degend tx gov vote {{ _pid }} yes
+      --from {{ genesis_operator_key | default('validator') }} --keyring-backend file --home {{ degen_home }}
+      --chain-id {{ degen_chain_id }} --gas {{ upgrade_vote_gas }} --gas-prices {{ degen_min_gas_prices }}
+      --broadcast-mode sync --yes --output json
+    stdin: "{{ vault_keyring_passphrase }}"
+  become: true
+  become_user: "{{ degen_user }}"
+  register: _vote
+  changed_when: true
+  failed_when: _vote.rc != 0 or (_vote.stdout_lines | last | from_json).code | default(0) != 0
+  throttle: 1
+
+- name: Vote is committed
+  ansible.builtin.include_tasks: upgrade-wait-tx.yml
+  vars:
+    _txhash: "{{ (_vote.stdout_lines | last | from_json).txhash }}"

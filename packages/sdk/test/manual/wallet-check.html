@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SDK wallet check · testnet</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        margin: 0;
+        background: #2b2f22;
+        color: #e8e2d0;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      .strip {
+        background: #e8e2d0;
+        color: #2b2f22;
+        text-align: center;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        padding: 4px;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      label {
+        display: block;
+        margin: 8px 0;
+      }
+      button {
+        margin: 8px 8px 0 0;
+        padding: 8px 14px;
+        background: #3d8bff;
+        color: #0d1117;
+        border: 0;
+        font-weight: 700;
+      }
+      button:disabled {
+        opacity: 0.4;
+      }
+      #log {
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+        word-break: break-all;
+      }
+      .pass {
+        color: #9be37c;
+      }
+      .fail {
+        color: #ff8a7a;
+      }
+      footer {
+        text-align: center;
+        opacity: 0.7;
+        padding: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="strip">TESTNET · Tokens have no value</div>
+    <main>
+      <h1>SDK wallet check</h1>
+      <p>
+        Manual check of the Keplr and Leap path of <code>@degen/sdk</code>: connect, sign-in
+        signature, and a 1 udegen transfer to yourself. Use a test account only.
+      </p>
+      <label
+        >Network
+        <select id="env"></select
+      ></label>
+      <label
+        >Wallet
+        <select id="kind">
+          <option value="keplr">Keplr</option>
+          <option value="leap">Leap</option>
+        </select>
+      </label>
+      <label
+        >Sign mode
+        <select id="mode">
+          <option value="auto">auto (amino on Ledger)</option>
+          <option value="direct">direct</option>
+          <option value="amino">amino only</option>
+        </select>
+      </label>
+      <button id="connect">Connect</button>
+      <button id="sign" disabled>Sign in message</button>
+      <button id="send" disabled>Send 1 udegen to self</button>
+      <ol id="log"></ol>
+    </main>
+    <footer>Testnet. Not financial advice.</footer>
+    <script type="module" src="/dist/wallet-check.js"></script>
+  </body>
+</html>

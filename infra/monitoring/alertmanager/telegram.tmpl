@@ -1,0 +1,10 @@
+{{/* Telegram message of the Degen Chain alerts (plain text, P04). */}}
+{{ define "degen.telegram" -}}
+{{ if eq .Status "firing" }}🔴 FIRING{{ else }}✅ RESOLVED{{ end }} · {{ .CommonLabels.alertname }}{{ if .CommonLabels.chain_id }} · {{ .CommonLabels.chain_id }}{{ end }}
+{{ range .Alerts -}}
+• [{{ .Labels.severity }}] {{ .Annotations.summary }}
+{{ if .Annotations.description }}  {{ .Annotations.description }}
+{{ end -}}
+{{ end -}}
+Testnet. Tokens have no value.
+{{- end }}

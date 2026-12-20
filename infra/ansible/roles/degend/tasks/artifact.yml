@@ -1,0 +1,83 @@
+---
+# Runs once on the controller for one (version, arch): finds or fetches the binary, checks its
+# sha256 and records it in degend_artifacts["<version>/<arch>"] = {path, sha256}.
+- name: Binary {{ _artifact[0] }} for linux/{{ _artifact[1] }}
+  vars:
+    _v: "{{ _artifact[0] }}"
+    _arch: "{{ _artifact[1] }}"
+    _name: "degend-{{ _artifact[0] }}-linux-{{ _artifact[1] }}"
+  block:
+    - name: Local release (chain/Makefile `release`)
+      when: degend_source == 'local'
+      block:
+        - name: Find {{ _name }}
+          ansible.builtin.stat:
+            path: "{{ degend_release_dir }}/{{ _name }}"
+            checksum_algorithm: sha256
+          register: _local
+
+        - name: Release exists
+          ansible.builtin.assert:
+            that: _local.stat.exists
+            fail_msg: "{{ degend_release_dir }}/{{ _name }} is missing: run `make -C chain release VERSION={{ _v }}` (or ./deploy.sh --build)"
+            quiet: true
+
+        - name: Checksum matches SHA256SUMS
+          ansible.builtin.assert:
+            that: _expected | length == 64 and _expected == _local.stat.checksum
+            fail_msg: "{{ _name }}: sha256 {{ _local.stat.checksum }} is not the one in {{ degend_release_dir }}/SHA256SUMS ({{ _expected or 'no entry' }})"
+            quiet: true
+          vars:
+            _expected: >-
+              {{ (lookup('ansible.builtin.file', degend_release_dir ~ '/SHA256SUMS').splitlines()
+                  | select('search', '\s\*?' ~ (_name | regex_escape) ~ '$') | first | default('')).split(' ') | first }}
+
+        - name: Record {{ _name }}
+          ansible.builtin.set_fact:
+            degend_artifacts: "{{ degend_artifacts | default({}) | combine({_v ~ '/' ~ _arch: {'path': _local.stat.path, 'sha256': _local.stat.checksum}}) }}"
+
+    - name: Download (url)
+      when: degend_source == 'url'
+      block:
+        - name: Download {{ _name }}
+          ansible.builtin.get_url:
+            url: "{{ degend_url_template | replace('{version}', _v) | replace('{arch}', _arch) }}"
+            dest: "{{ degen_cache_dir }}/{{ _name }}"
+            checksum: "sha256:{{ (degend_url_template | replace('{version}', _v) | replace('{arch}', _arch) | dirname) ~ '/SHA256SUMS' }}"
+            mode: "0755"
+
+        - name: Checksum of {{ _name }}
+          ansible.builtin.stat:
+            path: "{{ degen_cache_dir }}/{{ _name }}"
+            checksum_algorithm: sha256
+          register: _dl
+
+        - name: Record {{ _name }}
+          ansible.builtin.set_fact:
+            degend_artifacts: "{{ degend_artifacts | default({}) | combine({_v ~ '/' ~ _arch: {'path': _dl.stat.path, 'sha256': _dl.stat.checksum}}) }}"
+
+    - name: Extract from the image (image)
+      when: degend_source == 'image'
+      block:
+        - name: Create a container from {{ degend_image }}:{{ _v }}
+          ansible.builtin.command: docker create --platform linux/{{ _arch }} {{ degend_image }}:{{ _v }}
+          register: _ctr
+          changed_when: true
+
+        - name: Copy the binary out of the image
+          ansible.builtin.command: docker cp {{ _ctr.stdout }}:/usr/local/bin/degend {{ degen_cache_dir }}/{{ _name }}
+          changed_when: true
+
+        - name: Remove the container
+          ansible.builtin.command: docker rm {{ _ctr.stdout }}
+          changed_when: true
+
+        - name: Checksum of {{ _name }}
+          ansible.builtin.stat:
+            path: "{{ degen_cache_dir }}/{{ _name }}"
+            checksum_algorithm: sha256
+          register: _img
+
+        - name: Record {{ _name }}
+          ansible.builtin.set_fact:
+            degend_artifacts: "{{ degend_artifacts | default({}) | combine({_v ~ '/' ~ _arch: {'path': _img.stat.path, 'sha256': _img.stat.checksum}}) }}"

@@ -1,0 +1,72 @@
+syntax = "proto3";
+package degen.nftlaunch.v1;
+
+import "degen/nftlaunch/v1/nftlaunch.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/nftlaunch/types";
+
+// Typed events of x/nftlaunch (01 §10, §13). Amounts are integer strings in the native base
+// denom, addresses are bech32, collection is the Collection Address (x/nft class_id).
+// NFT ownership changes are also visible in the standard cosmos.nft.v1beta1.EventMint.
+
+// EventCollectionCreated is emitted by MsgCreateCollection.
+message EventCollectionCreated {
+  string collection = 1;
+  string creator = 2;
+  string symbol = 3;
+  string name = 4;
+  string description = 5;
+  string image_uri = 6;
+  string base_uri = 7;
+  string placeholder_uri = 8;
+  uint32 max_supply = 9;
+  uint32 royalty_bps = 10;
+  string royalty_recipient = 11;
+  bool transferable = 12;
+  bool admin_mint = 13;
+  repeated Phase phases = 14 [(gogoproto.nullable) = false];
+}
+
+// EventPhasesUpdated is emitted by MsgUpdatePhases.
+message EventPhasesUpdated {
+  string collection = 1;
+  repeated Phase phases = 2 [(gogoproto.nullable) = false];
+}
+
+// EventMinted is emitted by MsgMint.
+message EventMinted {
+  string collection = 1;
+  string minter = 2;
+  repeated string ids = 3;
+  uint32 phase_index = 4;
+  // paid is the total price; fee is its platform share (to the treasury).
+  string paid = 5;
+  string fee = 6;
+}
+
+// EventAdminMinted is emitted by MsgAdminMint: ids[i] went to recipients[i].
+message EventAdminMinted {
+  string collection = 1;
+  string creator = 2;
+  repeated string recipients = 3;
+  repeated string ids = 4;
+}
+
+// EventRevealed is emitted by MsgReveal.
+message EventRevealed {
+  string collection = 1;
+  string base_uri = 2;
+}
+
+// EventMetadataFrozen is emitted by MsgFreezeMetadata.
+message EventMetadataFrozen {
+  string collection = 1;
+}
+
+// EventProceedsWithdrawn is emitted by MsgWithdrawProceeds.
+message EventProceedsWithdrawn {
+  string collection = 1;
+  string creator = 2;
+  string amount = 3;
+}

@@ -1,0 +1,62 @@
+---
+# ./deploy.sh <env>: the whole network (P04 §2). Order: base → node binaries and identity →
+# node config (rolling) → genesis ceremony if the network has no genesis yet → RPC proxies, state
+# sync, network files → services → monitoring.
+- name: Controller checks
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  roles:
+    - common
+
+- name: Base system and node_exporter (every host)
+  hosts: all:!localhost
+  become: true
+  roles:
+    - base
+    - node_exporter
+
+- name: Nodes — degend, Cosmovisor, identity
+  hosts: validators:rpc:seed
+  become: true
+  roles:
+    - degend
+  tasks:
+    - name: Node identity
+      ansible.builtin.include_role:
+        name: node_config
+        tasks_from: identity
+    - name: Peer table
+      ansible.builtin.include_role:
+        name: node_config
+        tasks_from: collect
+
+- name: Nodes — config and rolling restart
+  hosts: validators:rpc:seed
+  become: true
+  serial: 1
+  roles:
+    - node_config
+
+- name: Genesis ceremony (only for a network without genesis)
+  ansible.builtin.import_playbook: genesis.yml
+
+- name: RPC proxies, state sync and network files
+  hosts: rpc
+  become: true
+  roles:
+    - proxy
+    - state_sync_provider
+    - publish
+
+- name: Services
+  hosts: services
+  become: true
+  roles:
+    - services
+
+- name: Monitoring
+  hosts: monitoring
+  become: true
+  roles:
+    - monitoring

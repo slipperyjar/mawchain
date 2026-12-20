@@ -1,0 +1,17 @@
+syntax = "proto3";
+package degen.amm.v1;
+
+import "amino/amino.proto";
+import "degen/amm/v1/params.proto";
+import "degen/amm/v1/pool.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/amm/types";
+
+// GenesisState of x/amm.
+message GenesisState {
+  Params params = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  repeated Pool pools = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // next_pool_id is the id of the next pool; ids start at 1 (0 means "no pool").
+  uint64 next_pool_id = 3;
+}

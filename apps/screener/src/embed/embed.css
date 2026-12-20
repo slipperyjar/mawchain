@@ -1,0 +1,17 @@
+/* Embed styles: the same kit and tokens as the app (03), sized for an iframe. */
+@import 'tailwindcss';
+@import '@degen/ui/tailwind';
+@import '@degen/ui/styles.css';
+
+@source "./";
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body.embed {
+  background: var(--mud-950);
+  overflow: hidden;
+}

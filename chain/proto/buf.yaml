@@ -1,0 +1,27 @@
+# Buf workspace for the degen.<module>.v1 protos (01 §15).
+# Third-party imports live in ./third_party (scripts/proto-vendor.sh copies them from the Go
+# modules pinned in chain/go.mod), so generation works offline and needs no BSR account.
+version: v2
+modules:
+  - path: .
+    excludes:
+      - third_party
+  - path: third_party
+lint:
+  use:
+    - STANDARD
+  except:
+    - RPC_REQUEST_STANDARD_NAME
+    - RPC_RESPONSE_STANDARD_NAME
+    - RPC_REQUEST_RESPONSE_UNIQUE
+    - SERVICE_SUFFIX
+    - FIELD_LOWER_SNAKE_CASE
+    - ENUM_VALUE_PREFIX
+    - ENUM_ZERO_VALUE_SUFFIX
+  ignore:
+    - third_party
+breaking:
+  use:
+    - FILE
+  ignore:
+    - third_party

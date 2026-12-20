@@ -1,0 +1,53 @@
+{
+  "name": "@degen/react",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "React hooks over @degen/sdk and TanStack Query with WebSocket invalidation (P05).",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.100.0",
+    "react": "^19.0.0"
+  },
+  "dependencies": {
+    "@degen/config": "workspace:*",
+    "@degen/sdk": "workspace:*",
+    "@degen/types": "workspace:*"
+  },
+  "devDependencies": {
+    "@tanstack/react-query": "5.108.7",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/ws": "8.18.2",
+    "esbuild": "0.28.2",
+    "jsdom": "31.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "ws": "8.23.1"
+  }
+}

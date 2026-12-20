@@ -1,0 +1,40 @@
+syntax = "proto3";
+package degen.bridge.v1;
+
+import "amino/amino.proto";
+import "degen/bridge/v1/bridge.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/bridge/types";
+
+// GenesisState of x/bridge.
+message GenesisState {
+  Params params = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  repeated Inbound inbounds = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  repeated Outbound outbounds = 3 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // next_outbound_id is the id of the next Outbound (ids start at 1).
+  uint64 next_outbound_id = 4;
+  repeated GenesisWindowEntry window = 5 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  repeated GenesisAssetTotals totals = 6 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // queue holds the keys of QUEUED inbounds in mint order.
+  repeated InboundKey queue = 7 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+// InboundKey identifies a deposit event.
+message InboundKey {
+  string chain = 1;
+  string origin_tx_id = 2;
+  uint32 event_index = 3;
+}
+
+// GenesisWindowEntry is a limit window entry of an asset.
+message GenesisWindowEntry {
+  string ta = 1;
+  WindowEntry entry = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+// GenesisAssetTotals are the totals of an asset.
+message GenesisAssetTotals {
+  string ta = 1;
+  AssetTotals totals = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}

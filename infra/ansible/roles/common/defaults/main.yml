@@ -1,0 +1,76 @@
+---
+# Shared variables of every role (P04). Roles depend on "common" (meta/main.yml), so these are the
+# lowest-precedence defaults: inventory/<env>/group_vars and host vars override them.
+# Network identity (domain, chain IDs, denom, app origins) comes from group_vars/all/zz_chain.yml,
+# generated from packages/config/chain.json by `pnpm codegen`.
+
+# Inventory name (devnet, testnet, e2e) and the chain.json network it runs (devnet | testnet).
+degen_env: ""
+degen_network: devnet
+
+degen_repo_root: "{{ (playbook_dir ~ '/../..') | realpath }}"
+degen_artifacts_dir: "{{ playbook_dir }}/artifacts/{{ degen_env }}"
+degen_cache_dir: "{{ playbook_dir }}/.cache"
+
+# Node service account and paths.
+degen_user: degen
+degen_user_home: /home/degen
+degen_home: "{{ degen_user_home }}/.degen"
+degen_opt_dir: /opt/degen
+degen_lib_dir: /usr/local/lib/degen
+degen_webroot: /var/www/degen
+
+degen_net: "{{ degen_networks[degen_network] }}"
+degen_chain_id: "{{ degen_net.chain_id }}"
+
+# Ports (00 §6). Everything except p2p and the proxy listens on loopback or is firewalled to the
+# monitoring hosts.
+degen_p2p_port: 26656
+degen_rpc_port: 26657
+degen_rest_port: 1317
+degen_grpc_port: 9090
+degen_cometbft_metrics_port: 26660
+degen_node_exporter_port: 9100
+degen_mtail_port: 3903
+degen_cadvisor_port: 8081
+degen_services_metrics_port: 9102
+
+degen_public_ip: "{{ hostvars | degen_host_ip(inventory_hostname) }}"
+degen_monitoring_ips: "{{ groups | degen_host_ips(hostvars, 'monitoring') }}"
+degen_node_hosts: "{{ (groups['validators'] | default([])) + (groups['rpc'] | default([])) + (groups['seed'] | default([])) }}"
+degen_is_node: "{{ inventory_hostname in degen_node_hosts }}"
+degen_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts['architecture']] | default(ansible_facts['architecture']) }}"
+
+# Binary of the network (chain/Makefile `release`, release workflow, or a published image).
+# degend_version is the genesis binary; later versions are listed in degend_upgrades
+# (inventory/<env>/group_vars/all/upgrades.yml, maintained by ./upgrade.sh).
+degend_version: ""
+degend_upgrades: []
+degend_source: local # local | url | image
+degend_release_dir: "{{ degen_repo_root }}/chain/build/release"
+# url: {version} and {arch} are substituted; SHA256SUMS must sit next to the binaries.
+degend_url_template: ""
+degend_image: ghcr.io/slipperyjar/degend
+# Architectures prepared besides the ones of the nodes, so peers.json offers them to external
+# validators (`make release` builds both).
+degend_extra_archs: [amd64, arm64]
+
+cosmovisor_version: v1.7.3
+cosmovisor_url: "https://github.com/cosmos/cosmos-sdk/releases/download/cosmovisor%2F{{ cosmovisor_version }}/cosmovisor-{{ cosmovisor_version }}-linux-{arch}.tar.gz"
+# sha256 of the release archives (computed 2026-12-08 from the GitHub release assets).
+cosmovisor_sha256:
+  amd64: 3df6ef38cf976b00d226f391dc6866b8dc4040fc2f1b4a780d248f6e1cc9332e
+  arm64: ff27992e1356fbcb858a604455ad28a9727415c3e35b947a4fdb30d8f91295cd
+
+# A node that joins a running network starts from a state-sync snapshot instead of block 1
+# (host var; degend picks the binary the network runs now, node_config the trust point).
+node_state_sync: false
+# Trusted block for state sync: this many blocks below the tip (node_config, peers.json refresh).
+node_state_sync_trust_offset: 2000
+
+# Test-only switch (inventory/e2e): "servers" are containers that share the controller's kernel
+# and clock, so kernel-wide sysctls, swap and time sync are left alone.
+degen_in_container: false
+
+# ./upgrade.sh: fixed gas of the deposit and vote transactions (fees are gas × min gas price).
+upgrade_vote_gas: 400000

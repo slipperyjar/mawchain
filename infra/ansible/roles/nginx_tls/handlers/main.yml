@@ -1,0 +1,11 @@
+---
+- name: Reload nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded
+
+- name: Restart mtail
+  ansible.builtin.systemd:
+    name: mtail
+    state: restarted
+    daemon_reload: true

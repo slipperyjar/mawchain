@@ -1,0 +1,16 @@
+# TypeScript for packages/proto-ts (02 §9, P05). Run with `pnpm codegen:proto`.
+# Options are fixed by P01 §4: esModuleInterop, outputEncodeMethods, useDate=false, forceLong=string.
+# exportCommonSymbols=false lets packages/proto-ts re-export every file of a package from one index.
+# packages/proto-ts/scripts/generate.ts passes --path for each degen/<module>/<version>.
+version: v2
+plugins:
+  - local: protoc-gen-ts_proto
+    out: ../../packages/proto-ts/src/generated
+    opt:
+      - esModuleInterop=true
+      - outputEncodeMethods=true
+      - useDate=false
+      - forceLong=string
+      - outputServices=generic-definitions
+      - outputClientImpl=false
+      - exportCommonSymbols=false

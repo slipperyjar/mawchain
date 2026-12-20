@@ -1,0 +1,37 @@
+# {{ ansible_managed }} (P04 monitoring)
+global:
+  resolve_timeout: 5m
+
+templates:
+  - /etc/alertmanager/templates/*.tmpl
+
+route:
+  receiver: {{ 'telegram' if monitoring_telegram_enabled else 'blackhole' }}
+  group_by: [alertname, chain_id, instance]
+  group_wait: {{ monitoring_group_wait }}
+  group_interval: {{ monitoring_group_interval }}
+  repeat_interval: {{ monitoring_repeat_interval }}
+
+inhibit_rules:
+  # A halted chain explains every per-node symptom.
+  - source_matchers: [alertname = DegenChainHalted]
+    target_matchers: ['alertname =~ "DegenNodeHeightStalled|DegenValidatorMissedBlocks|DegenValidatorsMissing"']
+    equal: [chain_id]
+  # A dead host explains its dead node.
+  - source_matchers: [alertname = DegenHostDown]
+    target_matchers: ['alertname =~ "DegenNodeDown|DegenServiceDown"']
+    equal: [instance]
+
+receivers:
+  - name: blackhole
+{% if monitoring_telegram_enabled %}
+  - name: telegram
+    telegram_configs:
+      - bot_token_file: /etc/alertmanager/telegram_bot_token
+        chat_id: {{ monitoring_telegram_chat_id | int }}
+        api_url: {{ monitoring_telegram_api_url }}
+        parse_mode: ""
+        send_resolved: true
+        message: {% raw %}'{{ template "degen.telegram" . }}'{% endraw %}
+
+{% endif %}

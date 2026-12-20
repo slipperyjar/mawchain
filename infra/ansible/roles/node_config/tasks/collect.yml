@@ -1,0 +1,58 @@
+---
+# Merges the node ids of this run with the ids cached on the controller (artifacts/<env>/nodes.json),
+# so a limited run (./add-node.sh) still knows every peer. Run once after identity.yml.
+- name: Cached node ids
+  ansible.builtin.set_fact:
+    _nodes_cache: >-
+      {{ (lookup('ansible.builtin.file', degen_artifacts_dir ~ '/nodes.json', errors='ignore') or '{}') | from_json }}
+  run_once: true
+  delegate_to: localhost
+
+- name: Node ids of this run
+  ansible.builtin.set_fact:
+    _nodes_now: >-
+      {%- set out = {} -%}
+      {%- for h in ansible_play_hosts if hostvars[h].degen_node_id is defined -%}
+      {%- set _ = out.update({h: {'id': hostvars[h].degen_node_id,
+                                  'ip': hostvars | degen_host_ip(h),
+                                  'role': hostvars[h].degen_node_role}}) -%}
+      {%- endfor -%}
+      {{ out }}
+  run_once: true
+
+- name: Known nodes (only hosts still in the inventory)
+  ansible.builtin.set_fact:
+    degen_nodes: "{{ (_nodes_cache | combine(_nodes_now)) | dict2items | selectattr('key', 'in', degen_node_hosts) | items2dict }}"
+  run_once: true
+
+- name: Node ids and peer addresses
+  ansible.builtin.set_fact:
+    degen_node_ids: >-
+      {%- set out = {} -%}
+      {%- for h, n in degen_nodes.items() -%}
+      {%- set _ = out.update({h: n.id}) -%}
+      {%- endfor -%}
+      {{ out }}
+    degen_node_peers: >-
+      {%- set out = {} -%}
+      {%- for h, n in degen_nodes.items() -%}
+      {%- set _ = out.update({h: n.id | degen_peer_address(n.ip, degen_p2p_port)}) -%}
+      {%- endfor -%}
+      {{ out }}
+  run_once: true
+
+- name: Artifacts folder
+  ansible.builtin.file:
+    path: "{{ degen_artifacts_dir }}"
+    state: directory
+    mode: "0700"
+  run_once: true
+  delegate_to: localhost
+
+- name: Save the node cache
+  ansible.builtin.copy:
+    content: "{{ degen_nodes | to_nice_json }}\n"
+    dest: "{{ degen_artifacts_dir }}/nodes.json"
+    mode: "0600"
+  run_once: true
+  delegate_to: localhost

@@ -1,0 +1,53 @@
+{
+  "env": "local",
+  "api": "http://127.0.0.1:8080/v1",
+  "startedAt": "2026-12-14T15:28:21.652Z",
+  "target": {
+    "rps": 0,
+    "durationS": 150,
+    "wsClients": 500,
+    "tokens": 6,
+    "spreadIps": 64
+  },
+  "rest": {
+    "sent": 0,
+    "achievedRps": 0,
+    "status": {},
+    "latencyMs": {
+      "n": 0,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "byRouteMs": {}
+  },
+  "generator": {
+    "eventLoopDelayMs": {
+      "p50": 22,
+      "p99": 92,
+      "max": 249
+    }
+  },
+  "ws": {
+    "open": 500,
+    "errors": {},
+    "hubLatencyMs": {
+      "n": 12623622,
+      "min": 4,
+      "p50": 516,
+      "p95": 1231,
+      "p99": 2016,
+      "max": 2595
+    },
+    "endToEndMs": {
+      "n": 12623622,
+      "min": 1180,
+      "p50": 2387,
+      "p95": 3701,
+      "p99": 4220,
+      "max": 4872
+    }
+  }
+}

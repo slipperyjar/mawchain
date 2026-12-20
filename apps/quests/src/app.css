@@ -1,0 +1,277 @@
+/*
+ * Quests styles (P17): Tailwind v4 + the @degen/ui preset, plus quests blocks in plain CSS on the
+ * design tokens (03-design-system.md). No raw colours. Mobile first.
+ */
+@import 'tailwindcss';
+@import '@degen/ui/tailwind';
+@import '@degen/ui/styles.css';
+
+@source "./";
+
+@layer components {
+  .qs-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px 16px 64px;
+  }
+  .qs-page__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-36);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--bone);
+  }
+
+  /* ---------------------------------------------------------------- nav */
+  .qs-nav {
+    color: var(--bone-dim);
+    font-size: var(--fs-14);
+    font-weight: 500;
+    padding: 6px 2px;
+  }
+  .qs-nav:hover,
+  .qs-nav[aria-current='page'] {
+    color: var(--bone);
+  }
+  .qs-nav[aria-current='page'] {
+    box-shadow: inset 0 -2px 0 var(--chem);
+  }
+
+  /* ---------------------------------------------------------------- hero */
+  .qs-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 8px 0;
+  }
+  .qs-hero__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(40px, 9vw, 96px);
+    line-height: 0.9;
+    text-transform: uppercase;
+    color: var(--bone);
+  }
+  .qs-hero__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+  }
+  .qs-hero__stats > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    background: var(--mud-900);
+  }
+  .qs-hero__stats dt {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-mark);
+    color: var(--bone-faint);
+  }
+  .qs-hero__stats dd {
+    margin: 0;
+    font-size: var(--fs-22);
+    color: var(--bone);
+  }
+
+  /* ---------------------------------------------------------------- gate */
+  .qs-gate__step {
+    display: flex;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .qs-gate__step:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .qs-gate__step[data-state='locked'] {
+    opacity: 0.6;
+  }
+
+  /* ---------------------------------------------------------------- quest grid */
+  .qs-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .qs-group__title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-22);
+    text-transform: uppercase;
+    color: var(--bone);
+  }
+  .qs-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  @media (min-width: 768px) {
+    .qs-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .qs-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .qs-card,
+  .qs-daily {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .qs-card > p,
+  .qs-daily p {
+    margin: 0;
+  }
+  .qs-card--done {
+    opacity: 0.72;
+  }
+  .qs-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+  }
+  .qs-daily__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Verifying: a chem scan line sweeps the card while the server checks (03 §5 motion). */
+  .qs-card--scan::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: var(--chem);
+    box-shadow: 0 0 12px var(--chem-glow);
+    animation: qs-scan 1.1s var(--ease-trench) infinite;
+    pointer-events: none;
+  }
+  .qs-verifying {
+    margin: 0;
+    letter-spacing: var(--tracking-mark);
+  }
+  @keyframes qs-scan {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(var(--qs-scan-h, 180px));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .qs-card--scan::after {
+      animation: none;
+      inset: auto 0 0 0;
+    }
+  }
+
+  .qs-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .qs-note p {
+    margin: 0;
+  }
+
+  /* ---------------------------------------------------------------- referrals */
+  .qs-link {
+    margin: 0;
+    overflow-wrap: anywhere;
+    padding: 10px 12px;
+    border: 1px dashed var(--line-strong);
+    background: var(--mud-900);
+  }
+  .qs-rules {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding-left: 18px;
+    list-style: square;
+  }
+
+  /* ---------------------------------------------------------------- badges */
+  .qs-badges {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  @media (min-width: 900px) {
+    .qs-badges {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .qs-badge {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  @media (min-width: 480px) {
+    .qs-badge {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+  .qs-badge p {
+    margin: 0;
+  }
+  .qs-badge__art {
+    flex: none;
+    width: 120px;
+    height: 120px;
+    border: 1px solid var(--line);
+    background: var(--mud-950);
+  }
+  .qs-badge[data-status='locked'] .qs-badge__art {
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
+  .qs-criteria {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-14);
+    color: var(--bone-dim);
+  }
+  .qs-criteria li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .qs-criteria li[data-ok='true'] {
+    color: var(--bone);
+  }
+}

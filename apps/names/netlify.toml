@@ -1,0 +1,9 @@
+# Netlify site for Names. In the Netlify UI: base directory = repository root, package
+# directory = apps/names. The SPA fallback (_redirects) is emitted by vite.config.ts.
+# UNVERIFIED until the first deploy: publish is relative to the base directory.
+[build]
+  command = "pnpm --filter @degen/names build"
+  publish = "apps/names/dist"
+
+[build.environment]
+  NODE_VERSION = "22"

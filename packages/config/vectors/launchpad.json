@@ -1,0 +1,4303 @@
+[
+  {
+    "name": "single buy of 1 DEGEN",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "1000000",
+        "amountOut": "353973188847",
+        "fee": "10000",
+        "feeProtocol": "7000",
+        "feeCreator": "3000",
+        "curveQuote": "990000",
+        "refund": "0",
+        "progressBps": 4,
+        "after": {
+          "vQuote": "3000990000",
+          "vToken": "1072646026811153",
+          "rQuote": "990000",
+          "rToken": "792746026811153"
+        }
+      }
+    ]
+  },
+  {
+    "name": "buy 100 DEGEN, sell everything back",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "100000000",
+        "amountOut": "34277831558567",
+        "fee": "1000000",
+        "feeProtocol": "700000",
+        "feeCreator": "300000",
+        "curveQuote": "99000000",
+        "refund": "0",
+        "progressBps": 432,
+        "after": {
+          "vQuote": "3099000000",
+          "vToken": "1038722168441433",
+          "rQuote": "99000000",
+          "rToken": "758822168441433"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "34277831558567",
+        "amountOut": "98009999",
+        "fee": "990000",
+        "feeProtocol": "693000",
+        "feeCreator": "297000",
+        "curveQuote": "98999999",
+        "progressBps": 0,
+        "after": {
+          "vQuote": "3000000001",
+          "vToken": "1073000000000000",
+          "rQuote": "1",
+          "rToken": "793100000000000"
+        }
+      }
+    ]
+  },
+  {
+    "name": "quote_in of 1 unit does not cover the fee",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "1",
+        "progressBps": 0,
+        "error": "ErrZeroOutput"
+      }
+    ]
+  },
+  {
+    "name": "smallest buys: 2 and 3 units",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "2",
+        "amountOut": "357666",
+        "fee": "1",
+        "feeProtocol": "1",
+        "feeCreator": "0",
+        "curveQuote": "1",
+        "refund": "0",
+        "progressBps": 0,
+        "after": {
+          "vQuote": "3000000001",
+          "vToken": "1072999999642334",
+          "rQuote": "1",
+          "rToken": "793099999642334"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "3",
+        "amountOut": "715333",
+        "fee": "1",
+        "feeProtocol": "1",
+        "feeCreator": "0",
+        "curveQuote": "2",
+        "refund": "0",
+        "progressBps": 0,
+        "after": {
+          "vQuote": "3000000003",
+          "vToken": "1072999998927001",
+          "rQuote": "3",
+          "rToken": "793099998927001"
+        }
+      }
+    ]
+  },
+  {
+    "name": "sell dust returns nothing after the fee",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "10000000",
+        "amountOut": "3529253463570",
+        "fee": "100000",
+        "feeProtocol": "70000",
+        "feeCreator": "30000",
+        "curveQuote": "9900000",
+        "refund": "0",
+        "progressBps": 44,
+        "after": {
+          "vQuote": "3009900000",
+          "vToken": "1069470746536430",
+          "rQuote": "9900000",
+          "rToken": "789570746536430"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "1",
+        "progressBps": 44,
+        "error": "ErrZeroOutput"
+      }
+    ]
+  },
+  {
+    "name": "sell more than the curve sold",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "10000000",
+        "amountOut": "3529253463570",
+        "fee": "100000",
+        "feeProtocol": "70000",
+        "feeCreator": "30000",
+        "curveQuote": "9900000",
+        "refund": "0",
+        "progressBps": 44,
+        "after": {
+          "vQuote": "3009900000",
+          "vToken": "1069470746536430",
+          "rQuote": "9900000",
+          "rToken": "789570746536430"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "10000000000000",
+        "progressBps": 44,
+        "error": "ErrInsufficientLiquidity"
+      }
+    ]
+  },
+  {
+    "name": "sell on a fresh curve",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "sell",
+        "amountIn": "1000000",
+        "progressBps": 0,
+        "error": "ErrInsufficientLiquidity"
+      }
+    ]
+  },
+  {
+    "name": "dev buy just under the 10% cap",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "240000000",
+        "amountOut": "78744996293550",
+        "fee": "2400000",
+        "feeProtocol": "1680000",
+        "feeCreator": "720000",
+        "curveQuote": "237600000",
+        "refund": "0",
+        "progressBps": 992,
+        "after": {
+          "vQuote": "3237600000",
+          "vToken": "994255003706450",
+          "rQuote": "237600000",
+          "rToken": "714355003706450"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1000000",
+        "amountOut": "303932406902",
+        "fee": "10000",
+        "feeProtocol": "7000",
+        "feeCreator": "3000",
+        "curveQuote": "990000",
+        "refund": "0",
+        "progressBps": 996,
+        "after": {
+          "vQuote": "3238590000",
+          "vToken": "993951071299548",
+          "rQuote": "238590000",
+          "rToken": "714051071299548"
+        }
+      }
+    ]
+  },
+  {
+    "name": "exact graduation buy, no refund",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "8586399906",
+        "amountOut": "793100000000000",
+        "fee": "85864000",
+        "feeProtocol": "60104800",
+        "feeCreator": "25759200",
+        "curveQuote": "8500535906",
+        "refund": "0",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "11500535906",
+          "vToken": "279900000000000",
+          "rQuote": "8500535906",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "300000000",
+          "poolQuote": "8200535906",
+          "poolToken": "206900000000000",
+          "lpBurned": "1302570872909"
+        }
+      }
+    ]
+  },
+  {
+    "name": "last buy cut with refund",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "5000000000",
+        "amountOut": "668094339622641",
+        "fee": "50000000",
+        "feeProtocol": "35000000",
+        "feeCreator": "15000000",
+        "curveQuote": "4950000000",
+        "refund": "0",
+        "progressBps": 8423,
+        "after": {
+          "vQuote": "7950000000",
+          "vToken": "404905660377359",
+          "rQuote": "4950000000",
+          "rToken": "125005660377359"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "20000000000",
+        "amountOut": "125005660377359",
+        "fee": "35864000",
+        "feeProtocol": "25104800",
+        "feeCreator": "10759200",
+        "curveQuote": "3550535906",
+        "refund": "16413600094",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "11500535906",
+          "vToken": "279900000000000",
+          "rQuote": "8500535906",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "300000000",
+          "poolQuote": "8200535906",
+          "poolToken": "206900000000000",
+          "lpBurned": "1302570872909"
+        }
+      }
+    ]
+  },
+  {
+    "name": "graduation in one whale buy",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "1000000000000",
+        "amountOut": "793100000000000",
+        "fee": "85864000",
+        "feeProtocol": "60104800",
+        "feeCreator": "25759200",
+        "curveQuote": "8500535906",
+        "refund": "991413600094",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "11500535906",
+          "vToken": "279900000000000",
+          "rQuote": "8500535906",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "300000000",
+          "poolQuote": "8200535906",
+          "poolToken": "206900000000000",
+          "lpBurned": "1302570872909"
+        }
+      }
+    ]
+  },
+  {
+    "name": "buy and sell after graduation fail",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "1000000000000",
+        "amountOut": "793100000000000",
+        "fee": "85864000",
+        "feeProtocol": "60104800",
+        "feeCreator": "25759200",
+        "curveQuote": "8500535906",
+        "refund": "991413600094",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "11500535906",
+          "vToken": "279900000000000",
+          "rQuote": "8500535906",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "300000000",
+          "poolQuote": "8200535906",
+          "poolToken": "206900000000000",
+          "lpBurned": "1302570872909"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1000000",
+        "progressBps": 10000,
+        "error": "ErrCurveComplete"
+      },
+      {
+        "side": "sell",
+        "amountIn": "1000000",
+        "progressBps": 10000,
+        "error": "ErrCurveComplete"
+      }
+    ]
+  },
+  {
+    "name": "ladder of ten buys to graduation",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "500000000",
+        "amountOut": "151969957081545",
+        "fee": "5000000",
+        "feeProtocol": "3500000",
+        "feeCreator": "1500000",
+        "curveQuote": "495000000",
+        "refund": "0",
+        "progressBps": 1916,
+        "after": {
+          "vQuote": "3495000000",
+          "vToken": "921030042918455",
+          "rQuote": "495000000",
+          "rToken": "641130042918455"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "500000000",
+        "amountOut": "114263125625221",
+        "fee": "5000000",
+        "feeProtocol": "3500000",
+        "feeCreator": "1500000",
+        "curveQuote": "495000000",
+        "refund": "0",
+        "progressBps": 3356,
+        "after": {
+          "vQuote": "3990000000",
+          "vToken": "806766917293234",
+          "rQuote": "990000000",
+          "rToken": "526866917293234"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "800000000",
+        "amountOut": "133617607381062",
+        "fee": "8000000",
+        "feeProtocol": "5600000",
+        "feeCreator": "2400000",
+        "curveQuote": "792000000",
+        "refund": "0",
+        "progressBps": 5041,
+        "after": {
+          "vQuote": "4782000000",
+          "vToken": "673149309912172",
+          "rQuote": "1782000000",
+          "rToken": "393249309912172"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1000000000",
+        "amountOut": "115457002219863",
+        "fee": "10000000",
+        "feeProtocol": "7000000",
+        "feeCreator": "3000000",
+        "curveQuote": "990000000",
+        "refund": "0",
+        "progressBps": 6497,
+        "after": {
+          "vQuote": "5772000000",
+          "vToken": "557692307692309",
+          "rQuote": "2772000000",
+          "rToken": "277792307692309"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1000000000",
+        "amountOut": "81649716742884",
+        "fee": "10000000",
+        "feeProtocol": "7000000",
+        "feeCreator": "3000000",
+        "curveQuote": "990000000",
+        "refund": "0",
+        "progressBps": 7526,
+        "after": {
+          "vQuote": "6762000000",
+          "vToken": "476042590949425",
+          "rQuote": "3762000000",
+          "rToken": "196142590949425"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1200000000",
+        "amountOut": "71136930572065",
+        "fee": "12000000",
+        "feeProtocol": "8400000",
+        "feeCreator": "3600000",
+        "curveQuote": "1188000000",
+        "refund": "0",
+        "progressBps": 8423,
+        "after": {
+          "vQuote": "7950000000",
+          "vToken": "404905660377360",
+          "rQuote": "4950000000",
+          "rToken": "125005660377360"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1500000000",
+        "amountOut": "63729189789123",
+        "fee": "15000000",
+        "feeProtocol": "10500000",
+        "feeCreator": "4500000",
+        "curveQuote": "1485000000",
+        "refund": "0",
+        "progressBps": 9227,
+        "after": {
+          "vQuote": "9435000000",
+          "vToken": "341176470588237",
+          "rQuote": "6435000000",
+          "rToken": "61276470588237"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1000000000",
+        "amountOut": "32399492170969",
+        "fee": "10000000",
+        "feeProtocol": "7000000",
+        "feeCreator": "3000000",
+        "curveQuote": "990000000",
+        "refund": "0",
+        "progressBps": 9635,
+        "after": {
+          "vQuote": "10425000000",
+          "vToken": "308776978417268",
+          "rQuote": "7425000000",
+          "rToken": "28876978417268"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1000000000",
+        "amountOut": "26779606538159",
+        "fee": "10000000",
+        "feeProtocol": "7000000",
+        "feeCreator": "3000000",
+        "curveQuote": "990000000",
+        "refund": "0",
+        "progressBps": 9973,
+        "after": {
+          "vQuote": "11415000000",
+          "vToken": "281997371879109",
+          "rQuote": "8415000000",
+          "rToken": "2097371879109"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "2000000000",
+        "amountOut": "2097371879109",
+        "fee": "864000",
+        "feeProtocol": "604800",
+        "feeCreator": "259200",
+        "curveQuote": "85535906",
+        "refund": "1913600094",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "11500535906",
+          "vToken": "279900000000000",
+          "rQuote": "8500535906",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "300000000",
+          "poolQuote": "8200535906",
+          "poolToken": "206900000000000",
+          "lpBurned": "1302570872909"
+        }
+      }
+    ]
+  },
+  {
+    "name": "buy, partial sells, buy to graduation",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "2000000000",
+        "amountOut": "426614457831325",
+        "fee": "20000000",
+        "feeProtocol": "14000000",
+        "feeCreator": "6000000",
+        "curveQuote": "1980000000",
+        "refund": "0",
+        "progressBps": 5379,
+        "after": {
+          "vQuote": "4980000000",
+          "vToken": "646385542168675",
+          "rQuote": "1980000000",
+          "rToken": "366485542168675"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "50000000000000",
+        "amountOut": "353984947",
+        "fee": "3575606",
+        "feeProtocol": "2502925",
+        "feeCreator": "1072681",
+        "curveQuote": "357560553",
+        "progressBps": 4748,
+        "after": {
+          "vQuote": "4622439447",
+          "vToken": "696385542168675",
+          "rQuote": "1622439447",
+          "rToken": "416485542168675"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "12345678000000",
+        "amountOut": "79714954",
+        "fee": "805202",
+        "feeProtocol": "563642",
+        "feeCreator": "241560",
+        "curveQuote": "80520156",
+        "progressBps": 4592,
+        "after": {
+          "vQuote": "4541919291",
+          "vToken": "708731220168675",
+          "rQuote": "1541919291",
+          "rToken": "428831220168675"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "3000000000",
+        "amountOut": "280212239024303",
+        "fee": "30000000",
+        "feeProtocol": "21000000",
+        "feeCreator": "9000000",
+        "curveQuote": "2970000000",
+        "refund": "0",
+        "progressBps": 8126,
+        "after": {
+          "vQuote": "7511919291",
+          "vToken": "428518981144372",
+          "rQuote": "4511919291",
+          "rToken": "148618981144372"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "4028905676",
+        "amountOut": "148618981144372",
+        "fee": "40289057",
+        "feeProtocol": "28202340",
+        "feeCreator": "12086717",
+        "curveQuote": "3988616619",
+        "refund": "0",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "11500535910",
+          "vToken": "279900000000000",
+          "rQuote": "8500535910",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "300000000",
+          "poolQuote": "8200535910",
+          "poolToken": "206900000000000",
+          "lpBurned": "1302570873226"
+        }
+      }
+    ]
+  },
+  {
+    "name": "round trip at 90% progress",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "7000000000",
+        "amountOut": "748830815709969",
+        "fee": "70000000",
+        "feeProtocol": "49000000",
+        "feeCreator": "21000000",
+        "curveQuote": "6930000000",
+        "refund": "0",
+        "progressBps": 9441,
+        "after": {
+          "vQuote": "9930000000",
+          "vToken": "324169184290031",
+          "rQuote": "6930000000",
+          "rToken": "44269184290031"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "300000000",
+        "amountOut": "9414124155093",
+        "fee": "3000000",
+        "feeProtocol": "2100000",
+        "feeCreator": "900000",
+        "curveQuote": "297000000",
+        "refund": "0",
+        "progressBps": 9560,
+        "after": {
+          "vQuote": "10227000000",
+          "vToken": "314755060134938",
+          "rQuote": "7227000000",
+          "rToken": "34855060134938"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "758244939865062",
+        "amountOut": "7154729999",
+        "fee": "72270000",
+        "feeProtocol": "50589000",
+        "feeCreator": "21681000",
+        "curveQuote": "7226999999",
+        "progressBps": 0,
+        "after": {
+          "vQuote": "3000000001",
+          "vToken": "1073000000000000",
+          "rQuote": "1",
+          "rToken": "793100000000000"
+        }
+      }
+    ]
+  },
+  {
+    "name": "zero fee",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 0,
+      "protocolShareBps": 10000,
+      "creatorShareBps": 0,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "100000000",
+        "amountOut": "34612903225806",
+        "fee": "0",
+        "feeProtocol": "0",
+        "feeCreator": "0",
+        "curveQuote": "100000000",
+        "refund": "0",
+        "progressBps": 436,
+        "after": {
+          "vQuote": "3100000000",
+          "vToken": "1038387096774194",
+          "rQuote": "100000000",
+          "rToken": "758487096774194"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "1000000000000",
+        "amountOut": "2982526",
+        "fee": "0",
+        "feeProtocol": "0",
+        "feeCreator": "0",
+        "curveQuote": "2982526",
+        "progressBps": 423,
+        "after": {
+          "vQuote": "3097017474",
+          "vToken": "1039387096774194",
+          "rQuote": "97017474",
+          "rToken": "759487096774194"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "8403518436",
+        "amountOut": "759487096774194",
+        "fee": "0",
+        "feeProtocol": "0",
+        "feeCreator": "0",
+        "curveQuote": "8403518436",
+        "refund": "0",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "11500535910",
+          "vToken": "279900000000000",
+          "rQuote": "8500535910",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "300000000",
+          "poolQuote": "8200535910",
+          "poolToken": "206900000000000",
+          "lpBurned": "1302570873226"
+        }
+      }
+    ]
+  },
+  {
+    "name": "fee 30 bps, all to protocol",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 30,
+      "protocolShareBps": 10000,
+      "creatorShareBps": 0,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "250000000",
+        "amountOut": "82309840732476",
+        "fee": "750000",
+        "feeProtocol": "750000",
+        "feeCreator": "0",
+        "curveQuote": "249250000",
+        "refund": "0",
+        "progressBps": 1037,
+        "after": {
+          "vQuote": "3249250000",
+          "vToken": "990690159267524",
+          "rQuote": "249250000",
+          "rToken": "710790159267524"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "82309840732476",
+        "amountOut": "248502249",
+        "fee": "747750",
+        "feeProtocol": "747750",
+        "feeCreator": "0",
+        "curveQuote": "249249999",
+        "progressBps": 0,
+        "after": {
+          "vQuote": "3000000001",
+          "vToken": "1073000000000000",
+          "rQuote": "1",
+          "rToken": "793100000000000"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "9999000000",
+        "amountOut": "793100000000000",
+        "fee": "25578343",
+        "feeProtocol": "25578343",
+        "feeCreator": "0",
+        "curveQuote": "8500535909",
+        "refund": "1472885748",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "11500535910",
+          "vToken": "279900000000000",
+          "rQuote": "8500535910",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "300000000",
+          "poolQuote": "8200535910",
+          "poolToken": "206900000000000",
+          "lpBurned": "1302570873226"
+        }
+      }
+    ]
+  },
+  {
+    "name": "fee 100 bps, all to creator",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 0,
+      "creatorShareBps": 10000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "250000000",
+        "amountOut": "81775981524249",
+        "fee": "2500000",
+        "feeProtocol": "0",
+        "feeCreator": "2500000",
+        "curveQuote": "247500000",
+        "refund": "0",
+        "progressBps": 1031,
+        "after": {
+          "vQuote": "3247500000",
+          "vToken": "991224018475751",
+          "rQuote": "247500000",
+          "rToken": "711324018475751"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "1000000000",
+        "amountOut": "3243",
+        "fee": "33",
+        "feeProtocol": "0",
+        "feeCreator": "33",
+        "curveQuote": "3276",
+        "progressBps": 1031,
+        "after": {
+          "vQuote": "3247496724",
+          "vToken": "991225018475751",
+          "rQuote": "247496724",
+          "rToken": "711325018475751"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "8336403216",
+        "amountOut": "711325018475751",
+        "fee": "83364033",
+        "feeProtocol": "0",
+        "feeCreator": "83364033",
+        "curveQuote": "8253039183",
+        "refund": "0",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "11500535907",
+          "vToken": "279900000000000",
+          "rQuote": "8500535907",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "300000000",
+          "poolQuote": "8200535907",
+          "poolToken": "206900000000000",
+          "lpBurned": "1302570872988"
+        }
+      }
+    ]
+  },
+  {
+    "name": "fee 9999 bps",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 9999,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "10000000000",
+        "amountOut": "357547484171",
+        "fee": "9999000000",
+        "feeProtocol": "6999300000",
+        "feeCreator": "2999700000",
+        "curveQuote": "1000000",
+        "refund": "0",
+        "progressBps": 4,
+        "after": {
+          "vQuote": "3001000000",
+          "vToken": "1072642452515829",
+          "rQuote": "1000000",
+          "rToken": "792742452515829"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "1000000",
+        "progressBps": 4,
+        "error": "ErrZeroOutput"
+      },
+      {
+        "side": "sell",
+        "amountIn": "357547484171",
+        "amountOut": "99",
+        "fee": "999900",
+        "feeProtocol": "699930",
+        "feeCreator": "299970",
+        "curveQuote": "999999",
+        "progressBps": 0,
+        "after": {
+          "vQuote": "3000000001",
+          "vToken": "1073000000000000",
+          "rQuote": "1",
+          "rToken": "793100000000000"
+        }
+      }
+    ]
+  },
+  {
+    "name": "tiny curve: unit rounding",
+    "params": {
+      "totalSupply": "86670000",
+      "initialVirtualToken": "100000000",
+      "initialRealToken": "66670000",
+      "initialVirtualQuote": "1000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "1000"
+    },
+    "reservedToken": "20000000",
+    "finalQuote": "2000301",
+    "maxDevBuyToken": "6667000",
+    "before": {
+      "vQuote": "1000000",
+      "vToken": "100000000",
+      "rQuote": "0",
+      "rToken": "66670000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "2",
+        "amountOut": "99",
+        "fee": "1",
+        "feeProtocol": "1",
+        "feeCreator": "0",
+        "curveQuote": "1",
+        "refund": "0",
+        "progressBps": 0,
+        "after": {
+          "vQuote": "1000001",
+          "vToken": "99999901",
+          "rQuote": "1",
+          "rToken": "66669901"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "101",
+        "amountOut": "9899",
+        "fee": "2",
+        "feeProtocol": "2",
+        "feeCreator": "0",
+        "curveQuote": "99",
+        "refund": "0",
+        "progressBps": 1,
+        "after": {
+          "vQuote": "1000100",
+          "vToken": "99990002",
+          "rQuote": "100",
+          "rToken": "66660002"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "50",
+        "progressBps": 1,
+        "error": "ErrZeroOutput"
+      },
+      {
+        "side": "sell",
+        "amountIn": "1",
+        "progressBps": 1,
+        "error": "ErrZeroOutput"
+      },
+      {
+        "side": "buy",
+        "amountIn": "999",
+        "amountOut": "98782",
+        "fee": "10",
+        "feeProtocol": "7",
+        "feeCreator": "3",
+        "curveQuote": "989",
+        "refund": "0",
+        "progressBps": 16,
+        "after": {
+          "vQuote": "1001089",
+          "vToken": "99891220",
+          "rQuote": "1089",
+          "rToken": "66561220"
+        }
+      }
+    ]
+  },
+  {
+    "name": "tiny curve: graduation",
+    "params": {
+      "totalSupply": "86670000",
+      "initialVirtualToken": "100000000",
+      "initialRealToken": "66670000",
+      "initialVirtualQuote": "1000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "1000"
+    },
+    "reservedToken": "20000000",
+    "finalQuote": "2000301",
+    "maxDevBuyToken": "6667000",
+    "before": {
+      "vQuote": "1000000",
+      "vToken": "100000000",
+      "rQuote": "0",
+      "rToken": "66670000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "500000",
+        "amountOut": "33110367",
+        "fee": "5000",
+        "feeProtocol": "3500",
+        "feeCreator": "1500",
+        "curveQuote": "495000",
+        "refund": "0",
+        "progressBps": 4966,
+        "after": {
+          "vQuote": "1495000",
+          "vToken": "66889633",
+          "rQuote": "495000",
+          "rToken": "33559633"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1520507",
+        "amountOut": "33559633",
+        "fee": "15206",
+        "feeProtocol": "10645",
+        "feeCreator": "4561",
+        "curveQuote": "1505301",
+        "refund": "0",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "3000301",
+          "vToken": "33330000",
+          "rQuote": "2000301",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "1000",
+          "poolQuote": "1999301",
+          "poolToken": "20000000",
+          "lpBurned": "6323450"
+        }
+      }
+    ]
+  },
+  {
+    "name": "tiny curve: overshoot by one unit",
+    "params": {
+      "totalSupply": "86670000",
+      "initialVirtualToken": "100000000",
+      "initialRealToken": "66670000",
+      "initialVirtualQuote": "1000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "1000"
+    },
+    "reservedToken": "20000000",
+    "finalQuote": "2000301",
+    "maxDevBuyToken": "6667000",
+    "before": {
+      "vQuote": "1000000",
+      "vToken": "100000000",
+      "rQuote": "0",
+      "rToken": "66670000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "2020508",
+        "amountOut": "66670000",
+        "fee": "20206",
+        "feeProtocol": "14145",
+        "feeCreator": "6061",
+        "curveQuote": "2000301",
+        "refund": "1",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "3000301",
+          "vToken": "33330000",
+          "rQuote": "2000301",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "1000",
+          "poolQuote": "1999301",
+          "poolToken": "20000000",
+          "lpBurned": "6323450"
+        }
+      }
+    ]
+  },
+  {
+    "name": "random #1",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "1363967041",
+        "amountOut": "333055686337922",
+        "fee": "13639671",
+        "feeProtocol": "9547770",
+        "feeCreator": "4091901",
+        "curveQuote": "1350327370",
+        "refund": "0",
+        "progressBps": 4199,
+        "after": {
+          "vQuote": "4350327370",
+          "vToken": "739944313662078",
+          "rQuote": "1350327370",
+          "rToken": "460044313662078"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "224883274329677",
+        "amountOut": "1003840185",
+        "fee": "10139800",
+        "feeProtocol": "7097860",
+        "feeCreator": "3041940",
+        "curveQuote": "1013979985",
+        "progressBps": 1363,
+        "after": {
+          "vQuote": "3336347385",
+          "vToken": "964827587991755",
+          "rQuote": "336347385",
+          "rToken": "684927587991755"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "623353046",
+        "amountOut": "150605518705643",
+        "fee": "6233531",
+        "feeProtocol": "4363472",
+        "feeCreator": "1870059",
+        "curveQuote": "617119515",
+        "refund": "0",
+        "progressBps": 3262,
+        "after": {
+          "vQuote": "3953466900",
+          "vToken": "814222069286112",
+          "rQuote": "953466900",
+          "rToken": "534322069286112"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "226244333",
+        "amountOut": "43656070093404",
+        "fee": "2262444",
+        "feeProtocol": "1583711",
+        "feeCreator": "678733",
+        "curveQuote": "223981889",
+        "refund": "0",
+        "progressBps": 3813,
+        "after": {
+          "vQuote": "4177448789",
+          "vToken": "770565999192708",
+          "rQuote": "1177448789",
+          "rToken": "490665999192708"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1158692156",
+        "amountOut": "166008324264943",
+        "fee": "11586922",
+        "feeProtocol": "8110846",
+        "feeCreator": "3476076",
+        "curveQuote": "1147105234",
+        "refund": "0",
+        "progressBps": 5906,
+        "after": {
+          "vQuote": "5324554023",
+          "vToken": "604557674927765",
+          "rQuote": "2324554023",
+          "rToken": "324657674927765"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1356658587",
+        "amountOut": "121778596886510",
+        "fee": "13566586",
+        "feeProtocol": "9496611",
+        "feeCreator": "4069975",
+        "curveQuote": "1343092001",
+        "refund": "0",
+        "progressBps": 7441,
+        "after": {
+          "vQuote": "6667646024",
+          "vToken": "482779078041255",
+          "rQuote": "3667646024",
+          "rToken": "202879078041255"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "787816327",
+        "amountOut": "50558384814177",
+        "fee": "7878164",
+        "feeProtocol": "5514715",
+        "feeCreator": "2363449",
+        "curveQuote": "779938163",
+        "refund": "0",
+        "progressBps": 8079,
+        "after": {
+          "vQuote": "7447584187",
+          "vToken": "432220693227078",
+          "rQuote": "4447584187",
+          "rToken": "152320693227078"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "560646259",
+        "amountOut": "29977628076160",
+        "fee": "5606463",
+        "feeProtocol": "3924525",
+        "feeCreator": "1681938",
+        "curveQuote": "555039796",
+        "refund": "0",
+        "progressBps": 8457,
+        "after": {
+          "vQuote": "8002623983",
+          "vToken": "402243065150918",
+          "rQuote": "5002623983",
+          "rToken": "122343065150918"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "857857324",
+        "amountOut": "38592435758923",
+        "fee": "8578574",
+        "feeProtocol": "6005002",
+        "feeCreator": "2573572",
+        "curveQuote": "849278750",
+        "refund": "0",
+        "progressBps": 8944,
+        "after": {
+          "vQuote": "8851902733",
+          "vToken": "363650629391995",
+          "rQuote": "5851902733",
+          "rToken": "83750629391995"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "307133051873200",
+        "amountOut": "4012507842",
+        "fee": "40530383",
+        "feeProtocol": "28371269",
+        "feeCreator": "12159114",
+        "curveQuote": "4053038225",
+        "progressBps": 5071,
+        "after": {
+          "vQuote": "4798864508",
+          "vToken": "670783681265195",
+          "rQuote": "1798864508",
+          "rToken": "390883681265195"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "35971170055461",
+        "amountOut": "241801755",
+        "fee": "2442442",
+        "feeProtocol": "1709710",
+        "feeCreator": "732732",
+        "curveQuote": "244244197",
+        "progressBps": 4617,
+        "after": {
+          "vQuote": "4554620311",
+          "vToken": "706754851320656",
+          "rQuote": "1554620311",
+          "rToken": "426854851320656"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "616515397",
+        "amountOut": "83517997002116",
+        "fee": "6165154",
+        "feeProtocol": "4315608",
+        "feeCreator": "1849546",
+        "curveQuote": "610350243",
+        "refund": "0",
+        "progressBps": 5670,
+        "after": {
+          "vQuote": "5164970554",
+          "vToken": "623236854318540",
+          "rQuote": "2164970554",
+          "rToken": "343336854318540"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "6399560965",
+        "amountOut": "343336854318540",
+        "fee": "63995610",
+        "feeProtocol": "44796927",
+        "feeCreator": "19198683",
+        "curveQuote": "6335565355",
+        "refund": "0",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "11500535909",
+          "vToken": "279900000000000",
+          "rQuote": "8500535909",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "300000000",
+          "poolQuote": "8200535909",
+          "poolToken": "206900000000000",
+          "lpBurned": "1302570873147"
+        }
+      }
+    ]
+  },
+  {
+    "name": "random #2",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3010000000",
+      "tradeFeeBps": 250,
+      "protocolShareBps": 3288,
+      "creatorShareBps": 6712,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8528871026",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3010000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "920618971",
+        "amountOut": "246475506584509",
+        "fee": "23015475",
+        "feeProtocol": "7567489",
+        "feeCreator": "15447986",
+        "curveQuote": "897603496",
+        "refund": "0",
+        "progressBps": 3107,
+        "after": {
+          "vQuote": "3907603496",
+          "vToken": "826524493415491",
+          "rQuote": "897603496",
+          "rToken": "546624493415491"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1130060929",
+        "amountOut": "181792253564535",
+        "fee": "28251524",
+        "feeProtocol": "9289102",
+        "feeCreator": "18962422",
+        "curveQuote": "1101809405",
+        "refund": "0",
+        "progressBps": 5399,
+        "after": {
+          "vQuote": "5009412901",
+          "vToken": "644732239850956",
+          "rQuote": "1999412901",
+          "rToken": "364832239850956"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "428990708",
+        "amountOut": "49684136488053",
+        "fee": "10724768",
+        "feeProtocol": "3526304",
+        "feeCreator": "7198464",
+        "curveQuote": "418265940",
+        "refund": "0",
+        "progressBps": 6026,
+        "after": {
+          "vQuote": "5427678841",
+          "vToken": "595048103362903",
+          "rQuote": "2417678841",
+          "rToken": "315148103362903"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "407923704197609",
+        "amountOut": "2152330573",
+        "fee": "55187964",
+        "feeProtocol": "18145803",
+        "feeCreator": "37042161",
+        "curveQuote": "2207518537",
+        "progressBps": 882,
+        "after": {
+          "vQuote": "3220160304",
+          "vToken": "1002971807560512",
+          "rQuote": "210160304",
+          "rToken": "723071807560512"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "21178424030800",
+        "amountOut": "64925017",
+        "fee": "1664745",
+        "feeProtocol": "547369",
+        "feeCreator": "1117376",
+        "curveQuote": "66589762",
+        "progressBps": 615,
+        "after": {
+          "vQuote": "3153570542",
+          "vToken": "1024150231591312",
+          "rQuote": "143570542",
+          "rToken": "744250231591312"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "818309337",
+        "amountOut": "206791346002326",
+        "fee": "20457734",
+        "feeProtocol": "6726503",
+        "feeCreator": "13731231",
+        "curveQuote": "797851603",
+        "refund": "0",
+        "progressBps": 3223,
+        "after": {
+          "vQuote": "3951422145",
+          "vToken": "817358885588986",
+          "rQuote": "941422145",
+          "rToken": "537458885588986"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "205303757457715",
+        "amountOut": "773432737",
+        "fee": "19831609",
+        "feeProtocol": "6520634",
+        "feeCreator": "13310975",
+        "curveQuote": "793264346",
+        "progressBps": 634,
+        "after": {
+          "vQuote": "3158157799",
+          "vToken": "1022662643046701",
+          "rQuote": "148157799",
+          "rToken": "742762643046701"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "40125064134704",
+        "amountOut": "116253933",
+        "fee": "2980871",
+        "feeProtocol": "980111",
+        "feeCreator": "2000760",
+        "curveQuote": "119234804",
+        "progressBps": 128,
+        "after": {
+          "vQuote": "3038922995",
+          "vToken": "1062787707181405",
+          "rQuote": "28922995",
+          "rToken": "782887707181405"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1137772907",
+        "amountOut": "284211494854505",
+        "fee": "28444323",
+        "feeProtocol": "9352494",
+        "feeCreator": "19091829",
+        "curveQuote": "1109328584",
+        "refund": "0",
+        "progressBps": 3712,
+        "after": {
+          "vQuote": "4148251579",
+          "vToken": "778576212326900",
+          "rQuote": "1138251579",
+          "rToken": "498676212326900"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "198228100",
+        "amountOut": "34660016076253",
+        "fee": "4955703",
+        "feeProtocol": "1629436",
+        "feeCreator": "3326267",
+        "curveQuote": "193272397",
+        "refund": "0",
+        "progressBps": 4149,
+        "after": {
+          "vQuote": "4341523976",
+          "vToken": "743916196250647",
+          "rQuote": "1331523976",
+          "rToken": "464016196250647"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1459453869",
+        "amountOut": "183636073836126",
+        "fee": "36486347",
+        "feeProtocol": "11996711",
+        "feeCreator": "24489636",
+        "curveQuote": "1422967522",
+        "refund": "0",
+        "progressBps": 6464,
+        "after": {
+          "vQuote": "5764491498",
+          "vToken": "560280122414521",
+          "rQuote": "2754491498",
+          "rToken": "280380122414521"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1468997189",
+        "amountOut": "111504796280537",
+        "fee": "36724930",
+        "feeProtocol": "12075157",
+        "feeCreator": "24649773",
+        "curveQuote": "1432272259",
+        "refund": "0",
+        "progressBps": 7870,
+        "after": {
+          "vQuote": "7196763757",
+          "vToken": "448775326133984",
+          "rQuote": "4186763757",
+          "rToken": "168875326133984"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1207943488",
+        "amountOut": "63113296940512",
+        "fee": "30198588",
+        "feeProtocol": "9929296",
+        "feeCreator": "20269292",
+        "curveQuote": "1177744900",
+        "refund": "0",
+        "progressBps": 8666,
+        "after": {
+          "vQuote": "8374508657",
+          "vToken": "385662029193472",
+          "rQuote": "5364508657",
+          "rToken": "105762029193472"
+        }
+      }
+    ]
+  },
+  {
+    "name": "random #3",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "182468240",
+        "amountOut": "60940665996482",
+        "fee": "1824683",
+        "feeProtocol": "1277279",
+        "feeCreator": "547404",
+        "curveQuote": "180643557",
+        "refund": "0",
+        "progressBps": 768,
+        "after": {
+          "vQuote": "3180643557",
+          "vToken": "1012059334003518",
+          "rQuote": "180643557",
+          "rToken": "732159334003518"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1104479057",
+        "amountOut": "258914414021558",
+        "fee": "11044791",
+        "feeProtocol": "7731354",
+        "feeCreator": "3313437",
+        "curveQuote": "1093434266",
+        "refund": "0",
+        "progressBps": 4032,
+        "after": {
+          "vQuote": "4274077823",
+          "vToken": "753144919981960",
+          "rQuote": "1274077823",
+          "rToken": "473244919981960"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "696148392",
+        "amountOut": "104579877723688",
+        "fee": "6961484",
+        "feeProtocol": "4873039",
+        "feeCreator": "2088445",
+        "curveQuote": "689186908",
+        "refund": "0",
+        "progressBps": 5351,
+        "after": {
+          "vQuote": "4963264731",
+          "vToken": "648565042258272",
+          "rQuote": "1963264731",
+          "rToken": "368665042258272"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "161026135957095",
+        "amountOut": "977312017",
+        "fee": "9871839",
+        "feeProtocol": "6910288",
+        "feeCreator": "2961551",
+        "curveQuote": "987183856",
+        "progressBps": 3321,
+        "after": {
+          "vQuote": "3976080875",
+          "vToken": "809591178215367",
+          "rQuote": "976080875",
+          "rToken": "529691178215367"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1280969130",
+        "amountOut": "195774913485616",
+        "fee": "12809692",
+        "feeProtocol": "8966785",
+        "feeCreator": "3842907",
+        "curveQuote": "1268159438",
+        "refund": "0",
+        "progressBps": 5789,
+        "after": {
+          "vQuote": "5244240313",
+          "vToken": "613816264729751",
+          "rQuote": "2244240313",
+          "rToken": "333916264729751"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1076129841",
+        "amountOut": "103642009202014",
+        "fee": "10761299",
+        "feeProtocol": "7532910",
+        "feeCreator": "3228389",
+        "curveQuote": "1065368542",
+        "refund": "0",
+        "progressBps": 7096,
+        "after": {
+          "vQuote": "6309608855",
+          "vToken": "510174255527737",
+          "rQuote": "3309608855",
+          "rToken": "230274255527737"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "210546992244787",
+        "amountOut": "1824817123",
+        "fee": "18432497",
+        "feeProtocol": "12902748",
+        "feeCreator": "5529749",
+        "curveQuote": "1843249620",
+        "progressBps": 4441,
+        "after": {
+          "vQuote": "4466359235",
+          "vToken": "720721247772524",
+          "rQuote": "1466359235",
+          "rToken": "440821247772524"
+        }
+      }
+    ]
+  },
+  {
+    "name": "random #4",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3070000000",
+      "tradeFeeBps": 250,
+      "protocolShareBps": 5406,
+      "creatorShareBps": 4594,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8698881744",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3070000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "1269332941",
+        "amountOut": "308279437996105",
+        "fee": "31733324",
+        "feeProtocol": "17155035",
+        "feeCreator": "14578289",
+        "curveQuote": "1237599617",
+        "refund": "0",
+        "progressBps": 3887,
+        "after": {
+          "vQuote": "4307599617",
+          "vToken": "764720562003895",
+          "rQuote": "1237599617",
+          "rToken": "484820562003895"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1262976550",
+        "amountOut": "170008708335340",
+        "fee": "31574414",
+        "feeProtocol": "17069129",
+        "feeCreator": "14505285",
+        "curveQuote": "1231402136",
+        "refund": "0",
+        "progressBps": 6030,
+        "after": {
+          "vQuote": "5539001753",
+          "vToken": "594711853668555",
+          "rQuote": "2469001753",
+          "rToken": "314811853668555"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "189491440",
+        "amountOut": "19196396069918",
+        "fee": "4737286",
+        "feeProtocol": "2560977",
+        "feeCreator": "2176309",
+        "curveQuote": "184754154",
+        "refund": "0",
+        "progressBps": 6272,
+        "after": {
+          "vQuote": "5723755907",
+          "vToken": "575515457598637",
+          "rQuote": "2653755907",
+          "rToken": "295615457598637"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "190260640672421",
+        "amountOut": "1386541485",
+        "fee": "35552346",
+        "feeProtocol": "19219599",
+        "feeCreator": "16332747",
+        "curveQuote": "1422093831",
+        "progressBps": 3873,
+        "after": {
+          "vQuote": "4301662076",
+          "vToken": "765776098271058",
+          "rQuote": "1231662076",
+          "rToken": "485876098271058"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "132804039036120",
+        "amountOut": "619862516",
+        "fee": "15893911",
+        "feeProtocol": "8592249",
+        "feeCreator": "7301662",
+        "curveQuote": "635756427",
+        "progressBps": 2199,
+        "after": {
+          "vQuote": "3665905649",
+          "vToken": "898580137307178",
+          "rQuote": "595905649",
+          "rToken": "618680137307178"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "25473558743419",
+        "amountOut": "98532229",
+        "fee": "2526468",
+        "feeProtocol": "1365809",
+        "feeCreator": "1160659",
+        "curveQuote": "101058697",
+        "progressBps": 1878,
+        "after": {
+          "vQuote": "3564846952",
+          "vToken": "924053696050597",
+          "rQuote": "494846952",
+          "rToken": "644153696050597"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "15636024892408",
+        "amountOut": "57834552",
+        "fee": "1482938",
+        "feeProtocol": "801677",
+        "feeCreator": "681261",
+        "curveQuote": "59317490",
+        "progressBps": 1680,
+        "after": {
+          "vQuote": "3505529462",
+          "vToken": "939689720943005",
+          "rQuote": "435529462",
+          "rToken": "659789720943005"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "832066667",
+        "amountOut": "176598026190858",
+        "fee": "20801667",
+        "feeProtocol": "11245382",
+        "feeCreator": "9556285",
+        "curveQuote": "811265000",
+        "refund": "0",
+        "progressBps": 3907,
+        "after": {
+          "vQuote": "4316794462",
+          "vToken": "763091694752147",
+          "rQuote": "1246794462",
+          "rToken": "483191694752147"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1214082435",
+        "amountOut": "164219750688760",
+        "fee": "30352061",
+        "feeProtocol": "16408325",
+        "feeCreator": "13943736",
+        "curveQuote": "1183730374",
+        "refund": "0",
+        "progressBps": 5978,
+        "after": {
+          "vQuote": "5500524836",
+          "vToken": "598871944063387",
+          "rQuote": "2430524836",
+          "rToken": "318971944063387"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1027975143",
+        "amountOut": "92304050546205",
+        "fee": "25699379",
+        "feeProtocol": "13893085",
+        "feeCreator": "11806294",
+        "curveQuote": "1002275764",
+        "refund": "0",
+        "progressBps": 7142,
+        "after": {
+          "vQuote": "6502800600",
+          "vToken": "506567893517182",
+          "rQuote": "3432800600",
+          "rToken": "226667893517182"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "5401108873",
+        "amountOut": "226667893517182",
+        "fee": "135027722",
+        "feeProtocol": "72995987",
+        "feeCreator": "62031735",
+        "curveQuote": "5266081151",
+        "refund": "0",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "11768881751",
+          "vToken": "279900000000000",
+          "rQuote": "8698881751",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "300000000",
+          "poolQuote": "8398881751",
+          "poolToken": "206900000000000",
+          "lpBurned": "1318229355719"
+        }
+      }
+    ]
+  },
+  {
+    "name": "random #5",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "240975680",
+        "amountOut": "79041539207537",
+        "fee": "2409757",
+        "feeProtocol": "1686830",
+        "feeCreator": "722927",
+        "curveQuote": "238565923",
+        "refund": "0",
+        "progressBps": 996,
+        "after": {
+          "vQuote": "3238565923",
+          "vToken": "993958460792463",
+          "rQuote": "238565923",
+          "rToken": "714058460792463"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "41254250596514",
+        "amountOut": "127769454",
+        "fee": "1290601",
+        "feeProtocol": "903421",
+        "feeCreator": "387180",
+        "curveQuote": "129060055",
+        "progressBps": 476,
+        "after": {
+          "vQuote": "3109505868",
+          "vToken": "1035212711388977",
+          "rQuote": "109505868",
+          "rToken": "755312711388977"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "322757146",
+        "amountOut": "96464758753433",
+        "fee": "3227572",
+        "feeProtocol": "2259301",
+        "feeCreator": "968271",
+        "curveQuote": "319529574",
+        "refund": "0",
+        "progressBps": 1692,
+        "after": {
+          "vQuote": "3429035442",
+          "vToken": "938747952635544",
+          "rQuote": "429035442",
+          "rToken": "658847952635544"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "518744836",
+        "amountOut": "122280176147276",
+        "fee": "5187449",
+        "feeProtocol": "3631215",
+        "feeCreator": "1556234",
+        "curveQuote": "513557387",
+        "refund": "0",
+        "progressBps": 3234,
+        "after": {
+          "vQuote": "3942592829",
+          "vToken": "816467776488268",
+          "rQuote": "942592829",
+          "rToken": "536567776488268"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "125505452255358",
+        "amountOut": "520045274",
+        "fee": "5252983",
+        "feeProtocol": "3677089",
+        "feeCreator": "1575894",
+        "curveQuote": "525298257",
+        "progressBps": 1652,
+        "after": {
+          "vQuote": "3417294572",
+          "vToken": "941973228743626",
+          "rQuote": "417294572",
+          "rToken": "662073228743626"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "25317725987222",
+        "amountOut": "88549309",
+        "fee": "894438",
+        "feeProtocol": "626107",
+        "feeCreator": "268331",
+        "curveQuote": "89443747",
+        "progressBps": 1332,
+        "after": {
+          "vQuote": "3327850825",
+          "vToken": "967290954730848",
+          "rQuote": "327850825",
+          "rToken": "687390954730848"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "11113238935539",
+        "amountOut": "37421516",
+        "fee": "377996",
+        "feeProtocol": "264598",
+        "feeCreator": "113398",
+        "curveQuote": "37799512",
+        "progressBps": 1192,
+        "after": {
+          "vQuote": "3290051313",
+          "vToken": "978404193666387",
+          "rQuote": "290051313",
+          "rToken": "698504193666387"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1026960848",
+        "amountOut": "230971542851924",
+        "fee": "10269609",
+        "feeProtocol": "7188727",
+        "feeCreator": "3080882",
+        "curveQuote": "1016691239",
+        "refund": "0",
+        "progressBps": 4104,
+        "after": {
+          "vQuote": "4306742552",
+          "vToken": "747432650814463",
+          "rQuote": "1306742552",
+          "rToken": "467532650814463"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "144216879508859",
+        "amountOut": "689613912",
+        "fee": "6965798",
+        "feeProtocol": "4876059",
+        "feeCreator": "2089739",
+        "curveQuote": "696579710",
+        "progressBps": 2286,
+        "after": {
+          "vQuote": "3610162842",
+          "vToken": "891649530323322",
+          "rQuote": "610162842",
+          "rToken": "611749530323322"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1387654763",
+        "amountOut": "245775117756004",
+        "fee": "13876548",
+        "feeProtocol": "9713584",
+        "feeCreator": "4162964",
+        "curveQuote": "1373778215",
+        "refund": "0",
+        "progressBps": 5385,
+        "after": {
+          "vQuote": "4983941057",
+          "vToken": "645874412567318",
+          "rQuote": "1983941057",
+          "rToken": "365974412567318"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1295880209",
+        "amountOut": "132220248068700",
+        "fee": "12958803",
+        "feeProtocol": "9071163",
+        "feeCreator": "3887640",
+        "curveQuote": "1282921406",
+        "refund": "0",
+        "progressBps": 7052,
+        "after": {
+          "vQuote": "6266862463",
+          "vToken": "513654164498618",
+          "rQuote": "3266862463",
+          "rToken": "233754164498618"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "357872403309404",
+        "amountOut": "2547609954",
+        "fee": "25733434",
+        "feeProtocol": "18013404",
+        "feeCreator": "7720030",
+        "curveQuote": "2573343388",
+        "progressBps": 2540,
+        "after": {
+          "vQuote": "3693519075",
+          "vToken": "871526567808022",
+          "rQuote": "693519075",
+          "rToken": "591626567808022"
+        }
+      }
+    ]
+  },
+  {
+    "name": "random #6",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "6381000000",
+      "tradeFeeBps": 10,
+      "protocolShareBps": 2208,
+      "creatorShareBps": 7792,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "18080639872",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "6381000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "638737411",
+        "amountOut": "97545270130297",
+        "fee": "638738",
+        "feeProtocol": "141034",
+        "feeCreator": "497704",
+        "curveQuote": "638098673",
+        "refund": "0",
+        "progressBps": 1229,
+        "after": {
+          "vQuote": "7019098673",
+          "vToken": "975454729869703",
+          "rQuote": "638098673",
+          "rToken": "695554729869703"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1499515532",
+        "amountOut": "171565942409463",
+        "fee": "1499516",
+        "feeProtocol": "331094",
+        "feeCreator": "1168422",
+        "curveQuote": "1498016016",
+        "refund": "0",
+        "progressBps": 3393,
+        "after": {
+          "vQuote": "8517114689",
+          "vToken": "803888787460240",
+          "rQuote": "2136114689",
+          "rToken": "523988787460240"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1168610632",
+        "amountOut": "96906195997877",
+        "fee": "1168611",
+        "feeProtocol": "258030",
+        "feeCreator": "910581",
+        "curveQuote": "1167442021",
+        "refund": "0",
+        "progressBps": 4615,
+        "after": {
+          "vQuote": "9684556710",
+          "vToken": "706982591462363",
+          "rQuote": "3303556710",
+          "rToken": "427082591462363"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "26543236731106",
+        "amountOut": "350093223",
+        "fee": "350444",
+        "feeProtocol": "77379",
+        "feeCreator": "273065",
+        "curveQuote": "350443667",
+        "progressBps": 4280,
+        "after": {
+          "vQuote": "9334113043",
+          "vToken": "733525828193469",
+          "rQuote": "2953113043",
+          "rToken": "453625828193469"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "537630654",
+        "amountOut": "39911192399274",
+        "fee": "537631",
+        "feeProtocol": "118709",
+        "feeCreator": "418922",
+        "curveQuote": "537093023",
+        "refund": "0",
+        "progressBps": 4783,
+        "after": {
+          "vQuote": "9871206066",
+          "vToken": "693614635794195",
+          "rQuote": "3490206066",
+          "rToken": "413714635794195"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "523094427",
+        "amountOut": "34873088987975",
+        "fee": "523095",
+        "feeProtocol": "115500",
+        "feeCreator": "407595",
+        "curveQuote": "522571332",
+        "refund": "0",
+        "progressBps": 5223,
+        "after": {
+          "vQuote": "10393777398",
+          "vToken": "658741546806220",
+          "rQuote": "4012777398",
+          "rToken": "378841546806220"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "819789152",
+        "amountOut": "48113914980702",
+        "fee": "819790",
+        "feeProtocol": "181010",
+        "feeCreator": "638780",
+        "curveQuote": "818969362",
+        "refund": "0",
+        "progressBps": 5829,
+        "after": {
+          "vQuote": "11212746760",
+          "vToken": "610627631825518",
+          "rQuote": "4831746760",
+          "rToken": "330727631825518"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "32610615",
+        "amountOut": "1769004439587",
+        "fee": "32611",
+        "feeProtocol": "7201",
+        "feeCreator": "25410",
+        "curveQuote": "32578004",
+        "refund": "0",
+        "progressBps": 5852,
+        "after": {
+          "vQuote": "11245324764",
+          "vToken": "608858627385931",
+          "rQuote": "4864324764",
+          "rToken": "328958627385931"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "895300916",
+        "amountOut": "44858210032175",
+        "fee": "895301",
+        "feeProtocol": "197683",
+        "feeCreator": "697618",
+        "curveQuote": "894405615",
+        "refund": "0",
+        "progressBps": 6417,
+        "after": {
+          "vQuote": "12139730379",
+          "vToken": "564000417353756",
+          "rQuote": "5758730379",
+          "rToken": "284100417353756"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "275406513",
+        "amountOut": "12499056779528",
+        "fee": "275407",
+        "feeProtocol": "60810",
+        "feeCreator": "214597",
+        "curveQuote": "275131106",
+        "refund": "0",
+        "progressBps": 6575,
+        "after": {
+          "vQuote": "12414861485",
+          "vToken": "551501360574228",
+          "rQuote": "6033861485",
+          "rToken": "271601360574228"
+        }
+      }
+    ]
+  },
+  {
+    "name": "random #7",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "619543816",
+        "amountOut": "182136550328260",
+        "fee": "6195439",
+        "feeProtocol": "4336808",
+        "feeCreator": "1858631",
+        "curveQuote": "613348377",
+        "refund": "0",
+        "progressBps": 2296,
+        "after": {
+          "vQuote": "3613348377",
+          "vToken": "890863449671740",
+          "rQuote": "613348377",
+          "rToken": "610963449671740"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "30973100",
+        "amountOut": "7496373938937",
+        "fee": "309731",
+        "feeProtocol": "216812",
+        "feeCreator": "92919",
+        "curveQuote": "30663369",
+        "refund": "0",
+        "progressBps": 2391,
+        "after": {
+          "vQuote": "3644011746",
+          "vToken": "883367075732803",
+          "rQuote": "644011746",
+          "rToken": "603467075732803"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "886370896",
+        "amountOut": "171438175799120",
+        "fee": "8863709",
+        "feeProtocol": "6204597",
+        "feeCreator": "2659112",
+        "curveQuote": "877507187",
+        "refund": "0",
+        "progressBps": 4552,
+        "after": {
+          "vQuote": "4521518933",
+          "vToken": "711928899933683",
+          "rQuote": "1521518933",
+          "rToken": "432028899933683"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "815673844",
+        "amountOut": "107879691587907",
+        "fee": "8156739",
+        "feeProtocol": "5709718",
+        "feeCreator": "2447021",
+        "curveQuote": "807517105",
+        "refund": "0",
+        "progressBps": 5912,
+        "after": {
+          "vQuote": "5329036038",
+          "vToken": "604049208345776",
+          "rQuote": "2329036038",
+          "rToken": "324149208345776"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "163019732024502",
+        "amountOut": "1121216882",
+        "fee": "11325424",
+        "feeProtocol": "7927797",
+        "feeCreator": "3397627",
+        "curveQuote": "1132542306",
+        "progressBps": 3857,
+        "after": {
+          "vQuote": "4196493732",
+          "vToken": "767068940370278",
+          "rQuote": "1196493732",
+          "rToken": "487168940370278"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "737752569",
+        "amountOut": "113712793234868",
+        "fee": "7377526",
+        "feeProtocol": "5164269",
+        "feeCreator": "2213257",
+        "curveQuote": "730375043",
+        "refund": "0",
+        "progressBps": 5291,
+        "after": {
+          "vQuote": "4926868775",
+          "vToken": "653356147135410",
+          "rQuote": "1926868775",
+          "rToken": "373456147135410"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1024319772",
+        "amountOut": "111523187702852",
+        "fee": "10243198",
+        "feeProtocol": "7170239",
+        "feeCreator": "3072959",
+        "curveQuote": "1014076574",
+        "refund": "0",
+        "progressBps": 6697,
+        "after": {
+          "vQuote": "5940945349",
+          "vToken": "541832959432558",
+          "rQuote": "2940945349",
+          "rToken": "261932959432558"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "230422637",
+        "amountOut": "20035791170261",
+        "fee": "2304227",
+        "feeProtocol": "1612959",
+        "feeCreator": "691268",
+        "curveQuote": "228118410",
+        "refund": "0",
+        "progressBps": 6949,
+        "after": {
+          "vQuote": "6169063759",
+          "vToken": "521797168262297",
+          "rQuote": "3169063759",
+          "rToken": "241897168262297"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "5385325403",
+        "amountOut": "241897168262297",
+        "fee": "53853255",
+        "feeProtocol": "37697279",
+        "feeCreator": "16155976",
+        "curveQuote": "5331472148",
+        "refund": "0",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "11500535907",
+          "vToken": "279900000000000",
+          "rQuote": "8500535907",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "300000000",
+          "poolQuote": "8200535907",
+          "poolToken": "206900000000000",
+          "lpBurned": "1302570872988"
+        }
+      }
+    ]
+  },
+  {
+    "name": "random #8",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "1582000000",
+      "tradeFeeBps": 10,
+      "protocolShareBps": 8216,
+      "creatorShareBps": 1784,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "4482615935",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "1582000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "255884733",
+        "amountOut": "149262868942510",
+        "fee": "255885",
+        "feeProtocol": "210236",
+        "feeCreator": "45649",
+        "curveQuote": "255628848",
+        "refund": "0",
+        "progressBps": 1882,
+        "after": {
+          "vQuote": "1837628848",
+          "vToken": "923737131057490",
+          "rQuote": "255628848",
+          "rToken": "643837131057490"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "113823035",
+        "amountOut": "53828407568588",
+        "fee": "113824",
+        "feeProtocol": "93518",
+        "feeCreator": "20306",
+        "curveQuote": "113709211",
+        "refund": "0",
+        "progressBps": 2560,
+        "after": {
+          "vQuote": "1951338059",
+          "vToken": "869908723488902",
+          "rQuote": "369338059",
+          "rToken": "590008723488902"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "449779614",
+        "amountOut": "162819665085769",
+        "fee": "449780",
+        "feeProtocol": "369540",
+        "feeCreator": "80240",
+        "curveQuote": "449329834",
+        "refund": "0",
+        "progressBps": 4613,
+        "after": {
+          "vQuote": "2400667893",
+          "vToken": "707089058403133",
+          "rQuote": "818667893",
+          "rToken": "427189058403133"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1190912325",
+        "amountOut": "234303002128936",
+        "fee": "1190913",
+        "feeProtocol": "978455",
+        "feeCreator": "212458",
+        "curveQuote": "1189721412",
+        "refund": "0",
+        "progressBps": 7567,
+        "after": {
+          "vQuote": "3590389305",
+          "vToken": "472786056274197",
+          "rQuote": "2008389305",
+          "rToken": "192886056274197"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "73161313122908",
+        "amountOut": "480659736",
+        "fee": "481141",
+        "feeProtocol": "395306",
+        "feeCreator": "85835",
+        "curveQuote": "481140877",
+        "progressBps": 6645,
+        "after": {
+          "vQuote": "3109248428",
+          "vToken": "545947369397105",
+          "rQuote": "1527248428",
+          "rToken": "266047369397105"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1047683788",
+        "amountOut": "137493768966638",
+        "fee": "1047684",
+        "feeProtocol": "860778",
+        "feeCreator": "186906",
+        "curveQuote": "1046636104",
+        "refund": "0",
+        "progressBps": 8379,
+        "after": {
+          "vQuote": "4155884532",
+          "vToken": "408453600430467",
+          "rQuote": "2573884532",
+          "rToken": "128553600430467"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "407226820",
+        "amountOut": "36418519135624",
+        "fee": "407227",
+        "feeProtocol": "334578",
+        "feeCreator": "72649",
+        "curveQuote": "406819593",
+        "refund": "0",
+        "progressBps": 8838,
+        "after": {
+          "vQuote": "4562704125",
+          "vToken": "372035081294843",
+          "rQuote": "2980704125",
+          "rToken": "92135081294843"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "236765358",
+        "amountOut": "18335625534800",
+        "fee": "236766",
+        "feeProtocol": "194527",
+        "feeCreator": "42239",
+        "curveQuote": "236528592",
+        "refund": "0",
+        "progressBps": 9069,
+        "after": {
+          "vQuote": "4799232717",
+          "vToken": "353699455760043",
+          "rQuote": "3217232717",
+          "rToken": "73799455760043"
+        }
+      }
+    ]
+  },
+  {
+    "name": "random #9",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "8643682",
+        "amountOut": "3051935907239",
+        "fee": "86437",
+        "feeProtocol": "60506",
+        "feeCreator": "25931",
+        "curveQuote": "8557245",
+        "refund": "0",
+        "progressBps": 38,
+        "after": {
+          "vQuote": "3008557245",
+          "vToken": "1069948064092761",
+          "rQuote": "8557245",
+          "rToken": "790048064092761"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "275467062",
+        "amountOut": "88925363403008",
+        "fee": "2754671",
+        "feeProtocol": "1928270",
+        "feeCreator": "826401",
+        "curveQuote": "272712391",
+        "refund": "0",
+        "progressBps": 1159,
+        "after": {
+          "vQuote": "3281269636",
+          "vToken": "981022700689753",
+          "rQuote": "281269636",
+          "rToken": "701122700689753"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "88859486790476",
+        "amountOut": "269801870",
+        "fee": "2725272",
+        "feeProtocol": "1907691",
+        "feeCreator": "817581",
+        "curveQuote": "272527142",
+        "progressBps": 39,
+        "after": {
+          "vQuote": "3008742494",
+          "vToken": "1069882187480229",
+          "rQuote": "8742494",
+          "rToken": "789982187480229"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1450906908",
+        "amountOut": "345720572632601",
+        "fee": "14509070",
+        "feeProtocol": "10156349",
+        "feeCreator": "4352721",
+        "curveQuote": "1436397838",
+        "refund": "0",
+        "progressBps": 4398,
+        "after": {
+          "vQuote": "4445140332",
+          "vToken": "724161614847628",
+          "rQuote": "1445140332",
+          "rToken": "444261614847628"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "365607664",
+        "amountOut": "54525989965489",
+        "fee": "3656077",
+        "feeProtocol": "2559254",
+        "feeCreator": "1096823",
+        "curveQuote": "361951587",
+        "refund": "0",
+        "progressBps": 5085,
+        "after": {
+          "vQuote": "4807091919",
+          "vToken": "669635624882139",
+          "rQuote": "1807091919",
+          "rToken": "389735624882139"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "958596826",
+        "amountOut": "110403080517742",
+        "fee": "9585969",
+        "feeProtocol": "6710179",
+        "feeCreator": "2875790",
+        "curveQuote": "949010857",
+        "refund": "0",
+        "progressBps": 6477,
+        "after": {
+          "vQuote": "5756102776",
+          "vToken": "559232544364397",
+          "rQuote": "2756102776",
+          "rToken": "279332544364397"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "602045756",
+        "amountOut": "52473240467299",
+        "fee": "6020458",
+        "feeProtocol": "4214321",
+        "feeCreator": "1806137",
+        "curveQuote": "596025298",
+        "refund": "0",
+        "progressBps": 7139,
+        "after": {
+          "vQuote": "6352128074",
+          "vToken": "506759303897098",
+          "rQuote": "3352128074",
+          "rToken": "226859303897098"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "315885582",
+        "amountOut": "23778039092131",
+        "fee": "3158856",
+        "feeProtocol": "2211200",
+        "feeCreator": "947656",
+        "curveQuote": "312726726",
+        "refund": "0",
+        "progressBps": 7439,
+        "after": {
+          "vQuote": "6664854800",
+          "vToken": "482981264804967",
+          "rQuote": "3664854800",
+          "rToken": "203081264804967"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "403555126471941",
+        "amountOut": "3003531478",
+        "fee": "30338702",
+        "feeProtocol": "21237092",
+        "feeCreator": "9101610",
+        "curveQuote": "3033870180",
+        "progressBps": 2351,
+        "after": {
+          "vQuote": "3630984620",
+          "vToken": "886536391276908",
+          "rQuote": "630984620",
+          "rToken": "606636391276908"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "491724355",
+        "amountOut": "104806713798774",
+        "fee": "4917244",
+        "feeProtocol": "3442071",
+        "feeCreator": "1475173",
+        "curveQuote": "486807111",
+        "refund": "0",
+        "progressBps": 3672,
+        "after": {
+          "vQuote": "4117791731",
+          "vToken": "781729677478134",
+          "rQuote": "1117791731",
+          "rToken": "501829677478134"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "271523478473115",
+        "amountOut": "1050930971",
+        "fee": "10615465",
+        "feeProtocol": "7430826",
+        "feeCreator": "3184639",
+        "curveQuote": "1061546436",
+        "progressBps": 248,
+        "after": {
+          "vQuote": "3056245295",
+          "vToken": "1053253155951249",
+          "rQuote": "56245295",
+          "rToken": "773353155951249"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "289622589",
+        "amountOut": "90337423591813",
+        "fee": "2896226",
+        "feeProtocol": "2027359",
+        "feeCreator": "868867",
+        "curveQuote": "286726363",
+        "refund": "0",
+        "progressBps": 1388,
+        "after": {
+          "vQuote": "3342971658",
+          "vToken": "962915732359436",
+          "rQuote": "342971658",
+          "rToken": "683015732359436"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "924736123",
+        "amountOut": "207008741194818",
+        "fee": "9247362",
+        "feeProtocol": "6473154",
+        "feeCreator": "2774208",
+        "curveQuote": "915488761",
+        "refund": "0",
+        "progressBps": 3998,
+        "after": {
+          "vQuote": "4258460419",
+          "vToken": "755906991164618",
+          "rQuote": "1258460419",
+          "rToken": "476006991164618"
+        }
+      }
+    ]
+  },
+  {
+    "name": "random #10",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "7577000000",
+      "tradeFeeBps": 250,
+      "protocolShareBps": 9951,
+      "creatorShareBps": 49,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "21469520186",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "7577000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "530153724",
+        "amountOut": "68524886576679",
+        "fee": "13253844",
+        "feeProtocol": "13188901",
+        "feeCreator": "64943",
+        "curveQuote": "516899880",
+        "refund": "0",
+        "progressBps": 864,
+        "after": {
+          "vQuote": "8093899880",
+          "vToken": "1004475113423321",
+          "rQuote": "516899880",
+          "rToken": "724575113423321"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "479694746",
+        "amountOut": "54872368989265",
+        "fee": "11992369",
+        "feeProtocol": "11933607",
+        "feeCreator": "58762",
+        "curveQuote": "467702377",
+        "refund": "0",
+        "progressBps": 1555,
+        "after": {
+          "vQuote": "8561602257",
+          "vToken": "949602744434056",
+          "rQuote": "984602257",
+          "rToken": "669702744434056"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "269970604",
+        "amountOut": "28324158808117",
+        "fee": "6749266",
+        "feeProtocol": "6716195",
+        "feeCreator": "33071",
+        "curveQuote": "263221338",
+        "refund": "0",
+        "progressBps": 1913,
+        "after": {
+          "vQuote": "8824823595",
+          "vToken": "921278585625939",
+          "rQuote": "1247823595",
+          "rToken": "641378585625939"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "42847470212789",
+        "amountOut": "382386026",
+        "fee": "9804770",
+        "feeProtocol": "9756727",
+        "feeCreator": "48043",
+        "curveQuote": "392190796",
+        "progressBps": 1372,
+        "after": {
+          "vQuote": "8432632799",
+          "vToken": "964126055838728",
+          "rQuote": "855632799",
+          "rToken": "684226055838728"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "208790869",
+        "amountOut": "22726211793618",
+        "fee": "5219772",
+        "feeProtocol": "5194196",
+        "feeCreator": "25576",
+        "curveQuote": "203571097",
+        "refund": "0",
+        "progressBps": 1659,
+        "after": {
+          "vQuote": "8636203896",
+          "vToken": "941399844045110",
+          "rQuote": "1059203896",
+          "rToken": "661499844045110"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "866611004",
+        "amountOut": "83896131599091",
+        "fee": "21665276",
+        "feeProtocol": "21559117",
+        "feeCreator": "106159",
+        "curveQuote": "844945728",
+        "refund": "0",
+        "progressBps": 2717,
+        "after": {
+          "vQuote": "9481149624",
+          "vToken": "857503712446019",
+          "rQuote": "1904149624",
+          "rToken": "577603712446019"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "624242035",
+        "amountOut": "51726333550083",
+        "fee": "15606051",
+        "feeProtocol": "15529582",
+        "feeCreator": "76469",
+        "curveQuote": "608635984",
+        "refund": "0",
+        "progressBps": 3369,
+        "after": {
+          "vQuote": "10089785608",
+          "vToken": "805777378895936",
+          "rQuote": "2512785608",
+          "rToken": "525877378895936"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "987909052",
+        "amountOut": "70219317121507",
+        "fee": "24697727",
+        "feeProtocol": "24576709",
+        "feeCreator": "121018",
+        "curveQuote": "963211325",
+        "refund": "0",
+        "progressBps": 4254,
+        "after": {
+          "vQuote": "11052996933",
+          "vToken": "735558061774429",
+          "rQuote": "3475996933",
+          "rToken": "455658061774429"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "197353107900430",
+        "amountOut": "2279755868",
+        "fee": "58455279",
+        "feeProtocol": "58168849",
+        "feeCreator": "286430",
+        "curveQuote": "2338211147",
+        "progressBps": 1766,
+        "after": {
+          "vQuote": "8714785786",
+          "vToken": "932911169674859",
+          "rQuote": "1137785786",
+          "rToken": "653011169674859"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "75279287022039",
+        "amountOut": "634445391",
+        "fee": "16267831",
+        "feeProtocol": "16188119",
+        "feeCreator": "79712",
+        "curveQuote": "650713222",
+        "progressBps": 817,
+        "after": {
+          "vQuote": "8064072564",
+          "vToken": "1008190456696898",
+          "rQuote": "487072564",
+          "rToken": "728290456696898"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "21520459104",
+        "amountOut": "728290456696898",
+        "fee": "538011478",
+        "feeProtocol": "535375222",
+        "feeCreator": "2636256",
+        "curveQuote": "20982447626",
+        "refund": "0",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "29046520190",
+          "vToken": "279900000000000",
+          "rQuote": "21469520190",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "300000000",
+          "poolQuote": "21169520190",
+          "poolToken": "206900000000000",
+          "lpBurned": "2092838676848"
+        }
+      }
+    ]
+  },
+  {
+    "name": "random #11",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "125786327",
+        "amountOut": "42764545876694",
+        "fee": "1257864",
+        "feeProtocol": "880505",
+        "feeCreator": "377359",
+        "curveQuote": "124528463",
+        "refund": "0",
+        "progressBps": 539,
+        "after": {
+          "vQuote": "3124528463",
+          "vToken": "1030235454123306",
+          "rQuote": "124528463",
+          "rToken": "750335454123306"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1169585745",
+        "amountOut": "278557374843639",
+        "fee": "11695858",
+        "feeProtocol": "8187101",
+        "feeCreator": "3508757",
+        "curveQuote": "1157889887",
+        "refund": "0",
+        "progressBps": 4051,
+        "after": {
+          "vQuote": "4282418350",
+          "vToken": "751678079279667",
+          "rQuote": "1282418350",
+          "rToken": "471778079279667"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "425341716",
+        "amountOut": "67295077212737",
+        "fee": "4253418",
+        "feeProtocol": "2977393",
+        "feeCreator": "1276025",
+        "curveQuote": "421088298",
+        "refund": "0",
+        "progressBps": 4899,
+        "after": {
+          "vQuote": "4703506648",
+          "vToken": "684383002066930",
+          "rQuote": "1703506648",
+          "rToken": "404483002066930"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "873309086",
+        "amountOut": "106266582755729",
+        "fee": "8733091",
+        "feeProtocol": "6113164",
+        "feeCreator": "2619927",
+        "curveQuote": "864575995",
+        "refund": "0",
+        "progressBps": 6239,
+        "after": {
+          "vQuote": "5568082643",
+          "vToken": "578116419311201",
+          "rQuote": "2568082643",
+          "rToken": "298216419311201"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "20264460",
+        "amountOut": "2075476885011",
+        "fee": "202645",
+        "feeProtocol": "141852",
+        "feeCreator": "60793",
+        "curveQuote": "20061815",
+        "refund": "0",
+        "progressBps": 6266,
+        "after": {
+          "vQuote": "5588144458",
+          "vToken": "576040942426190",
+          "rQuote": "2588144458",
+          "rToken": "296140942426190"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1172216461",
+        "amountOut": "99055861828703",
+        "fee": "11722165",
+        "feeProtocol": "8205516",
+        "feeCreator": "3516649",
+        "curveQuote": "1160494296",
+        "refund": "0",
+        "progressBps": 7515,
+        "after": {
+          "vQuote": "6748638754",
+          "vToken": "476985080597487",
+          "rQuote": "3748638754",
+          "rToken": "197085080597487"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "581698341",
+        "amountOut": "37502363475077",
+        "fee": "5816984",
+        "feeProtocol": "4071889",
+        "feeCreator": "1745095",
+        "curveQuote": "575881357",
+        "refund": "0",
+        "progressBps": 7987,
+        "after": {
+          "vQuote": "7324520111",
+          "vToken": "439482717122410",
+          "rQuote": "4324520111",
+          "rToken": "159582717122410"
+        }
+      }
+    ]
+  },
+  {
+    "name": "random #12",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "2729000000",
+      "tradeFeeBps": 10,
+      "protocolShareBps": 3283,
+      "creatorShareBps": 6717,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "7732654163",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "2729000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "119796056",
+        "amountOut": "45077999123732",
+        "fee": "119797",
+        "feeProtocol": "39330",
+        "feeCreator": "80467",
+        "curveQuote": "119676259",
+        "refund": "0",
+        "progressBps": 568,
+        "after": {
+          "vQuote": "2848676259",
+          "vToken": "1027922000876268",
+          "rQuote": "119676259",
+          "rToken": "748022000876268"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "398972760",
+        "amountOut": "126169145839122",
+        "fee": "398973",
+        "feeProtocol": "130983",
+        "feeCreator": "267990",
+        "curveQuote": "398573787",
+        "refund": "0",
+        "progressBps": 2159,
+        "after": {
+          "vQuote": "3247250046",
+          "vToken": "901752855037146",
+          "rQuote": "518250046",
+          "rToken": "621852855037146"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "423280307",
+        "amountOut": "103896840878874",
+        "fee": "423281",
+        "feeProtocol": "138964",
+        "feeCreator": "284317",
+        "curveQuote": "422857026",
+        "refund": "0",
+        "progressBps": 3469,
+        "after": {
+          "vQuote": "3670107072",
+          "vToken": "797856014158272",
+          "rQuote": "941107072",
+          "rToken": "517956014158272"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "36763847",
+        "amountOut": "7905107924646",
+        "fee": "36764",
+        "feeProtocol": "12070",
+        "feeCreator": "24694",
+        "curveQuote": "36727083",
+        "refund": "0",
+        "progressBps": 3568,
+        "after": {
+          "vQuote": "3706834155",
+          "vToken": "789950906233626",
+          "rQuote": "977834155",
+          "rToken": "510050906233626"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1267896385",
+        "amountOut": "201182635475347",
+        "fee": "1267897",
+        "feeProtocol": "416251",
+        "feeCreator": "851646",
+        "curveQuote": "1266628488",
+        "refund": "0",
+        "progressBps": 6105,
+        "after": {
+          "vQuote": "4973462643",
+          "vToken": "588768270758279",
+          "rQuote": "2244462643",
+          "rToken": "308868270758279"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "425893055",
+        "amountOut": "46398374074212",
+        "fee": "425894",
+        "feeProtocol": "139822",
+        "feeCreator": "286072",
+        "curveQuote": "425467161",
+        "refund": "0",
+        "progressBps": 6690,
+        "after": {
+          "vQuote": "5398929804",
+          "vToken": "542369896684067",
+          "rQuote": "2669929804",
+          "rToken": "262469896684067"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "510880767570374",
+        "amountOut": "2616139999",
+        "fee": "2618759",
+        "feeProtocol": "859739",
+        "feeCreator": "1759020",
+        "curveQuote": "2618758758",
+        "progressBps": 249,
+        "after": {
+          "vQuote": "2780171046",
+          "vToken": "1053250664254441",
+          "rQuote": "51171046",
+          "rToken": "773350664254441"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1465437155",
+        "amountOut": "363307567507470",
+        "fee": "1465438",
+        "feeProtocol": "481104",
+        "feeCreator": "984334",
+        "curveQuote": "1463971717",
+        "refund": "0",
+        "progressBps": 4829,
+        "after": {
+          "vQuote": "4244142763",
+          "vToken": "689943096746971",
+          "rQuote": "1515142763",
+          "rToken": "410043096746971"
+        }
+      }
+    ]
+  },
+  {
+    "name": "random #13",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3000000000",
+      "tradeFeeBps": 100,
+      "protocolShareBps": 7000,
+      "creatorShareBps": 3000,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "8500535906",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3000000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "145897269",
+        "amountOut": "49287750949080",
+        "fee": "1458973",
+        "feeProtocol": "1021282",
+        "feeCreator": "437691",
+        "curveQuote": "144438296",
+        "refund": "0",
+        "progressBps": 621,
+        "after": {
+          "vQuote": "3144438296",
+          "vToken": "1023712249050920",
+          "rQuote": "144438296",
+          "rToken": "743812249050920"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "102101863",
+        "amountOut": "31883250008257",
+        "fee": "1021019",
+        "feeProtocol": "714714",
+        "feeCreator": "306305",
+        "curveQuote": "101080844",
+        "refund": "0",
+        "progressBps": 1023,
+        "after": {
+          "vQuote": "3245519140",
+          "vToken": "991828999042663",
+          "rQuote": "245519140",
+          "rToken": "711928999042663"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "12450710174122",
+        "amountOut": "39834447",
+        "fee": "402369",
+        "feeProtocol": "281659",
+        "feeCreator": "120710",
+        "curveQuote": "40236816",
+        "progressBps": 866,
+        "after": {
+          "vQuote": "3205282324",
+          "vToken": "1004279709216785",
+          "rQuote": "205282324",
+          "rToken": "724379709216785"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "307218117",
+        "amountOut": "87036283012180",
+        "fee": "3072182",
+        "feeProtocol": "2150528",
+        "feeCreator": "921654",
+        "curveQuote": "304145935",
+        "refund": "0",
+        "progressBps": 1963,
+        "after": {
+          "vQuote": "3509428259",
+          "vToken": "917243426204605",
+          "rQuote": "509428259",
+          "rToken": "637343426204605"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "567180147",
+        "amountOut": "126516300377709",
+        "fee": "5671802",
+        "feeProtocol": "3970262",
+        "feeCreator": "1701540",
+        "curveQuote": "561508345",
+        "refund": "0",
+        "progressBps": 3559,
+        "after": {
+          "vQuote": "4070936604",
+          "vToken": "790727125826896",
+          "rQuote": "1070936604",
+          "rToken": "510827125826896"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "65367774",
+        "amountOut": "12373189817642",
+        "fee": "653678",
+        "feeProtocol": "457575",
+        "feeCreator": "196103",
+        "curveQuote": "64714096",
+        "refund": "0",
+        "progressBps": 3715,
+        "after": {
+          "vQuote": "4135650700",
+          "vToken": "778353936009254",
+          "rQuote": "1135650700",
+          "rToken": "498453936009254"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "382838438",
+        "amountOut": "65343551305288",
+        "fee": "3828385",
+        "feeProtocol": "2679870",
+        "feeCreator": "1148515",
+        "curveQuote": "379010053",
+        "refund": "0",
+        "progressBps": 4539,
+        "after": {
+          "vQuote": "4514660753",
+          "vToken": "713010384703966",
+          "rQuote": "1514660753",
+          "rToken": "433110384703966"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "152568539029954",
+        "amountOut": "787804813",
+        "fee": "7957625",
+        "feeProtocol": "5570338",
+        "feeCreator": "2387287",
+        "curveQuote": "795762438",
+        "progressBps": 2615,
+        "after": {
+          "vQuote": "3718898315",
+          "vToken": "865578923733920",
+          "rQuote": "718898315",
+          "rToken": "585678923733920"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "507306849",
+        "amountOut": "102987294633625",
+        "fee": "5073069",
+        "feeProtocol": "3551149",
+        "feeCreator": "1521920",
+        "curveQuote": "502233780",
+        "refund": "0",
+        "progressBps": 3913,
+        "after": {
+          "vQuote": "4221132095",
+          "vToken": "762591629100295",
+          "rQuote": "1221132095",
+          "rToken": "482691629100295"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "897938241",
+        "amountOut": "132661549463688",
+        "fee": "8979383",
+        "feeProtocol": "6285569",
+        "feeCreator": "2693814",
+        "curveQuote": "888958858",
+        "refund": "0",
+        "progressBps": 5586,
+        "after": {
+          "vQuote": "5110090953",
+          "vToken": "629930079636607",
+          "rQuote": "2110090953",
+          "rToken": "350030079636607"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "169315344653035",
+        "amountOut": "1071716667",
+        "fee": "10825421",
+        "feeProtocol": "7577795",
+        "feeCreator": "3247626",
+        "curveQuote": "1082542088",
+        "progressBps": 3451,
+        "after": {
+          "vQuote": "4027548865",
+          "vToken": "799245424289642",
+          "rQuote": "1027548865",
+          "rToken": "519345424289642"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "7548471764",
+        "amountOut": "519345424289642",
+        "fee": "75484718",
+        "feeProtocol": "52839303",
+        "feeCreator": "22645415",
+        "curveQuote": "7472987046",
+        "refund": "0",
+        "completes": true,
+        "progressBps": 10000,
+        "after": {
+          "vQuote": "11500535911",
+          "vToken": "279900000000000",
+          "rQuote": "8500535911",
+          "rToken": "0"
+        },
+        "graduation": {
+          "graduationFee": "300000000",
+          "poolQuote": "8200535911",
+          "poolToken": "206900000000000",
+          "lpBurned": "1302570873306"
+        }
+      }
+    ]
+  },
+  {
+    "name": "random #14",
+    "params": {
+      "totalSupply": "1000000000000000",
+      "initialVirtualToken": "1073000000000000",
+      "initialRealToken": "793100000000000",
+      "initialVirtualQuote": "3239000000",
+      "tradeFeeBps": 10,
+      "protocolShareBps": 4090,
+      "creatorShareBps": 5910,
+      "graduationFee": "300000000"
+    },
+    "reservedToken": "206900000000000",
+    "finalQuote": "9177745267",
+    "maxDevBuyToken": "79310000000000",
+    "before": {
+      "vQuote": "3239000000",
+      "vToken": "1073000000000000",
+      "rQuote": "0",
+      "rToken": "793100000000000"
+    },
+    "steps": [
+      {
+        "side": "buy",
+        "amountIn": "850711726",
+        "amountOut": "223020754410509",
+        "fee": "850712",
+        "feeProtocol": "347942",
+        "feeCreator": "502770",
+        "curveQuote": "849861014",
+        "refund": "0",
+        "progressBps": 2812,
+        "after": {
+          "vQuote": "4088861014",
+          "vToken": "849979245589491",
+          "rQuote": "849861014",
+          "rToken": "570079245589491"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "978599123",
+        "amountOut": "164010694313982",
+        "fee": "978600",
+        "feeProtocol": "400248",
+        "feeCreator": "578352",
+        "curveQuote": "977620523",
+        "refund": "0",
+        "progressBps": 4879,
+        "after": {
+          "vQuote": "5066481537",
+          "vToken": "685968551275509",
+          "rQuote": "1827481537",
+          "rToken": "406068551275509"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "103866609181686",
+        "amountOut": "665597133",
+        "fee": "666264",
+        "feeProtocol": "272502",
+        "feeCreator": "393762",
+        "curveQuote": "666263397",
+        "progressBps": 3570,
+        "after": {
+          "vQuote": "4400218140",
+          "vToken": "789835160457195",
+          "rQuote": "1161218140",
+          "rToken": "509935160457195"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "68108094114555",
+        "amountOut": "348963382",
+        "fee": "349313",
+        "feeProtocol": "142870",
+        "feeCreator": "206443",
+        "curveQuote": "349312695",
+        "progressBps": 2711,
+        "after": {
+          "vQuote": "4050905445",
+          "vToken": "857943254571750",
+          "rQuote": "811905445",
+          "rToken": "578043254571750"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "748651053",
+        "amountOut": "133711921920527",
+        "fee": "748652",
+        "feeProtocol": "306199",
+        "feeCreator": "442453",
+        "curveQuote": "747902401",
+        "refund": "0",
+        "progressBps": 4397,
+        "after": {
+          "vQuote": "4798807846",
+          "vToken": "724231332651223",
+          "rQuote": "1559807846",
+          "rToken": "444331332651223"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "485028417",
+        "amountOut": "66420248830002",
+        "fee": "485029",
+        "feeProtocol": "198377",
+        "feeCreator": "286652",
+        "curveQuote": "484543388",
+        "refund": "0",
+        "progressBps": 5235,
+        "after": {
+          "vQuote": "5283351234",
+          "vToken": "657811083821221",
+          "rQuote": "2044351234",
+          "rToken": "377911083821221"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "576732835",
+        "amountOut": "64681524942941",
+        "fee": "576733",
+        "feeProtocol": "235884",
+        "feeCreator": "340849",
+        "curveQuote": "576156102",
+        "refund": "0",
+        "progressBps": 6050,
+        "after": {
+          "vQuote": "5859507336",
+          "vToken": "593129558878280",
+          "rQuote": "2620507336",
+          "rToken": "313229558878280"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "987260196",
+        "amountOut": "85452294364201",
+        "fee": "987261",
+        "feeProtocol": "403790",
+        "feeCreator": "583471",
+        "curveQuote": "986272935",
+        "refund": "0",
+        "progressBps": 7128,
+        "after": {
+          "vQuote": "6845780271",
+          "vToken": "507677264514079",
+          "rQuote": "3606780271",
+          "rToken": "227777264514079"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "1111938958",
+        "amountOut": "70877146728483",
+        "fee": "1111939",
+        "feeProtocol": "454784",
+        "feeCreator": "657155",
+        "curveQuote": "1110827019",
+        "refund": "0",
+        "progressBps": 8021,
+        "after": {
+          "vQuote": "7956607290",
+          "vToken": "436800117785596",
+          "rQuote": "4717607290",
+          "rToken": "156900117785596"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "83337369488147",
+        "amountOut": "1273547195",
+        "fee": "1274823",
+        "feeProtocol": "521403",
+        "feeCreator": "753420",
+        "curveQuote": "1274822018",
+        "progressBps": 6970,
+        "after": {
+          "vQuote": "6681785272",
+          "vToken": "520137487273743",
+          "rQuote": "3442785272",
+          "rToken": "240237487273743"
+        }
+      },
+      {
+        "side": "buy",
+        "amountIn": "768372538",
+        "amountOut": "53596298727637",
+        "fee": "768373",
+        "feeProtocol": "314265",
+        "feeCreator": "454108",
+        "curveQuote": "767604165",
+        "refund": "0",
+        "progressBps": 7646,
+        "after": {
+          "vQuote": "7449389437",
+          "vToken": "466541188546106",
+          "rQuote": "4210389437",
+          "rToken": "186641188546106"
+        }
+      },
+      {
+        "side": "sell",
+        "amountIn": "63815955467683",
+        "amountOut": "895461708",
+        "fee": "896359",
+        "feeProtocol": "366611",
+        "feeCreator": "529748",
+        "curveQuote": "896358067",
+        "progressBps": 6842,
+        "after": {
+          "vQuote": "6553031370",
+          "vToken": "530357144013789",
+          "rQuote": "3314031370",
+          "rToken": "250457144013789"
+        }
+      }
+    ]
+  }
+]

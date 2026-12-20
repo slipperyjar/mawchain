@@ -1,0 +1,8 @@
+# local Cloudflare state and secrets (wrangler dev, getPlatformProxy, `wrangler d1 ... --local`)
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+# build and reports
+dist-ssr/
+lighthouse/

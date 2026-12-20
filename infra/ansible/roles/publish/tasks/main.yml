@@ -1,0 +1,147 @@
+---
+- name: Network genesis on the controller
+  ansible.builtin.stat:
+    path: "{{ degen_artifacts_dir }}/genesis.json"
+    checksum_algorithm: sha256
+  register: _pub_genesis
+  run_once: true
+  delegate_to: localhost
+
+- name: Nothing to publish before the genesis ceremony
+  ansible.builtin.meta: end_host
+  when: not _pub_genesis.stat.exists
+
+- name: Releases on offer
+  ansible.builtin.set_fact:
+    _pub_releases: >-
+      {%- set out = [{'name': 'genesis', 'version': degend_version, 'height': 1}] -%}
+      {%- for u in degend_upgrades -%}
+      {%- set _ = out.append({'name': u.name, 'version': u.version, 'height': u.height | int}) -%}
+      {%- endfor -%}
+      {{ out }}
+    _pub_archs: "{{ degend_artifacts.keys() | map('regex_replace', '^[^/]+/', '') | unique | sort }}"
+  run_once: true
+
+- name: peers.json content
+  ansible.builtin.set_fact:
+    _pub_manifest: >-
+      {{ degen_network | degen_peers_manifest(
+           degen_chain_id,
+           {'url': degen_net.rpc_url ~ '/genesis.json', 'sha256': _pub_genesis.stat.checksum},
+           groups['seed'] | default([]) | map('extract', degen_node_peers) | list,
+           groups['rpc'] | default([]) | map('extract', degen_node_peers) | list,
+           {'rpc': [degen_net.rpc_url], 'rest': [degen_net.rest_url], 'grpc': [degen_net.grpc_host ~ ':443']},
+           _pub_binaries,
+           {'version': cosmovisor_version, 'assets': _pub_cosmovisor},
+           {'enabled': (groups['rpc'] | default([]) | map('extract', hostvars) | selectattr('state_sync_provider', 'defined')
+                        | selectattr('state_sync_provider') | list | length) > 0,
+            'rpcServers': [degen_net.rpc_url, degen_net.rpc_url],
+            'trustHeight': 0, 'trustHash': '',
+            'trustPeriod': node_state_sync_trust_period | default('16h0m0s'),
+            'snapshotInterval': node_snapshot_interval | default(1000) | int},
+           now(utc=true).strftime('%Y-%m-%dT%H:%M:%SZ'),
+           degend_image) }}
+  vars:
+    _pub_binaries: >-
+      {%- set out = [] -%}
+      {%- for r in _pub_releases -%}
+      {%- set assets = {} -%}
+      {%- for a in _pub_archs if (r.version ~ '/' ~ a) in degend_artifacts -%}
+      {%- set _ = assets.update({'linux/' ~ a: {'url': degen_net.rpc_url ~ '/bin/degend-' ~ r.version ~ '-linux-' ~ a,
+                                               'sha256': degend_artifacts[r.version ~ '/' ~ a].sha256}}) -%}
+      {%- endfor -%}
+      {%- set _ = out.append(r | combine({'assets': assets})) -%}
+      {%- endfor -%}
+      {{ out }}
+    _pub_cosmovisor: >-
+      {%- set assets = {} -%}
+      {%- for a in _pub_archs -%}
+      {%- set _ = assets.update({'linux/' ~ a: {'url': degen_net.rpc_url ~ '/bin/cosmovisor-' ~ cosmovisor_version ~ '-linux-' ~ a ~ '.tar.gz',
+                                               'sha256': cosmovisor_sha256[a]}}) -%}
+      {%- endfor -%}
+      {{ assets }}
+  run_once: true
+
+- name: Save peers.json on the controller
+  ansible.builtin.copy:
+    content: "{{ _pub_manifest | to_nice_json }}\n"
+    dest: "{{ degen_artifacts_dir }}/peers.json"
+    mode: "0644"
+  run_once: true
+  delegate_to: localhost
+
+- name: Binaries on the proxy
+  ansible.builtin.copy:
+    src: "{{ degend_artifacts[item.0.version ~ '/' ~ item.1].path }}"
+    dest: "{{ degen_webroot }}/bin/degend-{{ item.0.version }}-linux-{{ item.1 }}"
+    mode: "0644"
+  loop: "{{ _pub_releases | product(_pub_archs) | list }}"
+  loop_control:
+    label: "degend-{{ item.0.version }}-linux-{{ item.1 }}"
+  when: (item.0.version ~ '/' ~ item.1) in degend_artifacts
+
+- name: Cosmovisor archives on the proxy
+  ansible.builtin.copy:
+    src: "{{ degen_cache_dir }}/cosmovisor-{{ cosmovisor_version }}-linux-{{ item }}.tar.gz"
+    dest: "{{ degen_webroot }}/bin/cosmovisor-{{ cosmovisor_version }}-linux-{{ item }}.tar.gz"
+    mode: "0644"
+  loop: "{{ _pub_archs }}"
+
+- name: genesis.json
+  ansible.builtin.copy:
+    src: "{{ degen_artifacts_dir }}/genesis.json"
+    dest: "{{ degen_webroot }}/genesis.json"
+    mode: "0644"
+
+- name: install.sh (network defaults from chain.json + the script)
+  ansible.builtin.copy:
+    content: "{{ _install_sh }}"
+    dest: "{{ degen_webroot }}/install.sh"
+    mode: "0644"
+  vars:
+    _script: "{{ lookup('ansible.builtin.file', publish_install_sh, rstrip=false) }}"
+    _shebang: "{{ _script.splitlines() | first }}"
+    _install_sh: |
+      {{ _shebang }}
+      # ---- network defaults (infra/public/network.env, generated from chain.json) ----
+      {{ lookup('ansible.builtin.file', publish_network_env) }}
+      DEGEN_NETWORK_ENV_EMBEDDED=1
+      # ---- infra/public/install.sh ----
+      {{ _script.splitlines(true)[1:] | join('') }}
+
+- name: peers.base.json (static part; the refresh timer adds the trust point)
+  ansible.builtin.copy:
+    content: "{{ _pub_manifest | to_nice_json }}\n"
+    dest: "{{ degen_webroot }}/peers.base.json"
+    mode: "0644"
+  register: _pub_base
+
+- name: peers.json now
+  ansible.builtin.command: "{{ degen_lib_dir }}/peers-refresh.sh"
+  changed_when: _pub_base is changed
+
+- name: First peers.json while the node is not serving yet
+  ansible.builtin.copy:
+    src: "{{ degen_webroot }}/peers.base.json"
+    dest: "{{ degen_webroot }}/peers.json"
+    remote_src: true
+    force: false
+    mode: "0644"
+
+- name: Hub folder for the snapshot
+  ansible.builtin.file:
+    path: "{{ degen_repo_root }}/apps/hub/public/{{ '' if degen_network == 'testnet' else degen_network }}"
+    state: directory
+    mode: "0755"
+  run_once: true
+  delegate_to: localhost
+  when: publish_hub | bool
+
+- name: Hub snapshot of peers.json
+  ansible.builtin.copy:
+    content: "{{ _pub_manifest | to_nice_json }}\n"
+    dest: "{{ degen_repo_root }}/apps/hub/public/{{ '' if degen_network == 'testnet' else degen_network ~ '/' }}peers.json"
+    mode: "0644"
+  run_once: true
+  delegate_to: localhost
+  when: publish_hub | bool

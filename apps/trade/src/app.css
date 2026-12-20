@@ -1,0 +1,142 @@
+/* Terminal styles: Tailwind v4 on the @degen/ui preset (P07 §1). Layout and motion only; no raw colours. */
+@import 'tailwindcss';
+@import '@degen/ui/tailwind';
+@import '@degen/ui/styles.css';
+
+@source "./";
+
+.page {
+  width: 100%;
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 8px 8px 16px;
+}
+@media (min-width: 768px) {
+  .page {
+    padding: 12px 16px 24px;
+  }
+}
+
+/* Pulse: three columns on desktop, one swipeable column on mobile (P13 §2, §6). */
+.pulse-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: calc(100dvh - var(--testnet-bar-h) - var(--topbar-h) - 48px);
+  min-height: 480px;
+}
+.pulse-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--line);
+  background: var(--mud-900);
+}
+.pulse-col__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  contain: strict;
+}
+@media (max-width: 767px) {
+  .pulse-grid {
+    grid-template-columns: minmax(0, 1fr);
+    height: calc(100dvh - var(--testnet-bar-h) - var(--topbar-h) - var(--tabbar-h) - 96px);
+    touch-action: pan-y;
+  }
+}
+
+/* A card that just appeared slides in once; a live update flashes (03 §5). */
+.pulse-card {
+  contain: layout paint;
+}
+.pulse-card--new {
+  animation: pulse-in var(--dur-panel) var(--ease) both;
+}
+@keyframes pulse-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.pulse-card--flash-up {
+  animation: pulse-flash-up var(--dur-flash, 600ms) var(--ease);
+}
+.pulse-card--flash-down {
+  animation: pulse-flash-down var(--dur-flash, 600ms) var(--ease);
+}
+@keyframes pulse-flash-up {
+  from {
+    background: var(--up-soft);
+  }
+}
+@keyframes pulse-flash-down {
+  from {
+    background: var(--down-soft);
+  }
+}
+
+/* Execution flash on the trade panel when a trade lands (P13 §6). */
+.exec-flash-up {
+  animation: pulse-flash-up 700ms var(--ease);
+}
+.exec-flash-down {
+  animation: pulse-flash-down 700ms var(--ease);
+}
+
+/* Big touch targets for presets on mobile (≥ 48 px, P13 §6). */
+.preset-btn {
+  min-height: 40px;
+}
+@media (max-width: 767px) {
+  .preset-btn {
+    min-height: 48px;
+  }
+}
+
+/* Token page: chart and tabs left, trade panel right; on mobile a sticky trade bar (P13 §3, §6). */
+.token-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+}
+.token-side {
+  position: sticky;
+  top: calc(var(--topbar-h) + 8px);
+}
+@media (max-width: 1023px) {
+  .token-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.trade-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  z-index: 30;
+  border-top: 1px solid var(--line-strong);
+  background: var(--mud-950);
+  padding: 8px;
+}
+.trade-bar-spacer {
+  height: 128px;
+}
+
+.risk-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-card--new,
+  .pulse-card--flash-up,
+  .pulse-card--flash-down,
+  .exec-flash-up,
+  .exec-flash-down {
+    animation: none;
+  }
+}

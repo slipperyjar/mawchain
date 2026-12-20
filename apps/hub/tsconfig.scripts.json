@@ -1,0 +1,5 @@
+{
+  "$comment": "tsx only: makes the @degen/ui OG template (TSX) compile with the automatic JSX runtime when the prerender script imports it.",
+  "extends": "./tsconfig.json",
+  "include": ["scripts/**/*.ts", "src/**/*.ts", "src/**/*.tsx", "../../packages/ui/src/**/*.tsx"]
+}

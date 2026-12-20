@@ -1,0 +1,20 @@
+---
+# ./genesis.sh <env> --reset: stop the node and wipe chain data for a new network. Keys, config and
+# binaries stay. Validators keep their operator and consensus keys.
+- name: Stop degend
+  ansible.builtin.systemd:
+    name: degend
+    state: stopped
+  failed_when: false
+
+- name: Wipe chain data
+  ansible.builtin.command:
+    cmd: /usr/local/bin/degend comet unsafe-reset-all --home {{ degen_home }}
+  become: true
+  become_user: "{{ degen_user }}"
+  changed_when: true
+
+- name: Start the next network from the genesis binary
+  ansible.builtin.file:
+    path: "{{ degen_home }}/cosmovisor/current"
+    state: absent

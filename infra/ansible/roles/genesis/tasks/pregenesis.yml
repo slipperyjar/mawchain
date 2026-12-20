@@ -1,0 +1,80 @@
+---
+# On the coordinator: network genesis parameters from the binary (degend init, 01 §4) + allocations.
+- name: Fresh coordinator home
+  ansible.builtin.file:
+    path: "{{ genesis_coordinator_home }}"
+    state: absent
+
+- name: Init the coordinator home
+  ansible.builtin.command:
+    cmd: /usr/local/bin/degend init coordinator --chain-id {{ degen_chain_id }} --home {{ genesis_coordinator_home }}
+  become: true
+  become_user: "{{ degen_user }}"
+  changed_when: true
+
+- name: Allocation file with addresses
+  ansible.builtin.copy:
+    content: >-
+      {{ lookup('ansible.builtin.file', genesis_allocations_file) | from_json
+         | degen_resolve_allocations(genesis_addresses, degen_bech32_prefix) | to_nice_json }}
+    dest: "{{ genesis_coordinator_home }}/allocations.json"
+    owner: "{{ degen_user }}"
+    group: "{{ degen_user }}"
+    mode: "0644"
+
+- name: Apply allocations
+  ansible.builtin.command:
+    cmd: >-
+      /usr/local/bin/degend genesis apply-allocations {{ genesis_coordinator_home }}/allocations.json
+      --home {{ genesis_coordinator_home }}
+      {% for v in groups['validators'] %} --validator {{ hostvars[v].genesis_operator_address }}{% endfor %}
+  become: true
+  become_user: "{{ degen_user }}"
+  register: _alloc
+  changed_when: true
+
+- name: Allocation table
+  ansible.builtin.debug:
+    msg: "{{ _alloc.stdout_lines }}"
+
+- name: Rehearsal-only genesis patches
+  ansible.builtin.shell:
+    cmd: |
+      set -eu
+      g={{ genesis_coordinator_home }}/config/genesis.json
+      jq {{ item | quote }} "$g" > "$g.tmp" && mv "$g.tmp" "$g"
+  become: true
+  become_user: "{{ degen_user }}"
+  loop: "{{ genesis_jq_filters }}"
+  changed_when: true
+
+- name: Genesis time
+  ansible.builtin.shell:
+    cmd: |
+      set -eu
+      g={{ genesis_coordinator_home }}/config/genesis.json
+      jq --arg t {{ genesis_time | quote }} '.genesis_time = $t' "$g" > "$g.tmp" && mv "$g.tmp" "$g"
+  become: true
+  become_user: "{{ degen_user }}"
+  when: genesis_time | length > 0
+  changed_when: true
+
+- name: Stake of each genesis validator (base units)
+  ansible.builtin.command:
+    cmd: >-
+      /usr/local/bin/degend genesis validator-stake {{ genesis_coordinator_home }}/allocations.json
+      --validators {{ groups['validators'] | length }}
+  become: true
+  become_user: "{{ degen_user }}"
+  register: _stake
+  changed_when: false
+
+- name: Record the self-delegation
+  ansible.builtin.set_fact:
+    genesis_self_delegation: "{{ _stake.stdout | trim | degen_validator_self_stake(degen_denom_exponent, genesis_fee_reserve) }}"
+
+- name: Fetch the pre-genesis (before gentx)
+  ansible.builtin.fetch:
+    src: "{{ genesis_coordinator_home }}/config/genesis.json"
+    dest: "{{ degen_artifacts_dir }}/pregenesis.json"
+    flat: true

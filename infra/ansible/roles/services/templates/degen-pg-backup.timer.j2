@@ -1,0 +1,11 @@
+# {{ ansible_managed }} (P04 services)
+[Unit]
+Description=Daily Postgres backup
+
+[Timer]
+OnCalendar={{ services_backup_schedule }}
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,21 @@
+---
+- name: Self-signed certificate (until DNS points here)
+  ansible.builtin.command:
+    cmd: >-
+      openssl req -x509 -newkey rsa:2048 -nodes -days 90
+      -keyout {{ nginx_tls_dir }}/{{ nginx_tls_cert_name }}.key
+      -out {{ nginx_tls_dir }}/{{ nginx_tls_cert_name }}.crt
+      -subj /CN={{ nginx_tls_names | first }}
+      -addext subjectAltName={{ nginx_tls_names | map('regex_replace', '^', 'DNS:') | join(',') }}
+    creates: "{{ nginx_tls_dir }}/{{ nginx_tls_cert_name }}.crt"
+  notify: Reload nginx
+
+- name: Private key permissions
+  ansible.builtin.file:
+    path: "{{ nginx_tls_dir }}/{{ nginx_tls_cert_name }}.key"
+    mode: "0600"
+
+- name: Certificate paths
+  ansible.builtin.set_fact:
+    nginx_tls_fullchain: "{{ nginx_tls_dir }}/{{ nginx_tls_cert_name }}.crt"
+    nginx_tls_privkey: "{{ nginx_tls_dir }}/{{ nginx_tls_cert_name }}.key"

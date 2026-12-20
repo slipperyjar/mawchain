@@ -1,0 +1,35 @@
+{
+  "name": "@degen/docs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Docs: the field manual of the network, Astro Starlight (P16).",
+  "scripts": {
+    "sync": "tsx scripts/sync.ts",
+    "dev": "tsx scripts/sync.ts --fast && DEGEN_ENV=local astro dev",
+    "build": "DEGEN_ENV=testnet tsx scripts/sync.ts && DEGEN_ENV=testnet astro build && DEGEN_ENV=testnet tsx scripts/check-dist.ts && DEGEN_ENV=testnet tsx scripts/headers.ts",
+    "build:devnet": "DEGEN_ENV=devnet tsx scripts/sync.ts && DEGEN_ENV=devnet astro build && DEGEN_ENV=devnet tsx scripts/check-dist.ts && DEGEN_ENV=devnet tsx scripts/headers.ts",
+    "build:local": "DEGEN_ENV=local tsx scripts/sync.ts && DEGEN_ENV=local astro build && DEGEN_ENV=local tsx scripts/check-dist.ts && DEGEN_ENV=local tsx scripts/headers.ts",
+    "preview": "astro preview --port 3011",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "0.4.10",
+    "@astrojs/starlight": "0.43.2",
+    "@degen/config": "workspace:*",
+    "@degen/sdk": "workspace:*",
+    "@degen/ui": "workspace:*",
+    "astro": "7.4.14",
+    "satteri": "0.11.7",
+    "sharp": "0.35.6",
+    "starlight-links-validator": "0.27.1",
+    "starlight-openapi": "0.27.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

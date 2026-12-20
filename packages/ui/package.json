@@ -1,0 +1,92 @@
+{
+  "name": "@degen/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UI kit «Trench Ops»: tokens, fonts, chrome, components, insignia, brand kit (P07).",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles/index.css",
+    "./tokens.css": "./src/styles/tokens.css",
+    "./fonts.css": "./src/styles/fonts.css",
+    "./tailwind": {
+      "style": "./src/styles/tailwind.css",
+      "default": "./src/styles/tailwind.css"
+    },
+    "./tailwind.css": "./src/styles/tailwind.css",
+    "./tokens": "./src/tokens.ts",
+    "./format": "./src/lib/format.ts",
+    "./links": "./src/lib/links.ts",
+    "./insignia": "./src/insignia/index.ts",
+    "./insignia/*": "./src/insignia/apps/*.tsx",
+    "./brand": "./src/brand/index.ts",
+    "./og": "./src/og/index.ts",
+    "./vite": "./src/vite/plugin.ts",
+    "./fonts/*": "./fonts/*"
+  },
+  "scripts": {
+    "dev": "storybook dev -p 6006 --no-open",
+    "storybook": "storybook dev -p 6006",
+    "demo": "vite --config demo/vite.config.ts",
+    "build": "vite build --config demo/vite.config.ts && storybook build -o dist/storybook --quiet",
+    "brand:build": "tsx scripts/brand-build.tsx",
+    "fonts:sync": "tsx scripts/fonts-sync.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:a11y": "pnpm run build && playwright test --project=a11y",
+    "test:visual": "pnpm run build && playwright test --project=visual",
+    "test:visual:update": "pnpm run build && playwright test --project=visual --update-snapshots",
+    "test:lcp": "vite build --config demo/vite.config.ts && playwright test --project=lcp"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@degen/config": "workspace:*",
+    "@degen/types": "workspace:*",
+    "@floating-ui/react": "0.27.20",
+    "@resvg/resvg-js": "2.6.2",
+    "@tanstack/react-virtual": "3.14.32",
+    "d3-contour": "4.0.3",
+    "lightweight-charts": "5.3.0",
+    "lucide-react": "1.88.0",
+    "motion": "15.0.1",
+    "satori": "0.64.3",
+    "simplex-noise": "4.0.3"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@fontsource/barlow-semi-condensed": "5.3.1",
+    "@fontsource/chivo-mono": "5.3.1",
+    "@fontsource/geist-mono": "5.3.1",
+    "@fontsource/geist-sans": "5.3.1",
+    "@fontsource/saira-stencil-one": "5.3.1",
+    "@playwright/test": "1.65.2",
+    "@storybook/addon-a11y": "11.0.3",
+    "@storybook/react-vite": "11.0.3",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.14",
+    "@types/d3-contour": "3.0.6",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "jsdom": "31.0.1",
+    "opentype.js": "2.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "storybook": "11.0.3",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

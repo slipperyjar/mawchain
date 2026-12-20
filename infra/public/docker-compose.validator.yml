@@ -1,0 +1,21 @@
+# One-command node with docker (P04 §3): p2p public, RPC on 127.0.0.1 only.
+#   DEGEND_IMAGE=ghcr.io/<owner>/degend:vX.Y.Z DEGEN_DATA_DIR=./data docker compose -f docker-compose.validator.yml up -d
+# The data folder must be initialised first (install.sh --docker does it). Upgrades: change the image
+# tag to the new version at the upgrade height and run `up -d` again (no Cosmovisor in docker).
+name: degen-node
+services:
+  degend:
+    image: ${DEGEND_IMAGE:?set DEGEND_IMAGE}
+    command: ['start', '--home', '/home/degen/.degen']
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports:
+      - '26656:26656'
+      - '127.0.0.1:26657:26657'
+    volumes:
+      - ${DEGEN_DATA_DIR:-./data}:/home/degen/.degen
+    ulimits:
+      nofile: { soft: 65535, hard: 65535 }
+    logging:
+      driver: json-file
+      options: { max-size: 50m, max-file: '3' }

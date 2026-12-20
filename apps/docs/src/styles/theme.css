@@ -1,0 +1,354 @@
+/* Starlight themed as the Trench Ops "field manual" (03 §2–§4). Tokens only: raw colours live in
+   @degen/ui tokens.css. Dark only; the light theme maps to the same values. */
+
+:root,
+:root[data-theme='light'],
+[data-theme] ::backdrop {
+  --sl-font: var(--font-ui);
+  --sl-font-mono: var(--font-mono);
+
+  --sl-color-white: var(--bone);
+  --sl-color-gray-1: var(--bone);
+  --sl-color-gray-2: var(--bone-dim);
+  --sl-color-gray-3: var(--bone-faint);
+  --sl-color-gray-4: var(--line-strong);
+  --sl-color-gray-5: var(--line);
+  --sl-color-gray-6: var(--mud-900);
+  --sl-color-gray-7: var(--mud-850);
+  --sl-color-black: var(--mud-950);
+
+  --sl-color-accent-low: var(--chem-ink);
+  --sl-color-accent: var(--chem);
+  --sl-color-accent-high: color-mix(in srgb, var(--chem) 55%, var(--bone));
+
+  --sl-color-text: var(--bone-dim);
+  --sl-color-text-accent: var(--chem);
+  --sl-color-text-invert: var(--chem-ink);
+  --sl-color-bg: var(--mud-950);
+  --sl-color-bg-nav: var(--mud-950);
+  --sl-color-bg-sidebar: var(--mud-950);
+  --sl-color-bg-inline-code: var(--mud-850);
+  --sl-color-bg-accent: var(--chem);
+  --sl-color-hairline-light: var(--line-strong);
+  --sl-color-hairline: var(--line);
+  --sl-color-hairline-shade: var(--line);
+  --sl-color-backdrop-overlay: var(--scrim);
+
+  --sl-color-orange-low: var(--wait-soft);
+  --sl-color-orange: var(--wait);
+  --sl-color-orange-high: color-mix(in srgb, var(--wait) 45%, var(--bone));
+  --sl-color-green-low: var(--up-soft);
+  --sl-color-green: var(--up);
+  --sl-color-green-high: color-mix(in srgb, var(--up) 45%, var(--bone));
+  --sl-color-blue-low: var(--chem-soft);
+  --sl-color-blue: var(--chem);
+  --sl-color-blue-high: color-mix(in srgb, var(--chem) 45%, var(--bone));
+  --sl-color-purple-low: var(--chem-soft);
+  --sl-color-purple: var(--chem);
+  --sl-color-purple-high: color-mix(in srgb, var(--chem) 45%, var(--bone));
+  --sl-color-red-low: var(--down-soft);
+  --sl-color-red: var(--down);
+  --sl-color-red-high: color-mix(in srgb, var(--down) 45%, var(--bone));
+
+  --dg-strip-h: var(--testnet-bar-h);
+  --sl-nav-height: calc(3.5rem + var(--dg-strip-h));
+}
+
+@media (min-width: 72rem) {
+  :root {
+    --sl-nav-height: calc(4rem + var(--dg-strip-h));
+  }
+}
+
+/* ------------------------------------------------------------------ chrome */
+
+body > .page > header.header {
+  padding-top: calc(var(--dg-strip-h) + var(--sl-nav-pad-y));
+}
+
+.dg-strip {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--dg-strip-h);
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: var(--mud-950);
+  color: var(--bone-dim);
+  font: 400 var(--fs-12) / 1 var(--font-mono);
+  white-space: nowrap;
+}
+.dg-strip__tag {
+  color: var(--wait);
+  letter-spacing: var(--tracking-mark);
+}
+@media (max-width: 479px) {
+  .dg-strip__opt {
+    display: none;
+  }
+}
+
+.sl-menu-button {
+  top: calc(
+    var(--dg-strip-h) + (var(--sl-nav-height) - var(--dg-strip-h) - var(--sl-menu-button-size)) / 2
+  ) !important;
+}
+
+.dg-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--bone);
+  text-decoration: none;
+}
+.dg-title__patch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line-strong);
+  background: var(--mud-900);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--notch)) 0,
+    100% var(--notch),
+    100% 100%,
+    var(--notch) 100%,
+    0 calc(100% - var(--notch))
+  );
+}
+.dg-title__name {
+  overflow: hidden;
+  font-weight: 700;
+  font-size: var(--fs-18);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dg-title__brand {
+  color: var(--bone-faint);
+  font-weight: 500;
+}
+
+.dg-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.dg-foot__line {
+  margin: 0;
+  color: var(--bone-faint);
+  font: 400 var(--fs-12) / 1.6 var(--font-mono);
+}
+.dg-foot__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.dg-foot__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--bone-dim);
+  font-size: var(--fs-13);
+  text-decoration: none;
+}
+.dg-foot__links a:hover {
+  color: var(--bone);
+}
+
+/* ------------------------------------------------------------------ content */
+
+.sl-markdown-content h1,
+h1#_top {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+.sl-markdown-content :is(h2, h3, h4) {
+  color: var(--bone);
+  font-weight: 700;
+}
+.sl-markdown-content :is(code, kbd, pre) {
+  font-variant-numeric: tabular-nums;
+}
+.sl-markdown-content :not(pre) > code {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  color: var(--bone);
+}
+.sl-markdown-content a {
+  color: var(--chem);
+  text-underline-offset: 3px;
+}
+.sl-markdown-content table {
+  font-variant-numeric: tabular-nums;
+}
+.sl-markdown-content :is(th, td) {
+  border-color: var(--line);
+}
+.sl-markdown-content th {
+  color: var(--bone-faint);
+  font: 500 var(--fs-12) / 1.4 var(--font-mono);
+  letter-spacing: var(--tracking-mark);
+  text-transform: uppercase;
+}
+.starlight-aside {
+  border-radius: 0;
+}
+
+/* "Marking" label, e.g. [ LIVE ] */
+.dg-mark {
+  color: var(--bone-faint);
+  font: 500 11px / 1 var(--font-mono);
+  letter-spacing: var(--tracking-mark);
+  text-transform: uppercase;
+}
+
+/* Live chain parameters next to the spec defaults */
+.dg-live {
+  margin-block: 1.5rem;
+  border: 1px solid var(--line-strong);
+  background: var(--mud-900);
+}
+.dg-live__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.dg-live__state[data-state='live'] {
+  color: var(--up);
+}
+.dg-live__state[data-state='error'] {
+  color: var(--down);
+}
+.dg-live__state[data-state='loading'] {
+  color: var(--wait);
+}
+.dg-live__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-14);
+}
+.dg-live__table :is(th, td) {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.dg-live__table th {
+  color: var(--bone-faint);
+  font: 500 11px / 1.4 var(--font-mono);
+  letter-spacing: var(--tracking-mark);
+  text-transform: uppercase;
+}
+.dg-live__table td:first-child {
+  color: var(--bone-dim);
+}
+.dg-live__table code {
+  color: var(--bone);
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+}
+.dg-live__value {
+  color: var(--bone);
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 639px) {
+  .dg-live__table thead {
+    display: none;
+  }
+  .dg-live__table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--line);
+  }
+  .dg-live__table td {
+    border: 0;
+  }
+  .dg-live__table td:first-child {
+    grid-column: 1 / -1;
+    padding-bottom: 4px;
+  }
+  .dg-live__table td.dg-live__value {
+    padding-top: 0;
+  }
+  .dg-live__table td.dg-live__value::before {
+    display: block;
+    color: var(--bone-faint);
+    font: 500 11px / 1.8 var(--font-mono);
+    letter-spacing: var(--tracking-mark);
+    text-transform: uppercase;
+  }
+  .dg-live__table td.dg-live__value:nth-child(2)::before {
+    content: 'Spec default';
+  }
+  .dg-live__table td.dg-live__value:nth-child(3)::before {
+    content: 'Live';
+  }
+}
+
+/* Endpoint and config tables */
+.dg-kv code {
+  word-break: break-all;
+}
+
+/* Hero of the home page */
+.hero .tagline {
+  color: var(--bone-dim);
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+/* No social links yet (placeholders until the freeze list, 04 §4): drop the empty divider */
+header .social-icons {
+  display: none;
+}
+.sl-menu-button {
+  border: 1px solid var(--line-strong) !important;
+  border-radius: var(--radius-input) !important;
+  background: var(--mud-850) !important;
+  color: var(--bone) !important;
+  box-shadow: var(--shadow-stamp) !important;
+}
+mobile-starlight-toc summary,
+mobile-starlight-toc .toggle {
+  border-radius: var(--radius-input) !important;
+}
+
+/* Typedoc link in the sidebar opens a static folder */
+a[data-external='typedoc']::after {
+  content: ' ↗';
+  color: var(--bone-faint);
+}
+
+/* Starlight search modal, buttons and cards: no rounding beyond 2px (03 §4) */
+:root {
+  --sl-border-radius: 0;
+}
+.sl-link-button,
+.card,
+.sl-link-card,
+site-search button,
+dialog {
+  border-radius: 0 !important;
+}

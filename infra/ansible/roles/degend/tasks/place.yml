@@ -1,0 +1,28 @@
+---
+# Puts release {{ _place.version }} into cosmovisor/{{ _place.dir }}/bin. A binary that is already
+# there is never replaced: a running node only changes binaries through an upgrade (./upgrade.sh).
+- name: Binary in cosmovisor/{{ _place.dir }}
+  ansible.builtin.stat:
+    path: "{{ degen_home }}/cosmovisor/{{ _place.dir }}/bin/degend"
+    checksum_algorithm: sha256
+  register: _placed
+
+- name: Install {{ _place.version }} into cosmovisor/{{ _place.dir }}
+  ansible.builtin.copy:
+    src: "{{ degen_opt_dir }}/releases/degend-{{ _place.version }}"
+    dest: "{{ degen_home }}/cosmovisor/{{ _place.dir }}/bin/degend"
+    remote_src: true
+    owner: "{{ degen_user }}"
+    group: "{{ degen_user }}"
+    mode: "0755"
+  when: not _placed.stat.exists
+
+- name: Existing binary in cosmovisor/{{ _place.dir }} is {{ _place.version }}
+  ansible.builtin.assert:
+    that: _placed.stat.checksum == degend_artifacts[_place.version ~ '/' ~ degen_arch].sha256
+    fail_msg: >-
+      {{ degen_home }}/cosmovisor/{{ _place.dir }}/bin/degend differs from release {{ _place.version }}.
+      Binaries of a running network are never swapped in place; fix degend_version / upgrades.yml,
+      or reset the node if the network was recreated.
+    quiet: true
+  when: _placed.stat.exists

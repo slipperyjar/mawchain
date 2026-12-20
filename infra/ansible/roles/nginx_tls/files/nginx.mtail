@@ -1,0 +1,6 @@
+# Requests of the degen vhosts by host and status (log_format degen_metrics: "$host $status $request_time").
+counter degen_proxy_http_requests_total by vhost, code
+
+/^(?P<vhost>\S+) (?P<code>\d{3}) / {
+  degen_proxy_http_requests_total[$vhost][$code]++
+}

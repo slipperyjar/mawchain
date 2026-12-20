@@ -1,0 +1,9 @@
+# Controller requirements (pip install -r infra/ansible/requirements.txt), pinned 2026-12-08.
+# The "ansible" package bundles the collections the roles use: community.general, ansible.posix,
+# community.docker, community.crypto. No Galaxy access is needed.
+ansible==15.1.0
+ansible-core==2.22.1
+# lint and tests (CI job "infra")
+ansible-lint==26.11.1
+pytest==9.2.0
+jsonschema==4.26.0

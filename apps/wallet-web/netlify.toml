@@ -1,0 +1,23 @@
+# Web wallet on Netlify (00 §3). Build from the repo root so workspace packages resolve.
+[build]
+  base = "/"
+  command = "pnpm --filter @degen/wallet-web build"
+  publish = "apps/wallet-web/dist"
+
+# SPA: every route (including /connect and /send) serves index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# No third-party scripts, no framing (clickjacking of approvals), no inline scripts.
+# connect-src stays open to https/wss because the user may point the wallet at their own node.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(self), microphone=(), geolocation=(), payment=()"
+    Cross-Origin-Opener-Policy = "unsafe-none"

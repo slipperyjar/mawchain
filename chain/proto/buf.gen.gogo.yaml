@@ -1,0 +1,14 @@
+# Go code for chain/x/*: gogoproto messages (gocosmos) + grpc-gateway v1 REST handlers.
+# Run through scripts/protocgen.sh (`make proto-gen`), which moves the output into place.
+version: v2
+plugins:
+  - local: ['go', 'tool', 'protoc-gen-gocosmos']
+    out: .
+    opt:
+      - plugins=grpc
+      - Mgoogle/protobuf/any.proto=github.com/cosmos/gogoproto/types/any
+  - local: ['go', 'tool', 'protoc-gen-grpc-gateway']
+    out: .
+    opt:
+      - logtostderr=true
+      - allow_colon_final_segments=true

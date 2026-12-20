@@ -1,0 +1,14 @@
+---
+// One config value of the documented network, e.g. <Cfg k="chainId" code />.
+import { configValues } from '../lib/cfg.ts';
+
+interface Props {
+  k: string;
+  code?: boolean;
+}
+const { k, code = false } = Astro.props;
+const value = configValues(__DOCS_ENV__)[k];
+if (value === undefined) throw new Error(`<Cfg k="${k}">: unknown config key`);
+---
+
+{code ? <code>{value}</code> : value}

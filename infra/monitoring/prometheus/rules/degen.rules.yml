@@ -1,0 +1,190 @@
+# Alert rules of the Degen Chain testnet (P04 §2.7). Tests: prometheus/tests/degen.rules.test.yml
+# (`promtool test rules`). Targets carry the labels `instance` (inventory host), `role`
+# (validator | rpc | seed | services | monitoring), `moniker` and `provider` (infra/ansible monitoring).
+groups:
+  - name: degen-chain
+    rules:
+      - alert: DegenChainHalted
+        expr: max by (chain_id) (changes(cometbft_consensus_height{job="cometbft"}[1m])) == 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.chain_id }}: no new block for 60 s"
+          description: "No node reports a height change in the last minute. Runbook infra/runbooks/chain-halt.md."
+
+      - alert: DegenNodeHeightStalled
+        expr: >-
+          (changes(cometbft_consensus_height{job="cometbft"}[2m]) == 0)
+          unless on (chain_id) (max by (chain_id) (changes(cometbft_consensus_height{job="cometbft"}[2m])) == 0)
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }}: height is stuck while the chain moves"
+          description: "The node stopped following the chain (peers, disk, app hash). Check `journalctl -u degend`."
+
+      - alert: DegenNodeDown
+        expr: up{job="cometbft"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.instance }} ({{ $labels.role }}): degend metrics unreachable"
+          description: "Prometheus cannot scrape CometBFT metrics for 1 minute: the node or its host is down."
+
+      - alert: DegenValidatorMissedBlocks
+        expr: >-
+          delta(cometbft_consensus_validator_missed_blocks{job="cometbft"}[2m])
+          / on (instance) group_left () max by (instance) (delta(cometbft_consensus_height{job="cometbft"}[2m]))
+          > 0.5
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.instance }}: validator missed more than half of the recent blocks"
+          description: "The validator of this node missed over 50% of the blocks of the last 2 minutes (≈100–150 blocks). Jailing starts at 50% of 10 000 blocks (01 §4)."
+
+      - alert: DegenValidatorsMissing
+        expr: max by (chain_id) (cometbft_consensus_missing_validators{job="cometbft"}) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.chain_id }}: {{ $value }} validator(s) missing from the last commits"
+          description: "Seen from the network: some validators do not sign. External validators count too."
+
+      - alert: DegenLowPeers
+        expr: cometbft_p2p_peers{job="cometbft", role!="seed"} < 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }}: only {{ $value }} p2p peers"
+          description: "Fewer than 3 peers for 5 minutes. Check the firewall (26656), persistent_peers and seeds."
+
+  - name: degen-hosts
+    rules:
+      - alert: DegenHostDown
+        expr: up{job="node"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.instance }}: host unreachable"
+          description: "node_exporter has not answered for 2 minutes."
+
+      - alert: DegenDiskUsageHigh
+        expr: >-
+          (1 - node_filesystem_avail_bytes{job="node", fstype!~"tmpfs|overlay|squashfs|ramfs"}
+               / node_filesystem_size_bytes{job="node", fstype!~"tmpfs|overlay|squashfs|ramfs"}) > 0.80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }}: disk {{ $labels.mountpoint }} is {{ $value | humanizePercentage }} full"
+          description: "Runbook infra/runbooks/disk-full.md."
+
+  - name: degen-services
+    rules:
+      - alert: DegenRpc5xx
+        expr: >-
+          (sum by (vhost) (rate(degen_proxy_http_requests_total{code=~"5.."}[5m]))
+           / sum by (vhost) (rate(degen_proxy_http_requests_total[5m]))) > 0.01
+          and sum by (vhost) (rate(degen_proxy_http_requests_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.vhost }}: {{ $value | humanizePercentage }} of responses are 5xx"
+          description: "More than 1% server errors at the public proxy for 5 minutes."
+
+      - alert: DegenIndexerLag
+        expr: max by (instance) (degen_indexer_lag_blocks) > 10
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.instance }}: indexer is {{ $value }} blocks behind"
+          description: "The indexer (P06) lags more than 10 blocks for 2 minutes."
+
+      - alert: DegenBridgePaused
+        expr: max by (instance) (degen_bridge_paused) == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Bridge is paused ({{ $labels.instance }})"
+          description: "A bridge attester (P14) reports the bridge as paused by the guardian."
+
+      - alert: DegenBridgeReconcileMismatch
+        expr: min by (instance, chain, asset) (degen_bridge_reconcile_ok) == 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "Bridge {{ $labels.chain }}/{{ $labels.asset }}: wrapped supply exceeds the vault"
+          description: "Reconciliation (P14) found more wrapped tokens on Degen than locked on the origin chain. Attesters with AUTO_PAUSE pause every side. Runbook infra/runbooks/bridge.md."
+
+      - alert: DegenBridgeReleaseStuck
+        expr: max by (instance, chain) (degen_bridge_oldest_pending_seconds{stage="release"}) > 1800
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Bridge {{ $labels.chain }}: a signed withdrawal waits {{ $value }} s for its release"
+          description: "Relayers fail to pay out (gas, RPC, pause on the external side). Runbook infra/runbooks/bridge.md."
+
+      - alert: DegenBridgeSigningStuck
+        expr: max by (instance, chain) (degen_bridge_oldest_pending_seconds{stage="signing"}) > 900
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Bridge {{ $labels.chain }}: a withdrawal waits {{ $value }} s for attester signatures"
+          description: "Fewer than threshold attesters sign (offline, payload mismatch, no gas on Degen). Runbook infra/runbooks/bridge.md."
+
+      # Thresholds in base units, TUNE: 0.02 ETH on Base Sepolia, 0.5 SOL on Solana devnet, 10 DEGEN for votes.
+      - alert: DegenBridgeGasLow
+        expr: >-
+          (degen_bridge_gas_balance{side="base-sepolia"} < 2e16)
+          or (degen_bridge_gas_balance{side="solana-devnet"} < 5e8)
+          or (degen_bridge_gas_balance{side="degen"} < 1e7)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Bridge gas wallet {{ $labels.wallet }} on {{ $labels.side }} is low"
+          description: "Top it up before releases or votes fail (runbook infra/runbooks/bridge.md, gas top-ups)."
+
+      - alert: DegenFaucetBalanceLow
+        expr: max by (instance) (degen_faucet_balance_low) == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Faucet balance is below its threshold ({{ $labels.instance }})"
+          description: "The faucet service (P09) reports a balance under its configured threshold."
+
+      - alert: DegenFaucetQueueBacklog
+        expr: max by (instance) (degen_faucet_queue) > 500
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Faucet queue holds {{ $value }} claims ({{ $labels.instance }})"
+          description: "The faucet service (P09) has more than 500 queued claims for 5 minutes: the sender is stuck or underfunded."
+
+      - alert: DegenFaucetSendErrors
+        expr: sum by (instance) (increase(degen_faucet_send_errors_total[10m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Faucet batch sends fail ({{ $labels.instance }})"
+          description: "The faucet service (P09) failed to broadcast or confirm a batch in the last 10 minutes."
+
+      - alert: DegenServiceDown
+        expr: up{job=~"indexer|api|faucet|bridge-attester"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.job }} on {{ $labels.instance }} does not answer /metrics"
+          description: "The service container is down or unhealthy."

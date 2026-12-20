@@ -1,0 +1,9 @@
+---
+# Cosmovisor keeps a copy of the data folder before each upgrade unless this is false. A backup of a
+# large state can take long and doubles disk use, so it is off on testnet nodes (P04, DECISIONS).
+degend_upgrade_backup: false
+degend_restart_delay: 5s
+degend_shutdown_grace: 15s
+# Upgrade name whose binary becomes `current` on a node that state-syncs into an upgraded network
+# (set by node_config from the network's running version). Empty: the genesis binary.
+degend_current_upgrade: ""

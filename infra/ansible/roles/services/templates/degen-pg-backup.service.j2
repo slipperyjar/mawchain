@@ -1,0 +1,9 @@
+# {{ ansible_managed }} (P04 services)
+[Unit]
+Description=Postgres backup ({{ services_postgres_db }})
+After=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-{{ services_dir }}/secrets/rclone.env
+ExecStart={{ degen_lib_dir }}/pg-backup.sh

@@ -1,0 +1,44 @@
+---
+// Endpoints of every network from @degen/config (01 §16); the documented network comes first.
+import { ENVS, type DegenEnv } from '@degen/config';
+import { configValues } from '../lib/cfg.ts';
+
+const current = __DOCS_ENV__;
+const order: DegenEnv[] = [current, ...ENVS.filter((e) => e !== current)];
+const cols = order.map((env) => ({ env, v: configValues(env) }));
+const rows: Array<[label: string, key: string]> = [
+  ['Chain ID', 'chainId'],
+  ['CometBFT RPC', 'rpc'],
+  ['RPC WebSocket', 'rpcWs'],
+  ['REST (gRPC-gateway)', 'rest'],
+  ['gRPC', 'grpc'],
+  ['Indexer API', 'api'],
+  ['API WebSocket', 'apiWs'],
+  ['Faucet API', 'faucetApi'],
+  ['Chain info', 'chainInfo'],
+  ['Network manifest', 'peers'],
+];
+---
+
+{
+  cols.map(({ env, v }) => (
+    <>
+      <h3 id={`network-${env}`}>
+        {env}
+        {env === current && <span class="dg-mark"> [ this build ]</span>}
+      </h3>
+      <table class="dg-kv">
+        <tbody>
+          {rows.map(([label, key]) => (
+            <tr>
+              <th scope="row">{label}</th>
+              <td>
+                <code>{v[key]}</code>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  ))
+}

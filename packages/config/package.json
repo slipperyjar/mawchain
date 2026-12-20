@@ -1,0 +1,28 @@
+{
+  "name": "@degen/config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Single source of truth for network parameters: chain.json + generated TS/Go constants.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./headers": "./src/headers.ts",
+    "./chain.json": "./chain.json",
+    "./chain.schema.json": "./chain.schema.json",
+    "./bridge.json": "./bridge.json",
+    "./bridge.schema.json": "./bridge.schema.json"
+  },
+  "scripts": {
+    "codegen": "tsx scripts/codegen.ts",
+    "validate": "tsx scripts/validate.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "ajv": "8.20.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,24 @@
+syntax = "proto3";
+package degen.amm.v1;
+
+import "amino/amino.proto";
+import "cosmos/base/v1beta1/coin.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/amm/types";
+
+// Params of x/amm (01 §7, all TUNE).
+message Params {
+  option (amino.name) = "degen/x/amm/Params";
+
+  // allowed_fee_tiers lists the swap fees (bps) a pool may use; one pool per pair and tier.
+  repeated uint32 allowed_fee_tiers = 1;
+  // protocol_fee_share_bps is the part of every swap fee sent to the treasury (10000 = all of it).
+  uint32 protocol_fee_share_bps = 2;
+  // pool_creation_fee is paid by MsgCreatePool to the treasury. Module calls (graduation) pay none.
+  cosmos.base.v1beta1.Coin pool_creation_fee = 3 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // max_hops caps the length of a swap route.
+  uint32 max_hops = 4;
+  // graduation_fee_tier is the fee tier of the pools x/launchpad creates on graduation.
+  uint32 graduation_fee_tier = 5;
+}

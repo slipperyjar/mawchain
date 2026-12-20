@@ -1,0 +1,15 @@
+#!/bin/sh
+# {{ ansible_managed }} (P04 services): pg_dump of {{ services_postgres_db }} → {{ services_backup_dir }}
+# (kept {{ services_backup_local_days }} days) and to S3/R2 (kept {{ services_backup_remote_days }} days).
+set -eu
+cd {{ services_dir }}
+ts=$(date -u +%Y%m%dT%H%M%SZ)
+out={{ services_backup_dir }}/{{ degen_env }}-{{ services_postgres_db }}-$ts.dump
+docker compose exec -T postgres pg_dump -U {{ services_postgres_user }} -d {{ services_postgres_db }} -Fc >"$out.tmp"
+mv "$out.tmp" "$out"
+find {{ services_backup_dir }} -name '*.dump' -mtime +{{ services_backup_local_days }} -delete
+{% if services_backup_s3_bucket %}
+rclone copy "$out" "degenbackup:{{ services_backup_s3_bucket }}/{{ degen_env }}/"
+rclone delete --min-age {{ services_backup_remote_days }}d "degenbackup:{{ services_backup_s3_bucket }}/{{ degen_env }}/"
+{% endif %}
+echo "backup ok: $out"

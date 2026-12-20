@@ -1,0 +1,155 @@
+---
+title: Pump
+description: Bonding curves, graduation into a pool and fees, with the live launchpad parameters.
+---
+
+import LiveParams from '../../../components/LiveParams.astro';
+import { v } from '../../../lib/values.ts';
+
+[Pump]({v['url.pump']}) launches coins on a bonding curve (module `x/launchpad`). Anyone can
+deploy a coin; it trades against the curve until the curve sells out, then **graduates**: its
+collected {v.display} and the reserved supply become a [Swap](/products/swap/) pool in the same
+transaction.
+
+## Deploying a coin
+
+1. The coin's [Token Address](/start/addresses/#token-address-ta) is derived from your address and
+   a random salt. It must end with the launchpad's `required_ta_suffix`; the app grinds a matching
+   salt in a Web Worker.
+2. The `create_fee` goes to the protocol treasury.
+3. The full `total_supply` is minted with 6 decimals and **no admins**: nobody can mint more or
+   change the metadata later.
+4. `initial_real_token` goes on sale on the curve; the rest is reserved for the pool.
+5. An optional dev buy runs in the same transaction, capped at `max_dev_buy_bps` of the curve.
+
+## The curve
+
+The curve is a constant product of a **virtual** quote reserve `v_quote` and a virtual token
+reserve `v_token`. The real reserves `r_quote` (collected {v.display}) and `r_token` (tokens left on
+sale) move by the same amounts.
+
+A buy with `quote_in`:
+
+```text
+fee     = ceil(quote_in × trade_fee_bps / 10000)
+q       = quote_in − fee
+k       = v_quote × v_token
+new_vt  = ceil(k / (v_quote + q))
+out     = v_token − new_vt
+if out ≥ r_token:                      # the last buy is trimmed
+    out    = r_token
+    q      = ceil(k / (v_token − r_token)) − v_quote
+    fee    = ceil(q × trade_fee_bps / (10000 − trade_fee_bps))
+    refund = quote_in − q − fee        # never leaves your account
+v_quote += q;  v_token −= out;  r_quote += q;  r_token −= out
+```
+
+A sell of `tokens_in`:
+
+```text
+new_vq  = ceil(k / (v_token + tokens_in))
+gross   = v_quote − new_vq
+fee     = ceil(gross × trade_fee_bps / 10000)
+net     = gross − fee                  # what you receive
+v_token += tokens_in;  v_quote −= gross;  r_token += tokens_in;  r_quote −= gross
+```
+
+Everything you pay is rounded up, everything you receive is rounded down. That keeps the product
+from shrinking and guarantees the curve always holds enough {v.display} to buy back every token it
+sold. The spot price is `v_quote / v_token` (adjusted for 6 decimals on both sides), and progress
+is the share of `initial_real_token` already sold.
+
+## Fees
+
+Each trade pays `trade_fee_bps` of its quote amount:
+
+- `creator_share_bps` of the fee accrues to the coin's creator, who claims it at any time, also after
+  graduation;
+- the rest goes to the protocol treasury.
+
+## Graduation
+
+When `r_token` reaches zero, in the same transaction:
+
+1. `graduation_fee` is taken from the collected {v.display} for the treasury;
+2. a pool is created in `x/amm` with the remaining {v.display} and the reserved tokens, at the
+   graduation fee tier of the AMM;
+3. **all LP shares are burned**, so the liquidity can never be pulled;
+4. the curve is closed: further trades route to the pool.
+
+Parameters are chosen so the pool opens close to the curve's last price. With the defaults the
+curve completes at about 8,500 {v.display} collected and the pool opens about 3.5% below the last
+curve price.
+
+Before graduation nobody can create a pool for the coin by hand: the chain refuses it, so the
+graduation pool can always be created.
+
+## Parameters
+
+<LiveParams
+  module="launchpad"
+  rows={[
+    {
+      key: 'total_supply',
+      label: 'Supply of every coin',
+      kind: 'tokens',
+      spec: '1,000,000,000 tokens',
+    },
+    {
+      key: 'initial_virtual_token',
+      label: 'Virtual token reserve at start',
+      kind: 'tokens',
+      spec: '1,073,000,000 tokens',
+    },
+    {
+      key: 'initial_real_token',
+      label: 'Tokens on sale on the curve',
+      kind: 'tokens',
+      spec: '793,100,000 tokens',
+    },
+    {
+      key: 'initial_virtual_quote',
+      label: 'Virtual quote reserve at start',
+      kind: 'degen',
+      spec: `3,000 ${v.display}`,
+    },
+    { key: 'trade_fee_bps', label: 'Fee per trade', kind: 'bps', spec: '100 bps (1%)' },
+    {
+      key: 'protocol_share_bps',
+      label: 'Protocol share of the fee',
+      kind: 'bps',
+      spec: '7000 bps (70%)',
+    },
+    {
+      key: 'creator_share_bps',
+      label: 'Creator share of the fee',
+      kind: 'bps',
+      spec: '3000 bps (30%)',
+    },
+    { key: 'create_fee', label: 'Paid to deploy a coin', kind: 'degen', spec: `10 ${v.display}` },
+    {
+      key: 'graduation_fee',
+      label: 'Taken at graduation',
+      kind: 'degen',
+      spec: `300 ${v.display}`,
+    },
+    { key: 'required_ta_suffix', label: 'Vanity suffix of the TA', kind: 'text', spec: 'dgn' },
+    {
+      key: 'max_dev_buy_bps',
+      label: 'Dev buy cap, share of the curve',
+      kind: 'bps',
+      spec: '1000 bps (10%)',
+    },
+  ]}
+/>
+
+Parameters can change through governance without a chain upgrade; the live column is what the
+chain uses right now. Errors you may meet are listed in the SDK reference: slippage, a completed
+curve, a dev buy that is too large.
+
+## Risks
+
+- Anyone can deploy anything. Check the creator's share, snipers and bundles on the
+  [Screener](/products/screener/) before you buy.
+- The curve price moves with every trade; set a slippage limit.
+- Test {v.display} has no value, and neither does any coin launched here.

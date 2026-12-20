@@ -1,0 +1,3 @@
+---
+# Upgrades of this network, maintained by ./upgrade.sh (P04). Each entry: name, version, height.
+degend_upgrades: []

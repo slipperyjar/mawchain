@@ -1,0 +1,19 @@
+{
+  "url": "http://localhost:3004/",
+  "viewport": "mobile",
+  "view": "cards",
+  "cpu": 4,
+  "rows": 506,
+  "idle": {
+    "frames": 595,
+    "avgFps": 59.5,
+    "p95FrameMs": 16.8,
+    "longFrames": 5
+  },
+  "scrolling": {
+    "frames": 591,
+    "avgFps": 59.1,
+    "p95FrameMs": 16.8,
+    "longFrames": 7
+  }
+}

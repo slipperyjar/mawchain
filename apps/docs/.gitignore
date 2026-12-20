@@ -1,0 +1,8 @@
+dist/
+.astro/
+src/generated/
+public/reference/
+public/favicon.svg
+public/favicon.ico
+public/apple-touch-icon.png
+src/content/docs/validators/run-a-validator.md

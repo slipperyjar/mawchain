@@ -1,0 +1,44 @@
+== property tests: 10000 checks each
+    math_property_test.go:41: [rapid] OK, passed 10000 tests (94.231375ms)
+--- PASS: TestPropertySwapExactInKeepsK (0.09s)
+    math_property_test.go:65: [rapid] OK, passed 10000 tests (128.091232ms)
+--- PASS: TestPropertySwapExactOutIsConsistent (0.13s)
+    math_property_test.go:100: [rapid] OK, passed 10000 tests (87.334008ms)
+--- PASS: TestPropertySwapRoundTripNoProfit (0.09s)
+    math_property_test.go:120: [rapid] OK, passed 10000 tests (90.830823ms)
+--- PASS: TestPropertyLiquidityNoProfit (0.09s)
+ok  	github.com/slipperyjar/degen-chain/chain/x/amm/types	0.463s
+    curve_property_test.go:70: [rapid] OK, passed 10000 tests (121.587227ms)
+--- PASS: TestPropertyBuyAccounting (0.12s)
+    curve_property_test.go:103: [rapid] OK, passed 10000 tests (161.720953ms)
+--- PASS: TestPropertyBuySellNeverProfits (0.16s)
+    curve_property_test.go:137: [rapid] OK, passed 10000 tests (269.041086ms)
+--- PASS: TestPropertyRandomSequencesStaySolvent (0.27s)
+    curve_property_test.go:194: [rapid] OK, passed 10000 tests (143.823441ms)
+--- PASS: TestPropertyCompletionReachesFinalQuote (0.14s)
+ok  	github.com/slipperyjar/degen-chain/chain/x/launchpad/types	0.759s
+    types_test.go:43: [rapid] OK, passed 10000 tests (25.466088ms)
+--- PASS: TestMulBpsProperties (0.03s)
+ok  	github.com/slipperyjar/degen-chain/chain/x/nftlaunch/types	0.097s
+    property_test.go:37: [rapid] OK, passed 10000 tests (27.764107827s)
+--- PASS: TestMarketEscrowProperty (27.89s)
+ok  	github.com/slipperyjar/degen-chain/chain/x/nftmarket/keeper	28.023s
+    types_test.go:40: [rapid] OK, passed 10000 tests (45.630096ms)
+--- PASS: TestSettleSaleProperty (0.05s)
+    types_test.go:64: [rapid] OK, passed 10000 tests (22.341186ms)
+--- PASS: TestPriceKeyOrder (0.02s)
+ok  	github.com/slipperyjar/degen-chain/chain/x/nftmarket/types	0.132s
+== ^TestSupplyInvariantProperty$: 4 shards x 2500 checks (distinct seeds)
+[shard 2 seed 2199023255552]     property_test.go:21: [rapid] OK, passed 2500 tests (25m18.299455879s)
+[shard 2 seed 2199023255552] --- PASS: TestSupplyInvariantProperty (1518.30s)
+[shard 2 seed 2199023255552] ok  	github.com/slipperyjar/degen-chain/chain/x/bridge/keeper	1518.625s
+[shard 4 seed 4398046511104]     property_test.go:21: [rapid] OK, passed 2500 tests (25m31.215198741s)
+[shard 4 seed 4398046511104] --- PASS: TestSupplyInvariantProperty (1531.22s)
+[shard 4 seed 4398046511104] ok  	github.com/slipperyjar/degen-chain/chain/x/bridge/keeper	1531.640s
+[shard 3 seed 3298534883328]     property_test.go:21: [rapid] OK, passed 2500 tests (25m36.214620411s)
+[shard 3 seed 3298534883328] --- PASS: TestSupplyInvariantProperty (1536.21s)
+[shard 1 seed 1099511627776]     property_test.go:21: [rapid] OK, passed 2500 tests (25m36.153230816s)
+[shard 1 seed 1099511627776] --- PASS: TestSupplyInvariantProperty (1536.15s)
+[shard 3 seed 3298534883328] ok  	github.com/slipperyjar/degen-chain/chain/x/bridge/keeper	1536.415s
+[shard 1 seed 1099511627776] ok  	github.com/slipperyjar/degen-chain/chain/x/bridge/keeper	1536.453s
+exit 0

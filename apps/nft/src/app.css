@@ -1,0 +1,55 @@
+/* Market styles: Tailwind v4 + the @degen/ui preset (P07 §1) plus the few Market-only rules. */
+@import 'tailwindcss';
+@import '@degen/ui/tailwind';
+@import '@degen/ui/styles.css';
+
+@source "./";
+
+/* The cart counter bar sits above the app tab bar and the safe area on mobile. */
+.nft-cart-bar {
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 8px);
+}
+@media (min-width: 768px) {
+  .nft-cart-bar {
+    bottom: 16px;
+  }
+}
+
+/* Sweep slider: a plain range input in the kit's colours. */
+.nft-range {
+  width: 100%;
+  accent-color: var(--chem);
+}
+
+/* "MINTED" stencil stamp after a mint (lands once, no bounce). */
+.nft-stamp {
+  display: inline-block;
+  border: 2px solid currentColor;
+  padding: 2px 10px;
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-mark);
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  animation: nft-stamp var(--dur-sheet) var(--ease) both;
+}
+@keyframes nft-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.6);
+  }
+}
+
+/* Drop zone of the launchpad wizard. */
+.nft-drop {
+  border: 1px dashed var(--line-strong);
+}
+.nft-drop[data-over='true'] {
+  border-color: var(--chem);
+  background: var(--chem-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nft-stamp {
+    animation: none;
+  }
+}

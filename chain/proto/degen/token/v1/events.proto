@@ -1,0 +1,63 @@
+syntax = "proto3";
+package degen.token.v1;
+
+import "degen/token/v1/token.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/token/types";
+
+// Typed events of x/token (01 §13). Amounts are integer strings in base units,
+// addresses are bech32, denom is always the full denom and ta duplicates it.
+
+// EventTokenCreated is emitted by MsgCreateToken, MsgRegisterExternal and keeper CreateTokenFor.
+message EventTokenCreated {
+  string ta = 1;
+  string denom = 2;
+  string creator = 3;
+  string symbol = 4;
+  string name = 5;
+  uint32 decimals = 6;
+  string total_supply = 7;
+  Origin origin = 8;
+  string origin_chain = 9;
+  string origin_address = 10;
+  Metadata metadata = 11 [(gogoproto.nullable) = false];
+  string metadata_admin = 12;
+  string mint_admin = 13;
+}
+
+// EventMetadataUpdated is emitted by MsgUpdateMetadata.
+message EventMetadataUpdated {
+  string ta = 1;
+  string denom = 2;
+  Metadata metadata = 3 [(gogoproto.nullable) = false];
+  string by = 4;
+}
+
+// EventAdminRenounced is emitted by MsgRenounceAdmin.
+message EventAdminRenounced {
+  string ta = 1;
+  string denom = 2;
+  AdminKind kind = 3;
+  string admin = 4;
+}
+
+// EventTokenMinted is emitted whenever x/token mints a token (MsgMint, keeper MintTo, initial supply).
+message EventTokenMinted {
+  string ta = 1;
+  string denom = 2;
+  string amount = 3;
+  string recipient = 4;
+  // by is the mint admin or the calling module account.
+  string by = 5;
+  string total_supply = 6;
+}
+
+// EventTokenBurned is emitted whenever x/token burns a token (MsgBurn, keeper BurnFrom).
+message EventTokenBurned {
+  string ta = 1;
+  string denom = 2;
+  string amount = 3;
+  string owner = 4;
+  string total_supply = 5;
+}

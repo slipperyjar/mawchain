@@ -1,0 +1,19 @@
+# Build context of the service images (services/indexer, services/api; P06). The chain image
+# builds from chain/ with its own .dockerignore.
+.git
+**/node_modules
+**/dist
+**/.turbo
+**/coverage
+**/*.log
+**/.data
+chain
+docs
+infra/ansible
+infra/monitoring
+**/playwright-report
+**/test-results
+# never ship env files or local secrets into an image
+**/.env
+**/.env.*
+!**/.env.example

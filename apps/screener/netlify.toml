@@ -1,0 +1,38 @@
+# Netlify site of the screener (P12). Base directory: apps/screener (SETUP.md).
+[build]
+  command = "pnpm --filter @degen/screener... build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  DEGEN_ENV = "testnet"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  # satori needs woff fonts at runtime (P07 §2)
+  included_files = ["../../packages/ui/fonts/*.woff"]
+  # resvg ships a native binding per platform: esbuild cannot inline it, so it stays a module
+  external_node_modules = ["@resvg/resvg-js"]
+
+[build.processing.html]
+  pretty_urls = false
+
+# The embed is a separate entry: any site may frame it (P12 §3).
+[[redirects]]
+  from = "/embed/*"
+  to = "/embed.html"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Security headers (CSP, anti-framing, nosniff, referrer and permissions policies) are generated
+# into dist/_headers by securityHeaders() from @degen/ui/vite at build time (P19 finding 001).

@@ -1,0 +1,131 @@
+syntax = "proto3";
+package degen.bridge.v1;
+
+import "amino/amino.proto";
+import "cosmos/msg/v1/msg.proto";
+import "cosmos_proto/cosmos.proto";
+import "degen/bridge/v1/bridge.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/bridge/types";
+
+// Msg is the x/bridge transaction service (01 §12, P14).
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  // SubmitInbound records an attester's vote on a deposit event. threshold identical votes
+  // mint the wrapped token to the recipient (or queue the mint behind the daily limit).
+  rpc SubmitInbound(MsgSubmitInbound) returns (MsgSubmitInboundResponse);
+  // BridgeOut burns a wrapped token and creates an Outbound to be released on its origin network.
+  rpc BridgeOut(MsgBridgeOut) returns (MsgBridgeOutResponse);
+  // SubmitOutboundSig stores an attester's signature of an Outbound release payload; the chain
+  // verifies it against the attester's external key.
+  rpc SubmitOutboundSig(MsgSubmitOutboundSig) returns (MsgSubmitOutboundSigResponse);
+  // Pause stops the bridge; guardian only.
+  rpc Pause(MsgPause) returns (MsgPauseResponse);
+  // Unpause resumes the bridge; guardian only.
+  rpc Unpause(MsgUnpause) returns (MsgUnpauseResponse);
+  // UpdateBridgeParams replaces the parameters and registers new assets; governance only.
+  rpc UpdateBridgeParams(MsgUpdateBridgeParams) returns (MsgUpdateBridgeParamsResponse);
+}
+
+// MsgSubmitInbound is an attester's vote: "deposit event (chain, origin_tx_id, event_index)
+// locked amount of origin_asset for recipient with deposit_nonce".
+message MsgSubmitInbound {
+  option (cosmos.msg.v1.signer) = "attester";
+  option (amino.name) = "degen/bridge/MsgSubmitInbound";
+
+  string attester = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string chain = 2;
+  string origin_tx_id = 3;
+  uint32 event_index = 4;
+  string origin_asset = 5;
+  string amount = 6 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string recipient = 7 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 deposit_nonce = 8;
+}
+
+message MsgSubmitInboundResponse {
+  InboundStatus status = 1;
+  // votes is the number of current attesters that voted for the same payload as this vote.
+  uint32 votes = 2;
+}
+
+// MsgBridgeOut burns amount of the wrapped token ta and asks the attesters to release it to
+// dest_address on dest_chain (the asset's origin network).
+message MsgBridgeOut {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "degen/bridge/MsgBridgeOut";
+
+  string sender = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string ta = 2;
+  string amount = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string dest_chain = 4;
+  // dest_address: base58 32-byte public key on Solana, EIP-55 checksum address on EVM.
+  string dest_address = 5;
+}
+
+message MsgBridgeOutResponse {
+  uint64 outbound_id = 1;
+}
+
+// MsgSubmitOutboundSig carries an attester's signature of the release payload of an Outbound.
+message MsgSubmitOutboundSig {
+  option (cosmos.msg.v1.signer) = "attester";
+  option (amino.name) = "degen/bridge/MsgSubmitOutboundSig";
+
+  string attester = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 outbound_id = 2;
+  bytes signature = 3;
+}
+
+message MsgSubmitOutboundSigResponse {
+  OutboundStatus status = 1;
+  // signatures is the number of valid signatures of current attesters.
+  uint32 signatures = 2;
+}
+
+// MsgPause stops the bridge (circuit breaker).
+message MsgPause {
+  option (cosmos.msg.v1.signer) = "guardian";
+  option (amino.name) = "degen/bridge/MsgPause";
+
+  string guardian = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // reason is a short operator note (≤ 256 characters), echoed in the event.
+  string reason = 2;
+}
+
+message MsgPauseResponse {}
+
+// MsgUnpause resumes the bridge.
+message MsgUnpause {
+  option (cosmos.msg.v1.signer) = "guardian";
+  option (amino.name) = "degen/bridge/MsgUnpause";
+
+  string guardian = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+
+message MsgUnpauseResponse {}
+
+// MsgUpdateBridgeParams replaces all parameters. Assets that are new get their wrapped token
+// created; registered assets keep origin_chain, origin_address, ta and decimals forever and
+// cannot be removed (set enabled = false instead).
+message MsgUpdateBridgeParams {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "degen/x/bridge/MsgUpdateBridgeParams";
+
+  string authority = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  Params params = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message MsgUpdateBridgeParamsResponse {}

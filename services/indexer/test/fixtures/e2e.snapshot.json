@@ -1,0 +1,578 @@
+{
+  "counts": {
+    "txs": 13,
+    "tx_msgs": 13,
+    "events_raw": 772,
+    "balances": 24,
+    "address_meta": 22,
+    "tokens": 2,
+    "curves": 2,
+    "pools": 1,
+    "pool_swaps": 1,
+    "liquidity_events": 1,
+    "trades": 5,
+    "candles": 18,
+    "positions": 3,
+    "token_stats": 2,
+    "nft_collections": 1,
+    "nft_items": 2,
+    "nft_listings": 1,
+    "nft_sales": 1,
+    "nft_activity": 4,
+    "names": 1,
+    "name_registrations": 1,
+    "activity": 17,
+    "validator_signing": 2
+  },
+  "tokens": [
+    {
+      "ta": "maw16zhqa4s8vzfy0rufa7czjhpxrxhvse7umj3xxlt6knk6v8xuw6msrv606r",
+      "symbol": "AMN",
+      "origin": "launchpad",
+      "status": "curve",
+      "total_supply": "1000000000000000",
+      "last_price": "0.000002800512581547",
+      "ath_price": "0.000002800512581547",
+      "creator": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks"
+    },
+    {
+      "ta": "maw1nrxyqdmygfsggz4w5wpewf6epn25z9vrl6ruruu302fh68dlqqasct506r",
+      "symbol": "E2E",
+      "origin": "launchpad",
+      "status": "graduated",
+      "total_supply": "1000000000000000",
+      "last_price": "0.000039683450493101",
+      "ath_price": "0.000039683450493101",
+      "creator": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks"
+    }
+  ],
+  "curves": [
+    {
+      "ta": "maw16zhqa4s8vzfy0rufa7czjhpxrxhvse7umj3xxlt6knk6v8xuw6msrv606r",
+      "v_quote": "3004950000",
+      "v_token": "1071232466430390",
+      "r_quote": "4950000",
+      "r_token": "791332466430390",
+      "progress_bps": 22,
+      "complete": false,
+      "graduated_pool_id": null,
+      "creator_fees_accrued": "15000"
+    },
+    {
+      "ta": "maw1nrxyqdmygfsggz4w5wpewf6epn25z9vrl6ruruu302fh68dlqqasct506r",
+      "v_quote": "11500535907",
+      "v_token": "279900000000000",
+      "r_quote": "0",
+      "r_token": "0",
+      "progress_bps": 10000,
+      "complete": true,
+      "graduated_pool_id": 1,
+      "creator_fees_accrued": "25834130"
+    }
+  ],
+  "pools": [
+    {
+      "id": 1,
+      "denom0": "t/maw1nrxyqdmygfsggz4w5wpewf6epn25z9vrl6ruruu302fh68dlqqasct506r",
+      "denom1": "udegen",
+      "reserve0": "206648761766527",
+      "reserve1": "8210530906",
+      "total_shares": "1302570872988"
+    }
+  ],
+  "trades": [
+    {
+      "id": "22:0:20",
+      "ta": "maw1nrxyqdmygfsggz4w5wpewf6epn25z9vrl6ruruu302fh68dlqqasct506r",
+      "venue": "curve",
+      "side": "buy",
+      "trader": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "token_amount": "8779816513761",
+      "quote_amount": "25000000",
+      "price": "0.000002818965517241",
+      "mcap": "2818.965517241",
+      "app": "pump",
+      "tags": [
+        "creator"
+      ]
+    },
+    {
+      "id": "23:0:20",
+      "ta": "maw1nrxyqdmygfsggz4w5wpewf6epn25z9vrl6ruruu302fh68dlqqasct506r",
+      "venue": "curve",
+      "side": "sell",
+      "trader": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "token_amount": "4389908256880",
+      "quote_amount": "12301578",
+      "price": "0.000002830545941484",
+      "mcap": "2830.545941484",
+      "app": "pump",
+      "tags": [
+        "creator"
+      ]
+    },
+    {
+      "id": "24:0:20",
+      "ta": "maw1nrxyqdmygfsggz4w5wpewf6epn25z9vrl6ruruu302fh68dlqqasct506r",
+      "venue": "curve",
+      "side": "buy",
+      "trader": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "token_amount": "788710091743119",
+      "quote_amount": "8573951257",
+      "price": "0.000010762144205915",
+      "mcap": "10762.144205915",
+      "app": "pump",
+      "tags": [
+        "creator"
+      ]
+    },
+    {
+      "id": "25:0:20",
+      "ta": "maw1nrxyqdmygfsggz4w5wpewf6epn25z9vrl6ruruu302fh68dlqqasct506r",
+      "venue": "amm",
+      "side": "buy",
+      "trader": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "token_amount": "251238233473",
+      "quote_amount": "10000000",
+      "price": "0.000039683450493101",
+      "mcap": "39683.450493101",
+      "app": "pump",
+      "tags": [
+        "creator"
+      ]
+    },
+    {
+      "id": "33:0:32",
+      "ta": "maw16zhqa4s8vzfy0rufa7czjhpxrxhvse7umj3xxlt6knk6v8xuw6msrv606r",
+      "venue": "curve",
+      "side": "buy",
+      "trader": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "token_amount": "1767533569610",
+      "quote_amount": "5000000",
+      "price": "0.000002800512581547",
+      "mcap": "2800.512581547",
+      "app": "wallet",
+      "tags": [
+        "creator"
+      ]
+    }
+  ],
+  "positions": [
+    {
+      "address": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "ta": "maw16zhqa4s8vzfy0rufa7czjhpxrxhvse7umj3xxlt6knk6v8xuw6msrv606r",
+      "balance": "1767533569610",
+      "cost": "5000000",
+      "realized": "0",
+      "bought": "5000000",
+      "sold": "0",
+      "buys": 1,
+      "sells": 0,
+      "transfer_in": false
+    },
+    {
+      "address": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "ta": "maw1nrxyqdmygfsggz4w5wpewf6epn25z9vrl6ruruu302fh68dlqqasct506r",
+      "balance": "793351238232473",
+      "cost": "8596451258",
+      "realized": "-198421",
+      "bought": "8608951257",
+      "sold": "12301578",
+      "buys": 3,
+      "sells": 1,
+      "transfer_in": false
+    },
+    {
+      "address": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "ta": "maw1nrxyqdmygfsggz4w5wpewf6epn25z9vrl6ruruu302fh68dlqqasct506r",
+      "balance": "1000",
+      "cost": "0",
+      "realized": "0",
+      "bought": "0",
+      "sold": "0",
+      "buys": 0,
+      "sells": 0,
+      "transfer_in": true
+    }
+  ],
+  "candles1m": [
+    {
+      "subject": "maw16zhqa4s8vzfy0rufa7czjhpxrxhvse7umj3xxlt6knk6v8xuw6msrv606r",
+      "t": "2026-12-09T09:31:00.000Z",
+      "o": "0.000002800512581547",
+      "h": "0.000002800512581547",
+      "l": "0.000002800512581547",
+      "c": "0.000002800512581547",
+      "v": "5",
+      "n": 1
+    },
+    {
+      "subject": "maw1nrxyqdmygfsggz4w5wpewf6epn25z9vrl6ruruu302fh68dlqqasct506r",
+      "t": "2026-12-09T09:30:00.000Z",
+      "o": "0.000002818965517241",
+      "h": "0.000039683450493101",
+      "l": "0.000002818965517241",
+      "c": "0.000039683450493101",
+      "v": "8621.252835",
+      "n": 4
+    },
+    {
+      "subject": "pool:1",
+      "t": "2026-12-09T09:30:00.000Z",
+      "o": "0.000039683450493101",
+      "h": "0.000039683450493101",
+      "l": "0.000039683450493101",
+      "c": "0.000039683450493101",
+      "v": "10",
+      "n": 1
+    }
+  ],
+  "supply": [
+    {
+      "denom": "amm/1",
+      "holders": 1,
+      "total": "1302570872988"
+    },
+    {
+      "denom": "t/maw16zhqa4s8vzfy0rufa7czjhpxrxhvse7umj3xxlt6knk6v8xuw6msrv606r",
+      "holders": 2,
+      "total": "1000000000000000"
+    },
+    {
+      "denom": "t/maw1nrxyqdmygfsggz4w5wpewf6epn25z9vrl6ruruu302fh68dlqqasct506r",
+      "holders": 3,
+      "total": "1000000000000000"
+    },
+    {
+      "denom": "udegen",
+      "holders": 11,
+      "total": "1000000063376160"
+    }
+  ],
+  "nftItems": [
+    {
+      "collection": "maw1x283mvwg7vnaxdew4cc3x28ujl77puq8p0w0zu8rzgy6m38z6xsswea2eq",
+      "nft_id": "1",
+      "owner": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "escrow": false,
+      "metadata_status": "pending"
+    },
+    {
+      "collection": "maw1x283mvwg7vnaxdew4cc3x28ujl77puq8p0w0zu8rzgy6m38z6xsswea2eq",
+      "nft_id": "2",
+      "owner": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "escrow": false,
+      "metadata_status": "pending"
+    }
+  ],
+  "nftActivity": [
+    {
+      "id": "27:0:18:0",
+      "kind": "mint",
+      "nft_id": "1",
+      "from_addr": null,
+      "to_addr": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "price": "2000000"
+    },
+    {
+      "id": "27:0:18:1",
+      "kind": "mint",
+      "nft_id": "2",
+      "from_addr": null,
+      "to_addr": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "price": "2000000"
+    },
+    {
+      "id": "28:0:9",
+      "kind": "list",
+      "nft_id": "1",
+      "from_addr": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "to_addr": null,
+      "price": "5000000"
+    },
+    {
+      "id": "29:0:21",
+      "kind": "sale",
+      "nft_id": "1",
+      "from_addr": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "to_addr": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "price": "5000000"
+    }
+  ],
+  "names": [
+    {
+      "name": "e2emxfxhgwm",
+      "owner": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "expires_at": "2027-12-09T09:31:02.125Z",
+      "records": {}
+    }
+  ],
+  "primaryNames": [],
+  "nftOffers": [],
+  "nftSales": [
+    {
+      "id": "29:0:21",
+      "nft_id": "1",
+      "seller": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "buyer": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "price": "5000000",
+      "royalty": "250000",
+      "fee": "100000",
+      "kind": "listing"
+    }
+  ],
+  "collections": [
+    {
+      "address": "maw1x283mvwg7vnaxdew4cc3x28ujl77puq8p0w0zu8rzgy6m38z6xsswea2eq",
+      "minted": 2,
+      "revealed": true,
+      "metadata_frozen": false,
+      "phases": [
+        {
+          "name": "Public",
+          "price": "2000000",
+          "end_time": null,
+          "allowlist": false,
+          "start_time": 1796808599088,
+          "per_wallet_limit": 5
+        }
+      ],
+      "phase_minted": [
+        2
+      ],
+      "proceeds": "3900000"
+    }
+  ],
+  "activityKinds": [
+    {
+      "kind": "create_token",
+      "n": 2
+    },
+    {
+      "kind": "curve_buy",
+      "n": 2
+    },
+    {
+      "kind": "curve_sell",
+      "n": 1
+    },
+    {
+      "kind": "graduated",
+      "n": 1
+    },
+    {
+      "kind": "name_register",
+      "n": 1
+    },
+    {
+      "kind": "nft_buy",
+      "n": 1
+    },
+    {
+      "kind": "nft_list",
+      "n": 1
+    },
+    {
+      "kind": "nft_mint",
+      "n": 1
+    },
+    {
+      "kind": "nft_sell",
+      "n": 1
+    },
+    {
+      "kind": "other",
+      "n": 1
+    },
+    {
+      "kind": "receive",
+      "n": 2
+    },
+    {
+      "kind": "send",
+      "n": 2
+    },
+    {
+      "kind": "swap",
+      "n": 1
+    }
+  ],
+  "tokenStats": [
+    {
+      "ta": "maw16zhqa4s8vzfy0rufa7czjhpxrxhvse7umj3xxlt6knk6v8xuw6msrv606r",
+      "stats": {
+        "ta": "maw16zhqa4s8vzfy0rufa7czjhpxrxhvse7umj3xxlt6knk6v8xuw6msrv606r",
+        "risk": {
+          "snipers": 0,
+          "top10Pct": "0.1767",
+          "bundlePct": "0",
+          "creatorPct": "0.1767",
+          "snipersPct": "0",
+          "creatorSold": false,
+          "insidersPct": "0"
+        },
+        "txns": {
+          "h1": {
+            "buys": 1,
+            "sells": 0
+          },
+          "h6": {
+            "buys": 1,
+            "sells": 0
+          },
+          "m5": {
+            "buys": 1,
+            "sells": 0
+          },
+          "h24": {
+            "buys": 1,
+            "sells": 0
+          }
+        },
+        "curve": {
+          "rQuote": "4950000",
+          "rToken": "791332466430390",
+          "vQuote": "3004950000",
+          "vToken": "1071232466430390",
+          "complete": false,
+          "graduatedAt": null,
+          "progressBps": 22,
+          "graduatedPoolId": null,
+          "creatorFeesAccrued": "15000"
+        },
+        "buyers": {
+          "h1": 1,
+          "h6": 1,
+          "m5": 1,
+          "h24": 1
+        },
+        "change": {
+          "h1": "0",
+          "h6": "0",
+          "m5": "0",
+          "h24": "0"
+        },
+        "makers": {
+          "h1": 1,
+          "h6": 1,
+          "m5": 1,
+          "h24": 1
+        },
+        "holders": 1,
+        "sellers": {
+          "h1": 0,
+          "h6": 0,
+          "m5": 0,
+          "h24": 0
+        },
+        "mcapQuote": "2800.512581547",
+        "topPoolId": null,
+        "updatedAt": 1796808671185,
+        "priceQuote": "0.000002800512581547",
+        "priceUsdSim": null,
+        "volumeQuote": {
+          "h1": "5",
+          "h6": "5",
+          "m5": "5",
+          "h24": "5"
+        },
+        "athPriceQuote": "0.000002800512581547",
+        "liquidityQuote": "4.95",
+        "volumeBuyQuote": {
+          "h1": "5",
+          "h6": "5",
+          "m5": "5",
+          "h24": "5"
+        }
+      }
+    },
+    {
+      "ta": "maw1nrxyqdmygfsggz4w5wpewf6epn25z9vrl6ruruu302fh68dlqqasct506r",
+      "stats": {
+        "ta": "maw1nrxyqdmygfsggz4w5wpewf6epn25z9vrl6ruruu302fh68dlqqasct506r",
+        "risk": {
+          "snipers": 0,
+          "top10Pct": "79.3351",
+          "bundlePct": "0",
+          "creatorPct": "79.3351",
+          "snipersPct": "0",
+          "creatorSold": true,
+          "insidersPct": "0"
+        },
+        "txns": {
+          "h1": {
+            "buys": 3,
+            "sells": 1
+          },
+          "h6": {
+            "buys": 3,
+            "sells": 1
+          },
+          "m5": {
+            "buys": 3,
+            "sells": 1
+          },
+          "h24": {
+            "buys": 3,
+            "sells": 1
+          }
+        },
+        "curve": {
+          "rQuote": "0",
+          "rToken": "0",
+          "vQuote": "11500535907",
+          "vToken": "279900000000000",
+          "complete": true,
+          "graduatedAt": 1796808657289,
+          "progressBps": 10000,
+          "graduatedPoolId": 1,
+          "creatorFeesAccrued": "25834130"
+        },
+        "buyers": {
+          "h1": 1,
+          "h6": 1,
+          "m5": 1,
+          "h24": 1
+        },
+        "change": {
+          "h1": "1307.7309",
+          "h6": "1307.7309",
+          "m5": "1307.7309",
+          "h24": "1307.7309"
+        },
+        "makers": {
+          "h1": 1,
+          "h6": 1,
+          "m5": 1,
+          "h24": 1
+        },
+        "holders": 2,
+        "sellers": {
+          "h1": 1,
+          "h6": 1,
+          "m5": 1,
+          "h24": 1
+        },
+        "mcapQuote": "39683.450493101",
+        "topPoolId": 1,
+        "updatedAt": 1796808671185,
+        "priceQuote": "0.000039683450493101",
+        "priceUsdSim": null,
+        "volumeQuote": {
+          "h1": "8621.252835",
+          "h6": "8621.252835",
+          "m5": "8621.252835",
+          "h24": "8621.252835"
+        },
+        "athPriceQuote": "0.000039683450493101",
+        "liquidityQuote": "16421.061812",
+        "volumeBuyQuote": {
+          "h1": "8608.951257",
+          "h6": "8608.951257",
+          "m5": "8608.951257",
+          "h24": "8608.951257"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+---
+# degend init (node key, consensus key, config folder) and the node id. Keys are created on the
+# node and never leave it (P04 §4).
+- name: Node role
+  ansible.builtin.set_fact:
+    degen_node_role: "{{ inventory_hostname | degen_node_role(groups) }}"
+
+- name: Init the node home
+  ansible.builtin.command:
+    cmd: /usr/local/bin/degend init {{ moniker | quote }} --chain-id {{ degen_chain_id }} --home {{ degen_home }}
+    creates: "{{ degen_home }}/config/node_key.json"
+  become: true
+  become_user: "{{ degen_user }}"
+
+- name: Key files are readable by the node account only
+  ansible.builtin.file:
+    path: "{{ degen_home }}/config/{{ item }}"
+    owner: "{{ degen_user }}"
+    group: "{{ degen_user }}"
+    mode: "0600"
+  loop:
+    - node_key.json
+    - priv_validator_key.json
+
+- name: Node id
+  ansible.builtin.command: /usr/local/bin/degend comet show-node-id --home {{ degen_home }}
+  become: true
+  become_user: "{{ degen_user }}"
+  register: _node_id
+  changed_when: false
+
+- name: Record the node id
+  ansible.builtin.set_fact:
+    degen_node_id: "{{ _node_id.stdout | trim }}"

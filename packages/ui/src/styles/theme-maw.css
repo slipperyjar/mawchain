@@ -1,0 +1,71 @@
+/* MAW theme tokens — 03-design-system.md §11. Cyan glass, ink type, white light.
+   The second (and last) file allowed to carry raw colours, next to tokens.css. Mirrored in
+   src/tokens.ts as MAW_COLORS; test/theme-maw.test.ts keeps them in sync and checks contrast.
+   A page opts in with <html data-theme="maw">; every other app keeps «Trench Ops».
+
+   The names below re-map the Trench Ops tokens, so every @degen/ui component re-colours without
+   new code: mud = surfaces (glass on cyan), bone = ink text, chem = the ink accent. */
+:root[data-theme='maw'] {
+  /* surfaces: the page is cyan, cards are frosted glass over it */
+  --mud-950: #14b8e9;
+  --mud-900: rgba(242, 253, 255, 0.55);
+  --mud-850: rgba(242, 253, 255, 0.72);
+  --mud-800: rgba(255, 255, 255, 0.88);
+  --line: rgba(4, 22, 31, 0.14);
+  --line-strong: rgba(4, 22, 31, 0.26);
+
+  /* secondary brand: deep cyan for drawings; secondary text (badges, notes) stays ink */
+  --olive: #0493c7;
+  --khaki: var(--bone-dim);
+
+  /* text: ink (AA on the page and on glass, see the contrast test) */
+  --bone: #04161f;
+  --bone-dim: #06384d;
+  --bone-faint: #08405a;
+
+  /* the accent is ink: primary buttons, focus, links; white is the light */
+  --chem: #04161f;
+  --chem-ink: #f2fdff;
+  --chem-glow: rgba(255, 255, 255, 0.6);
+
+  /* semantic colours, darkened until they pass AA as text on the cyan page */
+  --up: #013f22;
+  --down: #7a0b1f;
+  --wait: #4f3000;
+
+  --stamp: rgba(4, 22, 31, 0.16);
+  /* no crosshair grid: glass stays clean */
+  --cross-pattern: none;
+
+  /* MAW-only tokens */
+  --maw-cyan: #0aafe0;
+  --maw-cyan-hi: #3ed4fb;
+  --maw-cyan-deep: #0493c7;
+  --maw-ice: #f2fdff;
+  --maw-ink: #04161f;
+  --maw-white: #ffffff;
+  /* fluted glass: a lit rib edge and a shaded rib edge */
+  --maw-rib-light: rgba(255, 255, 255, 0.34);
+  --maw-rib-shade: rgba(3, 92, 140, 0.16);
+  --maw-glass-edge: rgba(255, 255, 255, 0.7);
+  --maw-shadow: rgba(3, 60, 90, 0.32);
+  --maw-blur: 18px;
+  --radius-card: 20px;
+  --radius-pill: 999px;
+  --shadow-glass: inset 0 1px 0 var(--maw-glass-edge), 0 24px 48px -28px var(--maw-shadow);
+
+  /* type: Geist for display and UI, Geist Mono for numbers and labels */
+  --font-display: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-ui: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --fs-hero: clamp(64px, 12vw, 184px);
+  --tracking-mark: 0.08em;
+
+  /* shape: no crate corners, soft radii, no hard stamp */
+  --notch: 0px;
+  --radius-input: 12px;
+  --shadow-stamp: 0 1px 0 rgba(4, 22, 31, 0.1);
+  --shadow-stamp-pressed: none;
+
+  color-scheme: light;
+}

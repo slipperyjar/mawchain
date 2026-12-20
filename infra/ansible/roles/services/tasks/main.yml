@@ -1,0 +1,89 @@
+---
+- name: Docker
+  ansible.builtin.include_role:
+    name: docker
+
+- name: Folders
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: "{{ services_dir }}", mode: "0755" }
+    - { path: "{{ services_dir }}/env", mode: "0700" }
+    - { path: "{{ services_dir }}/secrets", mode: "0700" }
+
+- name: Registry login for private images
+  ansible.builtin.command:
+    cmd: docker login {{ services_registry }} -u {{ vault_ghcr_user }} --password-stdin
+    stdin: "{{ vault_ghcr_token }}"
+  when: vault_ghcr_token | default('') | length > 0 and services_apps | length > 0
+  changed_when: false
+  no_log: true
+
+- name: Postgres password
+  ansible.builtin.assert:
+    that: vault_postgres_password | default('') | length >= 16
+    fail_msg: Set vault_postgres_password (16+ characters) in vault.yml.
+    quiet: true
+  when: services_postgres | bool
+
+- name: Postgres password file
+  ansible.builtin.copy:
+    content: "{{ vault_postgres_password }}"
+    dest: "{{ services_dir }}/secrets/postgres_password"
+    owner: "999"
+    mode: "0400"
+  when: services_postgres | bool
+  no_log: true
+
+- name: App env files
+  ansible.builtin.template:
+    src: app.env.j2
+    dest: "{{ services_dir }}/env/{{ app.name }}.env"
+    mode: "0600"
+  loop: "{{ services_apps }}"
+  loop_control:
+    loop_var: app
+    label: "{{ app.name }}"
+  no_log: true
+
+- name: Compose project
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ services_dir }}/compose.yml"
+    mode: "0644"
+
+- name: Start the services
+  community.docker.docker_compose_v2:
+    project_src: "{{ services_dir }}"
+    state: present
+    pull: missing
+    remove_orphans: true
+
+- name: Public vhosts (TLS)
+  ansible.builtin.include_role:
+    name: nginx_tls
+  vars:
+    nginx_tls_mode: "{{ services_tls_mode }}"
+    nginx_tls_names: "{{ services_apps | selectattr('vhost', 'defined') | map(attribute='vhost') | map(attribute='host') | list }}"
+    nginx_tls_cert_name: "degen-{{ degen_env }}-services"
+  when: services_apps | selectattr('vhost', 'defined') | list | length > 0
+
+- name: nginx for the metrics gateway
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+  when: services_apps | selectattr('metrics_port', 'defined') | list | length > 0
+
+- name: Vhosts and metrics gateway
+  ansible.builtin.template:
+    src: degen-services.conf.j2
+    dest: /etc/nginx/conf.d/degen-services.conf
+    mode: "0644"
+  when: services_apps | selectattr('vhost', 'defined') | list | length > 0 or services_apps | selectattr('metrics_port', 'defined') | list | length > 0
+  notify: Reload nginx
+
+- name: Backups
+  ansible.builtin.include_tasks: backup.yml
+  when: services_postgres | bool

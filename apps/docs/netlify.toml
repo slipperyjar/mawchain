@@ -1,0 +1,14 @@
+# Netlify site of the docs (P16). UNVERIFIED: no Netlify site is linked yet.
+[build]
+  base = "/"
+  command = "pnpm --filter @degen/docs build"
+  publish = "apps/docs/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  DEGEN_ENV = "testnet"
+
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

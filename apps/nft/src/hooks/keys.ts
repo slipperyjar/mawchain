@@ -1,0 +1,27 @@
+/** Query keys of this app (the shared ones are `degenKeys` of @degen/react). */
+export const nftKeys = {
+  all: ['nft'] as const,
+  chainCollection: (addr: string) => ['nft', 'chain', 'collection', addr] as const,
+  mintedBy: (addr: string, phase: number, who: string) =>
+    ['nft', 'chain', 'mintedBy', addr, phase, who] as const,
+  launchParams: () => ['nft', 'chain', 'launchParams'] as const,
+  marketParams: () => ['nft', 'chain', 'marketParams'] as const,
+  collections: (p: Record<string, unknown>) => ['nft', 'collections', p] as const,
+  drops: (state: string) => ['nft', 'drops', state] as const,
+  verified: () => ['nft', 'verified'] as const,
+  item: (addr: string, id: string) => ['nft', 'item', addr, id] as const,
+  itemsOf: (addr: string) => ['nft', 'item', addr] as const,
+  traits: (addr: string) => ['nft', 'traits', addr] as const,
+  activity: (addr: string, kind: string | null) => ['nft', 'activity', addr, kind] as const,
+  activityOf: (addr: string) => ['nft', 'activity', addr] as const,
+  offers: (addr: string) => ['nft', 'offers', addr] as const,
+  holders: (addr: string) => ['nft', 'holders', addr] as const,
+  history: (addr: string, tf: string) => ['nft', 'history', addr, tf] as const,
+  allowlist: (root: string) => ['nft', 'allowlist', root] as const,
+  wallet: (addr: string) => ['nft', 'wallet', addr] as const,
+  walletNfts: (addr: string, listed: boolean) => ['nft', 'wallet', addr, 'nfts', listed] as const,
+  walletOffers: (addr: string, side: string) => ['nft', 'wallet', addr, 'offers', side] as const,
+  walletActivity: (addr: string) => ['nft', 'wallet', addr, 'activity'] as const,
+  created: (addr: string) => ['nft', 'wallet', addr, 'created'] as const,
+  listingsFloor: (addr: string) => ['nft', 'listings', addr] as const,
+};

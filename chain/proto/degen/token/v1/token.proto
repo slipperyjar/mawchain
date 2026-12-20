@@ -1,0 +1,82 @@
+syntax = "proto3";
+package degen.token.v1;
+
+import "amino/amino.proto";
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/token/types";
+
+// Origin tells where a token comes from (01 §6).
+enum Origin {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  ORIGIN_UNSPECIFIED = 0;
+  // ORIGIN_NATIVE is reserved for the native coin; it is never registered in x/token.
+  ORIGIN_NATIVE = 1;
+  // ORIGIN_LAUNCHPAD is a bonding-curve token created by x/launchpad.
+  ORIGIN_LAUNCHPAD = 2;
+  // ORIGIN_STANDARD is a token created with MsgCreateToken.
+  ORIGIN_STANDARD = 3;
+  // ORIGIN_BRIDGE is a wrapped asset minted by x/bridge.
+  ORIGIN_BRIDGE = 4;
+  // ORIGIN_IBC is an IBC voucher registered by governance (MsgRegisterExternal).
+  ORIGIN_IBC = 5;
+}
+
+// AdminKind selects which admin right MsgRenounceAdmin gives up.
+enum AdminKind {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  ADMIN_KIND_UNSPECIFIED = 0;
+  ADMIN_KIND_METADATA = 1;
+  ADMIN_KIND_MINT = 2;
+}
+
+// Metadata is the user-editable, untrusted display data of a token.
+// Every field is optional; validation rules are in 01 §6.
+message Metadata {
+  // description is free text, at most Params.max_description_len characters.
+  string description = 1;
+  // image_uri uses one of Params.allowed_image_schemes (https, ipfs).
+  string image_uri = 2;
+  // image_sha256 is the lowercase hex SHA-256 of the image file (64 characters).
+  string image_sha256 = 3;
+  // x is an https URL on x.com or twitter.com.
+  string x = 4;
+  // telegram is an https URL on t.me.
+  string telegram = 5;
+  // website is any https URL.
+  string website = 6;
+}
+
+// Token is a registry entry of x/token, keyed by its Token Address (01 §2.3).
+message Token {
+  // ta is the Token Address: bech32 of 32 bytes.
+  string ta = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // denom is "t/{ta}" for tokens minted by x/token, or the external denom ("ibc/{hash}").
+  string denom = 2;
+  string creator = 3 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string symbol = 4;
+  string name = 5;
+  uint32 decimals = 6;
+  Origin origin = 7;
+  string origin_chain = 8;
+  string origin_address = 9;
+  Metadata metadata = 10 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // metadata_admin may send MsgUpdateMetadata; empty once renounced.
+  string metadata_admin = 11;
+  // mint_admin may send MsgMint; empty when the token is not mintable or the right was renounced.
+  string mint_admin = 12;
+  // total_supply in base units. Queries return the x/bank supply, which is authoritative.
+  string total_supply = 13 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  int64 created_height = 14;
+  google.protobuf.Timestamp created_time = 15
+      [(gogoproto.nullable) = false, (gogoproto.stdtime) = true, (amino.dont_omitempty) = true];
+}

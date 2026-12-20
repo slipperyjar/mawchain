@@ -1,0 +1,44 @@
+---
+# On a validator: sign the gentx with the local operator key against the pre-genesis.
+- name: Pre-genesis on the validator
+  ansible.builtin.copy:
+    src: "{{ degen_artifacts_dir }}/pregenesis.json"
+    dest: "{{ degen_home }}/config/genesis.json"
+    owner: "{{ degen_user }}"
+    group: "{{ degen_user }}"
+    mode: "0644"
+
+- name: Old gentx files
+  ansible.builtin.file:
+    path: "{{ degen_home }}/config/gentx"
+    state: absent
+
+- name: Empty gentx folder
+  ansible.builtin.file:
+    path: "{{ degen_home }}/config/gentx"
+    state: directory
+    owner: "{{ degen_user }}"
+    group: "{{ degen_user }}"
+    mode: "0750"
+
+- name: Sign the gentx
+  ansible.builtin.command:
+    cmd: >-
+      /usr/local/bin/degend genesis gentx {{ genesis_operator_key }}
+      {{ hostvars[genesis_coordinator].genesis_self_delegation }}{{ degen_denom }}
+      --chain-id {{ degen_chain_id }} --moniker {{ moniker | quote }}
+      --ip {{ degen_public_ip }} --p2p-port {{ degen_p2p_port }}
+      --commission-rate {{ genesis_commission_rate }} --commission-max-rate {{ genesis_commission_max_rate }}
+      --commission-max-change-rate {{ genesis_commission_max_change_rate }}
+      --keyring-backend file --home {{ degen_home }}
+      --output-document {{ degen_home }}/config/gentx/gentx-{{ inventory_hostname }}.json
+    stdin: "{{ vault_keyring_passphrase }}"
+  become: true
+  become_user: "{{ degen_user }}"
+  changed_when: true
+
+- name: Fetch the gentx to the controller
+  ansible.builtin.fetch:
+    src: "{{ degen_home }}/config/gentx/gentx-{{ inventory_hostname }}.json"
+    dest: "{{ degen_artifacts_dir }}/gentx/{{ inventory_hostname }}.json"
+    flat: true

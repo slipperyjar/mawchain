@@ -1,0 +1,15 @@
+syntax = "proto3";
+package degen.launchpad.v1;
+
+import "amino/amino.proto";
+import "degen/launchpad/v1/curve.proto";
+import "degen/launchpad/v1/params.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/launchpad/types";
+
+// GenesisState of x/launchpad.
+message GenesisState {
+  Params params = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  repeated Curve curves = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}

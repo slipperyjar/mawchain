@@ -1,0 +1,52 @@
+{
+  "name": "@degen/quests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Quests (P17): the testnet campaign: quests, points, referrals, leaderboard and soulbound badges (Vite SPA + Netlify Functions + Supabase Postgres).",
+  "scripts": {
+    "dev": "tsx tools/dev.ts",
+    "build": "vite build",
+    "build:e2e": "VITE_QUESTS_E2E=1 NODE_ENV=production vite build --mode development --outDir .tmp/dist-e2e",
+    "preview": "tsx tools/dev.ts --preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "db:migrate": "tsx tools/migrate.ts",
+    "season:start": "tsx tools/season.ts",
+    "badges:create": "tsx tools/badges.ts",
+    "admin": "tsx tools/admin.ts",
+    "e2e": "pnpm build:e2e && playwright test"
+  },
+  "dependencies": {
+    "@degen/config": "workspace:*",
+    "@degen/react": "workspace:*",
+    "@degen/sdk": "workspace:*",
+    "@degen/service-shared": "workspace:*",
+    "@degen/types": "workspace:*",
+    "@degen/ui": "workspace:*",
+    "@netlify/functions": "6.2.0",
+    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-router": "1.171.0",
+    "lucide-react": "1.88.0",
+    "postgres": "4.2.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.14",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "jsdom": "31.0.1",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

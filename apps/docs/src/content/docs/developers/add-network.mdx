@@ -1,0 +1,47 @@
+---
+title: Add the network to a wallet
+description: Chain info for Keplr, Leap and other Cosmos wallets, generated from the network config.
+---
+
+import { Code } from '@astrojs/starlight/components';
+import { chainInfoJson, v } from '../../../lib/values.ts';
+
+Cosmos wallets add a custom network from a **chain info** document. The network publishes it at{' '}
+
+<a href={v.chainInfo}>{v.chainInfo}</a>, generated from the same config as this page.
+
+## From an app
+
+Every network app offers **Add network** on first connect. Your own app can do the same:
+
+```ts
+import { chainInfo } from '@degen/config';
+
+await window.keplr.experimentalSuggestChain(chainInfo());
+await window.keplr.enable(chainInfo().chainId);
+```
+
+The SDK's `connectWallet('keplr' | 'leap')` does both steps for you.
+
+## The chain info of {v.chainId}
+
+<Code code={chainInfoJson} lang="json" title="chain-info.json" />
+
+## By hand
+
+Wallets that take fields one by one need:
+
+| Field          | Value                                                                    |
+| -------------- | ------------------------------------------------------------------------ |
+| Chain ID       | <code>{v.chainId}</code>                                                 |
+| RPC            | <code>{v.rpc}</code>                                                     |
+| REST           | <code>{v.rest}</code>                                                    |
+| Address prefix | <code>{v.prefix}</code>                                                  |
+| Coin           | {v.display}, minimal denom <code>{v.denom}</code>, {v.exponent} decimals |
+| Coin type      | <code>{v.coinType}</code> ({v.coinTypeStatus})                           |
+| Gas price      | <code>{v.gasPrice}</code> minimum                                        |
+
+:::caution
+While the coin type is temporary, a seed phrase used elsewhere in Cosmos yields the same keys here.
+Use a separate seed phrase for the testnet.
+:::

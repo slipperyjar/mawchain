@@ -1,0 +1,29 @@
+---
+- name: Admin user
+  ansible.builtin.user:
+    name: "{{ base_admin_user }}"
+    shell: /bin/bash
+    groups: sudo
+    append: true
+    create_home: true
+    password: "!"
+
+- name: Admin SSH keys
+  ansible.posix.authorized_key:
+    user: "{{ base_admin_user }}"
+    key: "{{ base_admin_ssh_keys | join('\n') }}"
+    exclusive: true
+  when: base_admin_ssh_keys | length > 0
+
+- name: Refuse to lock everyone out
+  ansible.builtin.assert:
+    that: base_admin_ssh_keys | length > 0
+    fail_msg: "base_admin_ssh_keys is empty: password and root logins are about to be disabled. Add your public key to inventory/<env>/group_vars/all/env.yml."
+    quiet: true
+
+- name: Passwordless sudo for the admin user
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/90-degen-admin
+    content: "{{ base_admin_user }} ALL=(ALL) NOPASSWD:ALL\n"
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s

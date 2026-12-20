@@ -1,0 +1,479 @@
+/* Numbers, labels, avatars, sparkline, bars, key-value lists. */
+
+.dg-value {
+  white-space: nowrap;
+}
+.dg-tone--bone {
+  color: var(--bone);
+}
+.dg-tone--dim {
+  color: var(--bone-dim);
+}
+.dg-tone--faint {
+  color: var(--bone-faint);
+}
+.dg-tone--up {
+  color: var(--up);
+}
+.dg-tone--down {
+  color: var(--down);
+}
+.dg-tone--wait {
+  color: var(--wait);
+}
+.dg-tone--chem {
+  color: var(--chem);
+}
+.dg-unit {
+  margin-left: 0.3em;
+  color: var(--bone-faint);
+  font-family: var(--font-ui);
+  font-size: 0.82em;
+  font-weight: 500;
+}
+
+/* Rolling digits */
+.dg-roll {
+  display: inline-flex;
+}
+.dg-roll__vis {
+  display: inline-flex;
+}
+.dg-roll__col {
+  display: inline-block;
+  height: 1.2em;
+  line-height: 1.2em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.dg-roll__strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--dur-panel) var(--ease);
+}
+.dg-roll__strip > span,
+.dg-roll__sym {
+  display: block;
+  height: 1.2em;
+  line-height: 1.2em;
+}
+
+.dg-price {
+  display: inline-flex;
+  align-items: baseline;
+}
+.dg-price__zeros {
+  font-size: 0.68em;
+  line-height: 1;
+  vertical-align: baseline;
+  position: relative;
+  top: 0.28em;
+  color: var(--bone-dim);
+}
+
+.dg-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+}
+.dg-amount__coin {
+  color: var(--khaki);
+}
+
+.dg-change--up {
+  color: var(--up);
+}
+.dg-change--down {
+  color: var(--down);
+}
+.dg-change--flat {
+  color: var(--bone-faint);
+}
+.dg-change--pill {
+  padding: 1px 6px;
+}
+.dg-change--pill.dg-change--up {
+  background: var(--up-soft);
+}
+.dg-change--pill.dg-change--down {
+  background: var(--down-soft);
+}
+
+.dg-timeago {
+  color: var(--bone-dim);
+}
+
+/* Emoji address (03 §6, 02 §8.1): system emoji font, wraps between emoji */
+.dg-emoji-addr {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.dg-emoji-addr__glyphs {
+  font-family: var(--font-emoji);
+  font-size: 1.15em;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.dg-emoji-addr--short .dg-emoji-addr__glyphs {
+  white-space: nowrap;
+}
+
+/* Address / TA label */
+.dg-addr {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+.dg-addr__link {
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+.dg-addr__link:hover .dg-addr__text {
+  color: var(--chem);
+}
+.dg-addr__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--bone-dim);
+  font-size: 0.95em;
+}
+.dg-addr__text--name {
+  color: var(--bone);
+  font-weight: 600;
+}
+.dg-addr__label {
+  margin-right: 6px;
+  font-weight: 600;
+  color: var(--addr-tag, var(--bone));
+}
+.dg-addr--tag .dg-addr__text {
+  color: var(--addr-tag);
+}
+.dg-tag-1 {
+  --addr-tag: var(--tag-1);
+}
+.dg-tag-2 {
+  --addr-tag: var(--tag-2);
+}
+.dg-tag-3 {
+  --addr-tag: var(--tag-3);
+}
+.dg-tag-4 {
+  --addr-tag: var(--tag-4);
+}
+.dg-tag-5 {
+  --addr-tag: var(--tag-5);
+}
+.dg-tag-6 {
+  --addr-tag: var(--tag-6);
+}
+.dg-tag-7 {
+  --addr-tag: var(--tag-7);
+}
+.dg-tag-8 {
+  --addr-tag: var(--tag-8);
+}
+.dg-addr__tip {
+  font-size: 11px;
+}
+.dg-addr__ta {
+  margin-right: 6px;
+  padding: 0 4px;
+  border: 1px solid var(--chem);
+  color: var(--chem);
+}
+.dg-addr__ta-hover {
+  display: none;
+  padding: 0 3px;
+  border: 1px solid var(--chem);
+  color: var(--chem);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+.dg-addr--ta:hover .dg-addr__ta-hover,
+.dg-addr--ta:focus-within .dg-addr__ta-hover {
+  display: inline-block;
+}
+
+.dg-copy {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--bone-faint);
+  cursor: pointer;
+}
+.dg-copy--md {
+  width: 32px;
+  height: 32px;
+}
+.dg-copy:hover {
+  color: var(--bone);
+}
+.dg-copy--done {
+  color: var(--chem);
+}
+.dg-copy--done::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 var(--chem-glow);
+  animation: dg-copy-pulse var(--dur-flash) var(--ease);
+}
+@keyframes dg-copy-pulse {
+  from {
+    box-shadow: 0 0 0 0 var(--chem-glow);
+  }
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+@media (pointer: coarse) {
+  .dg-copy {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.dg-avatar {
+  flex: none;
+  object-fit: cover;
+  border-radius: var(--radius-input);
+  background: var(--mud-800);
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+
+/* Token label */
+.dg-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.dg-token--sm {
+  gap: 8px;
+}
+.dg-token__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.dg-token__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.dg-token__symbol {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dg-token--lg .dg-token__symbol {
+  font-size: var(--fs-18);
+}
+.dg-token__link {
+  color: inherit;
+  text-decoration: none;
+}
+.dg-token__link:hover {
+  color: var(--chem);
+}
+.dg-token__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--bone-faint);
+  font-size: var(--text-sm);
+}
+.dg-token__badges {
+  display: inline-flex;
+  gap: 4px;
+}
+.dg-token__ta {
+  font-size: var(--text-xs);
+}
+
+/* Sparkline */
+.dg-spark {
+  overflow: visible;
+}
+.dg-spark--up path {
+  stroke: var(--up);
+}
+.dg-spark--down path {
+  stroke: var(--down);
+}
+.dg-spark--flat path {
+  stroke: var(--bone-faint);
+}
+.dg-spark__none {
+  stroke: var(--line-strong);
+}
+
+/* Bonding-curve progress */
+.dg-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dg-progress__track {
+  position: relative;
+  height: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--mud-800);
+  overflow: hidden;
+}
+.dg-progress__fill {
+  height: 100%;
+  background: var(--chem);
+  box-shadow: 0 0 12px var(--chem-glow);
+  transition: width var(--dur-panel) var(--ease);
+}
+.dg-progress--done .dg-progress__fill {
+  background: var(--khaki);
+  box-shadow: none;
+}
+.dg-progress__ticks {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to right, var(--mud-950) 1px, transparent 1px);
+  background-size: 10% 100%;
+  opacity: 0.6;
+}
+.dg-progress__label {
+  color: var(--bone-dim);
+}
+.dg-progress--sm {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.dg-progress--sm .dg-progress__track {
+  flex: 0 0 48px;
+  height: 6px;
+}
+.dg-progress--sm .dg-progress__label {
+  font-size: 10px;
+}
+
+.dg-depth {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-xs);
+}
+.dg-depth__labels {
+  display: flex;
+  justify-content: space-between;
+}
+.dg-depth__track {
+  display: flex;
+  height: 6px;
+  background: var(--mud-800);
+}
+.dg-depth__buy {
+  background: var(--up);
+  transition: width var(--dur-panel) var(--ease);
+}
+.dg-depth__sell {
+  flex: 1;
+  background: var(--down);
+}
+
+/* Holders */
+.dg-holders {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dg-holders__row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1.4fr) minmax(48px, 1fr) 64px;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--row-h);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+.dg-holders__rank {
+  color: var(--bone-faint);
+  font-size: var(--text-xs);
+}
+.dg-holders__who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+.dg-holders__bar {
+  height: 6px;
+  background: var(--mud-800);
+}
+.dg-holders__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--khaki);
+}
+.dg-holders__pct {
+  text-align: right;
+}
+
+/* Key-value list */
+.dg-kv {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.dg-kv__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: var(--text-sm);
+}
+.dg-kv__row dt {
+  color: var(--bone-faint);
+}
+.dg-kv__row dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.dg-kv__row--faint dd {
+  color: var(--bone-faint);
+  font-size: var(--text-xs);
+}
+
+.dg-side {
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+}
+.dg-side--buy {
+  color: var(--up);
+}
+.dg-side--sell {
+  color: var(--down);
+}

@@ -1,0 +1,71 @@
+---
+title: Names
+description: Prices, terms, grace period, records and primary names of .degen names.
+---
+
+import LiveParams from '../../../components/LiveParams.astro';
+import { v } from '../../../lib/values.ts';
+
+[Names]({v['url.names']}) registers human-readable names (module `x/names`). Apps show your
+**primary name** in place of your address, and a name works as a send target anywhere an address
+does.
+
+## Rules
+
+- 3 to 20 characters: `a–z`, `0–9` and hyphens; starts and ends with a letter or digit.
+- No hyphens at positions 3–4, which blocks punycode such as `xn--…`. Unicode names are not
+  supported.
+- Registration lasts 1 to `max_years` years; a year is 365 days.
+- Only wallets can own names, not module accounts.
+
+## Price
+
+The yearly price depends on the length of the name. You pay `price × years` in {v.display}, and the
+chain charges the exact amount at inclusion.
+
+<LiveParams
+  module="names"
+  rows={[
+    {
+      key: 'price_len3',
+      label: '3 characters, per year',
+      kind: 'degen',
+      spec: `5,000 ${v.display}`,
+    },
+    {
+      key: 'price_len4',
+      label: '4 characters, per year',
+      kind: 'degen',
+      spec: `1,000 ${v.display}`,
+    },
+    {
+      key: 'price_len5_plus',
+      label: '5+ characters, per year',
+      kind: 'degen',
+      spec: `100 ${v.display}`,
+    },
+    { key: 'max_years', label: 'Longest term', kind: 'number', spec: '5' },
+    { key: 'grace_period', label: 'Grace after expiry', kind: 'duration', spec: '30 d' },
+  ]}
+/>
+
+## Expiry and grace
+
+- After the expiry date the name stops resolving but stays with its owner for the grace period.
+  Only the owner can renew it during grace.
+- After grace the name is free and anyone can claim it.
+- Renewing extends from the current expiry, never from today, so early renewal loses nothing.
+
+## Records and primary name
+
+- **Primary name**: one name per address that apps show instead of the address. Set or remove it on
+  the name page.
+- **Records**: an avatar from one of your own NFTs, links to X, Telegram and a website (https only;
+  X and Telegram links must point at their own hosts) and a short text of up to 256 characters.
+- The avatar is shown only while you still own that NFT.
+- A transfer clears the records and the primary name; the new owner starts clean.
+
+## Lookalikes
+
+The app warns when a name imitates a verified one, for example `deqen` for `degen`. Always check the
+full address behind a name before you send anything.

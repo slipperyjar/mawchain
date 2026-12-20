@@ -1,0 +1,325 @@
+/* Badges, markings, live dot, cards, skeletons, empty/error, toasts. */
+
+.dg-badge {
+  --badge-tone: var(--bone-dim);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--badge-tone) 55%, transparent);
+  background: color-mix(in srgb, var(--badge-tone) 10%, transparent);
+  color: var(--badge-tone);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.dg-badge--chem {
+  --badge-tone: var(--chem);
+}
+.dg-badge--wait {
+  --badge-tone: var(--wait);
+}
+.dg-badge--khaki {
+  --badge-tone: var(--khaki);
+}
+.dg-badge--bone {
+  --badge-tone: var(--bone-dim);
+}
+.dg-badge--olive {
+  --badge-tone: var(--khaki);
+  border-color: var(--olive);
+  background: transparent;
+}
+.dg-badge--up {
+  --badge-tone: var(--up);
+}
+.dg-badge--down {
+  --badge-tone: var(--down);
+}
+
+.dg-stencil {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: var(--tracking-mark);
+  text-transform: uppercase;
+  color: var(--bone-faint);
+  white-space: nowrap;
+}
+.dg-stencil--chem {
+  color: var(--chem);
+}
+.dg-stencil--wait {
+  color: var(--wait);
+}
+.dg-stencil--bone {
+  color: var(--bone-dim);
+}
+
+.dg-livedot {
+  --dot: var(--chem);
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--dot);
+  border-radius: 50%;
+}
+.dg-livedot--sm {
+  width: 6px;
+  height: 6px;
+}
+.dg-livedot--live::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: var(--chem-glow);
+  animation: dg-pulse 2s var(--ease) infinite;
+}
+.dg-livedot--reconnecting {
+  --dot: var(--wait);
+}
+.dg-livedot--offline {
+  --dot: var(--bone-faint);
+}
+@keyframes dg-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  70%,
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* Card with crate corners: border layer + inset surface, both clipped. */
+.dg-card {
+  --card-border: var(--line);
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: 1px;
+  background: var(--card-border);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--notch)) 0,
+    100% var(--notch),
+    100% 100%,
+    var(--notch) 100%,
+    0 calc(100% - var(--notch))
+  );
+}
+.dg-card::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  background: var(--mud-900);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--notch) + 0.6px) 0,
+    100% calc(var(--notch) - 0.6px),
+    100% 100%,
+    calc(var(--notch) - 0.6px) 100%,
+    0 calc(100% - var(--notch) + 0.6px)
+  );
+}
+.dg-card--strong {
+  --card-border: var(--line-strong);
+}
+.dg-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(var(--card-pad) * 0.7) var(--card-pad);
+  border-bottom: 1px solid var(--line);
+}
+.dg-card__title {
+  margin: 0;
+  font-size: var(--fs-16);
+  font-weight: 700;
+}
+.dg-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dg-card__body {
+  padding: var(--card-pad);
+}
+.dg-card--flush .dg-card__body {
+  padding: 0;
+}
+
+.dg-skeleton {
+  display: block;
+  background: linear-gradient(90deg, var(--mud-850) 0%, var(--mud-800) 50%, var(--mud-850) 100%);
+  background-size: 200% 100%;
+  animation: dg-shimmer 1.4s linear infinite;
+}
+.dg-skeleton-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+@keyframes dg-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.dg-empty,
+.dg-error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 220px;
+  padding: 32px 20px;
+  text-align: center;
+}
+.dg-empty--compact {
+  min-height: 140px;
+  padding: 20px 16px;
+}
+.dg-empty__phrase {
+  margin: 0;
+  font-size: var(--fs-18);
+  font-weight: 600;
+  color: var(--bone-dim);
+}
+.dg-empty__hint {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--bone-faint);
+  font-size: var(--text-sm);
+}
+.dg-empty__action {
+  margin-top: 6px;
+}
+.dg-error-state__mark {
+  color: var(--down);
+}
+.dg-error-state__title {
+  margin: 0;
+  font-size: var(--fs-18);
+  font-weight: 700;
+}
+
+/* Toasts */
+.dg-toaster {
+  position: fixed;
+  z-index: 70;
+  right: 16px;
+  bottom: 16px;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.dg-toaster__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dg-toast {
+  --toast-tone: var(--bone-dim);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--toast-tone);
+  background: var(--mud-850);
+  box-shadow: var(--shadow-stamp);
+  pointer-events: auto;
+}
+.dg-toast--success {
+  --toast-tone: var(--up);
+}
+.dg-toast--error {
+  --toast-tone: var(--down);
+}
+.dg-toast--pending {
+  --toast-tone: var(--wait);
+}
+.dg-toast--info {
+  --toast-tone: var(--chem);
+}
+.dg-toast__icon {
+  display: inline-flex;
+  padding-top: 1px;
+  color: var(--toast-tone);
+}
+.dg-toast__body {
+  min-width: 0;
+}
+.dg-toast__title {
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.dg-toast__desc {
+  margin-top: 2px;
+  color: var(--bone-dim);
+  font-size: var(--text-xs);
+}
+.dg-toast__action {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--chem);
+  font-size: var(--text-xs);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.dg-toast__mark {
+  position: absolute;
+  right: 36px;
+  top: 12px;
+  font-size: 10px;
+}
+.dg-toast__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--bone-faint);
+  cursor: pointer;
+}
+.dg-toast__close:hover {
+  color: var(--bone);
+}
+
+@media (max-width: 767px) {
+  .dg-toaster {
+    left: 8px;
+    right: 8px;
+    top: calc(var(--testnet-bar-h) + var(--topbar-h) + 8px);
+    bottom: auto;
+    width: auto;
+  }
+}

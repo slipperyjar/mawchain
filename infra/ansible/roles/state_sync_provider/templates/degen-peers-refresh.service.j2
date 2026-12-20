@@ -1,0 +1,12 @@
+# {{ ansible_managed }} (P04 state_sync_provider)
+[Unit]
+Description=Refresh the state-sync trust point in peers.json
+After=degend.service
+
+[Service]
+Type=oneshot
+ExecStart={{ degen_lib_dir }}/peers-refresh.sh
+ProtectSystem=strict
+ReadWritePaths={{ degen_webroot }}
+PrivateTmp=true
+NoNewPrivileges=true

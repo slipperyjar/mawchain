@@ -1,0 +1,48 @@
+---
+# Operator key of a validator: created on the validator in an encrypted file keyring (passphrase from
+# the vault). The mnemonic is written next to it (0400) only until backup-validator-keys.yml has
+# encrypted it for the operator; that playbook can remove it.
+- name: Operator key exists
+  ansible.builtin.command:
+    cmd: /usr/local/bin/degend keys show {{ genesis_operator_key }} -a --keyring-backend file --home {{ degen_home }}
+    stdin: "{{ vault_keyring_passphrase }}"
+  become: true
+  become_user: "{{ degen_user }}"
+  register: _op_show
+  changed_when: false
+  failed_when: false
+  no_log: true
+
+- name: Create the operator key
+  ansible.builtin.command:
+    cmd: /usr/local/bin/degend keys add {{ genesis_operator_key }} --keyring-backend file --home {{ degen_home }} --output json
+    stdin: "{{ vault_keyring_passphrase }}\n{{ vault_keyring_passphrase }}"
+  become: true
+  become_user: "{{ degen_user }}"
+  register: _op_add
+  when: _op_show.rc != 0
+  changed_when: true
+  no_log: true
+
+- name: Keep the mnemonic on the validator until it is backed up # noqa: no-handler
+  ansible.builtin.copy:
+    content: "{{ (_op_add.stdout | from_json).mnemonic }}\n"
+    dest: "{{ degen_home }}/operator-mnemonic.txt"
+    owner: "{{ degen_user }}"
+    group: "{{ degen_user }}"
+    mode: "0400"
+  when: _op_add is changed
+  no_log: true
+
+- name: Operator address
+  ansible.builtin.command:
+    cmd: /usr/local/bin/degend keys show {{ genesis_operator_key }} -a --keyring-backend file --home {{ degen_home }}
+    stdin: "{{ vault_keyring_passphrase }}"
+  become: true
+  become_user: "{{ degen_user }}"
+  register: _op_addr
+  changed_when: false
+
+- name: Record the operator address
+  ansible.builtin.set_fact:
+    genesis_operator_address: "{{ _op_addr.stdout_lines | last | trim }}"

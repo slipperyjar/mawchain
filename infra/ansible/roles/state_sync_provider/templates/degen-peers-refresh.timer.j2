@@ -1,0 +1,10 @@
+# {{ ansible_managed }} (P04 state_sync_provider)
+[Unit]
+Description=Refresh peers.json every {{ state_sync_refresh_interval }}
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec={{ state_sync_refresh_interval }}
+
+[Install]
+WantedBy=timers.target

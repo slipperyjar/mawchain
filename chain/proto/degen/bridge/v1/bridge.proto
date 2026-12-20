@@ -1,0 +1,233 @@
+syntax = "proto3";
+package degen.bridge.v1;
+
+import "amino/amino.proto";
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/bridge/types";
+
+// x/bridge is a federated lock-and-mint bridge for testnet assets (01 §12, P14). A fixed set of
+// attesters (all operated by the project) confirms deposits on external networks and signs
+// releases back to them. It is NOT a trust-minimized bridge.
+
+// ChainKind selects the address format and the release payload of an external network.
+enum ChainKind {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  CHAIN_KIND_UNSPECIFIED = 0;
+  // CHAIN_KIND_EVM: 0x addresses (EIP-55), keccak256 digest + EIP-191 secp256k1 signatures.
+  CHAIN_KIND_EVM = 1;
+  // CHAIN_KIND_SOLANA: base58 32-byte public keys, borsh message + ed25519 signatures.
+  CHAIN_KIND_SOLANA = 2;
+}
+
+// Attester is one member of the federation. The operator account sends the attester
+// messages on Degen; the external keys sign release payloads (§3 of P14).
+message Attester {
+  // operator is the maw1… account that sends MsgSubmitInbound and MsgSubmitOutboundSig.
+  string operator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // evm_signer is the EIP-55 address of the attester's secp256k1 release key.
+  string evm_signer = 2;
+  // solana_signer is the base58 ed25519 public key of the attester's release key.
+  string solana_signer = 3;
+}
+
+// ChainConfig is an external network the bridge talks to (packages/config/bridge.json).
+message ChainConfig {
+  // id is the network id: "solana-devnet", "base-sepolia" (and the local stand ids).
+  string id = 1;
+  ChainKind kind = 2;
+  // confirmations attesters wait for before voting: EVM blocks; Solana uses the finalized
+  // commitment and keeps this at 0.
+  uint32 confirmations = 3;
+  bool enabled = 4;
+  // evm_chain_id is the EIP-155 chain id that goes into the EVM release digest (EVM only).
+  uint64 evm_chain_id = 5;
+  // bridge_address is the bridge contract (EIP-55) or the bridge program id (base58).
+  string bridge_address = 6;
+}
+
+// Asset is a bridged token: the origin token on its external network and the wrapped token
+// on Degen. Registration through MsgUpdateBridgeParams creates the wrapped token in x/token
+// (origin = ORIGIN_BRIDGE, mint admin = the bridge module account).
+message Asset {
+  string origin_chain = 1;
+  // origin_address is the token contract (EIP-55; 0x0000…0000 is native ETH) or the SPL mint
+  // (base58; 11111111111111111111111111111111 is native SOL).
+  string origin_address = 2;
+  // ta is the Token Address of the wrapped token. It is derived by the chain
+  // (DeriveTA(bridge module, BridgeSalt(origin_chain, origin_address))); a proposal may leave
+  // it empty or must give exactly that value.
+  string ta = 3;
+  string symbol = 4;
+  string name = 5;
+  // decimals are the decimals of the origin token; base units are equal on both sides.
+  uint32 decimals = 6;
+  // min_amount and max_per_tx bound one MsgBridgeOut.
+  string min_amount = 7 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string max_per_tx = 8 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // daily_limit caps the sum of inbound mints and outbound burns of the asset in any rolling
+  // 24 h window.
+  string daily_limit = 9 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  bool enabled = 10;
+}
+
+// Params of x/bridge (01 §12, TUNE).
+message Params {
+  option (amino.name) = "degen/x/bridge/Params";
+
+  repeated Attester attesters = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // threshold is how many attesters must agree; 2 × threshold > len(attesters).
+  uint32 threshold = 2;
+  // guardian may pause and unpause the bridge (a multisig on the public testnet).
+  string guardian = 3 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // paused stops every message except MsgUnpause and governance updates.
+  bool paused = 4;
+  repeated ChainConfig chains = 5 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  repeated Asset assets = 6 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+// InboundPayload is what an attester saw on the external network for one deposit event.
+message InboundPayload {
+  string origin_asset = 1;
+  string amount = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string recipient = 3 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 deposit_nonce = 4;
+}
+
+// InboundVote is one attester's vote on a deposit event.
+message InboundVote {
+  string attester = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  InboundPayload payload = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // payload_hash is the hex sha256 of the canonical payload encoding (types.InboundPayloadHash).
+  string payload_hash = 3;
+}
+
+// InboundStatus is the state of a deposit event on Degen.
+enum InboundStatus {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  INBOUND_STATUS_UNSPECIFIED = 0;
+  // INBOUND_STATUS_PENDING: fewer than threshold identical votes.
+  INBOUND_STATUS_PENDING = 1;
+  // INBOUND_STATUS_QUEUED: threshold reached, waiting for room in the asset's daily limit.
+  INBOUND_STATUS_QUEUED = 2;
+  // INBOUND_STATUS_MINTED: the wrapped token was minted. Final: the event can never mint again.
+  INBOUND_STATUS_MINTED = 3;
+}
+
+// Inbound is a deposit event on an external network, keyed by (chain, origin_tx_id, event_index).
+message Inbound {
+  string chain = 1;
+  // origin_tx_id is the EVM tx hash (0x + 64 lowercase hex) or the Solana tx signature (base58).
+  string origin_tx_id = 2;
+  // event_index is the block-level log index of the EVM Deposit log, or the position of the
+  // deposit event among the bridge program's deposit events in the Solana transaction.
+  uint32 event_index = 3;
+  repeated InboundVote votes = 4 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  InboundStatus status = 5;
+  // payload is the agreed payload once threshold identical votes arrived.
+  InboundPayload payload = 6 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  string ta = 7;
+  int64 created_height = 8;
+  // finalized_height is the height of the mint (0 until minted).
+  int64 finalized_height = 9;
+  google.protobuf.Timestamp finalized_time = 10
+      [(gogoproto.nullable) = false, (gogoproto.stdtime) = true, (amino.dont_omitempty) = true];
+}
+
+// OutboundStatus is the state of a withdrawal on Degen. The release itself happens on the
+// external network; the bridge contract or program refuses a second release of the same id.
+enum OutboundStatus {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  OUTBOUND_STATUS_UNSPECIFIED = 0;
+  // OUTBOUND_STATUS_REQUESTED: burned on Degen, fewer than threshold signatures.
+  OUTBOUND_STATUS_REQUESTED = 1;
+  // OUTBOUND_STATUS_SIGNED: threshold signatures collected; a relayer can release.
+  OUTBOUND_STATUS_SIGNED = 2;
+}
+
+// OutboundSignature is one attester's signature of the release payload.
+message OutboundSignature {
+  string attester = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // signer is the external key that signed: evm_signer or solana_signer at signing time.
+  string signer = 2;
+  // signature: 65 bytes r‖s‖v (v = 27|28) for EVM, 64 bytes for ed25519.
+  bytes signature = 3;
+}
+
+// Outbound is a withdrawal: tokens burned on Degen, to be released on dest_chain.
+message Outbound {
+  uint64 id = 1;
+  string sender = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string ta = 3;
+  string denom = 4;
+  string amount = 5 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string dest_chain = 6;
+  string dest_address = 7;
+  // origin_asset is the token released on dest_chain (the asset's origin_address).
+  string origin_asset = 8;
+  int64 created_height = 9;
+  google.protobuf.Timestamp created_time = 10
+      [(gogoproto.nullable) = false, (gogoproto.stdtime) = true, (amino.dont_omitempty) = true];
+  OutboundStatus status = 11;
+  repeated OutboundSignature signatures = 12 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  int64 signed_height = 13;
+}
+
+// WindowEntry is one transfer inside the rolling 24 h limit window of an asset.
+message WindowEntry {
+  google.protobuf.Timestamp time = 1
+      [(gogoproto.nullable) = false, (gogoproto.stdtime) = true, (amino.dont_omitempty) = true];
+  string amount = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// AssetTotals are the lifetime mint and burn sums of a wrapped asset (the supply invariant:
+// bank supply = minted − burned).
+message AssetTotals {
+  string minted = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string burned = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}

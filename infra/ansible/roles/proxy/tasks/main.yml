@@ -1,0 +1,34 @@
+---
+- name: nginx and the certificate for the node endpoints
+  ansible.builtin.include_role:
+    name: nginx_tls
+  vars:
+    nginx_tls_mode: "{{ proxy_tls_mode }}"
+    nginx_tls_names: "{{ proxy_hosts }}"
+    nginx_tls_ring: "{{ groups['rpc'] | default([]) }}"
+
+- name: Webroot for network files
+  ansible.builtin.file:
+    path: "{{ degen_webroot }}/bin"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: TLS snippet
+  ansible.builtin.template:
+    src: degen-tls.conf.j2
+    dest: /etc/nginx/snippets/degen-tls.conf
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Node endpoints
+  ansible.builtin.template:
+    src: degen-nodes.conf.j2
+    dest: /etc/nginx/conf.d/degen-nodes.conf
+    mode: "0644"
+  notify: Reload nginx
+
+- name: nginx config is valid
+  ansible.builtin.command: nginx -t
+  changed_when: false

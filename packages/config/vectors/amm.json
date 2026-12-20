@@ -1,0 +1,1476 @@
+{
+  "minimumLiquidity": "1000",
+  "exactIn": [
+    {
+      "name": "spec example",
+      "reserves": [
+        "1000000",
+        "2000000"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "10000",
+      "amountOut": "19743",
+      "protocolFee": "5",
+      "feeAmount": "30"
+    },
+    {
+      "name": "1 unit in: zero out",
+      "reserves": [
+        "1000000",
+        "1000000"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "1",
+      "error": "ErrZeroOutput"
+    },
+    {
+      "name": "2 units in: zero out",
+      "reserves": [
+        "1000000",
+        "1000000"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "2",
+      "error": "ErrZeroOutput"
+    },
+    {
+      "name": "tiny reserve in",
+      "reserves": [
+        "1",
+        "1000000"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "2",
+      "amountOut": "500000",
+      "protocolFee": "0",
+      "feeAmount": "1"
+    },
+    {
+      "name": "fee 10, share 0",
+      "reserves": [
+        "5000000000",
+        "7000000000"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 0,
+      "amountIn": "123456789",
+      "amountOut": "168510082",
+      "protocolFee": "0",
+      "feeAmount": "123457"
+    },
+    {
+      "name": "fee 100, share 10000",
+      "reserves": [
+        "5000000000",
+        "7000000000"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 10000,
+      "amountIn": "123456789",
+      "amountOut": "167028197",
+      "protocolFee": "1234567",
+      "feeAmount": "1234568"
+    },
+    {
+      "name": "fee 9999",
+      "reserves": [
+        "1000000",
+        "1000000"
+      ],
+      "feeBps": 9999,
+      "protocolShareBps": 1667,
+      "amountIn": "1000000",
+      "amountOut": "99",
+      "protocolFee": "166683",
+      "feeAmount": "999900"
+    },
+    {
+      "name": "in = reserve",
+      "reserves": [
+        "1000000",
+        "3000000"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "1000000",
+      "amountOut": "1497746",
+      "protocolFee": "500",
+      "feeAmount": "3000"
+    },
+    {
+      "name": "in ≫ reserve",
+      "reserves": [
+        "1000",
+        "3000000"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "1000000000000",
+      "amountOut": "2999999",
+      "protocolFee": "500100000",
+      "feeAmount": "3000000000"
+    },
+    {
+      "name": "graduation pool, sell 1M tokens",
+      "reserves": [
+        "206900000000000",
+        "8200535906"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "1000000000000",
+      "amountOut": "39326850",
+      "protocolFee": "500100000",
+      "feeAmount": "3000000000"
+    },
+    {
+      "name": "graduation pool, buy for 100 DEGEN",
+      "reserves": [
+        "8200535906",
+        "206900000000000"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "100000000",
+      "amountOut": "2485222135082",
+      "protocolFee": "50010",
+      "feeAmount": "300000"
+    },
+    {
+      "name": "maxSupply supply reserves",
+      "reserves": [
+        "340282366920938463463374607431768211455",
+        "340282366920938463463374607431768211455"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "113427455640312821154458202477256070485",
+      "amountOut": "84879039234469764341502247588059271158",
+      "protocolFee": "56725070565720441859344547058875760",
+      "feeAmount": "340282366920938463463374607431768212"
+    },
+    {
+      "name": "maxSupply supply in, tiny out reserve",
+      "reserves": [
+        "1000",
+        "1000"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 1667,
+      "amountIn": "340282366920938463463374607431768211455",
+      "amountOut": "999",
+      "protocolFee": "567250705657204418593445470588757608",
+      "feeAmount": "3402823669209384634633746074317682115"
+    },
+    {
+      "name": "protocol fee rounds to 0",
+      "reserves": [
+        "1000000",
+        "1000000"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "199",
+      "amountOut": "197",
+      "protocolFee": "0",
+      "feeAmount": "1"
+    },
+    {
+      "name": "protocol fee just 1",
+      "reserves": [
+        "1000000",
+        "1000000"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "2000",
+      "amountOut": "1990",
+      "protocolFee": "1",
+      "feeAmount": "6"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "679430575013697093",
+        "4295613680338390151"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 1667,
+      "amountIn": "8985244045476",
+      "amountOut": "56750508611789",
+      "protocolFee": "1497840182",
+      "feeAmount": "8985244046"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "386",
+        "12734219862454"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "103111891120285621",
+      "amountOut": "12734219862453",
+      "protocolFee": "51566256749254",
+      "feeAmount": "309335673360857"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "390439759502",
+        "483907"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 1667,
+      "amountIn": "34683849601232182778",
+      "amountOut": "483906",
+      "protocolFee": "57817977285254048",
+      "feeAmount": "346838496012321828"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "61476",
+        "8516058639489283897"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 1667,
+      "amountIn": "586540296",
+      "amountOut": "8515165261308604420",
+      "protocolFee": "97776",
+      "feeAmount": "586541"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "35971170055460",
+        "47584318446615"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "813641828003275552",
+      "amountOut": "47582208503556",
+      "protocolFee": "406902278184438",
+      "feeAmount": "2440925484009827"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "790955402841788",
+        "82230198"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 1667,
+      "amountIn": "10356000851",
+      "amountOut": "1065",
+      "protocolFee": "17263453",
+      "feeAmount": "103560009"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "9905085351365461",
+        "74452"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 1667,
+      "amountIn": "337736449",
+      "error": "ErrZeroOutput"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "7403087",
+        "757"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "984042543624067901",
+      "amountOut": "756",
+      "protocolFee": "492119676066396",
+      "feeAmount": "2952127630872204"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "102747058404637369",
+        "2253822038185640"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 1667,
+      "amountIn": "1812491602943622",
+      "amountOut": "38684982340844",
+      "protocolFee": "3021423502107",
+      "feeAmount": "18124916029437"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "60364",
+        "398810"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 1667,
+      "amountIn": "679932463",
+      "amountOut": "398774",
+      "protocolFee": "113344",
+      "feeAmount": "679933"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "98",
+        "74655334012327866"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "26371895147",
+      "amountOut": "74655333734068098",
+      "protocolFee": "13188584",
+      "feeAmount": "79115686"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "16",
+        "692596854611244774250961"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 1667,
+      "amountIn": "466984",
+      "amountOut": "692572885693645267586050",
+      "protocolFee": "778",
+      "feeAmount": "4670"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "2059605",
+        "95529763278783"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 1667,
+      "amountIn": "677517710936100",
+      "amountOut": "95529762988088",
+      "protocolFee": "112942202413",
+      "feeAmount": "677517710937"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "34037381519743279413485",
+        "4746485443723566957217"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "77",
+      "amountOut": "10",
+      "protocolFee": "0",
+      "feeAmount": "1"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "963952588680",
+        "9360426867441774166"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 1667,
+      "amountIn": "3650243799",
+      "amountOut": "34960044264930799",
+      "protocolFee": "6084956",
+      "feeAmount": "36502438"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "22706130488",
+        "38575"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 1667,
+      "amountIn": "40108550168268",
+      "amountOut": "38553",
+      "protocolFee": "6686095313",
+      "feeAmount": "40108550169"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "981078738000",
+        "2179302722726837966"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "72593470064061",
+      "amountOut": "2150156570138553738",
+      "protocolFee": "36303994379",
+      "feeAmount": "217780410193"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "140945607086421",
+        "664563528576266"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 1667,
+      "amountIn": "4851540780131717",
+      "amountOut": "645617764053650",
+      "protocolFee": "8087518480479",
+      "feeAmount": "48515407801318"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "485387",
+        "451815799155936977"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 1667,
+      "amountIn": "44890763871747095",
+      "amountOut": "451815799151046771",
+      "protocolFee": "7483290337420",
+      "feeAmount": "44890763871748"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "1602085",
+        "7725539942805"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "9270862084546607003",
+      "amountOut": "7725539942803",
+      "protocolFee": "4636358128481758",
+      "feeAmount": "27812586253639822"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "885222",
+        "143136"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 1667,
+      "amountIn": "20",
+      "amountOut": "3",
+      "protocolFee": "0",
+      "feeAmount": "1"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "8686",
+        "52"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 1667,
+      "amountIn": "960624317066331515",
+      "amountOut": "51",
+      "protocolFee": "160136073654957",
+      "feeAmount": "960624317066332"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "36778332844686167",
+        "410819691324394068559906"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "1455314560879641457",
+      "amountOut": "400663752866563209689048",
+      "protocolFee": "727802811895908",
+      "feeAmount": "4365943682638925"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "1515837320551994187",
+        "669251782577343887542"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 1667,
+      "amountIn": "1022869374510",
+      "amountOut": "447086978783706",
+      "protocolFee": "1705123247",
+      "feeAmount": "10228693746"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "79863635135655507607940",
+        "45847309340677141568300"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 1667,
+      "amountIn": "2519474653327050513",
+      "amountOut": "1444862681527846573",
+      "protocolFee": "419996424709619",
+      "feeAmount": "2519474653327051"
+    }
+  ],
+  "exactOut": [
+    {
+      "name": "inverse of spec example",
+      "reserves": [
+        "1000000",
+        "2000000"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "10000",
+      "amountOut": "19743",
+      "protocolFee": "5",
+      "feeAmount": "30"
+    },
+    {
+      "name": "buy 1 unit",
+      "reserves": [
+        "1000000",
+        "1000000"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "3",
+      "amountOut": "1",
+      "protocolFee": "0",
+      "feeAmount": "1"
+    },
+    {
+      "name": "buy all but 1",
+      "reserves": [
+        "1000000",
+        "1000000"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "1003008024073",
+      "amountOut": "999999",
+      "protocolFee": "501604312",
+      "feeAmount": "3009024073"
+    },
+    {
+      "name": "buy the whole reserve",
+      "reserves": [
+        "1000000",
+        "1000000"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountOut": "1000000",
+      "error": "ErrInsufficientLiquidity"
+    },
+    {
+      "name": "buy more than the reserve",
+      "reserves": [
+        "1000000",
+        "1000000"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountOut": "2000000",
+      "error": "ErrInsufficientLiquidity"
+    },
+    {
+      "name": "fee 10, share 0",
+      "reserves": [
+        "5000000000",
+        "7000000000"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 0,
+      "amountIn": "89856463",
+      "amountOut": "123456789",
+      "protocolFee": "0",
+      "feeAmount": "89857"
+    },
+    {
+      "name": "fee 100, share 10000",
+      "reserves": [
+        "5000000000",
+        "7000000000"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 10000,
+      "amountIn": "90673340",
+      "amountOut": "123456789",
+      "protocolFee": "906733",
+      "feeAmount": "906734"
+    },
+    {
+      "name": "graduation pool, buy 1M tokens",
+      "reserves": [
+        "8200535906",
+        "206900000000000"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "39947604",
+      "amountOut": "1000000000000",
+      "protocolFee": "19977",
+      "feeAmount": "119843"
+    },
+    {
+      "name": "maxSupply supply reserves",
+      "reserves": [
+        "340282366920938463463374607431768211455",
+        "340282366920938463463374607431768211455"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "341306285778273283313314551085023281298",
+      "amountOut": "170141183460469231731687303715884105727",
+      "protocolFee": "170687273517714468984988606997620142",
+      "feeAmount": "1023918857334819849939943653255069844"
+    },
+    {
+      "name": "overflow",
+      "reserves": [
+        "340282366920938463463374607431768211455",
+        "340282366920938463463374607431768211455"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountOut": "340282366920938463463374607431768211454",
+      "error": "ErrOverflow"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "8744337779088331374369",
+        "82906307475441948"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 1667,
+      "amountIn": "5805813514994584828287",
+      "amountOut": "33061454879578528",
+      "protocolFee": "967829112949597290",
+      "feeAmount": "5805813514994584829"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "19527",
+        "62601"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "43314",
+      "amountOut": "43108",
+      "protocolFee": "21",
+      "feeAmount": "130"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "74002259448468392912847",
+        "1450202623318"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 1667,
+      "amountIn": "81908815100803815440527",
+      "amountOut": "758237336936",
+      "protocolFee": "136541994773039960339",
+      "feeAmount": "819088151008038154406"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "89852",
+        "121407132191148198475"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 1667,
+      "amountIn": "45028",
+      "amountOut": "40502131881109809879",
+      "protocolFee": "7",
+      "feeAmount": "46"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "8998",
+        "67062876636060"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "4006",
+      "amountOut": "20611879584222",
+      "protocolFee": "2",
+      "feeAmount": "13"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "921349548381351043143170",
+        "89124263920106644895"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 1667,
+      "amountIn": "311468229981963652083541",
+      "amountOut": "22348307532361929377",
+      "protocolFee": "519217539379933408023",
+      "feeAmount": "3114682299819636520836"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "39016410228",
+        "83071"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 1667,
+      "amountIn": "6160435951",
+      "amountOut": "11318",
+      "protocolFee": "1026944",
+      "feeAmount": "6160436"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "51883",
+        "91861786298015"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "150162",
+      "amountOut": "68219793314663",
+      "protocolFee": "75",
+      "feeAmount": "451"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "2786656946027172264621",
+        "5263556216778317899272"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 1667,
+      "amountIn": "2199219065901119333197",
+      "amountOut": "2308667258773007169267",
+      "protocolFee": "3666098182857165928",
+      "feeAmount": "21992190659011193332"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "34",
+        "91842640"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 1667,
+      "amountIn": "23",
+      "amountOut": "35879147",
+      "protocolFee": "0",
+      "feeAmount": "1"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "1",
+        "48311550384"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "4",
+      "amountOut": "34669803906",
+      "protocolFee": "0",
+      "feeAmount": "1"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "51104315371878",
+        "73849"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 1667,
+      "amountIn": "5570980989952155",
+      "amountOut": "73171",
+      "protocolFee": "9286825310250",
+      "feeAmount": "55709809899522"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "29458056663405102",
+        "72896559781"
+      ],
+      "feeBps": 10,
+      "protocolShareBps": 1667,
+      "amountIn": "191387835158427162",
+      "amountOut": "63164644276",
+      "protocolFee": "31904352120909",
+      "feeAmount": "191387835158428"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "675523",
+        "754892515"
+      ],
+      "feeBps": 30,
+      "protocolShareBps": 1667,
+      "amountIn": "409124",
+      "amountOut": "284208849",
+      "protocolFee": "204",
+      "feeAmount": "1228"
+    },
+    {
+      "name": "random",
+      "reserves": [
+        "47997467",
+        "9227391"
+      ],
+      "feeBps": 100,
+      "protocolShareBps": 1667,
+      "amountIn": "54387020",
+      "amountOut": "4878523",
+      "protocolFee": "90663",
+      "feeAmount": "543871"
+    }
+  ],
+  "multihop": [
+    {
+      "name": "2 hops exact-in",
+      "side": "exactIn",
+      "protocolShareBps": 1667,
+      "amountIn": "50000000",
+      "amountOut": "32898277",
+      "hops": [
+        {
+          "reserves": [
+            "1000000000000",
+            "2000000000000"
+          ],
+          "feeBps": 30,
+          "amountIn": "50000000",
+          "amountOut": "99695030",
+          "protocolFee": "25005",
+          "feeAmount": "150000"
+        },
+        {
+          "reserves": [
+            "3000000000000",
+            "1000000000000"
+          ],
+          "feeBps": 100,
+          "amountIn": "99695030",
+          "amountOut": "32898277",
+          "protocolFee": "166191",
+          "feeAmount": "996951"
+        }
+      ]
+    },
+    {
+      "name": "3 hops exact-in",
+      "side": "exactIn",
+      "protocolShareBps": 1667,
+      "amountIn": "1234000000",
+      "amountOut": "3400293100",
+      "hops": [
+        {
+          "reserves": [
+            "1000000000000",
+            "1000000000000"
+          ],
+          "feeBps": 10,
+          "amountIn": "1234000000",
+          "amountOut": "1231248159",
+          "protocolFee": "205707",
+          "feeAmount": "1234000"
+        },
+        {
+          "reserves": [
+            "5000000000000",
+            "2000000000000"
+          ],
+          "feeBps": 30,
+          "amountIn": "1231248159",
+          "amountOut": "490901244",
+          "protocolFee": "615747",
+          "feeAmount": "3693745"
+        },
+        {
+          "reserves": [
+            "1000000000000",
+            "7000000000000"
+          ],
+          "feeBps": 100,
+          "amountIn": "490901244",
+          "amountOut": "3400293100",
+          "protocolFee": "818332",
+          "feeAmount": "4909013"
+        }
+      ]
+    },
+    {
+      "name": "3 hops exact-in, share 0",
+      "side": "exactIn",
+      "protocolShareBps": 0,
+      "amountIn": "777777",
+      "amountOut": "770793",
+      "hops": [
+        {
+          "reserves": [
+            "1000000000000",
+            "1000000000000"
+          ],
+          "feeBps": 30,
+          "amountIn": "777777",
+          "amountOut": "775442",
+          "protocolFee": "0",
+          "feeAmount": "2334"
+        },
+        {
+          "reserves": [
+            "1000000000000",
+            "1000000000000"
+          ],
+          "feeBps": 30,
+          "amountIn": "775442",
+          "amountOut": "773114",
+          "protocolFee": "0",
+          "feeAmount": "2327"
+        },
+        {
+          "reserves": [
+            "1000000000000",
+            "1000000000000"
+          ],
+          "feeBps": 30,
+          "amountIn": "773114",
+          "amountOut": "770793",
+          "protocolFee": "0",
+          "feeAmount": "2320"
+        }
+      ]
+    },
+    {
+      "name": "2 hops exact-out",
+      "side": "exactOut",
+      "protocolShareBps": 1667,
+      "amountIn": "75995091",
+      "amountOut": "50000000",
+      "hops": [
+        {
+          "reserves": [
+            "1000000000000",
+            "2000000000000"
+          ],
+          "feeBps": 30,
+          "amountIn": "75995091",
+          "amountOut": "151522729",
+          "protocolFee": "38005",
+          "feeAmount": "227986"
+        },
+        {
+          "reserves": [
+            "3000000000000",
+            "1000000000000"
+          ],
+          "feeBps": 100,
+          "amountIn": "151522729",
+          "amountOut": "50000000",
+          "protocolFee": "252588",
+          "feeAmount": "1515228"
+        }
+      ]
+    },
+    {
+      "name": "3 hops exact-out",
+      "side": "exactOut",
+      "protocolShareBps": 1667,
+      "amountIn": "447270796",
+      "amountOut": "1234000000",
+      "hops": [
+        {
+          "reserves": [
+            "1000000000000",
+            "1000000000000"
+          ],
+          "feeBps": 10,
+          "amountIn": "447270796",
+          "amountOut": "446623962",
+          "protocolFee": "74560",
+          "feeAmount": "447271"
+        },
+        {
+          "reserves": [
+            "5000000000000",
+            "2000000000000"
+          ],
+          "feeBps": 30,
+          "amountIn": "446623962",
+          "amountOut": "178097775",
+          "protocolFee": "223356",
+          "feeAmount": "1339872"
+        },
+        {
+          "reserves": [
+            "1000000000000",
+            "7000000000000"
+          ],
+          "feeBps": 100,
+          "amountIn": "178097775",
+          "amountOut": "1234000000",
+          "protocolFee": "296888",
+          "feeAmount": "1780978"
+        }
+      ]
+    },
+    {
+      "name": "3 hops exact-out, 1 unit",
+      "side": "exactOut",
+      "protocolShareBps": 1667,
+      "amountIn": "7",
+      "amountOut": "1",
+      "hops": [
+        {
+          "reserves": [
+            "1000000000000",
+            "1000000000000"
+          ],
+          "feeBps": 30,
+          "amountIn": "7",
+          "amountOut": "5",
+          "protocolFee": "0",
+          "feeAmount": "1"
+        },
+        {
+          "reserves": [
+            "1000000000000",
+            "1000000000000"
+          ],
+          "feeBps": 30,
+          "amountIn": "5",
+          "amountOut": "3",
+          "protocolFee": "0",
+          "feeAmount": "1"
+        },
+        {
+          "reserves": [
+            "1000000000000",
+            "1000000000000"
+          ],
+          "feeBps": 30,
+          "amountIn": "3",
+          "amountOut": "1",
+          "protocolFee": "0",
+          "feeAmount": "1"
+        }
+      ]
+    },
+    {
+      "name": "random",
+      "side": "exactIn",
+      "protocolShareBps": 1667,
+      "amountIn": "948092768",
+      "amountOut": "965916",
+      "hops": [
+        {
+          "reserves": [
+            "1000000066248",
+            "1000000009208"
+          ],
+          "feeBps": 10,
+          "amountIn": "948092768",
+          "amountOut": "946248386",
+          "protocolFee": "158047",
+          "feeAmount": "948093"
+        },
+        {
+          "reserves": [
+            "976698251874851",
+            "1000000000003"
+          ],
+          "feeBps": 30,
+          "amountIn": "946248386",
+          "amountOut": "965916",
+          "protocolFee": "473218",
+          "feeAmount": "2838746"
+        }
+      ]
+    },
+    {
+      "name": "random",
+      "side": "exactOut",
+      "protocolShareBps": 1667,
+      "amountIn": "2",
+      "amountOut": "9",
+      "hops": [
+        {
+          "reserves": [
+            "1007273588785",
+            "48539790007676731"
+          ],
+          "feeBps": 30,
+          "amountIn": "2",
+          "amountOut": "38202",
+          "protocolFee": "0",
+          "feeAmount": "1"
+        },
+        {
+          "reserves": [
+            "1027802645704",
+            "1000025133953"
+          ],
+          "feeBps": 100,
+          "amountIn": "38202",
+          "amountOut": "36796",
+          "protocolFee": "63",
+          "feeAmount": "383"
+        },
+        {
+          "reserves": [
+            "4084229386856815",
+            "1000000623054"
+          ],
+          "feeBps": 10,
+          "amountIn": "36796",
+          "amountOut": "9",
+          "protocolFee": "6",
+          "feeAmount": "37"
+        }
+      ]
+    },
+    {
+      "name": "random",
+      "side": "exactIn",
+      "protocolShareBps": 1667,
+      "amountIn": "401333266",
+      "amountOut": "207945606825",
+      "hops": [
+        {
+          "reserves": [
+            "1000000026123",
+            "661700451740109"
+          ],
+          "feeBps": 100,
+          "amountIn": "401333266",
+          "amountOut": "262802355671",
+          "protocolFee": "669022",
+          "feeAmount": "4013333"
+        },
+        {
+          "reserves": [
+            "1000000000001",
+            "1000000000918"
+          ],
+          "feeBps": 10,
+          "amountIn": "262802355671",
+          "amountOut": "207945606825",
+          "protocolFee": "43809152",
+          "feeAmount": "262802356"
+        }
+      ]
+    },
+    {
+      "name": "random",
+      "side": "exactOut",
+      "protocolShareBps": 1667,
+      "amountIn": "30802431",
+      "amountOut": "487513",
+      "hops": [
+        {
+          "reserves": [
+            "418993985736891964",
+            "881883271154115"
+          ],
+          "feeBps": 10,
+          "amountIn": "30802431",
+          "amountOut": "64767",
+          "protocolFee": "5134",
+          "feeAmount": "30803"
+        },
+        {
+          "reserves": [
+            "1000000000014",
+            "1000000958010"
+          ],
+          "feeBps": 30,
+          "amountIn": "64767",
+          "amountOut": "64572",
+          "protocolFee": "32",
+          "feeAmount": "195"
+        },
+        {
+          "reserves": [
+            "1000000057126",
+            "7626279464639"
+          ],
+          "feeBps": 100,
+          "amountIn": "64572",
+          "amountOut": "487513",
+          "protocolFee": "107",
+          "feeAmount": "646"
+        }
+      ]
+    },
+    {
+      "name": "random",
+      "side": "exactIn",
+      "protocolShareBps": 1667,
+      "amountIn": "193849856",
+      "amountOut": "390",
+      "hops": [
+        {
+          "reserves": [
+            "489604817722917989",
+            "1000000000494"
+          ],
+          "feeBps": 30,
+          "amountIn": "193849856",
+          "amountOut": "394",
+          "protocolFee": "96944",
+          "feeAmount": "581550"
+        },
+        {
+          "reserves": [
+            "1000000000046",
+            "1001503807995"
+          ],
+          "feeBps": 100,
+          "amountIn": "394",
+          "amountOut": "390",
+          "protocolFee": "0",
+          "feeAmount": "4"
+        }
+      ]
+    },
+    {
+      "name": "random",
+      "side": "exactOut",
+      "protocolShareBps": 1667,
+      "amountIn": "3489584597",
+      "amountOut": "1",
+      "hops": [
+        {
+          "reserves": [
+            "171682934905523910",
+            "1000870014148"
+          ],
+          "feeBps": 100,
+          "amountIn": "3489584597",
+          "amountOut": "20140",
+          "protocolFee": "5817137",
+          "feeAmount": "34895846"
+        },
+        {
+          "reserves": [
+            "1000290914959",
+            "1092060994866"
+          ],
+          "feeBps": 10,
+          "amountIn": "20140",
+          "amountOut": "21964",
+          "protocolFee": "3",
+          "feeAmount": "21"
+        },
+        {
+          "reserves": [
+            "21968222386396258",
+            "1003246991535"
+          ],
+          "feeBps": 30,
+          "amountIn": "21964",
+          "amountOut": "1",
+          "protocolFee": "10",
+          "feeAmount": "66"
+        }
+      ]
+    }
+  ],
+  "liquidity": {
+    "initial": [
+      {
+        "a": "1000000",
+        "b": "4000000",
+        "shares": "1999000"
+      },
+      {
+        "a": "1000",
+        "b": "1000",
+        "error": "ErrInsufficientLiquidity"
+      },
+      {
+        "a": "1001",
+        "b": "1001",
+        "shares": "1"
+      },
+      {
+        "a": "2",
+        "b": "1000000",
+        "shares": "414"
+      },
+      {
+        "a": "8200535906",
+        "b": "206900000000000",
+        "shares": "1302570871909"
+      },
+      {
+        "a": "340282366920938463463374607431768211455",
+        "b": "340282366920938463463374607431768211455",
+        "shares": "340282366920938463463374607431768210455"
+      },
+      {
+        "a": "9222329517356995005858",
+        "b": "81184958413576680334751",
+        "shares": "27362646771519167810049"
+      }
+    ],
+    "add": [
+      {
+        "reserves": [
+          "1000",
+          "4000"
+        ],
+        "totalShares": "2000",
+        "max": [
+          "100",
+          "1000"
+        ],
+        "shares": "200",
+        "amounts": [
+          "100",
+          "400"
+        ]
+      },
+      {
+        "reserves": [
+          "3",
+          "7"
+        ],
+        "totalShares": "4",
+        "max": [
+          "1",
+          "3"
+        ],
+        "shares": "1",
+        "amounts": [
+          "1",
+          "2"
+        ]
+      },
+      {
+        "reserves": [
+          "1000000",
+          "1000000"
+        ],
+        "totalShares": "1000",
+        "max": [
+          "1",
+          "1"
+        ],
+        "amounts": [
+          "",
+          ""
+        ],
+        "error": "ErrZeroOutput"
+      },
+      {
+        "reserves": [
+          "5761928285357221691",
+          "1000000000008"
+        ],
+        "totalShares": "1000000000001",
+        "max": [
+          "6085873136",
+          "8092"
+        ],
+        "shares": "1056",
+        "amounts": [
+          "6084596270",
+          "1057"
+        ]
+      },
+      {
+        "reserves": [
+          "1000000000006",
+          "1000000090480"
+        ],
+        "totalShares": "1000000221151",
+        "max": [
+          "8358145",
+          "8578753"
+        ],
+        "shares": "8358146",
+        "amounts": [
+          "8358145",
+          "8358145"
+        ]
+      }
+    ],
+    "remove": [
+      {
+        "reserves": [
+          "1000",
+          "4000"
+        ],
+        "totalShares": "2000",
+        "shares": "500",
+        "amounts": [
+          "250",
+          "1000"
+        ]
+      },
+      {
+        "reserves": [
+          "10",
+          "10"
+        ],
+        "totalShares": "3",
+        "shares": "1",
+        "amounts": [
+          "3",
+          "3"
+        ]
+      },
+      {
+        "reserves": [
+          "10",
+          "10000"
+        ],
+        "totalShares": "10000",
+        "shares": "1",
+        "amounts": [
+          "",
+          ""
+        ],
+        "error": "ErrZeroOutput"
+      },
+      {
+        "reserves": [
+          "10",
+          "10"
+        ],
+        "totalShares": "10",
+        "shares": "10",
+        "amounts": [
+          "",
+          ""
+        ],
+        "error": "ErrInsufficientLiquidity"
+      },
+      {
+        "reserves": [
+          "1000003489772",
+          "1102141168418"
+        ],
+        "totalShares": "1000000000",
+        "shares": "54",
+        "amounts": [
+          "54000",
+          "59515"
+        ]
+      }
+    ]
+  }
+}

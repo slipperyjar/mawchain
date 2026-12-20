@@ -1,0 +1,19 @@
+{
+  "url": "http://localhost:3004/",
+  "viewport": "desktop",
+  "view": "table",
+  "cpu": 1,
+  "rows": 506,
+  "idle": {
+    "frames": 599,
+    "avgFps": 59.9,
+    "p95FrameMs": 16.7,
+    "longFrames": 1
+  },
+  "scrolling": {
+    "frames": 599,
+    "avgFps": 59.9,
+    "p95FrameMs": 16.8,
+    "longFrames": 1
+  }
+}

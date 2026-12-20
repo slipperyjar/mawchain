@@ -1,0 +1,45 @@
+---
+- name: Download node_exporter on the controller
+  ansible.builtin.get_url:
+    url: "{{ node_exporter_url | replace('{arch}', item) }}"
+    dest: "{{ degen_cache_dir }}/node_exporter-{{ node_exporter_version }}.linux-{{ item }}.tar.gz"
+    checksum: "sha256:{{ node_exporter_sha256[item] }}"
+    mode: "0644"
+  loop: "{{ ansible_play_hosts | degen_host_archs(hostvars) }}"
+  run_once: true
+  delegate_to: localhost
+
+- name: Release folder
+  ansible.builtin.file:
+    path: "{{ degen_opt_dir }}/releases/node_exporter-{{ node_exporter_version }}"
+    state: directory
+    mode: "0755"
+
+- name: Unpack node_exporter
+  ansible.builtin.unarchive:
+    src: "{{ degen_cache_dir }}/node_exporter-{{ node_exporter_version }}.linux-{{ degen_arch }}.tar.gz"
+    dest: "{{ degen_opt_dir }}/releases/node_exporter-{{ node_exporter_version }}"
+    extra_opts: [--strip-components=1]
+    include: ["node_exporter-{{ node_exporter_version }}.linux-{{ degen_arch }}/node_exporter"]
+    creates: "{{ degen_opt_dir }}/releases/node_exporter-{{ node_exporter_version }}/node_exporter"
+  notify: Restart node_exporter
+
+- name: Textfile collector folder
+  ansible.builtin.file:
+    path: "{{ node_exporter_textfile_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: systemd unit
+  ansible.builtin.template:
+    src: node_exporter.service.j2
+    dest: /etc/systemd/system/node_exporter.service
+    mode: "0644"
+  notify: Restart node_exporter
+
+- name: node_exporter is running
+  ansible.builtin.systemd:
+    name: node_exporter
+    state: started
+    enabled: true
+    daemon_reload: true

@@ -1,0 +1,96 @@
+---
+- name: Install nginx, certbot and mtail
+  ansible.builtin.apt:
+    name: [nginx, certbot, mtail, openssl]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Public HTTP/HTTPS
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+    comment: nginx
+  loop: ["80", "443"]
+
+- name: IPv6 in the kernel (some VPS images disable it)
+  ansible.builtin.stat:
+    path: /proc/net/if_inet6
+  register: _nginx_inet6
+
+- name: Listen on [::] only where IPv6 exists
+  ansible.builtin.set_fact:
+    nginx_tls_ipv6: "{{ _nginx_inet6.stat.exists }}"
+
+- name: Remove the default site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+
+- name: Folders
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: "{{ nginx_tls_webroot }}", mode: "0755" }
+    - { path: "{{ nginx_tls_dir }}", mode: "0750" }
+    - { path: /etc/mtail/degen, mode: "0755" }
+
+- name: Shared http settings
+  ansible.builtin.template:
+    src: degen-base.conf.j2
+    dest: /etc/nginx/conf.d/degen-base.conf
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Port 80 (ACME + redirect)
+  ansible.builtin.template:
+    src: acme.conf.j2
+    dest: /etc/nginx/conf.d/degen-acme.conf
+    mode: "0644"
+  notify: Reload nginx
+
+- name: nginx is running
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+
+- name: Apply nginx changes before requesting certificates
+  ansible.builtin.meta: flush_handlers
+
+- name: Certificate
+  ansible.builtin.include_tasks: "cert-{{ nginx_tls_mode }}.yml"
+  when: nginx_tls_names | length > 0
+
+- name: mtail program
+  ansible.builtin.copy:
+    src: nginx.mtail
+    dest: /etc/mtail/degen/nginx.mtail
+    mode: "0644"
+  notify: Restart mtail
+
+- name: Stop the packaged mtail unit (replaced by ours)
+  ansible.builtin.lineinfile:
+    path: /etc/default/mtail
+    regexp: '^ENABLED='
+    line: ENABLED=0
+    create: true
+    mode: "0644"
+
+- name: mtail unit
+  ansible.builtin.template:
+    src: mtail.service.j2
+    dest: /etc/systemd/system/mtail.service
+    mode: "0644"
+  notify: Restart mtail
+
+- name: mtail is running
+  ansible.builtin.systemd:
+    name: mtail
+    state: started
+    enabled: true
+    daemon_reload: true

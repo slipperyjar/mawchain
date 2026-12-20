@@ -1,0 +1,33 @@
+---
+# Trust point for a node that state-syncs (P04 §2.6): a block `node_state_sync_trust_offset` below
+# the tip of the network RPC, verified by the light client against two RPC servers.
+- name: Latest block of the network
+  ansible.builtin.uri:
+    url: "{{ node_state_sync_rpc | default(degen_net.rpc_url) }}/block"
+    return_content: true
+  register: _ss_latest
+
+- name: Trusted block
+  ansible.builtin.uri:
+    url: "{{ node_state_sync_rpc | default(degen_net.rpc_url) }}/block?height={{ _trust_height }}"
+    return_content: true
+  vars:
+    _trust_height: "{{ [1, (_ss_latest.json.result.block.header.height | int) - (node_state_sync_trust_offset | int)] | max }}"
+  register: _ss_trusted
+
+- name: State sync settings
+  ansible.builtin.set_fact:
+    _node_ss:
+      rpc_servers: "{{ [node_state_sync_rpc | default(degen_net.rpc_url)] * 2 | join(',') }}"
+      trust_height: "{{ _ss_trusted.json.result.block.header.height | int }}"
+      trust_hash: "{{ _ss_trusted.json.result.block_id.hash }}"
+
+- name: Patch the state sync section
+  ansible.builtin.set_fact:
+    _node_overrides_config: >-
+      {{ _node_overrides_config | combine({
+           'statesync.enable': true,
+           'statesync.rpc_servers': _node_ss.rpc_servers,
+           'statesync.trust_height': _node_ss.trust_height | int,
+           'statesync.trust_hash': _node_ss.trust_hash,
+           'statesync.trust_period': node_state_sync_trust_period}) }}

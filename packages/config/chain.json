@@ -1,0 +1,58 @@
+{
+  "codename": "degen",
+  "brand": {
+    "name": "MAW Chain",
+    "short": "MAW",
+    "domain": "degen.example",
+    "x": "https://x.com/<handle>",
+    "telegram": "https://t.me/<group>"
+  },
+  "bech32Prefix": "maw",
+  "coinType": 118,
+  "coinTypeStatus": "temporary",
+  "nativeDenom": {
+    "base": "udegen",
+    "display": "DEGEN",
+    "exponent": 6
+  },
+  "chains": {
+    "local": {
+      "chainId": "degen-local-1",
+      "rpc": "http://127.0.0.1:26657",
+      "rest": "http://127.0.0.1:1317",
+      "api": "http://127.0.0.1:8080"
+    },
+    "devnet": {
+      "chainId": "degen-devnet-1",
+      "rpc": "https://rpc.devnet.{domain}",
+      "rest": "https://rest.devnet.{domain}",
+      "api": "https://api.devnet.{domain}"
+    },
+    "testnet": {
+      "chainId": "degen-testnet-1",
+      "rpc": "https://rpc.{domain}",
+      "rest": "https://rest.{domain}",
+      "api": "https://api.{domain}"
+    }
+  },
+  "gasPrice": "0.01udegen",
+  "memoAppTagPrefix": "degen:app=",
+  "taVanitySuffix": "dgn",
+  "simUsdRate": null,
+  "apps": {
+    "hub": 3000,
+    "wallet": 3001,
+    "swap": 3002,
+    "pump": 3003,
+    "screener": 3004,
+    "trade": 3005,
+    "bridge": 3006,
+    "nft": 3007,
+    "scan": 3008,
+    "faucet": 3009,
+    "quests": 3010,
+    "docs": 3011,
+    "names": 3012,
+    "waitlist": 3013
+  }
+}

@@ -1,0 +1,11 @@
+# Netlify site for the hub. In the Netlify UI: base directory = repository root, package
+# directory = apps/hub (monorepo support). The build targets the public testnet; devnet sites
+# use `build:devnet`. Routing and headers are generated into dist/ by scripts/prerender.ts
+# (_redirects, _headers), so they stay in sync with @degen/config. UNVERIFIED until the first
+# deploy: publish is relative to the base directory.
+[build]
+  command = "pnpm --filter @degen/hub build"
+  publish = "apps/hub/dist"
+
+[build.environment]
+  NODE_VERSION = "22"

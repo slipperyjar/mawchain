@@ -1,0 +1,249 @@
+{
+  "$schema": "./bridge.schema.json",
+  "networks": {
+    "local": {
+      "chains": [
+        {
+          "id": "evm-local",
+          "kind": "evm",
+          "name": "Local EVM",
+          "evmChainId": 31337,
+          "confirmations": 2,
+          "blockTimeMs": 1000,
+          "rpc": "http://127.0.0.1:8545",
+          "bridgeAddress": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+          "nativeSymbol": "ETH",
+          "explorerTx": null,
+          "explorerAddress": null,
+          "faucets": []
+        },
+        {
+          "id": "solana-local",
+          "kind": "solana",
+          "name": "Local Solana",
+          "confirmations": 0,
+          "blockTimeMs": 400,
+          "rpc": "http://127.0.0.1:8899",
+          "ws": "ws://127.0.0.1:8900",
+          "bridgeAddress": "HvMTjswZ5rN3hn6wNrQpTE3hhf75FoSxWMLfdWzvmkch",
+          "nativeSymbol": "SOL",
+          "explorerTx": null,
+          "explorerAddress": null,
+          "faucets": []
+        }
+      ],
+      "assets": [
+        {
+          "chain": "evm-local",
+          "address": "0x0000000000000000000000000000000000000000",
+          "symbol": "ETH",
+          "name": "Ether (local EVM)",
+          "decimals": 18,
+          "minAmount": "1000000000000000",
+          "maxPerTx": "1000000000000000000",
+          "dailyLimit": "10000000000000000000"
+        },
+        {
+          "chain": "evm-local",
+          "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+          "symbol": "USDC",
+          "name": "Test USDC (local EVM)",
+          "decimals": 6,
+          "minAmount": "1000000",
+          "maxPerTx": "10000000000",
+          "dailyLimit": "100000000000"
+        },
+        {
+          "chain": "solana-local",
+          "address": "11111111111111111111111111111111",
+          "symbol": "SOL",
+          "name": "SOL (local Solana)",
+          "decimals": 9,
+          "minAmount": "10000000",
+          "maxPerTx": "50000000000",
+          "dailyLimit": "500000000000"
+        },
+        {
+          "chain": "solana-local",
+          "address": "ESXu4RnNyRPyzVYEmA23TgQ5bHpyuD7waoMX6idMJv5g",
+          "symbol": "USDC",
+          "name": "Test USDC (local Solana)",
+          "decimals": 6,
+          "minAmount": "1000000",
+          "maxPerTx": "10000000000",
+          "dailyLimit": "100000000000"
+        }
+      ]
+    },
+    "devnet": {
+      "chains": [
+        {
+          "id": "base-sepolia",
+          "kind": "evm",
+          "name": "Base Sepolia",
+          "evmChainId": 84532,
+          "confirmations": 12,
+          "blockTimeMs": 2000,
+          "rpc": "https://sepolia.base.org",
+          "bridgeAddress": null,
+          "nativeSymbol": "ETH",
+          "explorerTx": "https://sepolia.basescan.org/tx/{tx}",
+          "explorerAddress": "https://sepolia.basescan.org/address/{address}",
+          "faucets": [
+            {
+              "label": "Base Sepolia ETH",
+              "url": "https://portal.cdp.coinbase.com/products/faucet"
+            },
+            { "label": "Test USDC", "url": "https://faucet.circle.com" }
+          ]
+        },
+        {
+          "id": "solana-devnet",
+          "kind": "solana",
+          "name": "Solana devnet",
+          "confirmations": 0,
+          "blockTimeMs": 400,
+          "rpc": "https://api.devnet.solana.com",
+          "ws": "wss://api.devnet.solana.com",
+          "bridgeAddress": null,
+          "nativeSymbol": "SOL",
+          "explorerTx": "https://explorer.solana.com/tx/{tx}?cluster=devnet",
+          "explorerAddress": "https://explorer.solana.com/address/{address}?cluster=devnet",
+          "faucets": [
+            { "label": "Devnet SOL", "url": "https://faucet.solana.com" },
+            { "label": "Devnet USDC", "url": "https://faucet.circle.com" }
+          ]
+        }
+      ],
+      "assets": [
+        {
+          "chain": "base-sepolia",
+          "address": "0x0000000000000000000000000000000000000000",
+          "symbol": "ETH",
+          "name": "Ether (Base Sepolia)",
+          "decimals": 18,
+          "minAmount": "1000000000000000",
+          "maxPerTx": "1000000000000000000",
+          "dailyLimit": "10000000000000000000"
+        },
+        {
+          "chain": "base-sepolia",
+          "address": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "symbol": "USDC",
+          "name": "USDC (Base Sepolia)",
+          "decimals": 6,
+          "minAmount": "1000000",
+          "maxPerTx": "10000000000",
+          "dailyLimit": "100000000000"
+        },
+        {
+          "chain": "solana-devnet",
+          "address": "11111111111111111111111111111111",
+          "symbol": "SOL",
+          "name": "SOL (Solana devnet)",
+          "decimals": 9,
+          "minAmount": "10000000",
+          "maxPerTx": "50000000000",
+          "dailyLimit": "500000000000"
+        },
+        {
+          "chain": "solana-devnet",
+          "address": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+          "symbol": "USDC",
+          "name": "USDC (Solana devnet)",
+          "decimals": 6,
+          "minAmount": "1000000",
+          "maxPerTx": "10000000000",
+          "dailyLimit": "100000000000"
+        }
+      ]
+    },
+    "testnet": {
+      "chains": [
+        {
+          "id": "base-sepolia",
+          "kind": "evm",
+          "name": "Base Sepolia",
+          "evmChainId": 84532,
+          "confirmations": 12,
+          "blockTimeMs": 2000,
+          "rpc": "https://sepolia.base.org",
+          "bridgeAddress": null,
+          "nativeSymbol": "ETH",
+          "explorerTx": "https://sepolia.basescan.org/tx/{tx}",
+          "explorerAddress": "https://sepolia.basescan.org/address/{address}",
+          "faucets": [
+            {
+              "label": "Base Sepolia ETH",
+              "url": "https://portal.cdp.coinbase.com/products/faucet"
+            },
+            { "label": "Test USDC", "url": "https://faucet.circle.com" }
+          ]
+        },
+        {
+          "id": "solana-devnet",
+          "kind": "solana",
+          "name": "Solana devnet",
+          "confirmations": 0,
+          "blockTimeMs": 400,
+          "rpc": "https://api.devnet.solana.com",
+          "ws": "wss://api.devnet.solana.com",
+          "bridgeAddress": null,
+          "nativeSymbol": "SOL",
+          "explorerTx": "https://explorer.solana.com/tx/{tx}?cluster=devnet",
+          "explorerAddress": "https://explorer.solana.com/address/{address}?cluster=devnet",
+          "faucets": [
+            { "label": "Devnet SOL", "url": "https://faucet.solana.com" },
+            { "label": "Devnet USDC", "url": "https://faucet.circle.com" }
+          ]
+        }
+      ],
+      "assets": [
+        {
+          "chain": "base-sepolia",
+          "address": "0x0000000000000000000000000000000000000000",
+          "symbol": "ETH",
+          "name": "Ether (Base Sepolia)",
+          "decimals": 18,
+          "minAmount": "1000000000000000",
+          "maxPerTx": "1000000000000000000",
+          "dailyLimit": "10000000000000000000"
+        },
+        {
+          "chain": "base-sepolia",
+          "address": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "symbol": "USDC",
+          "name": "USDC (Base Sepolia)",
+          "decimals": 6,
+          "minAmount": "1000000",
+          "maxPerTx": "10000000000",
+          "dailyLimit": "100000000000"
+        },
+        {
+          "chain": "solana-devnet",
+          "address": "11111111111111111111111111111111",
+          "symbol": "SOL",
+          "name": "SOL (Solana devnet)",
+          "decimals": 9,
+          "minAmount": "10000000",
+          "maxPerTx": "50000000000",
+          "dailyLimit": "500000000000"
+        },
+        {
+          "chain": "solana-devnet",
+          "address": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+          "symbol": "USDC",
+          "name": "USDC (Solana devnet)",
+          "decimals": 6,
+          "minAmount": "1000000",
+          "maxPerTx": "10000000000",
+          "dailyLimit": "100000000000"
+        }
+      ]
+    }
+  },
+  "unverified": [
+    "devnet and testnet RPC, explorer and faucet URLs and the Circle test USDC addresses were taken from the public docs (2026-12-14) and have not been used by a deployed bridge yet",
+    "bridgeAddress is null until the contracts are deployed (services/bridge-attester/SETUP.md §3–§4)"
+  ]
+}

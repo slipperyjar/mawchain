@@ -1,0 +1,115 @@
+/*
+ * Tailwind v4 preset «Trench Ops» — `@import "@degen/ui/tailwind";` right after `@import "tailwindcss";`.
+ *
+ * - The default palette, radii and shadows are dropped: only design tokens exist as utilities
+ *   (bg-mud-900, text-bone-dim, border-line, text-up, ring-chem…). Arbitrary hex is a lint error.
+ * - Values point at the CSS variables from @degen/ui/styles.css (`@theme inline`), so a token change
+ *   in tokens.css reaches every utility without rebuilding the preset.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-mud-950: var(--mud-950);
+  --color-mud-900: var(--mud-900);
+  --color-mud-850: var(--mud-850);
+  --color-mud-800: var(--mud-800);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-olive: var(--olive);
+  --color-khaki: var(--khaki);
+  --color-bone: var(--bone);
+  --color-bone-dim: var(--bone-dim);
+  --color-bone-faint: var(--bone-faint);
+  --color-chem: var(--chem);
+  --color-chem-ink: var(--chem-ink);
+  --color-chem-glow: var(--chem-glow);
+  --color-chem-soft: var(--chem-soft);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-wait: var(--wait);
+  --color-up-soft: var(--up-soft);
+  --color-down-soft: var(--down-soft);
+  --color-wait-soft: var(--wait-soft);
+  --color-tag-1: var(--tag-1);
+  --color-tag-2: var(--tag-2);
+  --color-tag-3: var(--tag-3);
+  --color-tag-4: var(--tag-4);
+  --color-tag-5: var(--tag-5);
+  --color-tag-6: var(--tag-6);
+  --color-tag-7: var(--tag-7);
+  --color-tag-8: var(--tag-8);
+
+  --font-*: initial;
+  --font-display: var(--font-display);
+  --font-ui: var(--font-ui);
+  --font-mono: var(--font-mono);
+  --font-sans: var(--font-ui);
+
+  --text-*: initial;
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-16: 16px;
+  --text-18: 18px;
+  --text-22: 22px;
+  --text-28: 28px;
+  --text-36: 36px;
+  --text-base: var(--text-base);
+  --text-hero: var(--fs-hero);
+
+  --radius-*: initial;
+  --radius-none: 0;
+  --radius-input: 2px;
+
+  --shadow-*: initial;
+  --shadow-none: none;
+  --shadow-stamp: var(--shadow-stamp);
+  --shadow-stamp-pressed: var(--shadow-stamp-pressed);
+
+  --ease-*: initial;
+  --ease-trench: var(--ease);
+
+  --tracking-mark: var(--tracking-mark);
+
+  --spacing-row: var(--row-h);
+  --spacing-ctl: var(--ctl-h);
+  --spacing-gap: var(--gap);
+  --spacing-gap-lg: var(--gap-lg);
+  --spacing-card: var(--card-pad);
+  --spacing-testnet: var(--testnet-bar-h);
+  --spacing-topbar: var(--topbar-h);
+  --spacing-tabbar: var(--tabbar-h);
+}
+
+@utility notch {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--notch)) 0,
+    100% var(--notch),
+    100% 100%,
+    var(--notch) 100%,
+    0 calc(100% - var(--notch))
+  );
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+@utility mark {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-mark);
+  color: var(--bone-faint);
+}
+
+@utility crosses {
+  background-image: var(--cross-pattern);
+  background-size: 24px 24px;
+}
+
+@custom-variant dense (&:where([data-density='dense'], [data-density='dense'] *));
+@custom-variant comfort (&:where([data-density='comfort'], [data-density='comfort'] *));

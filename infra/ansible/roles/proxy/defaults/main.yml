@@ -1,0 +1,24 @@
+---
+# Public endpoints of a network on its RPC nodes (P04 §2.5): rpc., rest., grpc. of the network
+# domain (01 §16), TLS, per-IP rate limits, no heavy/unsafe CometBFT routes, browser origins only
+# from the app allowlist (chain.json). The nodes themselves answer CORS (P01).
+proxy_rpc_rate: 50
+proxy_rpc_burst: 100
+proxy_rest_rate: 30
+proxy_rest_burst: 60
+proxy_grpc_rate: 30
+proxy_grpc_burst: 60
+proxy_ws_conn_per_ip: 10
+# CometBFT routes refused on GET (POST JSON-RPC bodies are not inspected; DECISIONS P04).
+proxy_blocked_rpc_routes:
+  - "unsafe_[a-z_]*"
+  - dial_seeds
+  - dial_peers
+  - dump_consensus_state
+  - consensus_state
+proxy_extra_origins: []
+proxy_tls_mode: letsencrypt
+proxy_hosts:
+  - "{{ degen_net.rpc_host }}"
+  - "{{ degen_net.rest_host }}"
+  - "{{ degen_net.grpc_host }}"

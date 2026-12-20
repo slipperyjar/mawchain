@@ -1,0 +1,25 @@
+---
+- name: Refresh script
+  ansible.builtin.template:
+    src: peers-refresh.sh.j2
+    dest: "{{ degen_lib_dir }}/peers-refresh.sh"
+    mode: "0755"
+
+- name: systemd units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop:
+    - degen-peers-refresh.service
+    - degen-peers-refresh.timer
+  notify: Reload systemd
+
+- name: Apply systemd changes
+  ansible.builtin.meta: flush_handlers
+
+- name: Timer is active
+  ansible.builtin.systemd:
+    name: degen-peers-refresh.timer
+    state: started
+    enabled: true

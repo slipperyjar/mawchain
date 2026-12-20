@@ -1,0 +1,74 @@
+syntax = "proto3";
+package degen.nftmarket.v1;
+
+import "degen/nftmarket/v1/nftmarket.proto";
+import "gogoproto/gogo.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/nftmarket/types";
+
+// Typed events of x/nftmarket (01 §11, §13). Amounts are integer strings in the native base
+// denom, addresses are bech32. Every NFT move into or out of escrow also emits the standard
+// cosmos.nft.v1beta1.EventSend, so ownership can be tracked from x/nft events alone.
+
+// EventListed is emitted by MsgList.
+message EventListed {
+  uint64 listing_id = 1;
+  string collection = 2;
+  string nft_id = 3;
+  string seller = 4;
+  string price = 5;
+  google.protobuf.Timestamp expires_at = 6 [(gogoproto.stdtime) = true];
+}
+
+// EventListingCancelled is emitted when a listing ends without its own sale.
+message EventListingCancelled {
+  uint64 listing_id = 1;
+  string collection = 2;
+  string nft_id = 3;
+  string seller = 4;
+  CloseReason reason = 5;
+}
+
+// EventSale is emitted for every NFT sold (one per listing of a sweep).
+message EventSale {
+  string collection = 1;
+  string nft_id = 2;
+  string seller = 3;
+  string buyer = 4;
+  string price = 5;
+  // royalty went to royalty_recipient, fee to the treasury, price - royalty - fee to the seller.
+  string royalty = 6;
+  string royalty_recipient = 7;
+  string fee = 8;
+  // listing_id is set for SALE_KIND_LISTING, offer_id for the offer kinds (0 otherwise).
+  uint64 listing_id = 9;
+  uint64 offer_id = 10;
+  SaleKind kind = 11;
+  // offer_remaining is the offer's remaining quantity after this sale (offer kinds only).
+  uint32 offer_remaining = 12;
+}
+
+// EventOfferMade is emitted by MsgMakeOffer and MsgMakeCollectionOffer.
+message EventOfferMade {
+  uint64 offer_id = 1;
+  OfferKind kind = 2;
+  string collection = 3;
+  string nft_id = 4;
+  string bidder = 5;
+  string price_per_item = 6;
+  uint32 quantity = 7;
+  google.protobuf.Timestamp expires_at = 8 [(gogoproto.stdtime) = true];
+}
+
+// EventOfferCancelled is emitted when an offer is cancelled or expires with escrow left.
+message EventOfferCancelled {
+  uint64 offer_id = 1;
+  OfferKind kind = 2;
+  string collection = 3;
+  string nft_id = 4;
+  string bidder = 5;
+  // refund is price_per_item × remaining, returned to the bidder.
+  string refund = 6;
+  CloseReason reason = 7;
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@degen/solana-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "degen_bridge Anchor program: Solana side of the federated testnet bridge. Program tests run the built .so in LiteSVM.",
+  "scripts": {
+    "build:program": "anchor build",
+    "test:anchor": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "init": "tsx scripts/init.ts"
+  },
+  "devDependencies": {
+    "@degen/bridge-kit": "workspace:*",
+    "@degen/config": "workspace:*",
+    "@noble/curves": "2.5.0",
+    "@solana/kit": "8.6.0",
+    "@types/node": "22.20.7",
+    "litesvm": "1.6.4",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

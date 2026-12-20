@@ -1,0 +1,84 @@
+---
+title: Swap
+description: Constant-product pools, fees, slippage, price impact and multi-hop routes.
+---
+
+import LiveParams from '../../../components/LiveParams.astro';
+import { v } from '../../../lib/values.ts';
+
+[Swap]({v['url.swap']}) trades through constant-product pools (module `x/amm`). Every pool holds
+two assets; one pool exists per pair and fee tier.
+
+## Pricing
+
+An exact-in swap of `amount_in` into a pool with reserves `reserve_in` and `reserve_out`:
+
+```text
+in_after_fee = floor(amount_in × (10000 − fee_bps) / 10000)
+amount_out   = floor(reserve_out × in_after_fee / (reserve_in + in_after_fee))
+protocol_fee = floor(amount_in × fee_bps × protocol_fee_share_bps / 1e8)
+```
+
+The protocol fee goes to the treasury; the rest of the fee stays in the pool and grows the value
+of LP shares. After each hop `reserve0 × reserve1` never decreases.
+
+An exact-out swap computes the minimum input that still yields `amount_out`, rounded up.
+
+## Slippage and price impact
+
+- **Price impact** is how far your own trade moves the price:
+  `impact = 1 − (amount_out / amount_in) / (reserve_out / reserve_in)`, fee excluded. Big trades
+  into thin pools move the price a lot.
+- **Slippage** is how much worse the price may get between quote and inclusion because others trade
+  first. You set it as a limit: the app sends `min_amount_out` (or `max_amount_in`) and the chain
+  refuses the trade if it would fill worse.
+
+The app quotes through the chain's `QuoteExactIn` and `QuoteExactOut` queries, the same maths the
+transaction runs.
+
+## Routes
+
+A route is 1 to `max_hops` pools; each hop's output is the next hop's input and no pool repeats.
+The app finds the best route across tiers and hops. Every hop emits its own swap event.
+
+## Liquidity
+
+- The first deposit mints `isqrt(a × b) − 1000` shares; the 1000 minimum shares are burned forever
+  so a pool can never be fully drained.
+- Later deposits mint shares in proportion to the reserves; any excess of one side stays with you.
+- Withdrawing returns your share of both reserves, rounded down.
+- Creating a pool costs `pool_creation_fee`.
+- A coin still on a Pump curve cannot get a hand-made pool until it graduates.
+
+## Parameters
+
+<LiveParams
+  module="amm"
+  rows={[
+    {
+      key: 'allowed_fee_tiers',
+      label: 'Fee tiers a pool can use',
+      kind: 'bpsList',
+      spec: '10 bps, 30 bps, 100 bps',
+    },
+    {
+      key: 'protocol_fee_share_bps',
+      label: 'Protocol share of each fee',
+      kind: 'bps',
+      spec: '1667 bps (16.67%)',
+    },
+    {
+      key: 'pool_creation_fee',
+      label: 'Paid to create a pool',
+      kind: 'degen',
+      spec: `50 ${v.display}`,
+    },
+    { key: 'max_hops', label: 'Longest route', kind: 'number', spec: '3' },
+    {
+      key: 'graduation_fee_tier',
+      label: 'Tier of pools made by Pump graduation',
+      kind: 'bps',
+      spec: '30 bps (0.3%)',
+    },
+  ]}
+/>

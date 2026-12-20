@@ -1,0 +1,45 @@
+/* CandleChart frame (theme lives in JS: lightweight-charts draws on canvas). */
+.dg-chart {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--mud-900);
+}
+.dg-chart__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.dg-chart__toolbar-end {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.dg-chart__area {
+  position: relative;
+  min-height: 200px;
+}
+.dg-chart__canvas {
+  position: absolute;
+  inset: 0;
+}
+.dg-chart__foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 2px 8px 4px;
+}
+.dg-chart__credit {
+  color: var(--bone-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+}
+.dg-chart__credit:hover {
+  color: var(--bone-dim);
+}

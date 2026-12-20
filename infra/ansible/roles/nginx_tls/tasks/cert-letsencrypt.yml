@@ -1,0 +1,35 @@
+---
+- name: ACME contact
+  ansible.builtin.assert:
+    that: nginx_tls_acme_email | length > 0
+    fail_msg: Set nginx_tls_acme_email (Let's Encrypt account e-mail) in inventory/<env>/group_vars/all/env.yml.
+    quiet: true
+
+- name: Request or extend the certificate (HTTP-01 webroot)
+  ansible.builtin.command:
+    cmd: >-
+      certbot certonly --webroot -w {{ nginx_tls_webroot }} --non-interactive --agree-tos
+      -m {{ nginx_tls_acme_email }} --cert-name {{ nginx_tls_cert_name }} --keep-until-expiring --expand
+      {{ '--staging' if nginx_tls_acme_staging else '' }}
+      {% for n in nginx_tls_names %} -d {{ n }}{% endfor %}
+  register: _certbot
+  changed_when: "'Successfully received certificate' in _certbot.stdout"
+
+- name: Reload nginx after renewals
+  ansible.builtin.copy:
+    dest: /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
+    content: |
+      #!/bin/sh
+      systemctl reload nginx
+    mode: "0755"
+
+- name: Renewal timer
+  ansible.builtin.systemd:
+    name: certbot.timer
+    state: started
+    enabled: true
+
+- name: Certificate paths
+  ansible.builtin.set_fact:
+    nginx_tls_fullchain: "/etc/letsencrypt/live/{{ nginx_tls_cert_name }}/fullchain.pem"
+    nginx_tls_privkey: "/etc/letsencrypt/live/{{ nginx_tls_cert_name }}/privkey.pem"

@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-14T15:57:18.813Z",
+  "data": "MOCK indexer (@degen/sdk/mock-server)",
+  "seconds": 30,
+  "cards": [
+    {
+      "col": "new",
+      "count": 100
+    },
+    {
+      "col": "stretch",
+      "count": 50
+    },
+    {
+      "col": "migrated",
+      "count": 60
+    }
+  ],
+  "totalCards": 210,
+  "streamedPerSecond": {
+    "tradesOnCards": 49.3,
+    "wsMessages": 53,
+    "pulseMessages": 51
+  },
+  "build": "production (vite build --mode development + preview)",
+  "fps": 59.7,
+  "frameMs": {
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8
+  },
+  "jankyFramePct": 0.3,
+  "longTasks": 1,
+  "longTaskMs": 51
+}

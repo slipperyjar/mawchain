@@ -1,0 +1,19 @@
+---
+# Waits until the transaction _txhash is in a block (through the public RPC: validators keep no tx
+# index) and fails when it was rejected. Sets _tx_result (the TxResponse JSON).
+- name: Transaction {{ _txhash }} is in a block
+  ansible.builtin.command: >-
+    /usr/local/bin/degend q tx {{ _txhash }} --output json --home {{ degen_home }}
+    --node {{ upgrade_query_node | default(degen_net.rpc_url ~ ':443') }}
+  become: true
+  become_user: "{{ degen_user }}"
+  register: _tx_query
+  retries: 30
+  delay: 2
+  until: _tx_query.rc == 0
+  changed_when: false
+  failed_when: _tx_query.rc != 0 or (_tx_query.stdout | from_json).code | int != 0
+
+- name: Transaction result
+  ansible.builtin.set_fact:
+    _tx_result: "{{ _tx_query.stdout | from_json }}"

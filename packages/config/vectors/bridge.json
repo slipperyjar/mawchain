@@ -1,0 +1,392 @@
+{
+  "domain": "DEGEN_BRIDGE_V1",
+  "evm": [
+    {
+      "name": "native ETH, small id",
+      "chainId": 84532,
+      "bridge": "0x3515d00bf5DA7a1525ADB88D10320A54EB47b3f9",
+      "outboundId": "1",
+      "token": "0x0000000000000000000000000000000000000000",
+      "recipient": "0x2bd806c97F0e00aF1a1fC3328fA763a9269723C8",
+      "amount": "1000000000000000",
+      "encodedHex": "00000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000014a340000000000000000000000003515d00bf5da7a1525adb88d10320a54eb47b3f9000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000002bd806c97f0e00af1a1fc3328fa763a9269723c800000000000000000000000000000000000000000000000000038d7ea4c68000000000000000000000000000000000000000000000000000000000000000000f444547454e5f4252494447455f56310000000000000000000000000000000000",
+      "digestHex": "0e3a6f5c946712726ded78113eedc9ace656e09dbe7b1b45e1c2faf9603465c9",
+      "ethSignedHashHex": "b47bcdff79e809f4c2c9d6cab13f64ce7dd41c3dd851070dbc12252d14dfc1ae",
+      "signatures": [
+        {
+          "privKeyHex": "7c28d9d450b4ed5c1c9edadb53abfc7257a34e57f3008858e0b056e79b33f3ee",
+          "signer": "0x8c39747e85b25974f2cA5294b079F31D564edF33",
+          "signatureHex": "674f4773333047e1d430d1828cf1757de0bab74bea924a924a35c55244418b560b2767501ee528b389f7eb9d11c22b22156bd582ba504b88f991f6395e5290401c"
+        },
+        {
+          "privKeyHex": "db4423e14acfd3d0cf5d8cdcdec061fbf4538e54e3577559ca4dc7f255abe7c4",
+          "signer": "0xAdB95DD3b6f7A4a54228F440bA8735C5e206e98C",
+          "signatureHex": "8670f53fb10b492161bf4675ccddeb6573a56efcffa71aaaba44f4b62071edfe0b9e610b25ed8ef0941cd2de98d09887b0cd2cd5e81611c9f8a48999b3f969561b"
+        },
+        {
+          "privKeyHex": "66c16887651d0031a6d02472ba926941d6998f1658f73c18ad943732f822ad44",
+          "signer": "0x4BF067c37315055dd330eF03538e9256C820d123",
+          "signatureHex": "cbb1535d150bd075bfa15b28c7b26e2b2c40df6ed3a3ced0389ddcc2d0f694937b22c8c6ef0e5ef0e76aa0ab3b7c4da11177fd4b89b824b0481a462f294898061b"
+        }
+      ]
+    },
+    {
+      "name": "test USDC",
+      "chainId": 84532,
+      "bridge": "0x3515d00bf5DA7a1525ADB88D10320A54EB47b3f9",
+      "outboundId": "2",
+      "token": "0xA34645Ceb35B11E4a8AA9E39fd3b06fE6A6Cd5F5",
+      "recipient": "0x81b637d8fCD2C6da6359E6963113a1170de795e4",
+      "amount": "2500000",
+      "encodedHex": "00000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000014a340000000000000000000000003515d00bf5da7a1525adb88d10320a54eb47b3f90000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a34645ceb35b11e4a8aa9e39fd3b06fe6a6cd5f500000000000000000000000081b637d8fcd2c6da6359e6963113a1170de795e400000000000000000000000000000000000000000000000000000000002625a0000000000000000000000000000000000000000000000000000000000000000f444547454e5f4252494447455f56310000000000000000000000000000000000",
+      "digestHex": "500412cfd4c8842701ab7963c501f5673e310da4a74acd4b2c65ccec72a33d3c",
+      "ethSignedHashHex": "b05e5e0ed3836b424680fd3836a90bb16cad49055213b8095962e4afd068fe17",
+      "signatures": [
+        {
+          "privKeyHex": "7c28d9d450b4ed5c1c9edadb53abfc7257a34e57f3008858e0b056e79b33f3ee",
+          "signer": "0x8c39747e85b25974f2cA5294b079F31D564edF33",
+          "signatureHex": "148c351b9bf0e05d4679260fa80cb6c367e6cfd46478d535b7ebdc11162a44e06c814d0bb93be72e5567c5bdaee9f2fa35cb4dc791b7bc0bb553e49fd7cebe821c"
+        },
+        {
+          "privKeyHex": "db4423e14acfd3d0cf5d8cdcdec061fbf4538e54e3577559ca4dc7f255abe7c4",
+          "signer": "0xAdB95DD3b6f7A4a54228F440bA8735C5e206e98C",
+          "signatureHex": "d635b506b5d6862ec99354a59ff6e245c5bdfdadcf3729e27d5fdb00ef26adbd1a5080c465687bba12d82ea77806503229c34a02293062979977f5712358f9e61c"
+        },
+        {
+          "privKeyHex": "66c16887651d0031a6d02472ba926941d6998f1658f73c18ad943732f822ad44",
+          "signer": "0x4BF067c37315055dd330eF03538e9256C820d123",
+          "signatureHex": "cec2753f54c9e9a8ab8d4b0da5c098f0b77e837b8aad36405c3606b0799465d463d093ed770552aec9ea183c4edc5736d2a06392ab76b85f1c9d0819e813a9171b"
+        }
+      ]
+    },
+    {
+      "name": "max uint64 id, large amount",
+      "chainId": 84532,
+      "bridge": "0x3515d00bf5DA7a1525ADB88D10320A54EB47b3f9",
+      "outboundId": "18446744073709551615",
+      "token": "0xA34645Ceb35B11E4a8AA9E39fd3b06fE6A6Cd5F5",
+      "recipient": "0x4c26D9074C27d89eDE59270C0ac14B71E071b152",
+      "amount": "340282366920938463463374607431768211455",
+      "encodedHex": "00000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000014a340000000000000000000000003515d00bf5da7a1525adb88d10320a54eb47b3f9000000000000000000000000000000000000000000000000ffffffffffffffff000000000000000000000000a34645ceb35b11e4a8aa9e39fd3b06fe6a6cd5f50000000000000000000000004c26d9074c27d89ede59270c0ac14b71e071b15200000000000000000000000000000000ffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000000f444547454e5f4252494447455f56310000000000000000000000000000000000",
+      "digestHex": "efb24aac8d044c6c95d553df8473e838ec74ad6d10ee7fa42fef9d5284976e27",
+      "ethSignedHashHex": "63ed100edf043b249f7a3c0aeb5b6e1b9bbdd3c063017df0b3dbf3d3a913a86c",
+      "signatures": [
+        {
+          "privKeyHex": "7c28d9d450b4ed5c1c9edadb53abfc7257a34e57f3008858e0b056e79b33f3ee",
+          "signer": "0x8c39747e85b25974f2cA5294b079F31D564edF33",
+          "signatureHex": "b32102cfd6f416af0e2f393a66e3540d32642cf54ba770401c0b593def23eb1e41f5dc6323ef9a24c060b1c08eaf70470c5fee1958d05b073179dda7adf678de1b"
+        },
+        {
+          "privKeyHex": "db4423e14acfd3d0cf5d8cdcdec061fbf4538e54e3577559ca4dc7f255abe7c4",
+          "signer": "0xAdB95DD3b6f7A4a54228F440bA8735C5e206e98C",
+          "signatureHex": "2427d7583aba19c5d681a3e708e2b12d7e778821ffc767729dc1b5c9cf0b29472b884e47262dbd9d22b426d9b271b001a1cae6c9ab68221a72fb71c290312c831b"
+        },
+        {
+          "privKeyHex": "66c16887651d0031a6d02472ba926941d6998f1658f73c18ad943732f822ad44",
+          "signer": "0x4BF067c37315055dd330eF03538e9256C820d123",
+          "signatureHex": "ca4e4a84ca5c291836a3f3529ecff787ea32aeab158f0c148604d8edf08e679d6eaed2450b18941e9a725d590897f05095dfa5c855b68e405b55c91a00fbba7f1c"
+        }
+      ]
+    },
+    {
+      "name": "local anvil chain",
+      "chainId": 31337,
+      "bridge": "0x519a66B7C19Fdebf5caA280501B0525ABAd5a650",
+      "outboundId": "7",
+      "token": "0x0000000000000000000000000000000000000000",
+      "recipient": "0x61eA0803F8853523B777D414AcE3130cd4D3F92d",
+      "amount": "1",
+      "encodedHex": "00000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000007a69000000000000000000000000519a66b7c19fdebf5caa280501b0525abad5a6500000000000000000000000000000000000000000000000000000000000000007000000000000000000000000000000000000000000000000000000000000000000000000000000000000000061ea0803f8853523b777d414ace3130cd4d3f92d0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000f444547454e5f4252494447455f56310000000000000000000000000000000000",
+      "digestHex": "0e24b3ee94660cea4c831601f95f5ed11817da0f849e5d5d0f266b55608650a5",
+      "ethSignedHashHex": "6096339a68bd5858dbfd8566150d505a815e791358d134a48d7c6572c297b53c",
+      "signatures": [
+        {
+          "privKeyHex": "7c28d9d450b4ed5c1c9edadb53abfc7257a34e57f3008858e0b056e79b33f3ee",
+          "signer": "0x8c39747e85b25974f2cA5294b079F31D564edF33",
+          "signatureHex": "bd03f60fe0046e3763eacdbaabb38d11ae87f3908212068fd007ad3af17d161416b8ee92ced5e0b8b762e544306e9d5eb2e2ab12b0b2c8a9ec9a548da36529551c"
+        },
+        {
+          "privKeyHex": "db4423e14acfd3d0cf5d8cdcdec061fbf4538e54e3577559ca4dc7f255abe7c4",
+          "signer": "0xAdB95DD3b6f7A4a54228F440bA8735C5e206e98C",
+          "signatureHex": "3c9958fe617e4f5a2b61af3650c73bd7dc495fc6db72b2ddda4e7887b2dc8100602206bcc07989d0907d1ccc5d95aff6df8b4bc0a13c6540c0ddd8ab13028df81c"
+        },
+        {
+          "privKeyHex": "66c16887651d0031a6d02472ba926941d6998f1658f73c18ad943732f822ad44",
+          "signer": "0x4BF067c37315055dd330eF03538e9256C820d123",
+          "signatureHex": "307f2332840c505b1ceb026a8fb374ceb2b91ac6cf3660e8d552a55c7ea927f700e937bcba101a276991d87857de3cf2a85025f864cb33bdfb5670ccce6bb8991b"
+        }
+      ]
+    },
+    {
+      "name": "uint256 max amount",
+      "chainId": 1,
+      "bridge": "0x3515d00bf5DA7a1525ADB88D10320A54EB47b3f9",
+      "outboundId": "3",
+      "token": "0xA34645Ceb35B11E4a8AA9E39fd3b06fE6A6Cd5F5",
+      "recipient": "0xFFfFfFffFFfffFFfFFfFFFFFffFFFffffFfFFFfF",
+      "amount": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "encodedHex": "00000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000003515d00bf5da7a1525adb88d10320a54eb47b3f90000000000000000000000000000000000000000000000000000000000000003000000000000000000000000a34645ceb35b11e4a8aa9e39fd3b06fe6a6cd5f5000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000000f444547454e5f4252494447455f56310000000000000000000000000000000000",
+      "digestHex": "e018aadef1653799f9e3d38065667404863af44f8063deb60e5ef17ed8ca7798",
+      "ethSignedHashHex": "16e35abc037edb2584f15e18f035c757b2864019031dd2a134bd00ddc88e5de4",
+      "signatures": [
+        {
+          "privKeyHex": "7c28d9d450b4ed5c1c9edadb53abfc7257a34e57f3008858e0b056e79b33f3ee",
+          "signer": "0x8c39747e85b25974f2cA5294b079F31D564edF33",
+          "signatureHex": "5c9748e18bc3cdb1f3101145ee1e2d9328341f109100dfdea1a14cc53faf169e22a1f618e9acb5ec8c9d5d21877cd06b728870ecc9aa23180013ae7328d415851b"
+        },
+        {
+          "privKeyHex": "db4423e14acfd3d0cf5d8cdcdec061fbf4538e54e3577559ca4dc7f255abe7c4",
+          "signer": "0xAdB95DD3b6f7A4a54228F440bA8735C5e206e98C",
+          "signatureHex": "cf1dc8dab07f0a68557ff69f0e6fb580c3f6ebf1e5c220bc4b6f8a8e4af2481a6c0cdca46ede3ee6c22f19d64c126df6e9f3deafebf65a0f1f99848c533e5d5d1b"
+        },
+        {
+          "privKeyHex": "66c16887651d0031a6d02472ba926941d6998f1658f73c18ad943732f822ad44",
+          "signer": "0x4BF067c37315055dd330eF03538e9256C820d123",
+          "signatureHex": "3e875e90401f5707908f729f816a6b6d5d40b5e6cd15920631e40c1a5b704b956b35e8093abf7d9054ed55939d06c8e695577f31f4d4f02cfcb787e50ce605201c"
+        }
+      ]
+    }
+  ],
+  "solana": [
+    {
+      "name": "native SOL",
+      "programId": "B7zG1USZHgcVvdzF3a9A9S3UEFi8WFwdtAPYaxQjSDv1",
+      "outboundId": "1",
+      "mint": "11111111111111111111111111111111",
+      "recipient": "62TjFhifEi4bkhpKVBmawfygki6vSZchvC5kBDc6wWxr",
+      "amount": "1000000",
+      "messageHex": "0f000000444547454e5f4252494447455f5631965f18c84408d12105ffc43a98c88e0ff7a8634960c7d9726393a725828e36da010000000000000000000000000000000000000000000000000000000000000000000000000000004aaa3cca47e54dbc0a6abe24c8f827d146f9a546cd3ce7810a3d41f990f99f5b40420f0000000000",
+      "signatures": [
+        {
+          "seedHex": "ff43573cb2e8493b1bb96816ddd118d9e47d5cd67c8a8856f3a642e74ec9e553",
+          "signer": "9ZAMxhVxoKDehasjMu3E2nGNqZxTtLMgK31ZZQX2iUvp",
+          "signatureHex": "0792b6381027b7e66eba981fcbc251c590b6f1c62009ce153cf6f33facc8fe7ad75b9dd4b40502bf41ff7f04203914cc3f288272118417ebd1564e8a17e09f0b"
+        },
+        {
+          "seedHex": "3353c29824fcc5d40cc8ef27c1e3a4e7c0f6f229709f0b218edd6908d12c37ee",
+          "signer": "A7wbWgwwKvNAkWumaxaJgkt62qkeRNUgMKEf3NsV2QJq",
+          "signatureHex": "37006708f845ea5556e2892c6cf698b271cff3ca5c691aa61dd371d1bd35e9e28a602f1787156b023cb53899e6fc946e028473c9387f09e0140c34778b7a300e"
+        },
+        {
+          "seedHex": "b83ffd9d322f0d034eaf4ce6b52f6f596b5a3a969a261f00ad2d70e626dd7e38",
+          "signer": "71LkYVuSRtKAYe8AHi1MAJkXv4Enzk63b3NKPdatVXpK",
+          "signatureHex": "0cd256db2c34bb5e959884f8dcf67086a33f8538453a41cd536540218934c60f7cfbd075f655c3ce25d27148ebdb8e6e9948bc95f673623438583a877a2c600b"
+        }
+      ]
+    },
+    {
+      "name": "devnet USDC",
+      "programId": "B7zG1USZHgcVvdzF3a9A9S3UEFi8WFwdtAPYaxQjSDv1",
+      "outboundId": "2",
+      "mint": "5QBzCPDYsHd3jGiY8NXcqtH1pF8E4EHPAkiUMZunXVWv",
+      "recipient": "8KeCjmaRgVMjG3zh18jysGZYfqRDtxYshcVdCdkDSuPx",
+      "amount": "2500000",
+      "messageHex": "0f000000444547454e5f4252494447455f5631965f18c84408d12105ffc43a98c88e0ff7a8634960c7d9726393a725828e36da0200000000000000415f87443c77913165b961af72ab4497b4395a34f68876c519278abba03ecab76cc853f146156da6c7c55e471ccc7f504ddee35a28252652d56eeab972fc598ba025260000000000",
+      "signatures": [
+        {
+          "seedHex": "ff43573cb2e8493b1bb96816ddd118d9e47d5cd67c8a8856f3a642e74ec9e553",
+          "signer": "9ZAMxhVxoKDehasjMu3E2nGNqZxTtLMgK31ZZQX2iUvp",
+          "signatureHex": "c3d09f864688d79e4769e2d93a31b992eb4e644d5f58e3ff7853b66baf72711b864ff06376e3cfe944e5514da311b326f95634360d9aaf3f74791c2c5f04f207"
+        },
+        {
+          "seedHex": "3353c29824fcc5d40cc8ef27c1e3a4e7c0f6f229709f0b218edd6908d12c37ee",
+          "signer": "A7wbWgwwKvNAkWumaxaJgkt62qkeRNUgMKEf3NsV2QJq",
+          "signatureHex": "43494f35eff0ba641a8044eccd7596e93dc54e12db6f3b56ba913399446c9a32b5ba5d4edc99681642820ba9bc95b269c409204f121dff0e20915fa975ad1203"
+        },
+        {
+          "seedHex": "b83ffd9d322f0d034eaf4ce6b52f6f596b5a3a969a261f00ad2d70e626dd7e38",
+          "signer": "71LkYVuSRtKAYe8AHi1MAJkXv4Enzk63b3NKPdatVXpK",
+          "signatureHex": "93d58ae0ae75d72df7f32d7d44140de3f17957108727d1b756404d3d8d9fea32e84fda66109afc4d853a500d5ab8def6e56e360574f54bfa00cc25a4973c620f"
+        }
+      ]
+    },
+    {
+      "name": "max u64",
+      "programId": "B7zG1USZHgcVvdzF3a9A9S3UEFi8WFwdtAPYaxQjSDv1",
+      "outboundId": "18446744073709551615",
+      "mint": "5QBzCPDYsHd3jGiY8NXcqtH1pF8E4EHPAkiUMZunXVWv",
+      "recipient": "hV2XgQyLBpHpEGDhw7hfeZjSCSjh9Huz8SVMNz98XkR",
+      "amount": "18446744073709551615",
+      "messageHex": "0f000000444547454e5f4252494447455f5631965f18c84408d12105ffc43a98c88e0ff7a8634960c7d9726393a725828e36daffffffffffffffff415f87443c77913165b961af72ab4497b4395a34f68876c519278abba03ecab70a5eebffb96eacbfd4ed0d3f79606afbad64632a1b14cf60b7ea6259aa5b6386ffffffffffffffff",
+      "signatures": [
+        {
+          "seedHex": "ff43573cb2e8493b1bb96816ddd118d9e47d5cd67c8a8856f3a642e74ec9e553",
+          "signer": "9ZAMxhVxoKDehasjMu3E2nGNqZxTtLMgK31ZZQX2iUvp",
+          "signatureHex": "54b579cf3c3c1785565223f2aaca8dd3f7d6db616b930c59465e575fc2498aa6accb1308d1840c94c715d572e6c746f87d54cdb5963c74f1bcf12f1834b3bc09"
+        },
+        {
+          "seedHex": "3353c29824fcc5d40cc8ef27c1e3a4e7c0f6f229709f0b218edd6908d12c37ee",
+          "signer": "A7wbWgwwKvNAkWumaxaJgkt62qkeRNUgMKEf3NsV2QJq",
+          "signatureHex": "bf2565a622b08c384a3304ab46c0cf0135d3af3dab6f23d551429174f3ce485dc695fc6d9ca08e6407b5ff326ba1a4c02eefd39e4c59750b0684b593e3e42808"
+        },
+        {
+          "seedHex": "b83ffd9d322f0d034eaf4ce6b52f6f596b5a3a969a261f00ad2d70e626dd7e38",
+          "signer": "71LkYVuSRtKAYe8AHi1MAJkXv4Enzk63b3NKPdatVXpK",
+          "signatureHex": "3504de7e24da549e530cd7acd5bdfc0740fd7379ae2664502e018a8304160ebb027de79422dddf6bb76c0fc0e62bb6781cb3e682ec69b5884656704564a3b504"
+        }
+      ]
+    },
+    {
+      "name": "local validator program",
+      "programId": "5RP3g4jdqXgXCKLv7vQusV8JwBo3FSnGkyzfnZxRjDfj",
+      "outboundId": "7",
+      "mint": "11111111111111111111111111111111",
+      "recipient": "AefCK56XAY9F6fg49RguDzsHvvZMzukUs3mjBrqYckM8",
+      "amount": "1",
+      "messageHex": "0f000000444547454e5f4252494447455f563141ad9d5e7560c15029ef48ba0037ba083163a1a80851709b0ad2ad28fac42866070000000000000000000000000000000000000000000000000000000000000000000000000000008f5edc09fff5f3b560ba2de28fb0fe70f91e3e7e5c681d00d7d8ffddd3adf5430100000000000000",
+      "signatures": [
+        {
+          "seedHex": "ff43573cb2e8493b1bb96816ddd118d9e47d5cd67c8a8856f3a642e74ec9e553",
+          "signer": "9ZAMxhVxoKDehasjMu3E2nGNqZxTtLMgK31ZZQX2iUvp",
+          "signatureHex": "04f1812f73c5d77a189700d9c4f6975cd0062f36568989379dd13b89b412e45087ad80e7c47df12bc37436c1f01166d3c4c43ade3d3512b0885d53b8a14aed0f"
+        },
+        {
+          "seedHex": "3353c29824fcc5d40cc8ef27c1e3a4e7c0f6f229709f0b218edd6908d12c37ee",
+          "signer": "A7wbWgwwKvNAkWumaxaJgkt62qkeRNUgMKEf3NsV2QJq",
+          "signatureHex": "ec8d66a7135aec30f57bcdc3218e3eaf8a8058aeb799afaa68fabd6b7b7a9af0ea46f89fd8cd5b0e59a04405b0000b516f990301b4592ebf3ee0b8fddfb8a101"
+        },
+        {
+          "seedHex": "b83ffd9d322f0d034eaf4ce6b52f6f596b5a3a969a261f00ad2d70e626dd7e38",
+          "signer": "71LkYVuSRtKAYe8AHi1MAJkXv4Enzk63b3NKPdatVXpK",
+          "signatureHex": "dd878318fb173b4dcc4172547720920e48238f49390a357250ae2ea43d7f1db748ece7accf61eee5eff75e5274ce29c2d391ce647b95f5e7bd36548f41878b09"
+        }
+      ]
+    }
+  ],
+  "recipients": [
+    {
+      "name": "valid account",
+      "address": "maw1vewsdxxmeraett7ztsaym88jsrv85kzm09u76l",
+      "valid": true
+    },
+    {
+      "name": "valid account (zero bytes)",
+      "address": "maw1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqml2nd2",
+      "valid": true
+    },
+    {
+      "name": "valid account (0xff bytes)",
+      "address": "maw1llllllllllllllllllllllllllllllllhwtu2q",
+      "valid": true
+    },
+    {
+      "name": "bad checksum",
+      "address": "maw1vewsdxxmeraett7ztsaym88jsrv85kzm09u76q",
+      "valid": false
+    },
+    {
+      "name": "uppercase",
+      "address": "MAW1VEWSDXXMERAETT7ZTSAYM88JSRV85KZM09U76L",
+      "valid": false
+    },
+    {
+      "name": "other prefix",
+      "address": "cosmos1vewsdxxmeraett7ztsaym88jsrv85kzm8ekjsg",
+      "valid": false
+    },
+    {
+      "name": "token address (32 bytes)",
+      "address": "maw183rfa8tvtp6ax7jr7dfaf7ywv870sykxdmhrg46xtfqtpkjp20sqlh74a9",
+      "valid": false
+    },
+    {
+      "name": "too short (19 bytes)",
+      "address": "maw1lxcq0z6a7ktd96seqyxqqxaaqz0x28gqkq7nw",
+      "valid": false
+    },
+    {
+      "name": "empty",
+      "address": "",
+      "valid": false
+    },
+    {
+      "name": "no separator",
+      "address": "degenqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+      "valid": false
+    },
+    {
+      "name": "invalid character b",
+      "address": "maw1vewsdxbmeraett7ztsaym88jsrv85kzm09u76l",
+      "valid": false
+    },
+    {
+      "name": "mixed case",
+      "address": "maw1vewsdxXmeraett7ztsaym88jsrv85kzm09u76l",
+      "valid": false
+    }
+  ],
+  "assets": [
+    {
+      "originChain": "base-sepolia",
+      "originAddress": "0x0000000000000000000000000000000000000000",
+      "ta": "maw1ec5qx89t82jfkpg4tz4dcpyazymugvzv2twzv0ejja2lffax8qls55sqe2"
+    },
+    {
+      "originChain": "base-sepolia",
+      "originAddress": "0xA34645Ceb35B11E4a8AA9E39fd3b06fE6A6Cd5F5",
+      "ta": "maw19uarcdrja7c5jpsecl3pnkskzjyem8ns8x6yn5q09w3d0l66txrsn0ckka"
+    },
+    {
+      "originChain": "solana-devnet",
+      "originAddress": "11111111111111111111111111111111",
+      "ta": "maw1gvqxk7deexj9x2tpwf2p9ep9s0w9h3g2stuf56xkj3w4alds8cystal4sc"
+    },
+    {
+      "originChain": "solana-devnet",
+      "originAddress": "5QBzCPDYsHd3jGiY8NXcqtH1pF8E4EHPAkiUMZunXVWv",
+      "ta": "maw1e2ykksrkcrnswhuwpt565j56sg88307zmtg2dyakxvtn4aapp8fse6takk"
+    },
+    {
+      "originChain": "evm-local",
+      "originAddress": "0x0000000000000000000000000000000000000000",
+      "ta": "maw1df4jvmtpmtld8c6saxwmzf32h3kqdq7dzapr5cakz9f352z99q4qatp792"
+    },
+    {
+      "originChain": "solana-local",
+      "originAddress": "11111111111111111111111111111111",
+      "ta": "maw1pxvjsl6mdmx4xjhcs093zhqemd8nmucatmr38s0q34ae5sg8kj8qfxk4c5"
+    }
+  ],
+  "evmAddresses": [
+    {
+      "address": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
+      "valid": true
+    },
+    {
+      "address": "0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359",
+      "valid": true
+    },
+    {
+      "address": "0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB",
+      "valid": true
+    },
+    {
+      "address": "0xD1220A0cf47c7B9Be7A2E6BA89F429762e7b9aDb",
+      "valid": true
+    },
+    {
+      "address": "0x0000000000000000000000000000000000000000",
+      "valid": true
+    },
+    {
+      "address": "0x5aaeb6053f3e94c9b9a09f33669435e7ef1beaed",
+      "valid": false
+    },
+    {
+      "address": "0x5AAEB6053F3E94C9B9A09F33669435E7EF1BEAED",
+      "valid": false
+    },
+    {
+      "address": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAeD",
+      "valid": false
+    },
+    {
+      "address": "5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
+      "valid": false
+    },
+    {
+      "address": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeA",
+      "valid": false
+    }
+  ]
+}

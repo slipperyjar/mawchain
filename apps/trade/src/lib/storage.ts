@@ -1,0 +1,33 @@
+/**
+ * localStorage access that never throws (private mode, quota, storage disabled in in-app browsers)
+ * plus JSON helpers with a validator, so a corrupted entry falls back to the default.
+ */
+export const STORAGE_PREFIX = 'degen:trade:';
+
+export function storage(): Storage | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function readJson<T>(key: string, fallback: T, parse: (v: unknown) => T | null): T {
+  const s = storage();
+  if (!s) return fallback;
+  try {
+    const raw = s.getItem(STORAGE_PREFIX + key);
+    if (raw === null) return fallback;
+    return parse(JSON.parse(raw) as unknown) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeJson(key: string, value: unknown): void {
+  try {
+    storage()?.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
+  } catch {
+    // quota or disabled storage: the in-memory state still works for this tab
+  }
+}

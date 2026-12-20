@@ -1,0 +1,4 @@
+---
+- name: Restart degend
+  ansible.builtin.include_tasks: restart.yml
+  when: degen_genesis_ready | default(false) | bool

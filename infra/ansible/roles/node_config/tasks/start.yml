@@ -1,0 +1,75 @@
+---
+# Copies the network genesis from the controller, checks its sha256 on the node and starts degend.
+# Before the genesis ceremony there is no genesis: the node stays installed but stopped.
+- name: Network genesis on the controller
+  ansible.builtin.stat:
+    path: "{{ degen_artifacts_dir }}/genesis.json"
+    checksum_algorithm: sha256
+  register: _genesis_ctl
+  run_once: true
+  delegate_to: localhost
+
+- name: Genesis of the node
+  ansible.builtin.stat:
+    path: "{{ degen_home }}/config/genesis.json"
+    checksum_algorithm: sha256
+  register: _genesis_node
+
+- name: Chain data of the node
+  ansible.builtin.stat:
+    path: "{{ degen_home }}/data/blockstore.db"
+  register: _node_data
+
+- name: Refuse to swap the genesis under existing chain data
+  ansible.builtin.assert:
+    that: >-
+      not _genesis_ctl.stat.exists or not _node_data.stat.exists
+      or _genesis_node.stat.checksum | default('') == _genesis_ctl.stat.checksum
+    fail_msg: >-
+      {{ inventory_hostname }} has chain data for another genesis. A recreated network needs
+      ./genesis.sh {{ degen_env }} --reset (wipes chain data on every node, keeps keys).
+    quiet: true
+
+- name: Copy the network genesis
+  ansible.builtin.copy:
+    src: "{{ degen_artifacts_dir }}/genesis.json"
+    dest: "{{ degen_home }}/config/genesis.json"
+    owner: "{{ degen_user }}"
+    group: "{{ degen_user }}"
+    mode: "0644"
+  when: _genesis_ctl.stat.exists
+
+- name: Genesis on the node after the copy
+  ansible.builtin.stat:
+    path: "{{ degen_home }}/config/genesis.json"
+    checksum_algorithm: sha256
+  register: _genesis_after
+  when: _genesis_ctl.stat.exists
+
+- name: Genesis sha256 matches on the node
+  ansible.builtin.assert:
+    that: _genesis_after.stat.checksum == _genesis_ctl.stat.checksum
+    fail_msg: "{{ inventory_hostname }}: genesis sha256 {{ _genesis_after.stat.checksum }} != {{ _genesis_ctl.stat.checksum }}"
+    success_msg: "genesis sha256 {{ _genesis_ctl.stat.checksum }}"
+  when: _genesis_ctl.stat.exists
+
+- name: Mark the node ready to run
+  ansible.builtin.set_fact:
+    degen_genesis_ready: "{{ _genesis_ctl.stat.exists }}"
+    degen_genesis_sha256: "{{ _genesis_ctl.stat.checksum | default('') }}"
+
+- name: Apply pending restarts (rolling)
+  ansible.builtin.meta: flush_handlers
+
+- name: Start degend
+  ansible.builtin.systemd:
+    name: degend
+    state: started
+    enabled: true
+  when: degen_genesis_ready | bool
+
+- name: No genesis yet
+  ansible.builtin.debug:
+    msg: "No {{ degen_artifacts_dir }}/genesis.json yet: {{ inventory_hostname }} is installed and stopped until the genesis ceremony (./genesis.sh {{ degen_env }})."
+  when: not (degen_genesis_ready | bool)
+  run_once: true

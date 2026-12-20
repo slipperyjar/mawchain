@@ -1,0 +1,4 @@
+---
+# peers.json on every RPC proxy gets a fresh state-sync trust point from the local node on a timer
+# (P04 §2.6). Snapshots themselves are written by hosts with `state_sync_provider: true`.
+state_sync_refresh_interval: 10min

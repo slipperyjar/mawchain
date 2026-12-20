@@ -1,0 +1,58 @@
+syntax = "proto3";
+package degen.launchpad.v1;
+
+import "amino/amino.proto";
+import "cosmos/base/v1beta1/coin.proto";
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/launchpad/types";
+
+// Params of x/launchpad (01 §8, all TUNE). The quote denom is always the native coin.
+message Params {
+  option (amino.name) = "degen/x/launchpad/Params";
+
+  // total_supply of every launchpad token, base units (decimals 6).
+  string total_supply = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // initial_virtual_token is v_token of a new curve.
+  string initial_virtual_token = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // initial_real_token is r_token of a new curve: the part of total_supply sold on the curve.
+  // The rest (total_supply - initial_real_token) is reserved for the graduation pool.
+  string initial_real_token = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // initial_virtual_quote is v_quote of a new curve, base units of the native coin.
+  string initial_virtual_quote = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // trade_fee_bps is charged on every buy and sell (in quote).
+  uint32 trade_fee_bps = 5;
+  // protocol_share_bps of a fee goes to the treasury, creator_share_bps accrues to the creator,
+  // the remainder (if the two sum to less than 10000) goes to the treasury.
+  uint32 protocol_share_bps = 6;
+  uint32 creator_share_bps = 7;
+  // create_fee is paid by MsgCreate to the treasury.
+  cosmos.base.v1beta1.Coin create_fee = 8 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // graduation_fee (native coin) is taken from r_quote on graduation and sent to the treasury.
+  cosmos.base.v1beta1.Coin graduation_fee = 9 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // required_ta_suffix: when set, the Token Address of a new coin must end with it (01 §2.3).
+  string required_ta_suffix = 10;
+  // max_dev_buy_bps caps the creator's buy in MsgCreate, as a share of initial_real_token.
+  uint32 max_dev_buy_bps = 11;
+}

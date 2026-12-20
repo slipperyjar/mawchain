@@ -1,0 +1,102 @@
+[
+  {
+    "creator": "maw1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqml2nd2",
+    "saltHex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "ta": "maw1dv6gxx93klp753995eevjw8rctxlacku5qv26kcvd3c43wvy2rcq5mryqd"
+  },
+  {
+    "creator": "maw1llllllllllllllllllllllllllllllllhwtu2q",
+    "saltHex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "ta": "maw1ac8q9zayj0wlhytvtw0q8lj5hvd8j9nn2lx84rt9mu9g25a92nqqzfmryq"
+  },
+  {
+    "creator": "maw1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqml2nd2",
+    "saltHex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "ta": "maw1thx4f5jh8zmnkp3xlvuhg7n64rr5he7trt3ns2hrgv0nlhx7f4hs6gw7sr"
+  },
+  {
+    "creator": "maw1llllllllllllllllllllllllllllllllhwtu2q",
+    "saltHex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "ta": "maw122dt9jdqlwc07wv8nctf2qcqjz7nccj7wgspyky63a8wpwd4ue9s5ffuke"
+  },
+  {
+    "creator": "maw1qypqxpq9qcrsszg2pvxq6rs0zqg3yyc5h7xjvt",
+    "saltHex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+    "ta": "maw1nu7xy63g6paawfy7034fsaq2aa92ye5luxps2493sxel8m3lcg0sr4mau4"
+  },
+  {
+    "creator": "maw1szqc9quyskrg0zyf329cervw37gfry5nhu8he0",
+    "saltHex": "e0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+    "ta": "maw1cpd96f9mstqx8kuapvxvjfe8ckn93lwqzpq8ywjs4he3z352qr5ssvwz73"
+  },
+  {
+    "creator": "maw1qyqszqgpqyqszqgpqyqszqgpqyqszqgp60tj8t",
+    "saltHex": "0000000000000000000000000000000000000000000000000000000000000001",
+    "ta": "maw13dldrlkhttfch2ejwhcejjk4zkecldv3wzy5dln0jzek53kchvrqu8n49x"
+  },
+  {
+    "creator": "maw1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpxf7xsc",
+    "saltHex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "ta": "maw1u37nm5c05l5tm5frsv5y693azvcs9alhf5kq8xpfyp3736ghyqtqj5mllq"
+  },
+  {
+    "creator": "maw183rfa8tvtp6ax7jr7dfaf7ywv870sykxm6uy68",
+    "saltHex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "ta": "maw1vujhg2k4ruthv9uzvxu6exshp4fqlzwfdw76x33asr6mr5q2n6qqu0ett5"
+  },
+  {
+    "creator": "maw10vun0f0589lvv5j5dmeww257ng6attzjmmh7xf",
+    "saltHex": "cea58d05ee3c41163563f1a467a67c52614586735344527d551fe288176fbae1",
+    "ta": "maw1kxr48tsm6y6lf4ntpk7u366gul7rqppsfjdsanu2rupa5xdqrrqssppmls"
+  },
+  {
+    "creator": "maw1zlefkpe3g0vvm9a4h0jf9000lmqutlh9ntkm6v",
+    "saltHex": "141203743bf87fbf9f59057aed7edb67f70cd400e46824024c5109aa529f1578",
+    "ta": "maw1t4q0gz4mdgm953kka9cjd825sf7zqvum0zpmry5xxsnud84j46ns2tfx33"
+  },
+  {
+    "creator": "maw1zlefkpe3g0vvm9a4h0jf9000lmqutlh9ntkm6v",
+    "saltHex": "f0f28552e41b776bf3637a4444916ac295a4e29af85af48b2581e949388bfa64",
+    "ta": "maw1j85zuzdfl6ffzt5ztkmye9uqquqkd9907hrrc6e3zut64vcxs04qk4k4w2"
+  },
+  {
+    "creator": "maw10d07y265gmmuvt4z0w9aw880jnsr700jj7efuy",
+    "saltHex": "698be7990f5bfbfa419db9336f097833752ff8eb6c55d00639df03a96a7dc302",
+    "ta": "maw1mv6u9ea4kg99dgvfxt6ewmlhak6jzd725w2dvwe536krccyut0mqtleuhz"
+  },
+  {
+    "creator": "maw1xehwvg2qj2v9ppk4zupgherraelfus4zvnefj8",
+    "saltHex": "9677838199f12d36f5ee971d49f68abc68282968d696f9091570be6d9b730a07",
+    "ta": "maw15upcj5dmmpl2jnwk0h3du4f795vuzgc0nqhau59fx8e9uy2h0awq0zereh"
+  },
+  {
+    "creator": "maw1y9dj3whexwq7ejvjxxggu9583sf906w85k2zp5",
+    "saltHex": "134b792091e5e2cde29804f30ac5a7621d87977daadad5d2919724720f249f48",
+    "ta": "maw1padhnwk5hwzhznlkcj7usyxtazrxft2rthy8vjn9avmdjv5ndhhsz4kcl4"
+  },
+  {
+    "creator": "maw19cmxhgcdadkjl7yma5cq4u2plt9amhq064h8v0",
+    "saltHex": "781530e64d1aa0f2a1be1650ad57aa932d4778d8249b6a9f468ee4ab8a8bf3b6",
+    "ta": "maw1ucmm3lptdpm0x8kh6jxcv530slykh2dtg2ggvek04y7xqcmq339qljswu5"
+  },
+  {
+    "creator": "maw1w6pt4u06hfmuuzljl9q5w376wmnvrush6xaecd",
+    "saltHex": "0fc5a9922b5ae9d9b86bcf3a5f1ccc7f7e888d9a29b8a33ff1c27b01c6cdc7c8",
+    "ta": "maw1jeds9ufyyrx7qhs97337v90xhjslhfumyzlju3yjuqn3el6a8n0sa0unxm"
+  },
+  {
+    "creator": "maw188zpq63twjl2j6lzq9s3uq49uwxhzn9rt5ruhh",
+    "saltHex": "ae63f1cfc05d0723069d56b3b5ecc8883ee08614947c2043cd0a4495cb3f2401",
+    "ta": "maw1sjewzadd749glzgcz5m67p4054n68tuaatcjftxh68x8dv0xsussew8x28"
+  },
+  {
+    "creator": "maw177sfxp4v8ahplyjcsjmhz4zca2ngx2ftayge0u",
+    "saltHex": "fa3f124b1d186d41b47191a0554ff9a73751e67861f37fac4b0d57d48ac4041e",
+    "ta": "maw1e29austyck9vjnk0az4cpr69zq7eszyl7y9y7dcdrduzcykujy4qhv7rmz"
+  },
+  {
+    "creator": "maw16f5mv70yh3c60kw3x79vztwymnlnapnzxr27pr",
+    "saltHex": "03481f41786f493bd74b33974ff30486eab518551e21f2459850785e88dfd763",
+    "ta": "maw19z8hfqj59cj2lh4wqyzjatttt2z6yr37qf0s56xprky9vnw97tgs90p3sz"
+  }
+]

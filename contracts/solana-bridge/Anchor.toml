@@ -1,0 +1,19 @@
+# Anchor workspace of the Solana bridge program (P14). Versions: DECISIONS.md.
+[toolchain]
+anchor_version = "0.32.1"
+solana_version = "2.3.0"
+
+[features]
+resolution = true
+skip-lint = false
+
+# Local stand id: keys/local-program-keypair.json (TEST ONLY). Devnet gets its own keypair (SETUP.md).
+[programs.localnet]
+degen_bridge = "HvMTjswZ5rN3hn6wNrQpTE3hhf75FoSxWMLfdWzvmkch"
+
+[provider]
+cluster = "localnet"
+wallet = "keys/local-program-keypair.json"
+
+[scripts]
+test = "pnpm exec vitest run"

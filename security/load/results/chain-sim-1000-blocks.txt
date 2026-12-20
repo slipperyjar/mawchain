@@ -1,0 +1,5 @@
+== block simulation: 1000 blocks, invariants after every block
+    defi_sim_test.go:392: 1000 blocks, 43 curves (7 graduated), 41 pools, 50 multi-hop swaps
+--- PASS: TestDeFiSimulation (10.43s)
+ok  	github.com/slipperyjar/degen-chain/chain/app	10.531s
+exit 0

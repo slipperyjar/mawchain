@@ -1,0 +1,186 @@
+/* DataTable: virtualized grid, sticky header, pinned first column, row flash (03 §5, §7). */
+
+.dg-table {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--mud-900);
+}
+.dg-table__scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.dg-table__inner {
+  min-width: max-content;
+  width: 100%;
+}
+.dg-table__head,
+.dg-table__row {
+  display: grid;
+  align-items: center;
+  width: 100%;
+}
+.dg-table__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-height: calc(var(--row-h) - 4px);
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--mud-900);
+}
+.dg-table__th,
+.dg-table__td {
+  min-width: 0;
+  padding: 0 var(--cell-px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dg-table__th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: var(--tracking-mark);
+  text-transform: uppercase;
+  color: var(--bone-faint);
+}
+.dg-table__td {
+  font-size: var(--text-base);
+}
+.dg-align--right {
+  text-align: right;
+  justify-content: flex-end;
+}
+.dg-align--center {
+  text-align: center;
+}
+.dg-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.dg-table__sort:hover,
+.dg-table__sort--active {
+  color: var(--bone);
+}
+.dg-table__sort-idle {
+  opacity: 0.5;
+}
+.dg-table__rows {
+  position: relative;
+}
+.dg-table__row {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--mud-900);
+  outline-offset: -2px;
+}
+/* order changes glide (DataTable `animateReorder`); the class is not set with reduced motion */
+.dg-table--reorder .dg-table__row {
+  transition: transform var(--dur-panel) var(--ease);
+}
+.dg-table__row--static {
+  position: relative;
+  height: var(--row-h);
+}
+.dg-table__row--click {
+  cursor: pointer;
+}
+.dg-table__row:hover,
+.dg-table__row:focus-visible {
+  background: var(--mud-850);
+}
+/* first column stays visible while scrolling sideways (mobile) */
+.dg-table__head > :first-child,
+.dg-table__row > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  background: inherit;
+}
+.dg-table__td.dg-align--right,
+.dg-table__th.dg-align--right {
+  display: flex;
+}
+
+/*
+ * Row flash: a 10% tone overlay that fades out in 600ms (03 §5); disabled with reduced motion in JS.
+ * The overlay animates opacity only, which runs on the compositor: rows that flash on every live
+ * update cost no style or paint work per frame (a background-color animation would, P12 §5).
+ */
+.dg-flash--up::after,
+.dg-flash--down::after,
+.dg-flash--chem::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  animation: dg-flash var(--dur-flash) var(--ease);
+}
+.dg-flash--up::after {
+  background: var(--flash-up);
+}
+.dg-flash--down::after {
+  background: var(--flash-down);
+}
+.dg-flash--chem::after {
+  background: var(--chem-soft);
+}
+@keyframes dg-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.dg-feed__trader {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.dg-feed__maker {
+  display: inline-flex;
+  min-width: 0;
+  padding: 0 2px;
+  border: 1px solid transparent;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.dg-feed__maker:hover,
+.dg-feed__maker:focus-visible {
+  border-color: var(--line-strong);
+}
+.dg-feed__maker[aria-pressed='true'] {
+  border-color: var(--chem);
+  background: var(--chem-soft);
+}
+.dg-feed__tx {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: var(--bone-faint);
+}
+.dg-feed__tx:hover {
+  color: var(--chem);
+}

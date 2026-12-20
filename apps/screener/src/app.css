@@ -1,0 +1,55 @@
+/* Screener styles: Tailwind v4 on the @degen/ui preset (P07 §1). Layout only; no raw colours. */
+@import 'tailwindcss';
+@import '@degen/ui/tailwind';
+@import '@degen/ui/styles.css';
+
+@source "./";
+
+.page {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 16px 12px 24px;
+}
+@media (min-width: 768px) {
+  .page {
+    padding: 20px 24px 32px;
+  }
+}
+
+/* horizontal strips (stats, boosted) scroll inside their own box on mobile (03 §10) */
+.strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.token-banner {
+  aspect-ratio: 3 / 1;
+  width: 100%;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  background: var(--mud-900);
+}
+
+.code-block {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--mud-950);
+  color: var(--bone-dim);
+}
+
+body.embed {
+  background: var(--mud-950);
+}

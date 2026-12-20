@@ -1,0 +1,45 @@
+{
+  "$comment": "Genesis distribution of the native coin (01 §4, placeholder, TUNE). totalSupply is in base units: 1 000 000 000 coins x 10^6. Category and recipient shares are basis points; rounding dust goes to the treasury. Keys resolve from the keyring (TEST ONLY keys on localnet), validators are the genesis validators passed with --validator. For devnet/testnet replace keys with addresses.",
+  "totalSupply": "1000000000000000",
+  "categories": [
+    {
+      "id": "validators",
+      "bps": 1000,
+      "note": "genesis validators, self-stake (split equally)",
+      "recipients": [{ "validators": true }]
+    },
+    {
+      "id": "faucet",
+      "bps": 3000,
+      "note": "faucet reserve (P09): on devnet/testnet a cold address; the faucet hot key only gets bounded top-ups from it (services/faucet/SETUP.md §2, P19 finding 009). On localnet the TEST ONLY key faucet holds it directly",
+      "recipients": [{ "key": "faucet" }]
+    },
+    {
+      "id": "campaign",
+      "bps": 2000,
+      "note": "testnet campaign rewards (P17), held by the operations key until P17 defines payouts",
+      "recipients": [{ "key": "treasury-op" }]
+    },
+    {
+      "id": "treasury",
+      "bps": 2000,
+      "note": "treasury module account, spent through governance",
+      "recipients": [{ "module": "treasury" }]
+    },
+    {
+      "id": "team",
+      "bps": 1000,
+      "note": "team and test accounts",
+      "recipients": [
+        { "key": "alice", "bps": 5000 },
+        { "key": "bob", "bps": 5000 }
+      ]
+    },
+    {
+      "id": "liquidity",
+      "bps": 1000,
+      "note": "reserve for seeding liquidity and test pools (P02, P10)",
+      "recipients": [{ "key": "treasury-op" }]
+    }
+  ]
+}

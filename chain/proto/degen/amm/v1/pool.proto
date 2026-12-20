@@ -1,0 +1,94 @@
+syntax = "proto3";
+package degen.amm.v1;
+
+import "amino/amino.proto";
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/amm/types";
+
+// PoolSource tells who created a pool (01 §7).
+enum PoolSource {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  POOL_SOURCE_UNSPECIFIED = 0;
+  // POOL_SOURCE_USER is a pool created with MsgCreatePool.
+  POOL_SOURCE_USER = 1;
+  // POOL_SOURCE_GRADUATION is a pool created by x/launchpad when a curve completes; its LP is burned.
+  POOL_SOURCE_GRADUATION = 2;
+}
+
+// Pool is a constant-product pool. denom0 < denom1 (byte order); one pool per pair and fee tier.
+// reserve0 and reserve1 always sum up (over all pools) to the balance of the amm module account.
+message Pool {
+  uint64 id = 1;
+  string denom0 = 2;
+  string denom1 = 3;
+  string reserve0 = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string reserve1 = 5 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // fee_bps is the swap fee, one of Params.allowed_fee_tiers at creation.
+  uint32 fee_bps = 6;
+  // lp_denom is "amm/{id}"; its x/bank supply equals total_shares.
+  string lp_denom = 7;
+  // total_shares includes MINIMUM_LIQUIDITY (1000), which is locked in the burn account forever.
+  string total_shares = 8 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // creator is the account (or, for graduation, the launchpad module account) that funded the pool.
+  string creator = 9 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  PoolSource source = 10;
+  int64 created_height = 11;
+}
+
+// SwapRoute is one hop of a swap: trade through pool_id and receive denom_out.
+// The input denom of the hop is the other denom of the pool.
+message SwapRoute {
+  uint64 pool_id = 1;
+  string denom_out = 2;
+}
+
+// SwapHop is the computed result of one hop (quotes and msg responses).
+message SwapHop {
+  uint64 pool_id = 1;
+  string denom_in = 2;
+  string amount_in = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string denom_out = 4;
+  string amount_out = 5 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // fee_amount is the whole swap fee of the hop in denom_in (LP part + protocol part).
+  string fee_amount = 6 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // protocol_fee is the treasury part of fee_amount.
+  string protocol_fee = 7 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}

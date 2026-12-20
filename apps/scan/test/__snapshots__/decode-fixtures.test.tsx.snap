@@ -1,0 +1,203 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`fixture txs > renders /cosmos.bank.v1beta1.MsgSend 1`] = `
+"#1 Send
+Send 0.001234 DEGEN to maw1n9an…vywd
+From: maw1cz5y…e9ks
+To: maw1n9an…vywd
+Amount: 0.001234 DEGEN
+/cosmos.bank.v1beta1.MsgSend"
+`;
+
+exports[`fixture txs > renders /degen.amm.v1.MsgSwapExactIn 1`] = `
+"#1 Swap
+Swap 10 DEGEN for at least 248,725.851138 TKN0
+Sender: maw1cz5y…e9ks
+You pay: 10 DEGEN
+You get at least: 248,725.851138 TKN0
+Route: #1 → TKN0
+/degen.amm.v1.MsgSwapExactIn"
+`;
+
+exports[`fixture txs > renders /degen.launchpad.v1.MsgBuy 1`] = `
+"#1 Buy on curve
+Buy TKN0 for 25 DEGEN on curve
+Buyer: maw1cz5y…e9ks
+Token: maw1nrxy…506rTA
+You pay: 25 DEGEN
+You get at least: 8,692,018.348623 TKN0
+/degen.launchpad.v1.MsgBuy"
+`;
+
+exports[`fixture txs > renders /degen.launchpad.v1.MsgCreate 1`] = `
+"#1 Create coin
+Create coin E2E
+Creator: maw1cz5y…e9ks
+Symbol: E2E
+Name: SDK e2e coin
+Description: TEST ONLY
+Salt: 42225516975ec42f2dcc59e94e0b4ebd3832cd3a8ab81516e8bac0d7400a595e
+/degen.launchpad.v1.MsgCreate"
+`;
+
+exports[`fixture txs > renders /degen.launchpad.v1.MsgSell 1`] = `
+"#1 Sell on curve
+Sell 4,389,908.25688 TKN0 on curve
+Seller: maw1cz5y…e9ks
+Token: maw1nrxy…506rTA
+You sell: 4,389,908.25688 TKN0
+You get at least: 12.178562 DEGEN
+/degen.launchpad.v1.MsgSell"
+`;
+
+exports[`fixture txs > renders /degen.names.v1.MsgRegister 1`] = `
+"#1 Register name
+Register e2emxfxhgwm.degen for 1 year
+Owner: maw1n9an…vywd
+Name: e2emxfxhgwm.degen
+Years: 1
+/degen.names.v1.MsgRegister"
+`;
+
+exports[`fixture txs > renders /degen.names.v1.MsgRenew 1`] = `
+"#1 Renew name
+Renew smoke6046.degen for 1 year
+Payer: maw1cz5y…e9ks
+Name: smoke6046.degen
+Years: 1
+/degen.names.v1.MsgRenew"
+`;
+
+exports[`fixture txs > renders /degen.names.v1.MsgSetPrimary 1`] = `
+"#1 Set primary name
+Show smoke6046.degen as your name
+Owner: maw1cz5y…e9ks
+Name: smoke6046.degen
+/degen.names.v1.MsgSetPrimary"
+`;
+
+exports[`fixture txs > renders /degen.names.v1.MsgSetRecords 1`] = `
+"#1 Update name records
+Update the records of smoke6046.degen
+Owner: maw1cz5y…e9ks
+Name: smoke6046.degen
+Avatar: nft:maw1w5d2s5qkpfwx9p8qs9cgcuppdmlwy0y895dt2pa2q9yfnlgqyezq7lk6me/3
+X: https://x.com/smoke
+Text: gm
+/degen.names.v1.MsgSetRecords"
+`;
+
+exports[`fixture txs > renders /degen.names.v1.MsgTransfer 1`] = `
+"#1 Transfer name NOTE
+Give smoke6046.degen to maw1n9an…vywd
+Owner: maw1cz5y…e9ks
+Name: smoke6046.degen
+New owner: maw1n9an…vywd
+/degen.names.v1.MsgTransfer"
+`;
+
+exports[`fixture txs > renders /degen.nftlaunch.v1.MsgAdminMint 1`] = `
+"#1 Airdrop NFTs
+Mint 1 NFTs from maw143qu…6res to recipients
+Creator: maw1cz5y…e9ks
+Collection: maw143qu…6resTA
+Recipients: maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd
+/degen.nftlaunch.v1.MsgAdminMint"
+`;
+
+exports[`fixture txs > renders /degen.nftlaunch.v1.MsgCreateCollection 1`] = `
+"#1 Create collection
+Create NFT collection SDK e2e collection (10 items)
+Creator: maw1cz5y…e9ks
+Name: SDK e2e collection
+Symbol: E2EN
+Max supply: 10
+Royalty: 5%
+Base URI: https://media.degen.example/e2e/
+Phases: 1
+Transferable: Yes
+/degen.nftlaunch.v1.MsgCreateCollection"
+`;
+
+exports[`fixture txs > renders /degen.nftlaunch.v1.MsgFreezeMetadata 1`] = `
+"#1 Freeze metadata NOTE
+Freeze the metadata of maw1w5d2…k6me forever
+Creator: maw1cz5y…e9ks
+Collection: maw1w5d2…k6meTA
+/degen.nftlaunch.v1.MsgFreezeMetadata"
+`;
+
+exports[`fixture txs > renders /degen.nftlaunch.v1.MsgMint 1`] = `
+"#1 Mint NFT
+Mint 2 NFTs from maw1x283…a2eq
+Minter: maw1cz5y…e9ks
+Collection: maw1x283…a2eqTA
+Phase: 0
+Quantity: 2
+/degen.nftlaunch.v1.MsgMint"
+`;
+
+exports[`fixture txs > renders /degen.nftlaunch.v1.MsgReveal 1`] = `
+"#1 Reveal collection
+Reveal maw1w5d2…k6me
+Creator: maw1cz5y…e9ks
+Collection: maw1w5d2…k6meTA
+Base URI: ipfs://bafysmokereveal/
+/degen.nftlaunch.v1.MsgReveal"
+`;
+
+exports[`fixture txs > renders /degen.nftlaunch.v1.MsgWithdrawProceeds 1`] = `
+"#1 Withdraw mint proceeds
+Withdraw the mint proceeds of maw1w5d2…k6me
+Creator: maw1cz5y…e9ks
+Collection: maw1w5d2…k6meTA
+/degen.nftlaunch.v1.MsgWithdrawProceeds"
+`;
+
+exports[`fixture txs > renders /degen.nftmarket.v1.MsgAcceptCollectionOffer 1`] = `
+"#1 Accept collection offer
+Sell #5 to collection offer #1
+Seller: maw1n9an…vywd
+Offer: 1
+NFT: #5
+/degen.nftmarket.v1.MsgAcceptCollectionOffer"
+`;
+
+exports[`fixture txs > renders /degen.nftmarket.v1.MsgBuy 1`] = `
+"#1 Buy NFT
+Buy 1 NFT for at most 5 DEGEN
+Buyer: maw1n9an…vywd
+Listings: 1
+Pay at most: 5 DEGEN
+/degen.nftmarket.v1.MsgBuy"
+`;
+
+exports[`fixture txs > renders /degen.nftmarket.v1.MsgCancelOffer 1`] = `
+"#1 Cancel offer
+Cancel offer #1
+Bidder: maw1cz5y…e9ks
+Offer: 1
+/degen.nftmarket.v1.MsgCancelOffer"
+`;
+
+exports[`fixture txs > renders /degen.nftmarket.v1.MsgList 1`] = `
+"#1 List NFT
+List #1 of maw1x283…a2eq for 5 DEGEN
+Seller: maw1cz5y…e9ks
+Collection: maw1x283…a2eqTA
+NFT: #1
+Price: 5 DEGEN
+Expires: never
+/degen.nftmarket.v1.MsgList"
+`;
+
+exports[`fixture txs > renders /degen.nftmarket.v1.MsgMakeCollectionOffer 1`] = `
+"#1 Make collection offer
+Offer 5 DEGEN each for 3 items of maw1w5d2…k6me
+Bidder: maw1cz5y…e9ks
+Collection: maw1w5d2…k6meTA
+Price per item: 5 DEGEN
+Quantity: 3
+Expires: never
+/degen.nftmarket.v1.MsgMakeCollectionOffer"
+`;

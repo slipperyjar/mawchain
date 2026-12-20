@@ -1,0 +1,182 @@
+syntax = "proto3";
+package degen.nftmarket.v1;
+
+import "amino/amino.proto";
+import "cosmos/msg/v1/msg.proto";
+import "cosmos_proto/cosmos.proto";
+import "degen/nftmarket/v1/nftmarket.proto";
+import "gogoproto/gogo.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/nftmarket/types";
+
+// Msg is the x/nftmarket transaction service (01 §11).
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  // List moves an NFT into escrow and creates a fixed-price listing.
+  rpc List(MsgList) returns (MsgListResponse);
+  // CancelListing returns the NFT to the seller.
+  rpc CancelListing(MsgCancelListing) returns (MsgCancelListingResponse);
+  // Buy atomically buys 1..20 listings (sweep).
+  rpc Buy(MsgBuy) returns (MsgBuyResponse);
+  // MakeOffer escrows a bid on one NFT.
+  rpc MakeOffer(MsgMakeOffer) returns (MsgMakeOfferResponse);
+  // CancelOffer refunds the remaining escrow of an item or collection offer.
+  rpc CancelOffer(MsgCancelOffer) returns (MsgCancelOfferResponse);
+  // AcceptOffer sells the NFT of an item offer to the bidder.
+  rpc AcceptOffer(MsgAcceptOffer) returns (MsgAcceptOfferResponse);
+  // MakeCollectionOffer escrows a bid on quantity NFTs of a collection.
+  rpc MakeCollectionOffer(MsgMakeCollectionOffer) returns (MsgMakeCollectionOfferResponse);
+  // AcceptCollectionOffer sells one NFT of the collection to the bidder.
+  rpc AcceptCollectionOffer(MsgAcceptCollectionOffer) returns (MsgAcceptCollectionOfferResponse);
+  // UpdateParams updates the module parameters; governance only.
+  rpc UpdateParams(MsgUpdateParams) returns (MsgUpdateParamsResponse);
+}
+
+// MsgList lists an NFT the seller owns.
+message MsgList {
+  option (cosmos.msg.v1.signer) = "seller";
+  option (amino.name) = "degen/nftmarket/MsgList";
+
+  string seller = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string collection = 2;
+  string nft_id = 3;
+  // price in the native base denom (> 0).
+  string price = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // expires_at must be after the block time; null = no expiry.
+  google.protobuf.Timestamp expires_at = 5 [(gogoproto.stdtime) = true];
+}
+
+message MsgListResponse {
+  uint64 listing_id = 1;
+}
+
+// MsgCancelListing cancels a listing of the seller (also after it expired).
+message MsgCancelListing {
+  option (cosmos.msg.v1.signer) = "seller";
+  option (amino.name) = "degen/nftmarket/MsgCancelListing";
+
+  string seller = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 listing_id = 2;
+}
+
+message MsgCancelListingResponse {}
+
+// MsgBuy buys every listing in listing_ids or none: each must be active, the sum of prices
+// must not exceed max_total.
+message MsgBuy {
+  option (cosmos.msg.v1.signer) = "buyer";
+  option (amino.name) = "degen/nftmarket/MsgBuy";
+
+  string buyer = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  repeated uint64 listing_ids = 2;
+  string max_total = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+message MsgBuyResponse {
+  string total = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgMakeOffer bids price on one NFT; price is escrowed.
+message MsgMakeOffer {
+  option (cosmos.msg.v1.signer) = "bidder";
+  option (amino.name) = "degen/nftmarket/MsgMakeOffer";
+
+  string bidder = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string collection = 2;
+  string nft_id = 3;
+  string price = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  google.protobuf.Timestamp expires_at = 5 [(gogoproto.stdtime) = true];
+}
+
+message MsgMakeOfferResponse {
+  uint64 offer_id = 1;
+}
+
+// MsgCancelOffer cancels an offer of the bidder (also after it expired) and refunds the escrow.
+message MsgCancelOffer {
+  option (cosmos.msg.v1.signer) = "bidder";
+  option (amino.name) = "degen/nftmarket/MsgCancelOffer";
+
+  string bidder = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 offer_id = 2;
+}
+
+message MsgCancelOfferResponse {}
+
+// MsgAcceptOffer accepts an item offer. The seller owns the NFT or has it listed (the listing
+// is then removed).
+message MsgAcceptOffer {
+  option (cosmos.msg.v1.signer) = "seller";
+  option (amino.name) = "degen/nftmarket/MsgAcceptOffer";
+
+  string seller = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 offer_id = 2;
+}
+
+message MsgAcceptOfferResponse {}
+
+// MsgMakeCollectionOffer bids price_per_item on quantity NFTs of a collection.
+message MsgMakeCollectionOffer {
+  option (cosmos.msg.v1.signer) = "bidder";
+  option (amino.name) = "degen/nftmarket/MsgMakeCollectionOffer";
+
+  string bidder = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string collection = 2;
+  string price_per_item = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  uint32 quantity = 4;
+  google.protobuf.Timestamp expires_at = 5 [(gogoproto.stdtime) = true];
+}
+
+message MsgMakeCollectionOfferResponse {
+  uint64 offer_id = 1;
+}
+
+// MsgAcceptCollectionOffer sells one NFT of the offer's collection to the bidder.
+message MsgAcceptCollectionOffer {
+  option (cosmos.msg.v1.signer) = "seller";
+  option (amino.name) = "degen/nftmarket/MsgAcceptCollOffer";
+
+  string seller = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 offer_id = 2;
+  string nft_id = 3;
+}
+
+message MsgAcceptCollectionOfferResponse {}
+
+// MsgUpdateParams replaces all module parameters.
+message MsgUpdateParams {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "degen/x/nftmarket/MsgUpdateParams";
+
+  string authority = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  Params params = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message MsgUpdateParamsResponse {}

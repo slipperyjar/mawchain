@@ -1,0 +1,136 @@
+{
+  "env": "local",
+  "api": "http://127.0.0.1:8080/v1",
+  "startedAt": "2026-12-14T15:20:14.609Z",
+  "target": {
+    "rps": 300,
+    "durationS": 120,
+    "wsClients": 0,
+    "tokens": 6,
+    "spreadIps": 64
+  },
+  "rest": {
+    "sent": 35999,
+    "achievedRps": 300,
+    "status": {
+      "200": 35999
+    },
+    "latencyMs": {
+      "n": 35999,
+      "min": 0,
+      "p50": 6,
+      "p95": 44,
+      "p99": 111,
+      "max": 625
+    },
+    "byRouteMs": {
+      "tokens new": {
+        "n": 3273,
+        "min": 2,
+        "p50": 7,
+        "p95": 30,
+        "p99": 112,
+        "max": 370
+      },
+      "token": {
+        "n": 6546,
+        "min": 1,
+        "p50": 4,
+        "p95": 22,
+        "p99": 87,
+        "max": 361
+      },
+      "pulse": {
+        "n": 3273,
+        "min": 2,
+        "p50": 8,
+        "p95": 33,
+        "p99": 137,
+        "max": 387
+      },
+      "candles": {
+        "n": 3273,
+        "min": 1,
+        "p50": 3,
+        "p95": 20,
+        "p99": 78,
+        "max": 298
+      },
+      "trades": {
+        "n": 3273,
+        "min": 2,
+        "p50": 7,
+        "p95": 31,
+        "p99": 119,
+        "max": 308
+      },
+      "pools": {
+        "n": 3272,
+        "min": 1,
+        "p50": 4,
+        "p95": 20,
+        "p99": 83,
+        "max": 342
+      },
+      "status": {
+        "n": 3272,
+        "min": 0,
+        "p50": 3,
+        "p95": 18,
+        "p99": 82,
+        "max": 296
+      },
+      "tokens trending": {
+        "n": 3272,
+        "min": 2,
+        "p50": 7,
+        "p95": 31,
+        "p99": 108,
+        "max": 370
+      },
+      "search": {
+        "n": 3272,
+        "min": 1,
+        "p50": 4,
+        "p95": 24,
+        "p99": 121,
+        "max": 319
+      },
+      "holders": {
+        "n": 3273,
+        "min": 3,
+        "p50": 29,
+        "p95": 79,
+        "p99": 190,
+        "max": 625
+      }
+    }
+  },
+  "generator": {
+    "eventLoopDelayMs": {
+      "p50": 20,
+      "p99": 28,
+      "max": 65
+    }
+  },
+  "ws": {
+    "open": 0,
+    "errors": {},
+    "hubLatencyMs": {
+      "n": 0,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "endToEndMs": {
+      "n": 0,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    }
+  }
+}

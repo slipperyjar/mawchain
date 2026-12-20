@@ -1,0 +1,895 @@
+{
+  "chainId": "degen-local-1",
+  "accountNumber": 7,
+  "sequence": 3,
+  "memo": "degen:app=pump;v=1",
+  "fee": {
+    "denom": "udegen",
+    "amount": 5000,
+    "gas": 200000
+  },
+  "cases": [
+    {
+      "name": "cosmos.bank.v1beta1.MsgSend (all fields)",
+      "typeUrl": "/cosmos.bank.v1beta1.MsgSend",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASKm1hdzFyOG16dXowbndjd2cwYzV3dHNsaGtyNndhbnA1MGdna3V1emU0MBoeCgdkZW5vbS0wEhMxMjM0NTY3ODkwMTIzNDU2Nzg5Gh4KB2Rlbm9tLTASEzEyMzQ1Njc4OTAxMjM0NTY3ODk=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"cosmos-sdk/MsgSend\",\"value\":{\"amount\":[{\"amount\":\"1234567890123456789\",\"denom\":\"denom-0\"},{\"amount\":\"1234567890123456789\",\"denom\":\"denom-0\"}],\"from_address\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"to_address\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "cosmos.bank.v1beta1.MsgSend (every other field)",
+      "typeUrl": "/cosmos.bank.v1beta1.MsgSend",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaCQoHZGVub20tMA==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"cosmos-sdk/MsgSend\",\"value\":{\"amount\":[{\"amount\":\"0\",\"denom\":\"denom-0\"}],\"from_address\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "cosmos.bank.v1beta1.MsgSend (empty)",
+      "typeUrl": "/cosmos.bank.v1beta1.MsgSend",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"cosmos-sdk/MsgSend\",\"value\":{\"amount\":[]}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "cosmos.nft.v1beta1.MsgSend (all fields)",
+      "typeUrl": "/cosmos.nft.v1beta1.MsgSend",
+      "valueBase64": "CgpjbGFzc19pZC0wEgRpZC0wGiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAiKm1hdzFyOG16dXowbndjd2cwYzV3dHNsaGtyNndhbnA1MGdna3V1emU0MA==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"/cosmos.nft.v1beta1.MsgSend\",\"value\":{\"class_id\":\"class_id-0\",\"id\":\"id-0\",\"receiver\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"sender\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "cosmos.nft.v1beta1.MsgSend (every other field)",
+      "typeUrl": "/cosmos.nft.v1beta1.MsgSend",
+      "valueBase64": "CgpjbGFzc19pZC0wGiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"/cosmos.nft.v1beta1.MsgSend\",\"value\":{\"class_id\":\"class_id-0\",\"sender\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "cosmos.nft.v1beta1.MsgSend (empty)",
+      "typeUrl": "/cosmos.nft.v1beta1.MsgSend",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"/cosmos.nft.v1beta1.MsgSend\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgAddLiquidity (all fields)",
+      "typeUrl": "/degen.amm.v1.MsgAddLiquidity",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAQ6q3A5SQaEzEyMzQ1Njc4OTAxMjM0NTY3ODkiEzEyMzQ1Njc4OTAxMjM0NTY3ODkqEzEyMzQ1Njc4OTAxMjM0NTY3ODk=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/amm/MsgAddLiquidity\",\"value\":{\"max_a\":\"1234567890123456789\",\"max_b\":\"1234567890123456789\",\"min_shares\":\"1234567890123456789\",\"pool_id\":\"9876543210\",\"sender\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgAddLiquidity (every other field)",
+      "typeUrl": "/degen.amm.v1.MsgAddLiquidity",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaEzEyMzQ1Njc4OTAxMjM0NTY3ODkqEzEyMzQ1Njc4OTAxMjM0NTY3ODk=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/amm/MsgAddLiquidity\",\"value\":{\"max_a\":\"1234567890123456789\",\"max_b\":\"0\",\"min_shares\":\"1234567890123456789\",\"sender\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgAddLiquidity (empty)",
+      "typeUrl": "/degen.amm.v1.MsgAddLiquidity",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/amm/MsgAddLiquidity\",\"value\":{\"max_a\":\"0\",\"max_b\":\"0\",\"min_shares\":\"0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgCreatePool (all fields)",
+      "typeUrl": "/degen.amm.v1.MsgCreatePool",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASCWRlbm9tX2EtMBoTMTIzNDU2Nzg5MDEyMzQ1Njc4OSIJZGVub21fYi0wKhMxMjM0NTY3ODkwMTIzNDU2Nzg5MCo=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/amm/MsgCreatePool\",\"value\":{\"amount_a\":\"1234567890123456789\",\"amount_b\":\"1234567890123456789\",\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"denom_a\":\"denom_a-0\",\"denom_b\":\"denom_b-0\",\"fee_bps\":42}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgCreatePool (every other field)",
+      "typeUrl": "/degen.amm.v1.MsgCreatePool",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaEzEyMzQ1Njc4OTAxMjM0NTY3ODkqEzEyMzQ1Njc4OTAxMjM0NTY3ODk=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/amm/MsgCreatePool\",\"value\":{\"amount_a\":\"1234567890123456789\",\"amount_b\":\"1234567890123456789\",\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgCreatePool (empty)",
+      "typeUrl": "/degen.amm.v1.MsgCreatePool",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/amm/MsgCreatePool\",\"value\":{\"amount_a\":\"0\",\"amount_b\":\"0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgRemoveLiquidity (all fields)",
+      "typeUrl": "/degen.amm.v1.MsgRemoveLiquidity",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAQ6q3A5SQaEzEyMzQ1Njc4OTAxMjM0NTY3ODkiEzEyMzQ1Njc4OTAxMjM0NTY3ODkqEzEyMzQ1Njc4OTAxMjM0NTY3ODk=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/amm/MsgRemoveLiquidity\",\"value\":{\"min_a\":\"1234567890123456789\",\"min_b\":\"1234567890123456789\",\"pool_id\":\"9876543210\",\"sender\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"shares\":\"1234567890123456789\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgRemoveLiquidity (every other field)",
+      "typeUrl": "/degen.amm.v1.MsgRemoveLiquidity",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaEzEyMzQ1Njc4OTAxMjM0NTY3ODkqEzEyMzQ1Njc4OTAxMjM0NTY3ODk=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/amm/MsgRemoveLiquidity\",\"value\":{\"min_a\":\"0\",\"min_b\":\"1234567890123456789\",\"sender\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"shares\":\"1234567890123456789\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgRemoveLiquidity (empty)",
+      "typeUrl": "/degen.amm.v1.MsgRemoveLiquidity",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/amm/MsgRemoveLiquidity\",\"value\":{\"min_a\":\"0\",\"min_b\":\"0\",\"shares\":\"0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgSwapExactIn (all fields)",
+      "typeUrl": "/degen.amm.v1.MsgSwapExactIn",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASEwjqrcDlJBILZGVub21fb3V0LTASEwjqrcDlJBILZGVub21fb3V0LTAaHgoHZGVub20tMBITMTIzNDU2Nzg5MDEyMzQ1Njc4OSITMTIzNDU2Nzg5MDEyMzQ1Njc4OQ==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/amm/MsgSwapExactIn\",\"value\":{\"min_amount_out\":\"1234567890123456789\",\"routes\":[{\"denom_out\":\"denom_out-0\",\"pool_id\":\"9876543210\"},{\"denom_out\":\"denom_out-0\",\"pool_id\":\"9876543210\"}],\"sender\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"token_in\":{\"amount\":\"1234567890123456789\",\"denom\":\"denom-0\"}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgSwapExactIn (every other field)",
+      "typeUrl": "/degen.amm.v1.MsgSwapExactIn",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaCQoHZGVub20tMA==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/amm/MsgSwapExactIn\",\"value\":{\"min_amount_out\":\"0\",\"routes\":null,\"sender\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"token_in\":{\"amount\":\"0\",\"denom\":\"denom-0\"}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgSwapExactIn (empty)",
+      "typeUrl": "/degen.amm.v1.MsgSwapExactIn",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/amm/MsgSwapExactIn\",\"value\":{\"min_amount_out\":\"0\",\"routes\":null,\"token_in\":{\"amount\":\"0\"}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgSwapExactOut (all fields)",
+      "typeUrl": "/degen.amm.v1.MsgSwapExactOut",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASEwjqrcDlJBILZGVub21fb3V0LTASEwjqrcDlJBILZGVub21fb3V0LTAaHgoHZGVub20tMBITMTIzNDU2Nzg5MDEyMzQ1Njc4OSITMTIzNDU2Nzg5MDEyMzQ1Njc4OQ==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/amm/MsgSwapExactOut\",\"value\":{\"max_amount_in\":\"1234567890123456789\",\"routes\":[{\"denom_out\":\"denom_out-0\",\"pool_id\":\"9876543210\"},{\"denom_out\":\"denom_out-0\",\"pool_id\":\"9876543210\"}],\"sender\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"token_out\":{\"amount\":\"1234567890123456789\",\"denom\":\"denom-0\"}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgSwapExactOut (every other field)",
+      "typeUrl": "/degen.amm.v1.MsgSwapExactOut",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaCQoHZGVub20tMA==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/amm/MsgSwapExactOut\",\"value\":{\"max_amount_in\":\"0\",\"routes\":null,\"sender\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"token_out\":{\"amount\":\"0\",\"denom\":\"denom-0\"}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgSwapExactOut (empty)",
+      "typeUrl": "/degen.amm.v1.MsgSwapExactOut",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/amm/MsgSwapExactOut\",\"value\":{\"max_amount_in\":\"0\",\"routes\":null,\"token_out\":{\"amount\":\"0\"}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgUpdateParams (all fields)",
+      "typeUrl": "/degen.amm.v1.MsgUpdateParams",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASKgoCKisQKhoeCgdkZW5vbS0wEhMxMjM0NTY3ODkwMTIzNDU2Nzg5ICooKg==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/amm/MsgUpdateParams\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"params\":{\"allowed_fee_tiers\":[42,43],\"graduation_fee_tier\":42,\"max_hops\":42,\"pool_creation_fee\":{\"amount\":\"1234567890123456789\",\"denom\":\"denom-0\"},\"protocol_fee_share_bps\":42}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgUpdateParams (every other field)",
+      "typeUrl": "/degen.amm.v1.MsgUpdateParams",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/amm/MsgUpdateParams\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"params\":{\"pool_creation_fee\":{\"amount\":\"0\"}}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.amm.v1.MsgUpdateParams (empty)",
+      "typeUrl": "/degen.amm.v1.MsgUpdateParams",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/amm/MsgUpdateParams\",\"value\":{\"params\":{\"pool_creation_fee\":{\"amount\":\"0\"}}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgBridgeOut (all fields)",
+      "typeUrl": "/degen.bridge.v1.MsgBridgeOut",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASBHRhLTAaEzEyMzQ1Njc4OTAxMjM0NTY3ODkiDGRlc3RfY2hhaW4tMCoOZGVzdF9hZGRyZXNzLTA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/bridge/MsgBridgeOut\",\"value\":{\"amount\":\"1234567890123456789\",\"dest_address\":\"dest_address-0\",\"dest_chain\":\"dest_chain-0\",\"sender\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"ta\":\"ta-0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgBridgeOut (every other field)",
+      "typeUrl": "/degen.bridge.v1.MsgBridgeOut",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaEzEyMzQ1Njc4OTAxMjM0NTY3ODkqDmRlc3RfYWRkcmVzcy0w",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/bridge/MsgBridgeOut\",\"value\":{\"amount\":\"1234567890123456789\",\"dest_address\":\"dest_address-0\",\"sender\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgBridgeOut (empty)",
+      "typeUrl": "/degen.bridge.v1.MsgBridgeOut",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/bridge/MsgBridgeOut\",\"value\":{\"amount\":\"0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgPause (all fields)",
+      "typeUrl": "/degen.bridge.v1.MsgPause",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASCHJlYXNvbi0w",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/bridge/MsgPause\",\"value\":{\"guardian\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"reason\":\"reason-0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgPause (every other field)",
+      "typeUrl": "/degen.bridge.v1.MsgPause",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/bridge/MsgPause\",\"value\":{\"guardian\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgPause (empty)",
+      "typeUrl": "/degen.bridge.v1.MsgPause",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/bridge/MsgPause\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgSubmitInbound (all fields)",
+      "typeUrl": "/degen.bridge.v1.MsgSubmitInbound",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASB2NoYWluLTAaDm9yaWdpbl90eF9pZC0wICoqDm9yaWdpbl9hc3NldC0wMhMxMjM0NTY3ODkwMTIzNDU2Nzg5OiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDBA6q3A5SQ=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/bridge/MsgSubmitInbound\",\"value\":{\"amount\":\"1234567890123456789\",\"attester\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"chain\":\"chain-0\",\"deposit_nonce\":\"9876543210\",\"event_index\":42,\"origin_asset\":\"origin_asset-0\",\"origin_tx_id\":\"origin_tx_id-0\",\"recipient\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgSubmitInbound (every other field)",
+      "typeUrl": "/degen.bridge.v1.MsgSubmitInbound",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaDm9yaWdpbl90eF9pZC0wKg5vcmlnaW5fYXNzZXQtMDoqbWF3MXI4bXp1ejBud2N3ZzBjNXd0c2xoa3I2d2FucDUwZ2drdXV6ZTQw",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/bridge/MsgSubmitInbound\",\"value\":{\"amount\":\"0\",\"attester\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"origin_asset\":\"origin_asset-0\",\"origin_tx_id\":\"origin_tx_id-0\",\"recipient\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgSubmitInbound (empty)",
+      "typeUrl": "/degen.bridge.v1.MsgSubmitInbound",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/bridge/MsgSubmitInbound\",\"value\":{\"amount\":\"0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgSubmitOutboundSig (all fields)",
+      "typeUrl": "/degen.bridge.v1.MsgSubmitOutboundSig",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAQ6q3A5SQaIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8g",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/bridge/MsgSubmitOutboundSig\",\"value\":{\"attester\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"outbound_id\":\"9876543210\",\"signature\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgSubmitOutboundSig (every other field)",
+      "typeUrl": "/degen.bridge.v1.MsgSubmitOutboundSig",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8g",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/bridge/MsgSubmitOutboundSig\",\"value\":{\"attester\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"signature\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgSubmitOutboundSig (empty)",
+      "typeUrl": "/degen.bridge.v1.MsgSubmitOutboundSig",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/bridge/MsgSubmitOutboundSig\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgUnpause (all fields)",
+      "typeUrl": "/degen.bridge.v1.MsgUnpause",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/bridge/MsgUnpause\",\"value\":{\"guardian\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgUnpause (every other field)",
+      "typeUrl": "/degen.bridge.v1.MsgUnpause",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/bridge/MsgUnpause\",\"value\":{\"guardian\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgUnpause (empty)",
+      "typeUrl": "/degen.bridge.v1.MsgUnpause",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/bridge/MsgUnpause\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgUpdateBridgeParams (all fields)",
+      "typeUrl": "/degen.bridge.v1.MsgUpdateBridgeParams",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASlAQKSwoqbWF3MXI4bXp1ejBud2N3ZzBjNXd0c2xoa3I2d2FucDUwZ2drdXV6ZTQwEgxldm1fc2lnbmVyLTAaD3NvbGFuYV9zaWduZXItMApLCiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASDGV2bV9zaWduZXItMBoPc29sYW5hX3NpZ25lci0wECoaKm1hdzFyOG16dXowbndjd2cwYzV3dHNsaGtyNndhbnA1MGdna3V1emU0MCABKiQKBGlkLTAQARgqIAEo6q3A5SQyEGJyaWRnZV9hZGRyZXNzLTAqJAoEaWQtMBABGCogASjqrcDlJDIQYnJpZGdlX2FkZHJlc3MtMDJ9Cg5vcmlnaW5fY2hhaW4tMBIQb3JpZ2luX2FkZHJlc3MtMBoEdGEtMCIIc3ltYm9sLTAqBm5hbWUtMDAqOhMxMjM0NTY3ODkwMTIzNDU2Nzg5QhMxMjM0NTY3ODkwMTIzNDU2Nzg5ShMxMjM0NTY3ODkwMTIzNDU2Nzg5UAEyfQoOb3JpZ2luX2NoYWluLTASEG9yaWdpbl9hZGRyZXNzLTAaBHRhLTAiCHN5bWJvbC0wKgZuYW1lLTAwKjoTMTIzNDU2Nzg5MDEyMzQ1Njc4OUITMTIzNDU2Nzg5MDEyMzQ1Njc4OUoTMTIzNDU2Nzg5MDEyMzQ1Njc4OVAB",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/bridge/MsgUpdateBridgeParams\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"params\":{\"assets\":[{\"daily_limit\":\"1234567890123456789\",\"decimals\":42,\"enabled\":true,\"max_per_tx\":\"1234567890123456789\",\"min_amount\":\"1234567890123456789\",\"name\":\"name-0\",\"origin_address\":\"origin_address-0\",\"origin_chain\":\"origin_chain-0\",\"symbol\":\"symbol-0\",\"ta\":\"ta-0\"},{\"daily_limit\":\"1234567890123456789\",\"decimals\":42,\"enabled\":true,\"max_per_tx\":\"1234567890123456789\",\"min_amount\":\"1234567890123456789\",\"name\":\"name-0\",\"origin_address\":\"origin_address-0\",\"origin_chain\":\"origin_chain-0\",\"symbol\":\"symbol-0\",\"ta\":\"ta-0\"}],\"attesters\":[{\"evm_signer\":\"evm_signer-0\",\"operator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"solana_signer\":\"solana_signer-0\"},{\"evm_signer\":\"evm_signer-0\",\"operator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"solana_signer\":\"solana_signer-0\"}],\"chains\":[{\"bridge_address\":\"bridge_address-0\",\"confirmations\":42,\"enabled\":true,\"evm_chain_id\":\"9876543210\",\"id\":\"id-0\",\"kind\":1},{\"bridge_address\":\"bridge_address-0\",\"confirmations\":42,\"enabled\":true,\"evm_chain_id\":\"9876543210\",\"id\":\"id-0\",\"kind\":1}],\"guardian\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"paused\":true,\"threshold\":42}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgUpdateBridgeParams (every other field)",
+      "typeUrl": "/degen.bridge.v1.MsgUpdateBridgeParams",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/bridge/MsgUpdateBridgeParams\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"params\":{\"assets\":null,\"attesters\":null,\"chains\":null}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.bridge.v1.MsgUpdateBridgeParams (empty)",
+      "typeUrl": "/degen.bridge.v1.MsgUpdateBridgeParams",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/bridge/MsgUpdateBridgeParams\",\"value\":{\"params\":{\"assets\":null,\"attesters\":null,\"chains\":null}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.launchpad.v1.MsgBuy (all fields)",
+      "typeUrl": "/degen.launchpad.v1.MsgBuy",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASKm1hdzFyOG16dXowbndjd2cwYzV3dHNsaGtyNndhbnA1MGdna3V1emU0MBoTMTIzNDU2Nzg5MDEyMzQ1Njc4OSITMTIzNDU2Nzg5MDEyMzQ1Njc4OQ==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/launchpad/MsgBuy\",\"value\":{\"buyer\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"min_tokens_out\":\"1234567890123456789\",\"quote_in\":\"1234567890123456789\",\"ta\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.launchpad.v1.MsgBuy (every other field)",
+      "typeUrl": "/degen.launchpad.v1.MsgBuy",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaEzEyMzQ1Njc4OTAxMjM0NTY3ODk=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/launchpad/MsgBuy\",\"value\":{\"buyer\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"min_tokens_out\":\"0\",\"quote_in\":\"1234567890123456789\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.launchpad.v1.MsgBuy (empty)",
+      "typeUrl": "/degen.launchpad.v1.MsgBuy",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/launchpad/MsgBuy\",\"value\":{\"min_tokens_out\":\"0\",\"quote_in\":\"0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.launchpad.v1.MsgClaimCreatorFees (all fields)",
+      "typeUrl": "/degen.launchpad.v1.MsgClaimCreatorFees",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASKm1hdzFyOG16dXowbndjd2cwYzV3dHNsaGtyNndhbnA1MGdna3V1emU0MA==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/launchpad/MsgClaimCreatorFees\",\"value\":{\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"ta\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.launchpad.v1.MsgClaimCreatorFees (every other field)",
+      "typeUrl": "/degen.launchpad.v1.MsgClaimCreatorFees",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/launchpad/MsgClaimCreatorFees\",\"value\":{\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.launchpad.v1.MsgClaimCreatorFees (empty)",
+      "typeUrl": "/degen.launchpad.v1.MsgClaimCreatorFees",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/launchpad/MsgClaimCreatorFees\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.launchpad.v1.MsgCreate (all fields)",
+      "typeUrl": "/degen.launchpad.v1.MsgCreate",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gGghzeW1ib2wtMCIGbmFtZS0wKkgKDWRlc2NyaXB0aW9uLTASC2ltYWdlX3VyaS0wGg5pbWFnZV9zaGEyNTYtMCIDeC0wKgp0ZWxlZ3JhbS0wMgl3ZWJzaXRlLTAyEzEyMzQ1Njc4OTAxMjM0NTY3ODk6EzEyMzQ1Njc4OTAxMjM0NTY3ODk=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/launchpad/MsgCreate\",\"value\":{\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"dev_buy_quote\":\"1234567890123456789\",\"metadata\":{\"description\":\"description-0\",\"image_sha256\":\"image_sha256-0\",\"image_uri\":\"image_uri-0\",\"telegram\":\"telegram-0\",\"website\":\"website-0\",\"x\":\"x-0\"},\"min_tokens_out\":\"1234567890123456789\",\"name\":\"name-0\",\"salt\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=\",\"symbol\":\"symbol-0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.launchpad.v1.MsgCreate (every other field)",
+      "typeUrl": "/degen.launchpad.v1.MsgCreate",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaCHN5bWJvbC0wKisKDWRlc2NyaXB0aW9uLTAaDmltYWdlX3NoYTI1Ni0wKgp0ZWxlZ3JhbS0wOhMxMjM0NTY3ODkwMTIzNDU2Nzg5",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/launchpad/MsgCreate\",\"value\":{\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"dev_buy_quote\":\"0\",\"metadata\":{\"description\":\"description-0\",\"image_sha256\":\"image_sha256-0\",\"telegram\":\"telegram-0\"},\"min_tokens_out\":\"1234567890123456789\",\"symbol\":\"symbol-0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.launchpad.v1.MsgCreate (empty)",
+      "typeUrl": "/degen.launchpad.v1.MsgCreate",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/launchpad/MsgCreate\",\"value\":{\"dev_buy_quote\":\"0\",\"metadata\":{},\"min_tokens_out\":\"0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.launchpad.v1.MsgSell (all fields)",
+      "typeUrl": "/degen.launchpad.v1.MsgSell",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASKm1hdzFyOG16dXowbndjd2cwYzV3dHNsaGtyNndhbnA1MGdna3V1emU0MBoTMTIzNDU2Nzg5MDEyMzQ1Njc4OSITMTIzNDU2Nzg5MDEyMzQ1Njc4OQ==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/launchpad/MsgSell\",\"value\":{\"min_quote_out\":\"1234567890123456789\",\"seller\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"ta\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"tokens_in\":\"1234567890123456789\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.launchpad.v1.MsgSell (every other field)",
+      "typeUrl": "/degen.launchpad.v1.MsgSell",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaEzEyMzQ1Njc4OTAxMjM0NTY3ODk=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/launchpad/MsgSell\",\"value\":{\"min_quote_out\":\"0\",\"seller\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"tokens_in\":\"1234567890123456789\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.launchpad.v1.MsgSell (empty)",
+      "typeUrl": "/degen.launchpad.v1.MsgSell",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/launchpad/MsgSell\",\"value\":{\"min_quote_out\":\"0\",\"tokens_in\":\"0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.launchpad.v1.MsgUpdateParams (all fields)",
+      "typeUrl": "/degen.launchpad.v1.MsgUpdateParams",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASsgEKEzEyMzQ1Njc4OTAxMjM0NTY3ODkSEzEyMzQ1Njc4OTAxMjM0NTY3ODkaEzEyMzQ1Njc4OTAxMjM0NTY3ODkiEzEyMzQ1Njc4OTAxMjM0NTY3ODkoKjAqOCpCHgoHZGVub20tMBITMTIzNDU2Nzg5MDEyMzQ1Njc4OUoeCgdkZW5vbS0wEhMxMjM0NTY3ODkwMTIzNDU2Nzg5UhRyZXF1aXJlZF90YV9zdWZmaXgtMFgq",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/launchpad/MsgUpdateParams\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"params\":{\"create_fee\":{\"amount\":\"1234567890123456789\",\"denom\":\"denom-0\"},\"creator_share_bps\":42,\"graduation_fee\":{\"amount\":\"1234567890123456789\",\"denom\":\"denom-0\"},\"initial_real_token\":\"1234567890123456789\",\"initial_virtual_quote\":\"1234567890123456789\",\"initial_virtual_token\":\"1234567890123456789\",\"max_dev_buy_bps\":42,\"protocol_share_bps\":42,\"required_ta_suffix\":\"required_ta_suffix-0\",\"total_supply\":\"1234567890123456789\",\"trade_fee_bps\":42}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.launchpad.v1.MsgUpdateParams (every other field)",
+      "typeUrl": "/degen.launchpad.v1.MsgUpdateParams",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/launchpad/MsgUpdateParams\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"params\":{\"create_fee\":{\"amount\":\"0\"},\"graduation_fee\":{\"amount\":\"0\"},\"initial_real_token\":\"0\",\"initial_virtual_quote\":\"0\",\"initial_virtual_token\":\"0\",\"total_supply\":\"0\"}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.launchpad.v1.MsgUpdateParams (empty)",
+      "typeUrl": "/degen.launchpad.v1.MsgUpdateParams",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/launchpad/MsgUpdateParams\",\"value\":{\"params\":{\"create_fee\":{\"amount\":\"0\"},\"graduation_fee\":{\"amount\":\"0\"},\"initial_real_token\":\"0\",\"initial_virtual_quote\":\"0\",\"initial_virtual_token\":\"0\",\"total_supply\":\"0\"}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgRegister (all fields)",
+      "typeUrl": "/degen.names.v1.MsgRegister",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASBm5hbWUtMBgq",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/names/MsgRegister\",\"value\":{\"name\":\"name-0\",\"owner\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"years\":42}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgRegister (every other field)",
+      "typeUrl": "/degen.names.v1.MsgRegister",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAYKg==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/names/MsgRegister\",\"value\":{\"owner\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"years\":42}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgRegister (empty)",
+      "typeUrl": "/degen.names.v1.MsgRegister",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/names/MsgRegister\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgRenew (all fields)",
+      "typeUrl": "/degen.names.v1.MsgRenew",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASBm5hbWUtMBgq",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/names/MsgRenew\",\"value\":{\"name\":\"name-0\",\"payer\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"years\":42}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgRenew (every other field)",
+      "typeUrl": "/degen.names.v1.MsgRenew",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAYKg==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/names/MsgRenew\",\"value\":{\"payer\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"years\":42}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgRenew (empty)",
+      "typeUrl": "/degen.names.v1.MsgRenew",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/names/MsgRenew\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgSetPrimary (all fields)",
+      "typeUrl": "/degen.names.v1.MsgSetPrimary",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASBm5hbWUtMA==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/names/MsgSetPrimary\",\"value\":{\"name\":\"name-0\",\"owner\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgSetPrimary (every other field)",
+      "typeUrl": "/degen.names.v1.MsgSetPrimary",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/names/MsgSetPrimary\",\"value\":{\"owner\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgSetPrimary (empty)",
+      "typeUrl": "/degen.names.v1.MsgSetPrimary",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/names/MsgSetPrimary\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgSetRecords (all fields)",
+      "typeUrl": "/degen.names.v1.MsgSetRecords",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASBm5hbWUtMBouCghhdmF0YXItMBIDeC0wGgp0ZWxlZ3JhbS0wIgl3ZWJzaXRlLTAqBnRleHQtMA==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/names/MsgSetRecords\",\"value\":{\"name\":\"name-0\",\"owner\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"records\":{\"avatar\":\"avatar-0\",\"telegram\":\"telegram-0\",\"text\":\"text-0\",\"website\":\"website-0\",\"x\":\"x-0\"}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgSetRecords (every other field)",
+      "typeUrl": "/degen.names.v1.MsgSetRecords",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaHgoIYXZhdGFyLTAaCnRlbGVncmFtLTAqBnRleHQtMA==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/names/MsgSetRecords\",\"value\":{\"owner\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"records\":{\"avatar\":\"avatar-0\",\"telegram\":\"telegram-0\",\"text\":\"text-0\"}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgSetRecords (empty)",
+      "typeUrl": "/degen.names.v1.MsgSetRecords",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/names/MsgSetRecords\",\"value\":{\"records\":{}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgTransfer (all fields)",
+      "typeUrl": "/degen.names.v1.MsgTransfer",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASBm5hbWUtMBoqbWF3MXI4bXp1ejBud2N3ZzBjNXd0c2xoa3I2d2FucDUwZ2drdXV6ZTQw",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/names/MsgTransfer\",\"value\":{\"name\":\"name-0\",\"owner\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"to\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgTransfer (every other field)",
+      "typeUrl": "/degen.names.v1.MsgTransfer",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaKm1hdzFyOG16dXowbndjd2cwYzV3dHNsaGtyNndhbnA1MGdna3V1emU0MA==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/names/MsgTransfer\",\"value\":{\"owner\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"to\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgTransfer (empty)",
+      "typeUrl": "/degen.names.v1.MsgTransfer",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/names/MsgTransfer\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgUpdateParams (all fields)",
+      "typeUrl": "/degen.names.v1.MsgUpdateParams",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASRwoTMTIzNDU2Nzg5MDEyMzQ1Njc4ORITMTIzNDU2Nzg5MDEyMzQ1Njc4ORoTMTIzNDU2Nzg5MDEyMzQ1Njc4OSAqKgQIgKMF",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/names/MsgUpdateParams\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"params\":{\"grace_period\":\"86400000000000\",\"max_years\":42,\"price_len3\":\"1234567890123456789\",\"price_len4\":\"1234567890123456789\",\"price_len5_plus\":\"1234567890123456789\"}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgUpdateParams (every other field)",
+      "typeUrl": "/degen.names.v1.MsgUpdateParams",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/names/MsgUpdateParams\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"params\":{\"grace_period\":\"0\",\"price_len3\":\"0\",\"price_len4\":\"0\",\"price_len5_plus\":\"0\"}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.names.v1.MsgUpdateParams (empty)",
+      "typeUrl": "/degen.names.v1.MsgUpdateParams",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/names/MsgUpdateParams\",\"value\":{\"params\":{\"grace_period\":\"0\",\"price_len3\":\"0\",\"price_len4\":\"0\",\"price_len5_plus\":\"0\"}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgAdminMint (all fields)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgAdminMint",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASDGNvbGxlY3Rpb24tMBoqbWF3MXI4bXp1ejBud2N3ZzBjNXd0c2xoa3I2d2FucDUwZ2drdXV6ZTQwGiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgAdminMint\",\"value\":{\"collection\":\"collection-0\",\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"recipients\":[\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"]}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgAdminMint (every other field)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgAdminMint",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaKm1hdzFyOG16dXowbndjd2cwYzV3dHNsaGtyNndhbnA1MGdna3V1emU0MA==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgAdminMint\",\"value\":{\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"recipients\":[\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"]}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgAdminMint (empty)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgAdminMint",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgAdminMint\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgCreateCollection (all fields)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgCreateCollection",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gGghzeW1ib2wtMCIGbmFtZS0wKg1kZXNjcmlwdGlvbi0wMgtpbWFnZV91cmktMDoKYmFzZV91cmktMEIRcGxhY2Vob2xkZXJfdXJpLTBIKlAqWiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDBgAWgBclEKBm5hbWUtMBIGCPDS2skGGgYI8NLayQYiEzEyMzQ1Njc4OTAxMjM0NTY3ODkoKjIgAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyByUQoGbmFtZS0wEgYI8NLayQYaBgjw0trJBiITMTIzNDU2Nzg5MDEyMzQ1Njc4OSgqMiABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fIA==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgCreateCollection\",\"value\":{\"admin_mint\":true,\"base_uri\":\"base_uri-0\",\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"description\":\"description-0\",\"image_uri\":\"image_uri-0\",\"max_supply\":42,\"name\":\"name-0\",\"phases\":[{\"end_time\":\"2025-12-08T10:33:20Z\",\"merkle_root\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=\",\"name\":\"name-0\",\"per_wallet_limit\":42,\"price\":\"1234567890123456789\",\"start_time\":\"2025-12-08T10:33:20Z\"},{\"end_time\":\"2025-12-08T10:33:20Z\",\"merkle_root\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=\",\"name\":\"name-0\",\"per_wallet_limit\":42,\"price\":\"1234567890123456789\",\"start_time\":\"2025-12-08T10:33:20Z\"}],\"placeholder_uri\":\"placeholder_uri-0\",\"royalty_bps\":42,\"royalty_recipient\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"salt\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=\",\"symbol\":\"symbol-0\",\"transferable\":true}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgCreateCollection (every other field)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgCreateCollection",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaCHN5bWJvbC0wKg1kZXNjcmlwdGlvbi0wOgpiYXNlX3VyaS0wSCpaKm1hdzFyOG16dXowbndjd2cwYzV3dHNsaGtyNndhbnA1MGdna3V1emU0MGgB",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgCreateCollection\",\"value\":{\"admin_mint\":true,\"base_uri\":\"base_uri-0\",\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"description\":\"description-0\",\"max_supply\":42,\"phases\":null,\"royalty_recipient\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"symbol\":\"symbol-0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgCreateCollection (empty)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgCreateCollection",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgCreateCollection\",\"value\":{\"phases\":null}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgFreezeMetadata (all fields)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgFreezeMetadata",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASDGNvbGxlY3Rpb24tMA==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgFreezeMetadata\",\"value\":{\"collection\":\"collection-0\",\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgFreezeMetadata (every other field)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgFreezeMetadata",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgFreezeMetadata\",\"value\":{\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgFreezeMetadata (empty)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgFreezeMetadata",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgFreezeMetadata\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgMint (all fields)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgMint",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASDGNvbGxlY3Rpb24tMBgqICoqIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gKiACAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gIQ==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgMint\",\"value\":{\"collection\":\"collection-0\",\"merkle_proof\":[\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=\",\"AgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICE=\"],\"minter\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"phase_index\":42,\"quantity\":42}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgMint (every other field)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgMint",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAYKiogAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgMint\",\"value\":{\"merkle_proof\":[\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=\"],\"minter\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"phase_index\":42}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgMint (empty)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgMint",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgMint\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgReveal (all fields)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgReveal",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASDGNvbGxlY3Rpb24tMBoKYmFzZV91cmktMA==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgReveal\",\"value\":{\"base_uri\":\"base_uri-0\",\"collection\":\"collection-0\",\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgReveal (every other field)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgReveal",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaCmJhc2VfdXJpLTA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgReveal\",\"value\":{\"base_uri\":\"base_uri-0\",\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgReveal (empty)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgReveal",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgReveal\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgUpdateParams (all fields)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgUpdateParams",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASAggq",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/nftlaunch/MsgUpdateParams\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"params\":{\"mint_fee_bps\":42}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgUpdateParams (every other field)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgUpdateParams",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/nftlaunch/MsgUpdateParams\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"params\":{}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgUpdateParams (empty)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgUpdateParams",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/nftlaunch/MsgUpdateParams\",\"value\":{\"params\":{}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgUpdatePhases (all fields)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgUpdatePhases",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASDGNvbGxlY3Rpb24tMBpRCgZuYW1lLTASBgjw0trJBhoGCPDS2skGIhMxMjM0NTY3ODkwMTIzNDU2Nzg5KCoyIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gGlEKBm5hbWUtMBIGCPDS2skGGgYI8NLayQYiEzEyMzQ1Njc4OTAxMjM0NTY3ODkoKjIgAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgUpdatePhases\",\"value\":{\"collection\":\"collection-0\",\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"phases\":[{\"end_time\":\"2025-12-08T10:33:20Z\",\"merkle_root\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=\",\"name\":\"name-0\",\"per_wallet_limit\":42,\"price\":\"1234567890123456789\",\"start_time\":\"2025-12-08T10:33:20Z\"},{\"end_time\":\"2025-12-08T10:33:20Z\",\"merkle_root\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=\",\"name\":\"name-0\",\"per_wallet_limit\":42,\"price\":\"1234567890123456789\",\"start_time\":\"2025-12-08T10:33:20Z\"}]}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgUpdatePhases (every other field)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgUpdatePhases",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaFwoGbmFtZS0wGgsI8NLayQYQlZrvOigq",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgUpdatePhases\",\"value\":{\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"phases\":[{\"end_time\":\"2025-12-08T10:33:20.123456789Z\",\"name\":\"name-0\",\"per_wallet_limit\":42,\"price\":\"0\",\"start_time\":\"0001-01-01T00:00:00Z\"}]}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgUpdatePhases (empty)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgUpdatePhases",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgUpdatePhases\",\"value\":{\"phases\":null}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgWithdrawProceeds (all fields)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgWithdrawProceeds",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASDGNvbGxlY3Rpb24tMA==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgWithdrawProceeds\",\"value\":{\"collection\":\"collection-0\",\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgWithdrawProceeds (every other field)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgWithdrawProceeds",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgWithdrawProceeds\",\"value\":{\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftlaunch.v1.MsgWithdrawProceeds (empty)",
+      "typeUrl": "/degen.nftlaunch.v1.MsgWithdrawProceeds",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftlaunch/MsgWithdrawProceeds\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgAcceptCollectionOffer (all fields)",
+      "typeUrl": "/degen.nftmarket.v1.MsgAcceptCollectionOffer",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAQ6q3A5SQaCG5mdF9pZC0w",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgAcceptCollOffer\",\"value\":{\"nft_id\":\"nft_id-0\",\"offer_id\":\"9876543210\",\"seller\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgAcceptCollectionOffer (every other field)",
+      "typeUrl": "/degen.nftmarket.v1.MsgAcceptCollectionOffer",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaCG5mdF9pZC0w",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgAcceptCollOffer\",\"value\":{\"nft_id\":\"nft_id-0\",\"seller\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgAcceptCollectionOffer (empty)",
+      "typeUrl": "/degen.nftmarket.v1.MsgAcceptCollectionOffer",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgAcceptCollOffer\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgAcceptOffer (all fields)",
+      "typeUrl": "/degen.nftmarket.v1.MsgAcceptOffer",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAQ6q3A5SQ=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgAcceptOffer\",\"value\":{\"offer_id\":\"9876543210\",\"seller\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgAcceptOffer (every other field)",
+      "typeUrl": "/degen.nftmarket.v1.MsgAcceptOffer",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgAcceptOffer\",\"value\":{\"seller\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgAcceptOffer (empty)",
+      "typeUrl": "/degen.nftmarket.v1.MsgAcceptOffer",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgAcceptOffer\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgBuy (all fields)",
+      "typeUrl": "/degen.nftmarket.v1.MsgBuy",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASCuqtwOUk663A5SQaEzEyMzQ1Njc4OTAxMjM0NTY3ODk=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgBuy\",\"value\":{\"buyer\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"listing_ids\":[\"9876543210\",\"9876543211\"],\"max_total\":\"1234567890123456789\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgBuy (every other field)",
+      "typeUrl": "/degen.nftmarket.v1.MsgBuy",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaEzEyMzQ1Njc4OTAxMjM0NTY3ODk=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgBuy\",\"value\":{\"buyer\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"max_total\":\"1234567890123456789\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgBuy (empty)",
+      "typeUrl": "/degen.nftmarket.v1.MsgBuy",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgBuy\",\"value\":{\"max_total\":\"0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgCancelListing (all fields)",
+      "typeUrl": "/degen.nftmarket.v1.MsgCancelListing",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAQ6q3A5SQ=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgCancelListing\",\"value\":{\"listing_id\":\"9876543210\",\"seller\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgCancelListing (every other field)",
+      "typeUrl": "/degen.nftmarket.v1.MsgCancelListing",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgCancelListing\",\"value\":{\"seller\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgCancelListing (empty)",
+      "typeUrl": "/degen.nftmarket.v1.MsgCancelListing",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgCancelListing\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgCancelOffer (all fields)",
+      "typeUrl": "/degen.nftmarket.v1.MsgCancelOffer",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAQ6q3A5SQ=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgCancelOffer\",\"value\":{\"bidder\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"offer_id\":\"9876543210\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgCancelOffer (every other field)",
+      "typeUrl": "/degen.nftmarket.v1.MsgCancelOffer",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgCancelOffer\",\"value\":{\"bidder\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgCancelOffer (empty)",
+      "typeUrl": "/degen.nftmarket.v1.MsgCancelOffer",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgCancelOffer\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgList (all fields)",
+      "typeUrl": "/degen.nftmarket.v1.MsgList",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASDGNvbGxlY3Rpb24tMBoIbmZ0X2lkLTAiEzEyMzQ1Njc4OTAxMjM0NTY3ODkqBgjw0trJBg==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgList\",\"value\":{\"collection\":\"collection-0\",\"expires_at\":\"2025-12-08T10:33:20Z\",\"nft_id\":\"nft_id-0\",\"price\":\"1234567890123456789\",\"seller\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgList (every other field)",
+      "typeUrl": "/degen.nftmarket.v1.MsgList",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaCG5mdF9pZC0wKgsI8NLayQYQlZrvOg==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgList\",\"value\":{\"expires_at\":\"2025-12-08T10:33:20.123456789Z\",\"nft_id\":\"nft_id-0\",\"price\":\"0\",\"seller\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgList (empty)",
+      "typeUrl": "/degen.nftmarket.v1.MsgList",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgList\",\"value\":{\"price\":\"0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgMakeCollectionOffer (all fields)",
+      "typeUrl": "/degen.nftmarket.v1.MsgMakeCollectionOffer",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASDGNvbGxlY3Rpb24tMBoTMTIzNDU2Nzg5MDEyMzQ1Njc4OSAqKgYI8NLayQY=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgMakeCollectionOffer\",\"value\":{\"bidder\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"collection\":\"collection-0\",\"expires_at\":\"2025-12-08T10:33:20Z\",\"price_per_item\":\"1234567890123456789\",\"quantity\":42}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgMakeCollectionOffer (every other field)",
+      "typeUrl": "/degen.nftmarket.v1.MsgMakeCollectionOffer",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaEzEyMzQ1Njc4OTAxMjM0NTY3ODkqCwjw0trJBhCVmu86",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgMakeCollectionOffer\",\"value\":{\"bidder\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"expires_at\":\"2025-12-08T10:33:20.123456789Z\",\"price_per_item\":\"1234567890123456789\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgMakeCollectionOffer (empty)",
+      "typeUrl": "/degen.nftmarket.v1.MsgMakeCollectionOffer",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgMakeCollectionOffer\",\"value\":{\"price_per_item\":\"0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgMakeOffer (all fields)",
+      "typeUrl": "/degen.nftmarket.v1.MsgMakeOffer",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASDGNvbGxlY3Rpb24tMBoIbmZ0X2lkLTAiEzEyMzQ1Njc4OTAxMjM0NTY3ODkqBgjw0trJBg==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgMakeOffer\",\"value\":{\"bidder\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"collection\":\"collection-0\",\"expires_at\":\"2025-12-08T10:33:20Z\",\"nft_id\":\"nft_id-0\",\"price\":\"1234567890123456789\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgMakeOffer (every other field)",
+      "typeUrl": "/degen.nftmarket.v1.MsgMakeOffer",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaCG5mdF9pZC0wKgsI8NLayQYQlZrvOg==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgMakeOffer\",\"value\":{\"bidder\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"expires_at\":\"2025-12-08T10:33:20.123456789Z\",\"nft_id\":\"nft_id-0\",\"price\":\"0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgMakeOffer (empty)",
+      "typeUrl": "/degen.nftmarket.v1.MsgMakeOffer",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/nftmarket/MsgMakeOffer\",\"value\":{\"price\":\"0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgUpdateParams (all fields)",
+      "typeUrl": "/degen.nftmarket.v1.MsgUpdateParams",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASBAgqECo=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/nftmarket/MsgUpdateParams\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"params\":{\"cleanup_per_block\":42,\"market_fee_bps\":42}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgUpdateParams (every other field)",
+      "typeUrl": "/degen.nftmarket.v1.MsgUpdateParams",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/nftmarket/MsgUpdateParams\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"params\":{}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.nftmarket.v1.MsgUpdateParams (empty)",
+      "typeUrl": "/degen.nftmarket.v1.MsgUpdateParams",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/nftmarket/MsgUpdateParams\",\"value\":{\"params\":{}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgBurn (all fields)",
+      "typeUrl": "/degen.token.v1.MsgBurn",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASKm1hdzFyOG16dXowbndjd2cwYzV3dHNsaGtyNndhbnA1MGdna3V1emU0MBoTMTIzNDU2Nzg5MDEyMzQ1Njc4OQ==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgBurn\",\"value\":{\"amount\":\"1234567890123456789\",\"owner\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"ta\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgBurn (every other field)",
+      "typeUrl": "/degen.token.v1.MsgBurn",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaEzEyMzQ1Njc4OTAxMjM0NTY3ODk=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgBurn\",\"value\":{\"amount\":\"1234567890123456789\",\"owner\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgBurn (empty)",
+      "typeUrl": "/degen.token.v1.MsgBurn",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgBurn\",\"value\":{\"amount\":\"0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgCreateToken (all fields)",
+      "typeUrl": "/degen.token.v1.MsgCreateToken",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASIAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gGghzeW1ib2wtMCIGbmFtZS0wKCoyEzEyMzQ1Njc4OTAxMjM0NTY3ODk6Km1hdzFyOG16dXowbndjd2cwYzV3dHNsaGtyNndhbnA1MGdna3V1emU0MEJICg1kZXNjcmlwdGlvbi0wEgtpbWFnZV91cmktMBoOaW1hZ2Vfc2hhMjU2LTAiA3gtMCoKdGVsZWdyYW0tMDIJd2Vic2l0ZS0wSAE=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgCreateToken\",\"value\":{\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"decimals\":42,\"initial_supply\":\"1234567890123456789\",\"metadata\":{\"description\":\"description-0\",\"image_sha256\":\"image_sha256-0\",\"image_uri\":\"image_uri-0\",\"telegram\":\"telegram-0\",\"website\":\"website-0\",\"x\":\"x-0\"},\"mintable\":true,\"name\":\"name-0\",\"recipient\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"salt\":\"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=\",\"symbol\":\"symbol-0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgCreateToken (every other field)",
+      "typeUrl": "/degen.token.v1.MsgCreateToken",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaCHN5bWJvbC0wKCo6Km1hdzFyOG16dXowbndjd2cwYzV3dHNsaGtyNndhbnA1MGdna3V1emU0MEgB",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgCreateToken\",\"value\":{\"creator\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"decimals\":42,\"initial_supply\":\"0\",\"metadata\":{},\"mintable\":true,\"recipient\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"symbol\":\"symbol-0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgCreateToken (empty)",
+      "typeUrl": "/degen.token.v1.MsgCreateToken",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgCreateToken\",\"value\":{\"initial_supply\":\"0\",\"metadata\":{}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgMint (all fields)",
+      "typeUrl": "/degen.token.v1.MsgMint",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASKm1hdzFyOG16dXowbndjd2cwYzV3dHNsaGtyNndhbnA1MGdna3V1emU0MBoTMTIzNDU2Nzg5MDEyMzQ1Njc4OSIqbWF3MXI4bXp1ejBud2N3ZzBjNXd0c2xoa3I2d2FucDUwZ2drdXV6ZTQw",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgMint\",\"value\":{\"amount\":\"1234567890123456789\",\"mint_admin\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"recipient\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"ta\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgMint (every other field)",
+      "typeUrl": "/degen.token.v1.MsgMint",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaEzEyMzQ1Njc4OTAxMjM0NTY3ODk=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgMint\",\"value\":{\"amount\":\"1234567890123456789\",\"mint_admin\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgMint (empty)",
+      "typeUrl": "/degen.token.v1.MsgMint",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgMint\",\"value\":{\"amount\":\"0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgRegisterExternal (all fields)",
+      "typeUrl": "/degen.token.v1.MsgRegisterExternal",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASB2Rlbm9tLTAaCHN5bWJvbC0wIgZuYW1lLTAoKjABOg5vcmlnaW5fY2hhaW4tMEIQb3JpZ2luX2FkZHJlc3MtMEpICg1kZXNjcmlwdGlvbi0wEgtpbWFnZV91cmktMBoOaW1hZ2Vfc2hhMjU2LTAiA3gtMCoKdGVsZWdyYW0tMDIJd2Vic2l0ZS0w",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgRegisterExternal\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"decimals\":42,\"denom\":\"denom-0\",\"metadata\":{\"description\":\"description-0\",\"image_sha256\":\"image_sha256-0\",\"image_uri\":\"image_uri-0\",\"telegram\":\"telegram-0\",\"website\":\"website-0\",\"x\":\"x-0\"},\"name\":\"name-0\",\"origin\":1,\"origin_address\":\"origin_address-0\",\"origin_chain\":\"origin_chain-0\",\"symbol\":\"symbol-0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgRegisterExternal (every other field)",
+      "typeUrl": "/degen.token.v1.MsgRegisterExternal",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaCHN5bWJvbC0wKCo6Dm9yaWdpbl9jaGFpbi0wSisKDWRlc2NyaXB0aW9uLTAaDmltYWdlX3NoYTI1Ni0wKgp0ZWxlZ3JhbS0w",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgRegisterExternal\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"decimals\":42,\"metadata\":{\"description\":\"description-0\",\"image_sha256\":\"image_sha256-0\",\"telegram\":\"telegram-0\"},\"origin_chain\":\"origin_chain-0\",\"symbol\":\"symbol-0\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgRegisterExternal (empty)",
+      "typeUrl": "/degen.token.v1.MsgRegisterExternal",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgRegisterExternal\",\"value\":{\"metadata\":{}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgRenounceAdmin (all fields)",
+      "typeUrl": "/degen.token.v1.MsgRenounceAdmin",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASKm1hdzFyOG16dXowbndjd2cwYzV3dHNsaGtyNndhbnA1MGdna3V1emU0MBgB",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgRenounceAdmin\",\"value\":{\"admin\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"kind\":1,\"ta\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgRenounceAdmin (every other field)",
+      "typeUrl": "/degen.token.v1.MsgRenounceAdmin",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAYAQ==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgRenounceAdmin\",\"value\":{\"admin\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"kind\":1}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgRenounceAdmin (empty)",
+      "typeUrl": "/degen.token.v1.MsgRenounceAdmin",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgRenounceAdmin\",\"value\":{}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgUpdateMetadata (all fields)",
+      "typeUrl": "/degen.token.v1.MsgUpdateMetadata",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASKm1hdzFyOG16dXowbndjd2cwYzV3dHNsaGtyNndhbnA1MGdna3V1emU0MBpICg1kZXNjcmlwdGlvbi0wEgtpbWFnZV91cmktMBoOaW1hZ2Vfc2hhMjU2LTAiA3gtMCoKdGVsZWdyYW0tMDIJd2Vic2l0ZS0w",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgUpdateMetadata\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"metadata\":{\"description\":\"description-0\",\"image_sha256\":\"image_sha256-0\",\"image_uri\":\"image_uri-0\",\"telegram\":\"telegram-0\",\"website\":\"website-0\",\"x\":\"x-0\"},\"ta\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\"}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgUpdateMetadata (every other field)",
+      "typeUrl": "/degen.token.v1.MsgUpdateMetadata",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDAaKwoNZGVzY3JpcHRpb24tMBoOaW1hZ2Vfc2hhMjU2LTAqCnRlbGVncmFtLTA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgUpdateMetadata\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"metadata\":{\"description\":\"description-0\",\"image_sha256\":\"image_sha256-0\",\"telegram\":\"telegram-0\"}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgUpdateMetadata (empty)",
+      "typeUrl": "/degen.token.v1.MsgUpdateMetadata",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/token/MsgUpdateMetadata\",\"value\":{\"metadata\":{}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgUpdateParams (all fields)",
+      "typeUrl": "/degen.token.v1.MsgUpdateParams",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDASVAoeCgdkZW5vbS0wEhMxMjM0NTY3ODkwMTIzNDU2Nzg5ECoaF2FsbG93ZWRfaW1hZ2Vfc2NoZW1lcy0wGhdhbGxvd2VkX2ltYWdlX3NjaGVtZXMtMQ==",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/token/MsgUpdateParams\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"params\":{\"allowed_image_schemes\":[\"allowed_image_schemes-0\",\"allowed_image_schemes-1\"],\"creation_fee\":{\"amount\":\"1234567890123456789\",\"denom\":\"denom-0\"},\"max_description_len\":42}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgUpdateParams (every other field)",
+      "typeUrl": "/degen.token.v1.MsgUpdateParams",
+      "valueBase64": "CiptYXcxcjhtenV6MG53Y3dnMGM1d3RzbGhrcjZ3YW5wNTBnZ2t1dXplNDA=",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/token/MsgUpdateParams\",\"value\":{\"authority\":\"maw1r8mzuz0nwcwg0c5wtslhkr6wanp50ggkuuze40\",\"params\":{\"creation_fee\":{\"amount\":\"0\"}}}}],\"sequence\":\"3\"}"
+    },
+    {
+      "name": "degen.token.v1.MsgUpdateParams (empty)",
+      "typeUrl": "/degen.token.v1.MsgUpdateParams",
+      "valueBase64": "",
+      "signBytes": "{\"account_number\":\"7\",\"chain_id\":\"degen-local-1\",\"fee\":{\"amount\":[{\"amount\":\"5000\",\"denom\":\"udegen\"}],\"gas\":\"200000\"},\"memo\":\"degen:app=pump;v=1\",\"msgs\":[{\"type\":\"degen/x/token/MsgUpdateParams\",\"value\":{\"params\":{\"creation_fee\":{\"amount\":\"0\"}}}}],\"sequence\":\"3\"}"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+/* Insignia, mark, wordmark, coin, topographic background. */
+
+.dg-insignia {
+  flex: none;
+}
+.dg-insignia--bone {
+  color: var(--bone);
+}
+.dg-insignia--dim {
+  color: var(--bone-dim);
+}
+.dg-insignia--olive {
+  color: var(--olive);
+}
+.dg-insignia--khaki {
+  color: var(--khaki);
+}
+.dg-insignia__dot {
+  fill: var(--chem);
+}
+/*
+ * An SVG child cannot be composited, so a smooth filter animation would repaint and re-layer the
+ * whole page every frame (a 500-row live table dropped to 28 fps on a throttled phone, P12 §5).
+ * Stepped timing keeps the breathing glow with a handful of repaints per cycle.
+ */
+.dg-insignia--live .dg-insignia__dot {
+  animation: dg-dot-glow 2s steps(4, jump-none) infinite;
+}
+@keyframes dg-dot-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  50% {
+    filter: drop-shadow(0 0 2px var(--chem));
+  }
+}
+
+.dg-mark-logo {
+  color: var(--bone);
+  flex: none;
+}
+.dg-mark-logo__dot {
+  fill: var(--chem);
+}
+.dg-wordmark {
+  color: var(--bone);
+  flex: none;
+}
+.dg-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--bone);
+}
+.dg-coin {
+  display: inline-block;
+  flex: none;
+}
+
+.dg-topo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dg-topo__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dg-topo__minor {
+  stroke: var(--line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.dg-topo__major {
+  stroke: var(--line-strong);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+.dg-topo__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  mix-blend-mode: screen;
+}
+.dg-topo__glow {
+  position: absolute;
+  width: 640px;
+  height: 640px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(var(--chem-glow), transparent 60%);
+  opacity: 0.6;
+}

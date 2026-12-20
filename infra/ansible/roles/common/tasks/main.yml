@@ -1,0 +1,25 @@
+---
+- name: Check the environment variables
+  ansible.builtin.assert:
+    that:
+      - degen_env | length > 0
+      - degen_network in degen_networks
+      - degend_version is match('^v[0-9]+\.[0-9]+\.[0-9]+')
+      - degend_source in ['local', 'url', 'image']
+    fail_msg: >-
+      Set degen_env, degen_network (one of {{ degen_networks.keys() | list }}) and degend_version (vX.Y.Z)
+      in inventory/<env>/group_vars/all/env.yml; degend_source is local, url or image.
+    quiet: true
+  run_once: true
+
+- name: Controller folders (artifacts, download cache)
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0700"
+  loop:
+    - "{{ degen_artifacts_dir }}"
+    - "{{ degen_cache_dir }}"
+  run_once: true
+  delegate_to: localhost
+  become: false

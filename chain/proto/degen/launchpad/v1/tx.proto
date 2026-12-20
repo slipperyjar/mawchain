@@ -1,0 +1,173 @@
+syntax = "proto3";
+package degen.launchpad.v1;
+
+import "amino/amino.proto";
+import "cosmos/msg/v1/msg.proto";
+import "cosmos_proto/cosmos.proto";
+import "degen/launchpad/v1/params.proto";
+import "degen/token/v1/token.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/launchpad/types";
+
+// Msg is the x/launchpad transaction service (01 §8).
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  // Create launches a token on a new bonding curve, optionally with the creator's first buy.
+  rpc Create(MsgCreate) returns (MsgCreateResponse);
+  // Buy buys tokens from a curve for the native coin.
+  rpc Buy(MsgBuy) returns (MsgBuyResponse);
+  // Sell sells tokens back to a curve.
+  rpc Sell(MsgSell) returns (MsgSellResponse);
+  // ClaimCreatorFees pays the accrued creator fees of a curve to its creator.
+  rpc ClaimCreatorFees(MsgClaimCreatorFees) returns (MsgClaimCreatorFeesResponse);
+  // UpdateParams updates the module parameters; governance only.
+  rpc UpdateParams(MsgUpdateParams) returns (MsgUpdateParamsResponse);
+}
+
+// MsgCreate creates a token (TA = DeriveTA(creator, salt), decimals 6, origin launchpad, fixed
+// supply, immutable metadata) and its curve, and pays Params.create_fee.
+message MsgCreate {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "degen/launchpad/MsgCreate";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // salt is 32 bytes; the TA must end with Params.required_ta_suffix when it is set.
+  bytes salt = 2;
+  string symbol = 3;
+  string name = 4;
+  degen.token.v1.Metadata metadata = 5 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // dev_buy_quote (native coin, fee included) buys from the new curve in the same tx; 0 = none.
+  string dev_buy_quote = 6 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // min_tokens_out applies to the dev buy.
+  string min_tokens_out = 7 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+message MsgCreateResponse {
+  string ta = 1;
+  string denom = 2;
+  // dev_tokens_out is what the dev buy received (0 without a dev buy).
+  string dev_tokens_out = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgBuy spends at most quote_in (fee included). If the curve has fewer tokens left than
+// quote_in would buy, the buyer gets exactly the rest and pays only for it; the curve then
+// graduates in the same tx.
+message MsgBuy {
+  option (cosmos.msg.v1.signer) = "buyer";
+  option (amino.name) = "degen/launchpad/MsgBuy";
+
+  string buyer = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string ta = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string quote_in = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string min_tokens_out = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+message MsgBuyResponse {
+  string tokens_out = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // quote_spent is what the buyer paid, fee included (quote_in minus the refund).
+  string quote_spent = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string refund = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // graduated_pool_id is set when this buy completed the curve.
+  uint64 graduated_pool_id = 4;
+}
+
+// MsgSell sells tokens_in back to the curve for at least min_quote_out (after the fee).
+message MsgSell {
+  option (cosmos.msg.v1.signer) = "seller";
+  option (amino.name) = "degen/launchpad/MsgSell";
+
+  string seller = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string ta = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string tokens_in = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string min_quote_out = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+message MsgSellResponse {
+  string quote_out = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgClaimCreatorFees pays Curve.creator_fees_accrued to the curve creator.
+message MsgClaimCreatorFees {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "degen/launchpad/MsgClaimCreatorFees";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string ta = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+
+message MsgClaimCreatorFeesResponse {
+  string amount = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgUpdateParams replaces all module parameters.
+message MsgUpdateParams {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "degen/x/launchpad/MsgUpdateParams";
+
+  string authority = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  Params params = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message MsgUpdateParamsResponse {}

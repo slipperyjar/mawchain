@@ -1,0 +1,6 @@
+---
+# Docker from the Ubuntu archive (docker.io + compose v2 plugin) on services and monitoring hosts.
+# Published ports bypass ufw, so every compose file here binds to 127.0.0.1 or uses the host network.
+docker_registry_mirrors: []
+docker_log_max_size: 50m
+docker_log_max_file: 3

@@ -1,0 +1,10 @@
+build/
+release/
+.localnet/
+scripts/testnet-4val/.testnet/
+*.log
+*.out
+*.prof
+coverage.txt
+.idea/
+.vscode/

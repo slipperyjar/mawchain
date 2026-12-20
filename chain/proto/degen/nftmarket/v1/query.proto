@@ -1,0 +1,147 @@
+syntax = "proto3";
+package degen.nftmarket.v1;
+
+import "amino/amino.proto";
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "cosmos/query/v1/query.proto";
+import "cosmos_proto/cosmos.proto";
+import "degen/nftmarket/v1/nftmarket.proto";
+import "gogoproto/gogo.proto";
+import "google/api/annotations.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/nftmarket/types";
+
+// Query is the x/nftmarket query service (01 §11). List queries skip expired entries that the
+// EndBlocker has not removed yet; single lookups return them as stored (check expires_at).
+service Query {
+  // Params returns the module parameters.
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/nftmarket/v1/params";
+  }
+  // Listing returns a listing by id.
+  rpc Listing(QueryListingRequest) returns (QueryListingResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/nftmarket/v1/listings/{id}";
+  }
+  // ListingByNft returns the listing of an NFT.
+  rpc ListingByNft(QueryListingByNftRequest) returns (QueryListingByNftResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/nftmarket/v1/collections/{collection}/nfts/{nft_id}/listing";
+  }
+  // ListingsByCollection lists the active listings of a collection by price, cheapest first
+  // (pagination.reverse = true for the most expensive first).
+  rpc ListingsByCollection(QueryListingsByCollectionRequest) returns (QueryListingsByCollectionResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/nftmarket/v1/collections/{collection}/listings";
+  }
+  // ListingsBySeller lists the active listings of a seller by id.
+  rpc ListingsBySeller(QueryListingsBySellerRequest) returns (QueryListingsBySellerResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/nftmarket/v1/sellers/{seller}/listings";
+  }
+  // Offer returns an item or collection offer by id.
+  rpc Offer(QueryOfferRequest) returns (QueryOfferResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/nftmarket/v1/offers/{id}";
+  }
+  // OffersByNft lists the active item offers on an NFT by price, highest first
+  // (pagination.reverse = true for the lowest first).
+  rpc OffersByNft(QueryOffersByNftRequest) returns (QueryOffersByNftResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/nftmarket/v1/collections/{collection}/nfts/{nft_id}/offers";
+  }
+  // CollectionOffers lists the active collection offers of a collection by price per item,
+  // highest first (pagination.reverse = true for the lowest first).
+  rpc CollectionOffers(QueryCollectionOffersRequest) returns (QueryCollectionOffersResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/nftmarket/v1/collections/{collection}/offers";
+  }
+  // OffersByBidder lists the active item and collection offers of a bidder by id.
+  rpc OffersByBidder(QueryOffersByBidderRequest) returns (QueryOffersByBidderResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/nftmarket/v1/bidders/{bidder}/offers";
+  }
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message QueryListingRequest {
+  uint64 id = 1;
+}
+
+message QueryListingResponse {
+  Listing listing = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message QueryListingByNftRequest {
+  string collection = 1;
+  string nft_id = 2;
+}
+
+message QueryListingByNftResponse {
+  Listing listing = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message QueryListingsByCollectionRequest {
+  string collection = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryListingsByCollectionResponse {
+  repeated Listing listings = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryListingsBySellerRequest {
+  string seller = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryListingsBySellerResponse {
+  repeated Listing listings = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryOfferRequest {
+  uint64 id = 1;
+}
+
+message QueryOfferResponse {
+  Offer offer = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message QueryOffersByNftRequest {
+  string collection = 1;
+  string nft_id = 2;
+  cosmos.base.query.v1beta1.PageRequest pagination = 3;
+}
+
+message QueryOffersByNftResponse {
+  repeated Offer offers = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryCollectionOffersRequest {
+  string collection = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryCollectionOffersResponse {
+  repeated Offer offers = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryOffersByBidderRequest {
+  string bidder = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryOffersByBidderResponse {
+  repeated Offer offers = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}

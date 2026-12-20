@@ -1,0 +1,227 @@
+syntax = "proto3";
+package degen.amm.v1;
+
+import "amino/amino.proto";
+import "cosmos/base/v1beta1/coin.proto";
+import "cosmos/msg/v1/msg.proto";
+import "cosmos_proto/cosmos.proto";
+import "degen/amm/v1/params.proto";
+import "degen/amm/v1/pool.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/amm/types";
+
+// Msg is the x/amm transaction service (01 §7).
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  // CreatePool creates a pool with the first liquidity and pays Params.pool_creation_fee.
+  rpc CreatePool(MsgCreatePool) returns (MsgCreatePoolResponse);
+  // AddLiquidity deposits both denoms in the pool ratio and mints LP shares.
+  rpc AddLiquidity(MsgAddLiquidity) returns (MsgAddLiquidityResponse);
+  // RemoveLiquidity burns LP shares and returns both denoms pro rata.
+  rpc RemoveLiquidity(MsgRemoveLiquidity) returns (MsgRemoveLiquidityResponse);
+  // SwapExactIn sells exactly token_in along routes.
+  rpc SwapExactIn(MsgSwapExactIn) returns (MsgSwapExactInResponse);
+  // SwapExactOut buys exactly token_out along routes.
+  rpc SwapExactOut(MsgSwapExactOut) returns (MsgSwapExactOutResponse);
+  // UpdateParams updates the module parameters; governance only.
+  rpc UpdateParams(MsgUpdateParams) returns (MsgUpdateParamsResponse);
+}
+
+// MsgCreatePool creates the pool (denom_a, denom_b, fee_bps). The denoms are stored sorted
+// (denom0 < denom1); the creator receives isqrt(amount_a * amount_b) - 1000 LP shares.
+message MsgCreatePool {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "degen/amm/MsgCreatePool";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string denom_a = 2;
+  string amount_a = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string denom_b = 4;
+  string amount_b = 5 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // fee_bps must be one of Params.allowed_fee_tiers.
+  uint32 fee_bps = 6;
+}
+
+message MsgCreatePoolResponse {
+  uint64 pool_id = 1;
+  string shares = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgAddLiquidity deposits at most max_a of denom0 and max_b of denom1 (pool order, not the
+// order of MsgCreatePool). Shares = min(max_a*S/r0, max_b*S/r1); the amounts taken are rounded up
+// in favor of the pool and the rest stays with the sender.
+message MsgAddLiquidity {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "degen/amm/MsgAddLiquidity";
+
+  string sender = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 pool_id = 2;
+  // max_a is the most of denom0 to deposit.
+  string max_a = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // max_b is the most of denom1 to deposit.
+  string max_b = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string min_shares = 5 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+message MsgAddLiquidityResponse {
+  string shares = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // amount_a of denom0 and amount_b of denom1 were taken.
+  string amount_a = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string amount_b = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgRemoveLiquidity burns shares and pays floor(shares * r / S) of each denom.
+message MsgRemoveLiquidity {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "degen/amm/MsgRemoveLiquidity";
+
+  string sender = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  uint64 pool_id = 2;
+  string shares = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // min_a is the least of denom0 to receive.
+  string min_a = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // min_b is the least of denom1 to receive.
+  string min_b = 5 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+message MsgRemoveLiquidityResponse {
+  string amount_a = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string amount_b = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgSwapExactIn sells token_in through at most Params.max_hops pools. min_amount_out applies to
+// the result of the whole route.
+message MsgSwapExactIn {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "degen/amm/MsgSwapExactIn";
+
+  string sender = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  repeated SwapRoute routes = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.v1beta1.Coin token_in = 3 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  string min_amount_out = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+message MsgSwapExactInResponse {
+  string amount_out = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  repeated SwapHop hops = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+// MsgSwapExactOut buys exactly token_out through at most Params.max_hops pools; the last route
+// must end in token_out.denom. max_amount_in applies to the input of the whole route.
+message MsgSwapExactOut {
+  option (cosmos.msg.v1.signer) = "sender";
+  option (amino.name) = "degen/amm/MsgSwapExactOut";
+
+  string sender = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  repeated SwapRoute routes = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.v1beta1.Coin token_out = 3 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  string max_amount_in = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+message MsgSwapExactOutResponse {
+  string amount_in = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  repeated SwapHop hops = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+// MsgUpdateParams replaces all module parameters.
+message MsgUpdateParams {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "degen/x/amm/MsgUpdateParams";
+
+  string authority = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  Params params = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message MsgUpdateParamsResponse {}

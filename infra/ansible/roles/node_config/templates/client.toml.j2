@@ -1,0 +1,7 @@
+# {{ ansible_managed }} (P04 node_config)
+chain-id = "{{ degen_chain_id }}"
+keyring-backend = "file"
+keyring-default-keyname = ""
+output = "text"
+node = "tcp://127.0.0.1:{{ degen_rpc_port }}"
+broadcast-mode = "sync"

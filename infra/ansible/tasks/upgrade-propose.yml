@@ -1,0 +1,73 @@
+---
+# On the first validator: MsgSoftwareUpgrade with the first share of the deposit. The other
+# validators add their shares in upgrade-vote.yml (each keeps only a small fee reserve).
+# Validators keep no tx index, so inclusion is checked through the public RPC of the network.
+- name: Gov module account and deposit
+  ansible.builtin.shell:
+    executable: /bin/bash
+    cmd: |
+      set -euo pipefail
+      gov=$(degend q auth module-account gov --output json --home {{ degen_home }} | jq -r '.account.value.address // .account.base_account.address')
+      dep=$(degend q gov params --output json --home {{ degen_home }} | jq -r '.params.min_deposit[0] | "\(.amount) \(.denom)"')
+      echo "$gov $dep"
+  become: true
+  become_user: "{{ degen_user }}"
+  register: _gov
+  changed_when: false
+
+- name: Proposal file
+  ansible.builtin.copy:
+    dest: "{{ degen_home }}/upgrade-{{ hostvars['localhost'].upgrade_name_final }}.json"
+    owner: "{{ degen_user }}"
+    mode: "0644"
+    content: "{{ _proposal | to_nice_json }}\n"
+  vars:
+    _parts: "{{ _gov.stdout.split() }}"
+    _share: "{{ ((_parts[1] | int) + (groups['validators'] | length) - 1) // (groups['validators'] | length) }}"
+    _proposal:
+      messages:
+        - "@type": /cosmos.upgrade.v1beta1.MsgSoftwareUpgrade
+          authority: "{{ _parts[0] }}"
+          plan:
+            name: "{{ hostvars['localhost'].upgrade_name_final }}"
+            height: "{{ hostvars['localhost'].upgrade_height_final | string }}"
+            info: "{{ degen_net.rpc_url }}/peers.json"
+      deposit: "{{ _share }}{{ _parts[2] }}"
+      title: "Upgrade to {{ upgrade_version }}"
+      summary: >-
+        Software upgrade {{ hostvars['localhost'].upgrade_name_final }} at height {{ hostvars['localhost'].upgrade_height_final }}.
+        Binaries: {{ degen_net.rpc_url }}/peers.json
+      metadata: ""
+      expedited: false
+
+- name: Submit the proposal
+  ansible.builtin.command:
+    cmd: >-
+      /usr/local/bin/degend tx gov submit-proposal {{ degen_home }}/upgrade-{{ hostvars['localhost'].upgrade_name_final }}.json
+      --from {{ genesis_operator_key | default('validator') }} --keyring-backend file --home {{ degen_home }}
+      --chain-id {{ degen_chain_id }} --gas auto --gas-adjustment 1.5 --gas-prices {{ degen_min_gas_prices }}
+      --broadcast-mode sync --yes --output json
+    stdin: "{{ vault_keyring_passphrase }}"
+  become: true
+  become_user: "{{ degen_user }}"
+  register: _submit
+  changed_when: true
+  failed_when: _submit.rc != 0 or (_submit.stdout_lines | last | from_json).code | default(0) != 0
+
+- name: Proposal is committed
+  ansible.builtin.include_tasks: upgrade-wait-tx.yml
+  vars:
+    _txhash: "{{ (_submit.stdout_lines | last | from_json).txhash }}"
+
+- name: Proposal id
+  ansible.builtin.set_fact:
+    _pid: >-
+      {{ (_tx_result.events | selectattr('type', 'equalto', 'submit_proposal') | first).attributes
+         | selectattr('key', 'equalto', 'proposal_id') | map(attribute='value') | first }}
+
+- name: Record the proposal
+  ansible.builtin.set_fact:
+    upgrade_proposal_id: "{{ _pid | trim }}"
+    upgrade_deposit_share: "{{ ((_gov.stdout.split()[1] | int) + (groups['validators'] | length) - 1) // (groups['validators'] | length) }}{{ _gov.stdout.split()[2] }}"
+  delegate_to: localhost
+  delegate_facts: true

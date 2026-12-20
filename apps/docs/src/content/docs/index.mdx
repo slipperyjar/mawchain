@@ -1,0 +1,100 @@
+---
+title: Field manual
+description: 'Everything about the testnet in one place: wallets, apps, SDK, API and validators.'
+template: splash
+hero:
+  title: Field manual
+  tagline: How the network works, how each app works and how to build on it. Testnet. Tokens have no value.
+  actions:
+    - text: Start here
+      link: /start/
+      icon: right-arrow
+    - text: Developers
+      link: /developers/endpoints/
+      variant: minimal
+    - text: Run a validator
+      link: /validators/run-a-validator/
+      variant: minimal
+---
+
+import { LinkCard } from '@astrojs/starlight/components';
+import { v } from '../../lib/values.ts';
+
+<p class="dg-mark">
+  [ {v.chainId} ] · prefix {v.prefix}1 · coin {v.display}
+</p>
+
+## 01 · Start
+
+<LinkCard
+  title="What this network is"
+  href="/start/"
+  description="The chain, the apps and the rules of the testnet."
+/>
+<LinkCard
+  title="Addresses, tokens and names"
+  href="/start/addresses/"
+  description="Why a token address is longer than a wallet address."
+/>
+<LinkCard
+  title="Get test coins"
+  href="/start/faucet/"
+  description={`Free ${v.display} from the faucet.`}
+/>
+
+## 02 · Products
+
+<LinkCard
+  title="Pump"
+  href="/products/pump/"
+  description="Bonding curve, graduation and fees, with live parameters."
+/>
+<LinkCard
+  title="Swap"
+  href="/products/swap/"
+  description="Pools, routes, slippage and price impact."
+/>
+<LinkCard
+  title="Terminal, Screener, Market, Bridge, Names"
+  href="/products/terminal/"
+  description="Trading wallets, risk flags, NFT drops, the federated bridge and names."
+/>
+
+## 03 · Developers
+
+<LinkCard
+  title="Endpoints"
+  href="/developers/endpoints/"
+  description="RPC, REST, gRPC, Indexer API and WebSocket of every network."
+/>
+<LinkCard
+  title="SDK"
+  href="/developers/sdk/"
+  description="Wallets, quotes, trades and names with @degen/sdk."
+/>
+<LinkCard
+  title="REST reference"
+  href="/developers/api/reference/"
+  description="Every Indexer API route, generated from OpenAPI."
+/>
+
+## 04 · Validators
+
+<LinkCard
+  title="Run a validator"
+  href="/validators/run-a-validator/"
+  description="One installer command, state sync, create-validator."
+/>
+
+## 05 · Testnet
+
+<LinkCard
+  title="Campaign rules"
+  href="/testnet/campaign/"
+  description="Quests and points. No promised value."
+/>
+<LinkCard
+  title="Known limits"
+  href="/testnet/limits/"
+  description="Resets, the federated bridge and other honest caveats."
+/>

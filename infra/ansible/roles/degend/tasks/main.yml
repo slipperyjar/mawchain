@@ -1,0 +1,140 @@
+---
+# degend + Cosmovisor (P04 §2.2). Binaries are prepared on the controller and copied to the nodes,
+# so nodes need no access to GitHub or a registry. Cosmovisor never downloads binaries itself.
+- name: Versions to install (genesis + every upgrade of the network)
+  ansible.builtin.set_fact:
+    _degend_versions: "{{ ([degend_version] + (degend_upgrades | map(attribute='version') | list)) | unique }}"
+    _degend_archs: "{{ (ansible_play_hosts | degen_host_archs(hostvars) + degend_extra_archs) | unique | sort }}"
+    # Cosmovisor folder → version: genesis, then upgrades/<name> for every upgrade.
+    _degend_places: >-
+      {%- set out = [{'dir': 'genesis', 'version': degend_version}] -%}
+      {%- for u in degend_upgrades -%}
+      {%- set _ = out.append({'dir': 'upgrades/' ~ u.name, 'version': u.version}) -%}
+      {%- endfor -%}
+      {{ out }}
+
+- name: Prepare binaries on the controller
+  ansible.builtin.include_tasks: artifact.yml
+  loop: "{{ _degend_versions | product(_degend_archs) | list }}"
+  loop_control:
+    loop_var: _artifact
+    label: "{{ _artifact[0] }} linux/{{ _artifact[1] }}"
+  args:
+    apply:
+      run_once: true
+      delegate_to: localhost
+
+- name: Release folder
+  ansible.builtin.file:
+    path: "{{ degen_opt_dir }}/releases"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copy degend releases
+  ansible.builtin.copy:
+    src: "{{ degend_artifacts[item ~ '/' ~ degen_arch].path }}"
+    dest: "{{ degen_opt_dir }}/releases/degend-{{ item }}"
+    owner: root
+    group: root
+    mode: "0755"
+  loop: "{{ _degend_versions }}"
+
+- name: Verify degend releases on the host
+  ansible.builtin.stat:
+    path: "{{ degen_opt_dir }}/releases/degend-{{ item }}"
+    checksum_algorithm: sha256
+  loop: "{{ _degend_versions }}"
+  register: _degend_stat
+
+- name: Releases match the controller checksums
+  ansible.builtin.assert:
+    that: item.stat.checksum == degend_artifacts[item.item ~ '/' ~ degen_arch].sha256
+    fail_msg: "{{ item.stat.path }}: sha256 {{ item.stat.checksum }} differs from the release"
+    quiet: true
+  loop: "{{ _degend_stat.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Cosmovisor
+  ansible.builtin.include_tasks: cosmovisor.yml
+
+- name: Folder of the node home
+  ansible.builtin.file:
+    path: "{{ degen_home }}"
+    state: directory
+    owner: "{{ degen_user }}"
+    group: "{{ degen_user }}"
+    mode: "0750"
+
+- name: Cosmovisor layout
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ degen_user }}"
+    group: "{{ degen_user }}"
+    mode: "0750"
+  loop: "{{ ['', '/upgrades'] | map('regex_replace', '^', degen_home ~ '/cosmovisor') | list
+            + (_degend_places | map(attribute='dir') | map('regex_replace', '^(.*)$', degen_home ~ '/cosmovisor/\\1') | list)
+            + (_degend_places | map(attribute='dir') | map('regex_replace', '^(.*)$', degen_home ~ '/cosmovisor/\\1/bin') | list) }}"
+
+- name: Binaries in the Cosmovisor layout
+  ansible.builtin.include_tasks: place.yml
+  loop: "{{ _degend_places }}"
+  loop_control:
+    loop_var: _place
+    label: "{{ _place.dir }} ← {{ _place.version }}"
+
+- name: Current binary of a fresh node
+  ansible.builtin.stat:
+    path: "{{ degen_home }}/cosmovisor/current"
+  register: _degend_current
+
+- name: Binary of the snapshot a state-syncing node restores
+  when: node_state_sync | bool and not _degend_current.stat.exists
+  block:
+    - name: Network height
+      ansible.builtin.uri:
+        url: "{{ node_state_sync_rpc | default(degen_net.rpc_url) }}/status"
+        return_content: true
+      register: _ss_status
+
+    # State sync restores the newest snapshot (a multiple of the snapshot interval below the tip).
+    # Every release is staged, so `current` points at the release of that height and Cosmovisor
+    # switches at later upgrade heights during the replay (02 §12.3, install.sh does the same).
+    - name: Start from the release active at the snapshot height
+      ansible.builtin.set_fact:
+        degend_current_upgrade: >-
+          {{ (degend_upgrades | selectattr('height', 'le', _snap | int) | map(attribute='name') | list | last) | default('', true) }}
+      vars:
+        _latest: "{{ _ss_status.json.result.sync_info.latest_block_height | int }}"
+        _interval: "{{ [node_snapshot_interval | default(1000) | int, 1] | max }}"
+        _snap: "{{ ((_latest | int - 2) // ([_interval | int, 1] | max)) * (_interval | int) }}"
+
+- name: Point `current` at the binary the node starts with
+  ansible.builtin.file:
+    src: "{{ degen_home }}/cosmovisor/{{ ('upgrades/' ~ degend_current_upgrade) if degend_current_upgrade else 'genesis' }}"
+    dest: "{{ degen_home }}/cosmovisor/current"
+    state: link
+    owner: "{{ degen_user }}"
+    group: "{{ degen_user }}"
+  when: not _degend_current.stat.exists
+
+- name: degend on PATH (the current Cosmovisor binary)
+  ansible.builtin.file:
+    src: "{{ degen_home }}/cosmovisor/current/bin/degend"
+    dest: /usr/local/bin/degend
+    state: link
+    force: true
+    follow: false
+
+- name: systemd unit
+  ansible.builtin.template:
+    src: degend.service.j2
+    dest: /etc/systemd/system/degend.service
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Apply systemd changes now
+  ansible.builtin.meta: flush_handlers

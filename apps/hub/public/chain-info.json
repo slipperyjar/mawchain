@@ -1,0 +1,42 @@
+{
+  "chainId": "degen-testnet-1",
+  "chainName": "MAW Chain Testnet",
+  "rpc": "https://rpc.degen.example",
+  "rest": "https://rest.degen.example",
+  "bip44": {
+    "coinType": 118
+  },
+  "bech32Config": {
+    "bech32PrefixAccAddr": "maw",
+    "bech32PrefixAccPub": "mawpub",
+    "bech32PrefixValAddr": "mawvaloper",
+    "bech32PrefixValPub": "mawvaloperpub",
+    "bech32PrefixConsAddr": "mawvalcons",
+    "bech32PrefixConsPub": "mawvalconspub"
+  },
+  "currencies": [
+    {
+      "coinDenom": "DEGEN",
+      "coinMinimalDenom": "udegen",
+      "coinDecimals": 6
+    }
+  ],
+  "feeCurrencies": [
+    {
+      "coinDenom": "DEGEN",
+      "coinMinimalDenom": "udegen",
+      "coinDecimals": 6,
+      "gasPriceStep": {
+        "low": 0.01,
+        "average": 0.025,
+        "high": 0.04
+      }
+    }
+  ],
+  "stakeCurrency": {
+    "coinDenom": "DEGEN",
+    "coinMinimalDenom": "udegen",
+    "coinDecimals": 6
+  },
+  "features": []
+}

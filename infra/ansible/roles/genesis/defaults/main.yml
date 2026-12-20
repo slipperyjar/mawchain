@@ -1,0 +1,23 @@
+---
+# Genesis ceremony (P04 §2.4). Keys of the validators are created on the validators and never leave
+# them; the coordinator (first seed by default, it holds no keys) assembles the genesis from the
+# allocation file (01 §4) and the gentx files, the controller keeps the artifacts.
+genesis_coordinator: "{{ (groups['seed'] | default([]) + groups['rpc'] | default([])) | first }}"
+genesis_allocations_file: "{{ degen_repo_root }}/chain/scripts/genesis/allocations.json"
+# Addresses of every named account of the allocation file (faucet, treasury-op, alice, bob, …).
+# Public addresses only: their mnemonics stay in a password manager or the vault (P04 §4).
+genesis_addresses: {}
+# Whole coins each validator keeps unstaked for fees (same rule as chain/scripts/testnet-4val).
+genesis_fee_reserve: 1000
+# Validator commission of the gentx.
+genesis_commission_rate: "0.10"
+genesis_commission_max_rate: "0.20"
+genesis_commission_max_change_rate: "0.01"
+# Optional jq filters applied to the genesis before gentx (testnet rehearsals only, e.g. a short
+# gov voting period). Empty on devnet/testnet: genesis parameters come from the binary (01 §4).
+genesis_jq_filters: []
+# Optional genesis_time (RFC 3339) to start the chain at a fixed moment.
+genesis_time: ""
+# Name of the operator key in the file keyring of each validator.
+genesis_operator_key: validator
+genesis_coordinator_home: "{{ degen_user_home }}/genesis-ceremony"

@@ -1,0 +1,49 @@
+{
+  "name": "@degen/waitlist",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pre-launch site: the network name, a waitlist line with X sign-in and a share card, and animated pages about the chain and its products (Vite + React, Cloudflare Worker + D1).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --ssr src/server.tsx --outDir dist-ssr && tsx --tsconfig tsconfig.scripts.json scripts/prerender.ts",
+    "build:devnet": "vite build --mode devnet && vite build --mode devnet --ssr src/server.tsx --outDir dist-ssr && tsx --tsconfig tsconfig.scripts.json scripts/prerender.ts --mode devnet",
+    "build:local": "NODE_ENV=production vite build --mode development && NODE_ENV=production vite build --mode development --ssr src/server.tsx --outDir dist-ssr && tsx --tsconfig tsconfig.scripts.json scripts/prerender.ts --mode development",
+    "preview": "wrangler dev --local --port 3013 --var DEGEN_ENV:local",
+    "db:migrate": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "deploy": "pnpm run build && wrangler deploy",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
+    "test": "vitest run",
+    "test:lighthouse": "tsx scripts/lighthouse.ts"
+  },
+  "dependencies": {
+    "@degen/config": "workspace:*",
+    "@degen/sdk": "workspace:*",
+    "@degen/types": "workspace:*",
+    "@degen/ui": "workspace:*",
+    "lucide-react": "1.88.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.14",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "chrome-launcher": "1.2.3",
+    "jsdom": "31.0.1",
+    "lighthouse": "13.7.0",
+    "miniflare": "5.20261208.1",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2",
+    "wrangler": "4.173.1"
+  }
+}

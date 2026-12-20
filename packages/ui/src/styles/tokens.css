@@ -1,0 +1,90 @@
+/* Design tokens «Trench Ops» — 03-design-system.md §2. The ONLY file allowed to carry raw colours.
+   Mirrored in src/tokens.ts (charts, OG); test/tokens.test.ts keeps them in sync. */
+:root {
+  /* mud — backgrounds and surfaces */
+  --mud-950: #0a0b08; /* page */
+  --mud-900: #10120d; /* surface */
+  --mud-850: #161912; /* raised / cards */
+  --mud-800: #1d2018; /* inputs / hover */
+  --line: #2a2e22;
+  --line-strong: #3a3f2f;
+
+  /* crate — secondary brand */
+  --olive: #59603c;
+  --khaki: #a39e7a;
+
+  /* bone — text */
+  --bone: #ece6d2;
+  --bone-dim: #b4ae97;
+  --bone-faint: #87826d;
+
+  /* chemlight — the only accent */
+  --chem: #4c8dff;
+  --chem-ink: #0a1a3a;
+  --chem-glow: rgba(76, 141, 255, 0.35);
+
+  /* semantic — meaning only */
+  --up: #3fd07f;
+  --down: #ff5260;
+  --wait: #e9b23c;
+
+  /* tracker palette (P13) */
+  --tag-1: #c792ea;
+  --tag-2: #f78c6c;
+  --tag-3: #89ddff;
+  --tag-4: #ffcb6b;
+  --tag-5: #a6accd;
+  --tag-6: #f07178;
+  --tag-7: #c3e88d;
+  --tag-8: #82aaff;
+
+  /* hard «stamp» shadow (03 §4) */
+  --stamp: #000000;
+
+  /* derived — computed from the palette above, never new hues */
+  --flash-up: color-mix(in srgb, var(--up) 10%, transparent);
+  --flash-down: color-mix(in srgb, var(--down) 10%, transparent);
+  --up-soft: color-mix(in srgb, var(--up) 14%, transparent);
+  --down-soft: color-mix(in srgb, var(--down) 14%, transparent);
+  --wait-soft: color-mix(in srgb, var(--wait) 14%, transparent);
+  --chem-soft: color-mix(in srgb, var(--chem) 14%, transparent);
+  --cross: color-mix(in srgb, var(--bone) 4%, transparent);
+  --scrim: color-mix(in srgb, var(--mud-950) 72%, transparent);
+  /* 24px «+» grid at 4% bone for empty states */
+  --cross-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M12.5 8v9M8 12.5h9' stroke='%23ECE6D2' stroke-opacity='.04'/%3E%3C/svg%3E");
+
+  /* type */
+  --font-display: 'Saira Stencil One', 'Barlow Semi Condensed', system-ui, sans-serif;
+  --font-ui: 'Barlow Semi Condensed', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Chivo Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-18: 18px;
+  --fs-22: 22px;
+  --fs-28: 28px;
+  --fs-36: 36px;
+  --fs-hero: clamp(48px, 9vw, 152px);
+  --tracking-mark: 0.12em;
+
+  /* shape */
+  --notch: 6px;
+  --radius-input: 2px;
+  --shadow-stamp: 0 2px 0 var(--stamp);
+  --shadow-stamp-pressed: 0 1px 0 var(--stamp);
+
+  /* motion (03 §5) */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 120ms;
+  --dur-panel: 180ms;
+  --dur-sheet: 240ms;
+  --dur-flash: 600ms;
+
+  /* chrome */
+  --testnet-bar-h: 24px;
+  --topbar-h: 52px;
+  --tabbar-h: 56px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}

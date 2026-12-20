@@ -1,0 +1,19 @@
+---
+# nginx + certificates for the public vhosts of a host (RPC proxies, services). TLS modes:
+#   letsencrypt — certbot HTTP-01 (webroot); with DNS round-robin an unknown challenge token is
+#                 forwarded to the next proxy of the group, so every proxy can renew its own cert;
+#   provided    — cert and key files from the controller (nginx_tls_cert_file/_key_file);
+#   selfsigned  — self-signed cert, for a first run before DNS points at the servers.
+nginx_tls_mode: letsencrypt
+nginx_tls_names: []
+nginx_tls_cert_name: "degen-{{ degen_env }}"
+nginx_tls_acme_email: ""
+nginx_tls_acme_staging: false
+nginx_tls_cert_file: ""
+nginx_tls_key_file: ""
+# Hosts that share the names (round-robin) for the challenge forwarding ring.
+nginx_tls_ring: []
+nginx_tls_webroot: /var/www/acme
+nginx_tls_dir: /etc/degen/tls
+# Access log for mtail (status codes per vhost → degen_proxy_http_requests_total).
+nginx_metrics_log: /var/log/nginx/degen-metrics.log

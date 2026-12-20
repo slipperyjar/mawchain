@@ -1,0 +1,197 @@
+{
+  "name": "@degen/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Degen SDK: addresses, Token Addresses, amounts, msgs and decoding, AMM and curve math, router, tx manager, Indexer API and WS clients, wallet adapters, ADR-036, links (P05).",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./config": "./src/config.ts",
+    "./address": "./src/address.ts",
+    "./ta": "./src/ta.ts",
+    "./ta/worker": "./src/ta-worker.ts",
+    "./amount": "./src/amount/index.ts",
+    "./registry": "./src/registry/index.ts",
+    "./msgs": "./src/msgs/index.ts",
+    "./decode": "./src/decode/index.ts",
+    "./math": "./src/math/index.ts",
+    "./router": "./src/router.ts",
+    "./client": "./src/client.ts",
+    "./tx": "./src/tx.ts",
+    "./errors": "./src/errors.ts",
+    "./api": "./src/api.ts",
+    "./ws": "./src/ws.ts",
+    "./wallet": "./src/wallet/index.ts",
+    "./auth": "./src/auth.ts",
+    "./merkle": "./src/merkle.ts",
+    "./names": "./src/names.ts",
+    "./links": "./src/links.ts",
+    "./crypto": "./src/crypto.ts",
+    "./health": "./src/health.ts",
+    "./suggest": "./src/suggest.ts",
+    "./faucet": "./src/faucet.ts",
+    "./quests": "./src/quests.ts",
+    "./waitlist": "./src/waitlist.ts",
+    "./mock-server": "./test/mock-server.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./core": {
+        "types": "./dist/core.d.ts",
+        "default": "./dist/core.js"
+      },
+      "./config": {
+        "types": "./dist/config.d.ts",
+        "default": "./dist/config.js"
+      },
+      "./address": {
+        "types": "./dist/address.d.ts",
+        "default": "./dist/address.js"
+      },
+      "./ta": {
+        "types": "./dist/ta.d.ts",
+        "default": "./dist/ta.js"
+      },
+      "./ta/worker": {
+        "types": "./dist/ta-worker.d.ts",
+        "default": "./dist/ta-worker.js"
+      },
+      "./amount": {
+        "types": "./dist/amount/index.d.ts",
+        "default": "./dist/amount/index.js"
+      },
+      "./registry": {
+        "types": "./dist/registry/index.d.ts",
+        "default": "./dist/registry/index.js"
+      },
+      "./msgs": {
+        "types": "./dist/msgs/index.d.ts",
+        "default": "./dist/msgs/index.js"
+      },
+      "./decode": {
+        "types": "./dist/decode/index.d.ts",
+        "default": "./dist/decode/index.js"
+      },
+      "./math": {
+        "types": "./dist/math/index.d.ts",
+        "default": "./dist/math/index.js"
+      },
+      "./router": {
+        "types": "./dist/router.d.ts",
+        "default": "./dist/router.js"
+      },
+      "./client": {
+        "types": "./dist/client.d.ts",
+        "default": "./dist/client.js"
+      },
+      "./tx": {
+        "types": "./dist/tx.d.ts",
+        "default": "./dist/tx.js"
+      },
+      "./errors": {
+        "types": "./dist/errors.d.ts",
+        "default": "./dist/errors.js"
+      },
+      "./api": {
+        "types": "./dist/api.d.ts",
+        "default": "./dist/api.js"
+      },
+      "./ws": {
+        "types": "./dist/ws.d.ts",
+        "default": "./dist/ws.js"
+      },
+      "./wallet": {
+        "types": "./dist/wallet/index.d.ts",
+        "default": "./dist/wallet/index.js"
+      },
+      "./auth": {
+        "types": "./dist/auth.d.ts",
+        "default": "./dist/auth.js"
+      },
+      "./merkle": {
+        "types": "./dist/merkle.d.ts",
+        "default": "./dist/merkle.js"
+      },
+      "./names": {
+        "types": "./dist/names.d.ts",
+        "default": "./dist/names.js"
+      },
+      "./links": {
+        "types": "./dist/links.d.ts",
+        "default": "./dist/links.js"
+      },
+      "./crypto": {
+        "types": "./dist/crypto.d.ts",
+        "default": "./dist/crypto.js"
+      },
+      "./health": {
+        "types": "./dist/health.d.ts",
+        "default": "./dist/health.js"
+      },
+      "./suggest": {
+        "types": "./dist/suggest.d.ts",
+        "default": "./dist/suggest.js"
+      },
+      "./faucet": {
+        "types": "./dist/faucet.d.ts",
+        "default": "./dist/faucet.js"
+      },
+      "./quests": {
+        "types": "./dist/quests.d.ts",
+        "default": "./dist/quests.js"
+      },
+      "./waitlist": {
+        "types": "./dist/waitlist.d.ts",
+        "default": "./dist/waitlist.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "codegen": "tsx scripts/gen-schema.ts",
+    "build": "tsx scripts/build.ts",
+    "size": "tsx scripts/size.ts",
+    "docs": "typedoc",
+    "mock": "tsx scripts/mock.ts",
+    "wallet-check": "tsx scripts/wallet-check.ts",
+    "vectors:adr036": "tsx scripts/gen-adr036.ts",
+    "vectors:emoji": "tsx scripts/gen-emoji-address.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:e2e": "DEGEN_E2E=1 vitest run test/e2e"
+  },
+  "dependencies": {
+    "@cosmjs/amino": "0.39.0",
+    "@cosmjs/proto-signing": "0.39.0",
+    "@cosmjs/stargate": "0.39.0",
+    "@degen/config": "workspace:*",
+    "@degen/proto-ts": "workspace:*",
+    "@degen/types": "workspace:*",
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
+    "@scure/base": "2.4.0",
+    "@scure/bip32": "2.4.0",
+    "@scure/bip39": "2.4.0",
+    "cosmjs-types": "0.11.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/ws": "8.18.2",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.15",
+    "typedoc": "0.28.20",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "ws": "8.23.1"
+  }
+}

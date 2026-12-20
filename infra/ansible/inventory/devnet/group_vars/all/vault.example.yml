@@ -1,0 +1,21 @@
+---
+# Copy to vault.yml (gitignored), fill in, then: ansible-vault encrypt vault.yml
+# The vault password goes into infra/ansible/.vault-pass (gitignored) or ANSIBLE_VAULT_PASSWORD_FILE.
+# Operator mnemonics (treasury, faucet, attesters) are not stored here: only what servers need.
+
+# Passphrase of the validator operator keyrings (file backend) on the validators.
+vault_keyring_passphrase: ""
+# Telegram bot token for Alertmanager (BotFather).
+vault_telegram_bot_token: ""
+# Grafana admin password (12+ characters).
+vault_grafana_admin_password: ""
+# Postgres password of the services data host (16+ characters).
+vault_postgres_password: ""
+# GHCR read access for private service images (read:packages).
+vault_ghcr_user: ""
+vault_ghcr_token: ""
+# S3 / R2 credentials for Postgres backups.
+vault_backup_s3_access_key_id: ""
+vault_backup_s3_secret_access_key: ""
+# Secret env of the services, per app name (P06, P09, P14), e.g. {api: {DATABASE_URL: "…"}}.
+vault_services_env: {}

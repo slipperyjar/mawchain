@@ -1,0 +1,219 @@
+---
+# ./upgrade.sh <env> <version> <height|+blocks> [--name NAME] [--propose] [--vote] (P04 §2):
+# stage the new binary in cosmovisor/upgrades/<name>/bin on every node, check readiness before the
+# upgrade height, optionally submit the gov proposal and vote with the validator operator keys,
+# record the upgrade in inventory/<env>/group_vars/all/upgrades.yml and republish peers.json.
+# Vars: upgrade_version, upgrade_height, upgrade_name (default = version), upgrade_propose, upgrade_vote.
+- name: Upgrade — plan
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  roles:
+    - common
+  tasks:
+    - name: Arguments
+      ansible.builtin.assert:
+        that:
+          - upgrade_version is defined and upgrade_version is match('^v[0-9]+\.[0-9]+\.[0-9]+')
+          - upgrade_height is defined and (upgrade_height | string) is match('^\+?[0-9]+$')
+          - (upgrade_name | default(upgrade_version)) is match('^[A-Za-z0-9._-]+$')
+          - upgrade_version != degend_version
+        fail_msg: "usage: ./upgrade.sh <env> vX.Y.Z <height|+blocks> [--name NAME] [--propose] [--vote]"
+        quiet: true
+
+    - name: Upgrade entry
+      ansible.builtin.set_fact:
+        upgrade_name_final: "{{ upgrade_name | default(upgrade_version) }}"
+        upgrade_first_node: "{{ (groups['rpc'] | default([]) + groups['validators']) | first }}"
+
+    - name: First node as a one-host group (plays below target it)
+      ansible.builtin.add_host:
+        name: "{{ upgrade_first_node }}"
+        groups: upgrade_first_node_group
+      changed_when: false
+
+- name: Upgrade — resolve the height on the network
+  hosts: upgrade_first_node_group
+  become: true
+  gather_facts: false
+  roles:
+    - common
+  tasks:
+    - name: Current height
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ degen_rpc_port }}/status"
+        return_content: true
+      register: _status
+
+    - name: Gov parameters
+      ansible.builtin.command: /usr/local/bin/degend q gov params --output json --home {{ degen_home }}
+      become: true
+      become_user: "{{ degen_user }}"
+      register: _gov
+      changed_when: false
+
+    - name: Upgrade height
+      ansible.builtin.set_fact:
+        upgrade_current_height: "{{ _status.json.result.sync_info.latest_block_height | int }}"
+        upgrade_height_final: >-
+          {{ ((_status.json.result.sync_info.latest_block_height | int) + (upgrade_height[1:] | int))
+             if (upgrade_height | string).startswith('+') else (upgrade_height | int) }}
+        upgrade_voting_seconds: "{{ (_gov.stdout | from_json).params.voting_period | regex_replace('s$', '') | int }}"
+      delegate_to: localhost
+      delegate_facts: true
+
+    - name: Height is ahead of the chain
+      ansible.builtin.assert:
+        that: (hostvars['localhost'].upgrade_height_final | int) > (hostvars['localhost'].upgrade_current_height | int) + 20
+        fail_msg: "upgrade height {{ hostvars['localhost'].upgrade_height_final }} is not ahead of the chain ({{ hostvars['localhost'].upgrade_current_height }})"
+        quiet: true
+
+    - name: Height leaves time for the vote (blocks no faster than 0.5 s)
+      ansible.builtin.assert:
+        that: >-
+          (hostvars['localhost'].upgrade_height_final | int) - (hostvars['localhost'].upgrade_current_height | int)
+          >= (hostvars['localhost'].upgrade_voting_seconds | int) * 2 + 60
+        fail_msg: >-
+          The gov voting period is {{ hostvars['localhost'].upgrade_voting_seconds }} s: put the upgrade at least
+          {{ (hostvars['localhost'].upgrade_voting_seconds | int) * 2 + 60 }} blocks ahead, or the proposal passes after the height.
+        quiet: true
+      when: upgrade_propose | default(false) | bool
+
+- name: Upgrade — list of upgrades with the new one
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  roles:
+    - common
+  tasks:
+    - name: New upgrades list
+      ansible.builtin.set_fact:
+        upgrade_list: >-
+          {{ (degend_upgrades | rejectattr('name', 'equalto', upgrade_name_final) | list)
+             + [{'name': upgrade_name_final, 'version': upgrade_version, 'height': upgrade_height_final | int}] }}
+
+- name: Upgrade — stage the binary on every node
+  hosts: validators:rpc:seed
+  become: true
+  vars:
+    degend_upgrades: "{{ hostvars['localhost'].upgrade_list }}"
+  roles:
+    - degend
+  tasks:
+    - name: Staged binary reports {{ upgrade_version }}
+      ansible.builtin.command: "{{ degen_home }}/cosmovisor/upgrades/{{ hostvars['localhost'].upgrade_name_final }}/bin/degend version"
+      register: _v
+      changed_when: false
+      failed_when: (_v.stdout | trim) != upgrade_version
+
+    - name: Cosmovisor never downloads binaries on its own
+      ansible.builtin.command: systemctl show degend --property=Environment # noqa: command-instead-of-module
+      register: _env
+      changed_when: false
+      failed_when: "'DAEMON_ALLOW_DOWNLOAD_BINARIES=false' not in _env.stdout"
+
+- name: Upgrade — proposal
+  hosts: "{{ groups['validators'] | first }}"
+  any_errors_fatal: true
+  become: true
+  gather_facts: false
+  roles:
+    - common
+  tasks:
+    - name: Submit MsgSoftwareUpgrade
+      ansible.builtin.include_tasks: tasks/upgrade-propose.yml
+      when: upgrade_propose | default(false) | bool
+
+- name: Upgrade — deposits and votes of the validators
+  hosts: validators
+  any_errors_fatal: true
+  become: true
+  gather_facts: false
+  roles:
+    - common
+  tasks:
+    - name: Deposit share and vote yes
+      ansible.builtin.include_tasks: tasks/upgrade-vote.yml
+      when: upgrade_vote | default(false) | bool
+
+- name: Upgrade — readiness
+  hosts: upgrade_first_node_group
+  become: true
+  gather_facts: false
+  roles:
+    - common
+  tasks:
+    - name: Proposal result (waits when the voting period is 10 minutes or less)
+      ansible.builtin.command: >-
+        /usr/local/bin/degend q gov proposal {{ hostvars['localhost'].upgrade_proposal_id }} --output json --home {{ degen_home }}
+      become: true
+      become_user: "{{ degen_user }}"
+      register: _result
+      retries: "{{ ((hostvars['localhost'].upgrade_voting_seconds | int) + 60) // 5 }}"
+      delay: 5
+      until: >-
+        _result.rc == 0 and (_result.stdout | from_json).proposal.status in
+        ['PROPOSAL_STATUS_PASSED', 'PROPOSAL_STATUS_REJECTED', 'PROPOSAL_STATUS_FAILED']
+      changed_when: false
+      failed_when: _result.rc != 0 or (_result.stdout | from_json).proposal.status != 'PROPOSAL_STATUS_PASSED'
+      when:
+        - upgrade_vote | default(false) | bool
+        - hostvars['localhost'].upgrade_proposal_id is defined
+        - (hostvars['localhost'].upgrade_voting_seconds | int) <= 600
+
+    - name: Plan on chain after the vote
+      ansible.builtin.command: /usr/local/bin/degend q upgrade plan --output json --home {{ degen_home }}
+      become: true
+      become_user: "{{ degen_user }}"
+      register: _plan
+      changed_when: false
+      failed_when: false
+
+    - name: The plan is the one staged
+      ansible.builtin.assert:
+        that:
+          - (_plan.stdout | from_json).plan.name == hostvars['localhost'].upgrade_name_final
+          - (_plan.stdout | from_json).plan.height | int == hostvars['localhost'].upgrade_height_final | int
+        fail_msg: "on-chain plan {{ _plan.stdout }} differs from {{ hostvars['localhost'].upgrade_name_final }}@{{ hostvars['localhost'].upgrade_height_final }}"
+        quiet: true
+      when: _result is not skipped and _result is succeeded
+
+    - name: Report
+      ansible.builtin.debug:
+        msg:
+          - "upgrade {{ hostvars['localhost'].upgrade_name_final }} → {{ upgrade_version }} at height {{ hostvars['localhost'].upgrade_height_final }}"
+          - "chain height {{ hostvars['localhost'].upgrade_current_height }}: {{ (hostvars['localhost'].upgrade_height_final | int) - (hostvars['localhost'].upgrade_current_height | int) }} blocks to go"
+          - "binary staged on {{ groups['validators'] | length + groups['rpc'] | default([]) | length + groups['seed'] | default([]) | length }} nodes"
+          - "on-chain plan: {{ (_plan.stdout | from_json).plan | default('none yet (proposal not passed)') if _plan.rc == 0 and _plan.stdout | length > 0 else 'none yet (proposal not passed)' }}"
+
+- name: Upgrade — record it on the controller
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  roles:
+    - common
+  tasks:
+    - name: inventory/<env>/group_vars/all/upgrades.yml
+      ansible.builtin.copy:
+        dest: "{{ playbook_dir }}/inventory/{{ degen_env }}/group_vars/all/upgrades.yml"
+        content: |
+          ---
+          # Upgrades of this network, maintained by ./upgrade.sh (P04). Each entry: name, version, height.
+          degend_upgrades: {{ upgrade_list | to_json }}
+        mode: "0644"
+
+- name: Upgrade — republish peers.json with the new binary
+  hosts: rpc
+  become: true
+  vars:
+    degend_upgrades: "{{ hostvars['localhost'].upgrade_list }}"
+  roles:
+    - common
+  tasks:
+    - name: Peer table
+      ansible.builtin.include_role:
+        name: node_config
+        tasks_from: collect
+    - name: Network files
+      ansible.builtin.include_role:
+        name: publish

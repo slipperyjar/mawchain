@@ -1,0 +1,89 @@
+syntax = "proto3";
+package degen.names.v1;
+
+import "amino/amino.proto";
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/names/types";
+
+// Params of x/names (01 §9, TUNE). Prices are per year in the native base denom.
+message Params {
+  option (amino.name) = "degen/x/names/Params";
+
+  // price_len3 is the yearly price of a 3-character name.
+  string price_len3 = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // price_len4 is the yearly price of a 4-character name.
+  string price_len4 = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // price_len5_plus is the yearly price of a name with 5 or more characters.
+  string price_len5_plus = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // max_years caps the years of one MsgRegister or MsgRenew (1..max_years).
+  uint32 max_years = 4;
+  // grace_period follows expires_at: only the previous owner may renew during it.
+  google.protobuf.Duration grace_period = 5
+      [(gogoproto.nullable) = false, (gogoproto.stdduration) = true, (amino.dont_omitempty) = true];
+}
+
+// Records are the user-set profile fields of a name. All of them are untrusted text.
+message Records {
+  // avatar references an NFT as "nft:{class_id}/{nft_id}"; it is shown only while the name
+  // owner owns that NFT.
+  string avatar = 1;
+  // x is an https link to x.com / twitter.com.
+  string x = 2;
+  // telegram is an https link to t.me.
+  string telegram = 3;
+  // website is any https link.
+  string website = 4;
+  // text is a free bio, up to 256 characters.
+  string text = 5;
+}
+
+// NameRecord is a registered name (without the implied ".degen" TLD).
+message NameRecord {
+  string name = 1;
+  string owner = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // expires_at is exclusive: the name resolves while block time < expires_at.
+  google.protobuf.Timestamp expires_at = 3
+      [(gogoproto.nullable) = false, (gogoproto.stdtime) = true, (amino.dont_omitempty) = true];
+  Records records = 4 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // primary_for is the owner when this is the owner's primary (reverse) name, else empty.
+  string primary_for = 5 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+
+// NameStatus is the state of a name at the block time (expiry is lazy, 01 §9).
+enum NameStatus {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  NAME_STATUS_UNSPECIFIED = 0;
+  // NAME_STATUS_ACTIVE: block time < expires_at; the name resolves to its owner.
+  NAME_STATUS_ACTIVE = 1;
+  // NAME_STATUS_GRACE: expires_at <= block time < expires_at + grace_period; it does not
+  // resolve, only the previous owner may renew it.
+  NAME_STATUS_GRACE = 2;
+  // NAME_STATUS_AVAILABLE: never registered, or the grace period is over; anyone may register.
+  NAME_STATUS_AVAILABLE = 3;
+}
+
+// GenesisState of x/names. Primary names are restored from NameRecord.primary_for.
+message GenesisState {
+  Params params = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  repeated NameRecord names = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}

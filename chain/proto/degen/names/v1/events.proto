@@ -1,0 +1,53 @@
+syntax = "proto3";
+package degen.names.v1;
+
+import "degen/names/v1/names.proto";
+import "gogoproto/gogo.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/names/types";
+
+// Typed events of x/names (01 §9, §13). Names come without the ".degen" TLD, amounts are
+// integer strings in the native base denom, addresses are bech32.
+
+// EventNameRegistered is emitted by MsgRegister (also when an expired name is taken over).
+message EventNameRegistered {
+  string name = 1;
+  string owner = 2;
+  google.protobuf.Timestamp expires_at = 3 [(gogoproto.nullable) = false, (gogoproto.stdtime) = true];
+  uint32 years = 4;
+  string paid = 5;
+  // previous_owner is set when the name was taken over after its grace period.
+  string previous_owner = 6;
+}
+
+// EventNameRenewed is emitted by MsgRenew.
+message EventNameRenewed {
+  string name = 1;
+  string owner = 2;
+  string payer = 3;
+  google.protobuf.Timestamp expires_at = 4 [(gogoproto.nullable) = false, (gogoproto.stdtime) = true];
+  uint32 years = 5;
+  string paid = 6;
+}
+
+// EventNameTransferred is emitted by MsgTransfer.
+message EventNameTransferred {
+  string name = 1;
+  string owner = 2;
+  string to = 3;
+  google.protobuf.Timestamp expires_at = 4 [(gogoproto.nullable) = false, (gogoproto.stdtime) = true];
+}
+
+// EventPrimarySet is emitted by MsgSetPrimary; an empty name means the primary was cleared.
+message EventPrimarySet {
+  string owner = 1;
+  string name = 2;
+}
+
+// EventRecordsSet is emitted by MsgSetRecords.
+message EventRecordsSet {
+  string name = 1;
+  string owner = 2;
+  Records records = 3 [(gogoproto.nullable) = false];
+}

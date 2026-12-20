@@ -1,0 +1,22 @@
+/*
+ * @degen/ui — import once per app: `import '@degen/ui/styles.css'`.
+ *
+ * Tokens and @font-face stay unlayered (they only define variables and faces). Base rules go to
+ * `@layer base` and component rules to `@layer components`, matching Tailwind's layer order, so app
+ * utilities (`@layer utilities`) can adjust a component without !important.
+ */
+@import './tokens.css';
+@import './theme-maw.css';
+@import './density.css';
+@import './fonts.css';
+@import './base.css' layer(base);
+@import './components/brand.css' layer(components);
+@import './components/controls.css' layer(components);
+@import './components/overlay.css' layer(components);
+@import './components/feedback.css' layer(components);
+@import './components/data.css' layer(components);
+@import './components/table.css' layer(components);
+@import './components/chart.css' layer(components);
+@import './components/trade.css' layer(components);
+@import './components/chrome.css' layer(components);
+@import './components/theme-maw.css' layer(components);

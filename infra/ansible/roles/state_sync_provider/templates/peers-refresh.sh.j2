@@ -1,0 +1,26 @@
+#!/bin/sh
+# {{ ansible_managed }} (P04 state_sync_provider)
+# Writes peers.json = peers.base.json (deploy) + a state-sync trust point from the local node:
+# a block {{ node_state_sync_trust_offset }} below the tip. Keeps the previous file while the node
+# is down or catching up.
+set -eu
+BASE={{ degen_webroot }}/peers.base.json
+OUT={{ degen_webroot }}/peers.json
+RPC=http://127.0.0.1:{{ degen_rpc_port }}
+OFFSET={{ node_state_sync_trust_offset }}
+
+[ -f "$BASE" ] || exit 0
+status=$(curl -sf --max-time 5 "$RPC/status") || exit 0
+[ "$(printf '%s' "$status" | jq -r .result.sync_info.catching_up)" = false ] || exit 0
+latest=$(printf '%s' "$status" | jq -r .result.sync_info.latest_block_height)
+now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+if [ "$latest" -gt "$OFFSET" ]; then
+  height=$((latest - OFFSET))
+  hash=$(curl -sf --max-time 5 "$RPC/block?height=$height" | jq -r .result.block_id.hash)
+  jq --argjson h "$height" --arg hash "$hash" --arg t "$now" \
+    '.stateSync.trustHeight = $h | .stateSync.trustHash = $hash | .updatedAt = $t' "$BASE" >"$OUT.tmp"
+else
+  jq --arg t "$now" '.stateSync.trustHeight = 0 | .stateSync.trustHash = "" | .updatedAt = $t' "$BASE" >"$OUT.tmp"
+fi
+chmod 0644 "$OUT.tmp"
+mv "$OUT.tmp" "$OUT"

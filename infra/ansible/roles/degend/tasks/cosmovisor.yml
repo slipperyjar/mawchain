@@ -1,0 +1,37 @@
+---
+- name: Download Cosmovisor on the controller
+  ansible.builtin.get_url:
+    url: "{{ cosmovisor_url | replace('{arch}', item) }}"
+    dest: "{{ degen_cache_dir }}/cosmovisor-{{ cosmovisor_version }}-linux-{{ item }}.tar.gz"
+    checksum: "sha256:{{ cosmovisor_sha256[item] }}"
+    mode: "0644"
+  loop: "{{ _degend_archs }}"
+  run_once: true
+  delegate_to: localhost
+
+- name: Copy the Cosmovisor archive
+  ansible.builtin.copy:
+    src: "{{ degen_cache_dir }}/cosmovisor-{{ cosmovisor_version }}-linux-{{ degen_arch }}.tar.gz"
+    dest: "{{ degen_opt_dir }}/releases/cosmovisor-{{ cosmovisor_version }}-linux-{{ degen_arch }}.tar.gz"
+    mode: "0644"
+
+- name: Cosmovisor folder
+  ansible.builtin.file:
+    path: "{{ degen_opt_dir }}/releases/cosmovisor-{{ cosmovisor_version }}"
+    state: directory
+    mode: "0755"
+
+- name: Unpack Cosmovisor
+  ansible.builtin.unarchive:
+    src: "{{ degen_opt_dir }}/releases/cosmovisor-{{ cosmovisor_version }}-linux-{{ degen_arch }}.tar.gz"
+    dest: "{{ degen_opt_dir }}/releases/cosmovisor-{{ cosmovisor_version }}"
+    remote_src: true
+    include: [cosmovisor]
+    creates: "{{ degen_opt_dir }}/releases/cosmovisor-{{ cosmovisor_version }}/cosmovisor"
+
+- name: cosmovisor on PATH
+  ansible.builtin.file:
+    src: "{{ degen_opt_dir }}/releases/cosmovisor-{{ cosmovisor_version }}/cosmovisor"
+    dest: /usr/local/bin/cosmovisor
+    state: link
+    force: true

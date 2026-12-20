@@ -1,0 +1,16 @@
+---
+// Patch with the "field manual" insignia (03 §6) + "<Brand> Docs".
+import { insigniaSvg } from '@degen/ui/insignia';
+import { BRAND } from '@degen/config';
+
+const { siteTitleHref } = Astro.locals.starlightRoute;
+// Our own static SVG from @degen/ui (no user input), rendered at build time.
+const patch = insigniaSvg('docs', { size: 20 });
+---
+
+<a href={siteTitleHref} class="dg-title">
+  <span class="dg-title__patch" set:html={patch} />
+  <span class="dg-title__name" translate="no">
+    <span class="dg-title__brand">{BRAND.short}</span> Docs
+  </span>
+</a>

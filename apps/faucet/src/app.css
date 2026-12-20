@@ -1,0 +1,6 @@
+/* Faucet styles: Tailwind v4 + the @degen/ui preset (P07 §1). No raw colours: tokens only. */
+@import 'tailwindcss';
+@import '@degen/ui/tailwind';
+@import '@degen/ui/styles.css';
+
+@source "./";

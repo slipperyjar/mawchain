@@ -1,0 +1,188 @@
+syntax = "proto3";
+package degen.launchpad.v1;
+
+import "amino/amino.proto";
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "cosmos/query/v1/query.proto";
+import "cosmos_proto/cosmos.proto";
+import "degen/launchpad/v1/curve.proto";
+import "degen/launchpad/v1/params.proto";
+import "gogoproto/gogo.proto";
+import "google/api/annotations.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/launchpad/types";
+
+// Query is the x/launchpad query service (01 §8).
+service Query {
+  // Params returns the module parameters.
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/launchpad/v1/params";
+  }
+  // Curves lists curves by TA, optionally only active or only complete ones.
+  rpc Curves(QueryCurvesRequest) returns (QueryCurvesResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/launchpad/v1/curves";
+  }
+  // Curve returns the curve of a token by TA or denom ("t/{TA}").
+  rpc Curve(QueryCurveRequest) returns (QueryCurveResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/launchpad/v1/curves/{id=**}";
+  }
+  // CurvesByCreator lists the curves created by an address.
+  rpc CurvesByCreator(QueryCurvesByCreatorRequest) returns (QueryCurvesByCreatorResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/launchpad/v1/creators/{creator}/curves";
+  }
+  // QuoteBuy simulates MsgBuy against the current state.
+  rpc QuoteBuy(QueryQuoteBuyRequest) returns (QueryQuoteBuyResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/launchpad/v1/quote/buy";
+  }
+  // QuoteSell simulates MsgSell against the current state.
+  rpc QuoteSell(QueryQuoteSellRequest) returns (QueryQuoteSellResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/launchpad/v1/quote/sell";
+  }
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message QueryCurveRequest {
+  // id is a TA (bech32, 32 bytes) or a "t/{TA}" denom.
+  string id = 1;
+}
+
+// QueryCurveResponse adds the derived progress to the stored curve.
+message QueryCurveResponse {
+  Curve curve = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // progress_bps = (initial_real_token - r_token) * 10000 / initial_real_token.
+  uint32 progress_bps = 2;
+}
+
+message QueryCurvesRequest {
+  cosmos.base.query.v1beta1.PageRequest pagination = 1;
+  CurveFilter filter = 2;
+}
+
+message QueryCurvesResponse {
+  repeated Curve curves = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryCurvesByCreatorRequest {
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryCurvesByCreatorResponse {
+  repeated Curve curves = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryQuoteBuyRequest {
+  string ta = 1;
+  // quote_in is the most the buyer would spend, fee included. A plain string (base-10 integer)
+  // so that REST can pass it as a query parameter.
+  string quote_in = 2 [(cosmos_proto.scalar) = "cosmos.Int"];
+}
+
+message QueryQuoteBuyResponse {
+  string tokens_out = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // quote_spent = quote_net + fee_total = quote_in - refund.
+  string quote_spent = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // quote_net goes into the curve (r_quote).
+  string quote_net = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string fee_total = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string fee_protocol = 5 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string fee_creator = 6 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // refund > 0 only when the buy takes the rest of the curve.
+  string refund = 7 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // completes is true when the buy graduates the curve.
+  bool completes = 8;
+  CurveState after = 9 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  uint32 progress_bps_after = 10;
+}
+
+message QueryQuoteSellRequest {
+  string ta = 1;
+  // tokens_in is the amount of tokens to sell, in base units.
+  // A plain string (base-10 integer) so that REST can pass it as a query parameter.
+  string tokens_in = 2 [(cosmos_proto.scalar) = "cosmos.Int"];
+}
+
+message QueryQuoteSellResponse {
+  // quote_out is what the seller receives (quote_gross - fee_total).
+  string quote_out = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // quote_gross leaves the curve (r_quote).
+  string quote_gross = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string fee_total = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string fee_protocol = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string fee_creator = 5 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  CurveState after = 6 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  uint32 progress_bps_after = 7;
+}

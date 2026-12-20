@@ -1,0 +1,27 @@
+{
+  "name": "@degen/localnet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local stack: docker compose (postgres, redis, degend, indexer, api), health wait and e2e.",
+  "scripts": {
+    "up": "tsx stack.ts up",
+    "down": "tsx stack.ts down",
+    "reset": "tsx stack.ts reset",
+    "wait": "tsx wait.ts",
+    "e2e": "playwright test",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@degen/config": "workspace:*",
+    "postgres": "4.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "22.20.7",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

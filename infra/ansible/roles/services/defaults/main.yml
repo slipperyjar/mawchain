@@ -1,0 +1,36 @@
+---
+# Service hosts (P04 §2.8): docker compose with Postgres, Redis and the service images of P06, P09,
+# P14 (from GHCR), env from the vault, daily Postgres dumps to S3/R2 (kept 7 days), cAdvisor.
+services_dir: "{{ degen_opt_dir }}/services"
+services_postgres: false
+services_redis: false
+services_postgres_image: postgres:16.16
+services_redis_image: redis:7.4.12
+services_cadvisor_image: gcr.io/cadvisor/cadvisor:v0.55.1
+services_postgres_db: degen
+services_postgres_user: degen
+services_redis_maxmemory: 1gb
+
+# Apps of this host, filled by the service blocks (P06 indexer/api, P09 faucet, P14 attesters):
+#   - name: api                         # compose service name, metrics path /api/metrics
+#     image: ghcr.io/slipperyjar/degen-api:v0.1.0
+#     port: 8080                        # published on 127.0.0.1:<port> (container port: container_port|port)
+#     metrics_port: 9464                # optional: /metrics on 127.0.0.1:<metrics_port>, scraped via :9102
+#     env: { LOG_LEVEL: info }          # plain settings
+#     vault_env: api                    # key of vault_services_env holding secrets (DATABASE_URL, …)
+#     vhost: { host: "{{ degen_net.api_host }}", websocket: true }   # public HTTPS via nginx
+#     command: [node, dist/main.js]     # optional
+services_apps: []
+# GHCR login for private images (vault_ghcr_user / vault_ghcr_token, read:packages).
+services_registry: ghcr.io
+services_tls_mode: letsencrypt
+
+# Backups (when services_postgres): local dumps for 2 days, remote copies for 7 days.
+services_backup_dir: /var/backups/degen
+services_backup_local_days: 2
+services_backup_remote_days: 7
+services_backup_schedule: "*-*-* 03:30:00"
+services_backup_s3_bucket: ""
+services_backup_s3_provider: Cloudflare
+services_backup_s3_endpoint: ""
+services_backup_s3_region: auto

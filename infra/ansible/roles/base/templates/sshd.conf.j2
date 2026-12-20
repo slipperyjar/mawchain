@@ -1,0 +1,13 @@
+# {{ ansible_managed }} (P04 base): SSH by key only, no root login.
+Port {{ base_ssh_port }}
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+PermitEmptyPasswords no
+MaxAuthTries 3
+LoginGraceTime 30
+X11Forwarding no
+AllowAgentForwarding no
+AllowUsers {{ base_admin_user }}

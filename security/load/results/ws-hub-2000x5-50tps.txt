@@ -1,0 +1,5 @@
+connected 2000/2000 clients in 1551 ms (0 failed), hub: 2000 clients, 60 channels
+published 3000 trades (9000 frames) in 59983 ms
+deliveries 1500000/1500000
+latency ms: p50 4, p95 9, p99 13, max 32
+target: p95 ≤ 1000 ms → PASS

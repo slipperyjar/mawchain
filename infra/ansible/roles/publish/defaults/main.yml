@@ -1,0 +1,7 @@
+---
+# Publication of the network files (P04 §3): peers.json (02 §13), genesis.json, install.sh and the
+# binaries on every RPC proxy (https://rpc.<network domain>/…), plus a peers.json snapshot for the
+# hub (apps/hub/public: /peers.json for testnet, /devnet/peers.json for devnet, 01 §16).
+publish_hub: true
+publish_install_sh: "{{ degen_repo_root }}/infra/public/install.sh"
+publish_network_env: "{{ degen_repo_root }}/infra/public/network.env"

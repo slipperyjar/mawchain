@@ -1,0 +1,17 @@
+syntax = "proto3";
+package degen.amm.module.v1;
+
+import "cosmos/app/v1alpha1/module.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/amm/types";
+
+// Module is the depinject config object of x/amm.
+message Module {
+  option (cosmos.app.v1alpha1.module) = {
+    go_import: "github.com/slipperyjar/degen-chain/chain/x/amm"
+  };
+
+  // authority is the module name or bech32 address allowed to send MsgUpdateParams.
+  // Empty means the gov module (01 §4).
+  string authority = 1;
+}

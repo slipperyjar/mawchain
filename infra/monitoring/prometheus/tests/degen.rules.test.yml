@@ -1,0 +1,291 @@
+# promtool test rules prometheus/tests/degen.rules.test.yml (run from infra/monitoring).
+# One scenario per alert of rules/degen.rules.yml, plus the healthy case that must stay silent.
+rule_files:
+  - ../rules/degen.rules.yml
+evaluation_interval: 15s
+
+tests:
+  - name: healthy network fires nothing
+    interval: 15s
+    input_series:
+      - series: 'cometbft_consensus_height{job="cometbft",instance="val-1",role="validator",chain_id="degen-devnet-1"}'
+        values: "100+15x20"
+      - series: 'cometbft_consensus_height{job="cometbft",instance="rpc-1",role="rpc",chain_id="degen-devnet-1"}'
+        values: "100+15x20"
+      - series: 'cometbft_consensus_validator_missed_blocks{job="cometbft",instance="val-1",role="validator",chain_id="degen-devnet-1",validator_address="AB"}'
+        values: "0x20"
+      - series: 'cometbft_consensus_missing_validators{job="cometbft",instance="val-1",role="validator",chain_id="degen-devnet-1"}'
+        values: "0x20"
+      - series: 'cometbft_p2p_peers{job="cometbft",instance="val-1",role="validator",chain_id="degen-devnet-1"}'
+        values: "6x20"
+      - series: 'cometbft_p2p_peers{job="cometbft",instance="seed-1",role="seed",chain_id="degen-devnet-1"}'
+        values: "1x20"
+      - series: 'up{job="cometbft",instance="val-1",role="validator"}'
+        values: "1x20"
+      - series: 'up{job="node",instance="val-1",role="validator"}'
+        values: "1x20"
+    alert_rule_test:
+      - { eval_time: 5m, alertname: DegenChainHalted }
+      - { eval_time: 5m, alertname: DegenNodeHeightStalled }
+      - { eval_time: 5m, alertname: DegenNodeDown }
+      - { eval_time: 5m, alertname: DegenValidatorMissedBlocks }
+      - { eval_time: 5m, alertname: DegenValidatorsMissing }
+      - { eval_time: 5m, alertname: DegenLowPeers }
+      - { eval_time: 5m, alertname: DegenHostDown }
+
+  - name: chain halted (no height change for 60 s on any node)
+    interval: 15s
+    input_series:
+      - series: 'cometbft_consensus_height{job="cometbft",instance="val-1",role="validator",chain_id="degen-devnet-1"}'
+        values: "100+15x4 160x10"
+      - series: 'cometbft_consensus_height{job="cometbft",instance="rpc-1",role="rpc",chain_id="degen-devnet-1"}'
+        values: "100+15x4 160x10"
+    alert_rule_test:
+      - eval_time: 1m30s
+        alertname: DegenChainHalted
+      - eval_time: 2m30s
+        alertname: DegenChainHalted
+        exp_alerts:
+          - exp_labels: { severity: critical, chain_id: degen-devnet-1 }
+            exp_annotations:
+              summary: "degen-devnet-1: no new block for 60 s"
+              description: "No node reports a height change in the last minute. Runbook infra/runbooks/chain-halt.md."
+      - eval_time: 3m
+        alertname: DegenNodeHeightStalled
+
+  - name: one node stuck while the chain moves
+    interval: 15s
+    input_series:
+      - series: 'cometbft_consensus_height{job="cometbft",instance="val-1",role="validator",chain_id="degen-devnet-1"}'
+        values: "100+15x30"
+      - series: 'cometbft_consensus_height{job="cometbft",instance="rpc-2",role="rpc",chain_id="degen-devnet-1"}'
+        values: "100x30"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: DegenNodeHeightStalled
+        exp_alerts:
+          - exp_labels: { severity: warning, job: cometbft, instance: rpc-2, role: rpc, chain_id: degen-devnet-1 }
+            exp_annotations:
+              summary: "rpc-2: height is stuck while the chain moves"
+              description: "The node stopped following the chain (peers, disk, app hash). Check `journalctl -u degend`."
+      - eval_time: 4m
+        alertname: DegenChainHalted
+
+  - name: stopped validator → node down within 2 minutes
+    interval: 15s
+    input_series:
+      - series: 'up{job="cometbft",instance="val-4",role="validator",moniker="degen-val-4",provider="provider-b"}'
+        values: "1x4 0x10"
+    alert_rule_test:
+      - eval_time: 1m30s
+        alertname: DegenNodeDown
+      - eval_time: 2m15s
+        alertname: DegenNodeDown
+        exp_alerts:
+          - exp_labels: { severity: critical, job: cometbft, instance: val-4, role: validator, moniker: degen-val-4, provider: provider-b }
+            exp_annotations:
+              summary: "val-4 (validator): degend metrics unreachable"
+              description: "Prometheus cannot scrape CometBFT metrics for 1 minute: the node or its host is down."
+
+  - name: validator missing more than half of the blocks
+    interval: 15s
+    input_series:
+      - series: 'cometbft_consensus_height{job="cometbft",instance="val-2",role="validator",chain_id="degen-devnet-1"}'
+        values: "100+15x12"
+      - series: 'cometbft_consensus_validator_missed_blocks{job="cometbft",instance="val-2",role="validator",chain_id="degen-devnet-1",validator_address="AB12"}'
+        values: "0x4 0+12x8"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: DegenValidatorMissedBlocks
+      - eval_time: 3m
+        alertname: DegenValidatorMissedBlocks
+        exp_alerts:
+          - exp_labels: { severity: critical, job: cometbft, instance: val-2, role: validator, chain_id: degen-devnet-1, validator_address: AB12 }
+            exp_annotations:
+              summary: "val-2: validator missed more than half of the recent blocks"
+              description: "The validator of this node missed over 50% of the blocks of the last 2 minutes (≈100–150 blocks). Jailing starts at 50% of 10 000 blocks (01 §4)."
+
+  - name: validators missing from commits, low peers
+    interval: 15s
+    input_series:
+      - series: 'cometbft_consensus_missing_validators{job="cometbft",instance="rpc-1",role="rpc",chain_id="degen-devnet-1"}'
+        values: "1x20"
+      - series: 'cometbft_p2p_peers{job="cometbft",instance="rpc-1",role="rpc",chain_id="degen-devnet-1"}'
+        values: "2x30"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: DegenValidatorsMissing
+        exp_alerts:
+          - exp_labels: { severity: warning, chain_id: degen-devnet-1 }
+            exp_annotations:
+              summary: "degen-devnet-1: 1 validator(s) missing from the last commits"
+              description: "Seen from the network: some validators do not sign. External validators count too."
+      - eval_time: 6m
+        alertname: DegenLowPeers
+        exp_alerts:
+          - exp_labels: { severity: warning, job: cometbft, instance: rpc-1, role: rpc, chain_id: degen-devnet-1 }
+            exp_annotations:
+              summary: "rpc-1: only 2 p2p peers"
+              description: "Fewer than 3 peers for 5 minutes. Check the firewall (26656), persistent_peers and seeds."
+
+  - name: host down, disk over 80 %
+    interval: 15s
+    input_series:
+      - series: 'up{job="node",instance="services-1",role="services"}'
+        values: "0x20"
+      - series: 'node_filesystem_avail_bytes{job="node",instance="val-1",role="validator",fstype="ext4",mountpoint="/",device="/dev/vda1"}'
+        values: "15x40"
+      - series: 'node_filesystem_size_bytes{job="node",instance="val-1",role="validator",fstype="ext4",mountpoint="/",device="/dev/vda1"}'
+        values: "100x40"
+      - series: 'node_filesystem_avail_bytes{job="node",instance="val-1",role="validator",fstype="tmpfs",mountpoint="/run",device="tmpfs"}'
+        values: "1x40"
+      - series: 'node_filesystem_size_bytes{job="node",instance="val-1",role="validator",fstype="tmpfs",mountpoint="/run",device="tmpfs"}'
+        values: "100x40"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: DegenHostDown
+        exp_alerts:
+          - exp_labels: { severity: critical, job: node, instance: services-1, role: services }
+            exp_annotations:
+              summary: "services-1: host unreachable"
+              description: "node_exporter has not answered for 2 minutes."
+      - eval_time: 6m
+        alertname: DegenDiskUsageHigh
+        exp_alerts:
+          - exp_labels: { severity: warning, job: node, instance: val-1, role: validator, fstype: ext4, mountpoint: /, device: /dev/vda1 }
+            exp_annotations:
+              summary: "val-1: disk / is 85% full"
+              description: "Runbook infra/runbooks/disk-full.md."
+
+  - name: proxy 5xx above 1 %
+    interval: 15s
+    input_series:
+      # 10 req/s, of which 0.5 req/s are 502 → 5 %
+      - series: 'degen_proxy_http_requests_total{job="proxy",instance="rpc-1",vhost="rpc.devnet.degen.example",code="200",prog="nginx.mtail"}'
+        values: "0+142.5x40"
+      - series: 'degen_proxy_http_requests_total{job="proxy",instance="rpc-1",vhost="rpc.devnet.degen.example",code="502",prog="nginx.mtail"}'
+        values: "0+7.5x40"
+      # 1 req/s, all fine
+      - series: 'degen_proxy_http_requests_total{job="proxy",instance="rpc-1",vhost="rest.devnet.degen.example",code="200",prog="nginx.mtail"}'
+        values: "0+15x40"
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: DegenRpc5xx
+        exp_alerts:
+          - exp_labels: { severity: warning, vhost: rpc.devnet.degen.example }
+            exp_annotations:
+              summary: "rpc.devnet.degen.example: 5% of responses are 5xx"
+              description: "More than 1% server errors at the public proxy for 5 minutes."
+
+  - name: service metrics (P06 indexer, P14 bridge, P09 faucet)
+    interval: 15s
+    input_series:
+      - series: 'degen_indexer_lag_blocks{job="indexer",instance="services-1"}'
+        values: "2x4 25x20"
+      - series: 'degen_bridge_paused{job="bridge-attester",instance="services-2"}'
+        values: "1x20"
+      - series: 'degen_faucet_balance_low{job="faucet",instance="services-2"}'
+        values: "1x30"
+      - series: 'degen_faucet_queue{job="faucet",instance="services-2"}'
+        values: "10x4 800x30"
+      - series: 'degen_faucet_send_errors_total{job="faucet",instance="services-2"}'
+        values: "0x8 1x40"
+      - series: 'up{job="api",instance="services-1"}'
+        values: "0x20"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: DegenIndexerLag
+      - eval_time: 3m30s
+        alertname: DegenIndexerLag
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: services-1 }
+            exp_annotations:
+              summary: "services-1: indexer is 25 blocks behind"
+              description: "The indexer (P06) lags more than 10 blocks for 2 minutes."
+      - eval_time: 2m
+        alertname: DegenBridgePaused
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: services-2 }
+            exp_annotations:
+              summary: "Bridge is paused (services-2)"
+              description: "A bridge attester (P14) reports the bridge as paused by the guardian."
+      - eval_time: 6m
+        alertname: DegenFaucetBalanceLow
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: services-2 }
+            exp_annotations:
+              summary: "Faucet balance is below its threshold (services-2)"
+              description: "The faucet service (P09) reports a balance under its configured threshold."
+      - eval_time: 3m
+        alertname: DegenFaucetQueueBacklog
+      - eval_time: 7m
+        alertname: DegenFaucetQueueBacklog
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: services-2 }
+            exp_annotations:
+              summary: "Faucet queue holds 800 claims (services-2)"
+              description: "The faucet service (P09) has more than 500 queued claims for 5 minutes: the sender is stuck or underfunded."
+      - eval_time: 1m
+        alertname: DegenFaucetSendErrors
+      - eval_time: 3m
+        alertname: DegenFaucetSendErrors
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: services-2 }
+            exp_annotations:
+              summary: "Faucet batch sends fail (services-2)"
+              description: "The faucet service (P09) failed to broadcast or confirm a batch in the last 10 minutes."
+      - eval_time: 14m
+        alertname: DegenFaucetSendErrors
+      - eval_time: 3m
+        alertname: DegenServiceDown
+        exp_alerts:
+          - exp_labels: { severity: critical, job: api, instance: services-1 }
+            exp_annotations:
+              summary: "api on services-1 does not answer /metrics"
+              description: "The service container is down or unhealthy."
+
+  - name: bridge attester gauges (P14)
+    interval: 15s
+    input_series:
+      - series: 'degen_bridge_reconcile_ok{job="bridge-attester",instance="services-2",chain="base-sepolia",asset="ETH"}'
+        values: "1x4 0x10"
+      - series: 'degen_bridge_reconcile_ok{job="bridge-attester",instance="services-2",chain="solana-devnet",asset="SOL"}'
+        values: "1x20"
+      - series: 'degen_bridge_oldest_pending_seconds{job="bridge-attester",instance="services-2",chain="base-sepolia",stage="release"}'
+        values: "0x4 2000x40"
+      - series: 'degen_bridge_oldest_pending_seconds{job="bridge-attester",instance="services-2",chain="solana-devnet",stage="signing"}'
+        values: "100x40"
+      - series: 'degen_bridge_gas_balance{job="bridge-attester",instance="services-2",side="base-sepolia",wallet="0xRELAYER"}'
+        values: "1e17x4 1e16x40"
+      - series: 'degen_bridge_gas_balance{job="bridge-attester",instance="services-2",side="solana-devnet",wallet="RELAYER"}'
+        values: "2e9x40"
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: DegenBridgeReconcileMismatch
+      - eval_time: 2m
+        alertname: DegenBridgeReconcileMismatch
+        exp_alerts:
+          - exp_labels: { severity: critical, instance: services-2, chain: base-sepolia, asset: ETH }
+            exp_annotations:
+              summary: "Bridge base-sepolia/ETH: wrapped supply exceeds the vault"
+              description: "Reconciliation (P14) found more wrapped tokens on Degen than locked on the origin chain. Attesters with AUTO_PAUSE pause every side. Runbook infra/runbooks/bridge.md."
+      - eval_time: 3m
+        alertname: DegenBridgeReleaseStuck
+      - eval_time: 7m
+        alertname: DegenBridgeReleaseStuck
+        exp_alerts:
+          - exp_labels: { severity: warning, instance: services-2, chain: base-sepolia }
+            exp_annotations:
+              summary: "Bridge base-sepolia: a signed withdrawal waits 2000 s for its release"
+              description: "Relayers fail to pay out (gas, RPC, pause on the external side). Runbook infra/runbooks/bridge.md."
+      - eval_time: 9m
+        alertname: DegenBridgeSigningStuck
+      - eval_time: 3m
+        alertname: DegenBridgeGasLow
+      - eval_time: 7m
+        alertname: DegenBridgeGasLow
+        exp_alerts:
+          - exp_labels: { severity: warning, job: bridge-attester, instance: services-2, side: base-sepolia, wallet: 0xRELAYER }
+            exp_annotations:
+              summary: "Bridge gas wallet 0xRELAYER on base-sepolia is low"
+              description: "Top it up before releases or votes fail (runbook infra/runbooks/bridge.md, gas top-ups)."

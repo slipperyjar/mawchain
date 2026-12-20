@@ -1,0 +1,44 @@
+---
+# ./genesis.sh <env> --reset, step 1: stop every node, wipe chain data and forget the old genesis on
+# the controller. Keys, configs and binaries stay; site.yml then runs a new ceremony.
+- name: Reset — confirm
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  roles:
+    - common
+  tasks:
+    - name: Reset needs the chain id typed back
+      ansible.builtin.assert:
+        that: genesis_reset_confirm | default('') == degen_chain_id
+        fail_msg: "--reset wipes chain data on every node: confirm with genesis_reset_confirm={{ degen_chain_id }}"
+        quiet: true
+
+- name: Reset — nodes
+  hosts: validators:rpc:seed
+  become: true
+  tasks:
+    - name: Stop and wipe
+      ansible.builtin.include_role:
+        name: genesis
+        tasks_from: reset
+
+- name: Reset — controller artifacts
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Forget the previous genesis
+      ansible.builtin.file:
+        path: "{{ degen_artifacts_dir }}/{{ item }}"
+        state: absent
+      loop: [genesis.json, pregenesis.json, gentx, peers.json]
+
+    - name: Upgrades of the old network no longer apply
+      ansible.builtin.copy:
+        dest: "{{ playbook_dir }}/inventory/{{ degen_env }}/group_vars/all/upgrades.yml"
+        content: |
+          ---
+          # Upgrades of this network, maintained by ./upgrade.sh (P04). Each entry: name, version, height.
+          degend_upgrades: []
+        mode: "0644"

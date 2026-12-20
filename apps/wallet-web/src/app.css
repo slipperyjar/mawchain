@@ -1,0 +1,7 @@
+/* Web wallet styles: Tailwind v4 + the @degen/ui preset, then the shared wallet screens. */
+@import 'tailwindcss';
+@import '@degen/ui/tailwind';
+@import '@degen/ui/styles.css';
+@import '@degen/wallet-core/ui/styles.css';
+
+@source "./";

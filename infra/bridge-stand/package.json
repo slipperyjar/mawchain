@@ -1,0 +1,33 @@
+{
+  "name": "@degen/bridge-stand",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "P14 bridge E2E stand: Degen localnet + anvil + solana-test-validator + 3 attesters (threshold 2), deploy and scenarios.",
+  "scripts": {
+    "stand:up": "tsx stand.ts up",
+    "stand:down": "tsx stand.ts down",
+    "stand:env": "tsx stand.ts env",
+    "scenarios": "vitest run --config vitest.scenarios.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@degen/bridge-kit": "workspace:*",
+    "@degen/config": "workspace:*",
+    "@degen/proto-ts": "workspace:*",
+    "@degen/sdk": "workspace:*",
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
+    "@scure/bip39": "2.4.0",
+    "@solana/kit": "8.6.0",
+    "postgres": "4.2.0",
+    "viem": "2.58.13"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

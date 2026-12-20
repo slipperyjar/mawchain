@@ -1,0 +1,130 @@
+---
+# Genesis ceremony (P04 §2.4), imported by site.yml after the nodes are installed. It runs only while
+# the controller has no artifacts/<env>/genesis.json (./genesis.sh <env> [--reset] makes sure of it).
+#   1. operator keys on the validators (never leave them)
+#   2. coordinator: degend init + allocations (01 §4) → pre-genesis
+#   3. validators: gentx against the pre-genesis → controller
+#   4. coordinator: collect-gentxs, validate → genesis.json → controller
+#   5. every node: genesis, sha256 check, start
+- name: Genesis — plan
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  roles:
+    - common
+  tasks:
+    - name: Existing genesis
+      ansible.builtin.stat:
+        path: "{{ degen_artifacts_dir }}/genesis.json"
+      register: _genesis_existing
+
+    - name: ./genesis.sh refuses to run over an existing network
+      ansible.builtin.assert:
+        that: not _genesis_existing.stat.exists
+        fail_msg: "{{ degen_artifacts_dir }}/genesis.json exists: the network is already created. A new network: ./genesis.sh {{ degen_env }} --reset"
+        quiet: true
+      when: genesis_required | default(false) | bool
+
+    - name: Ceremony needed?
+      ansible.builtin.set_fact:
+        genesis_needed: "{{ not _genesis_existing.stat.exists }}"
+        genesis_coordinator_host: "{{ genesis_coordinator | default((groups['seed'] | default([]) + groups['rpc'] | default([]) + groups['validators']) | first) }}"
+
+    - name: Coordinator as a one-host group (plays below target it)
+      ansible.builtin.add_host:
+        name: "{{ genesis_coordinator_host }}"
+        groups: genesis_coordinator_group
+      changed_when: false
+
+    - name: Genesis validators
+      ansible.builtin.assert:
+        that: groups['validators'] | default([]) | length > 0
+        fail_msg: The inventory has no [validators].
+        quiet: true
+
+- name: Genesis — operator keys
+  hosts: validators
+  become: true
+  roles:
+    - common
+  tasks:
+    - name: Operator key on the validator
+      ansible.builtin.include_role:
+        name: genesis
+        tasks_from: keys
+      when: hostvars['localhost'].genesis_needed | bool
+
+- name: Genesis — pre-genesis on the coordinator
+  hosts: genesis_coordinator_group
+  become: true
+  roles:
+    - common
+  tasks:
+    - name: Pre-genesis
+      ansible.builtin.include_role:
+        name: genesis
+        tasks_from: pregenesis
+      vars:
+        genesis_coordinator: "{{ hostvars['localhost'].genesis_coordinator_host }}"
+      when: hostvars['localhost'].genesis_needed | bool
+
+- name: Genesis — gentx on the validators
+  hosts: validators
+  become: true
+  roles:
+    - common
+  tasks:
+    - name: Gentx
+      ansible.builtin.include_role:
+        name: genesis
+        tasks_from: gentx
+      vars:
+        genesis_coordinator: "{{ hostvars['localhost'].genesis_coordinator_host }}"
+      when: hostvars['localhost'].genesis_needed | bool
+
+- name: Genesis — assemble on the coordinator
+  hosts: genesis_coordinator_group
+  become: true
+  roles:
+    - common
+  tasks:
+    - name: Collect and validate
+      ansible.builtin.include_role:
+        name: genesis
+        tasks_from: assemble
+      when: hostvars['localhost'].genesis_needed | bool
+
+- name: Genesis — distribute, verify sha256, start
+  hosts: validators:rpc:seed
+  become: true
+  roles:
+    - common
+  tasks:
+    - name: Start on the network genesis
+      ansible.builtin.include_role:
+        name: node_config
+        tasks_from: start
+      when: hostvars['localhost'].genesis_needed | bool
+
+- name: Genesis — blocks are produced
+  hosts: "{{ (groups['rpc'] | default([]) + groups['validators']) | first }}"
+  become: true
+  roles:
+    - common
+  tasks:
+    - name: Wait for height 3
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ degen_rpc_port }}/status"
+        return_content: true
+      register: _st
+      until: _st.status == 200 and (_st.json.result.sync_info.latest_block_height | int) >= 3
+      retries: 60
+      delay: 5
+      when: hostvars['localhost'].genesis_needed | bool
+
+    - name: Network is up
+      ansible.builtin.debug:
+        msg: >-
+          {{ degen_chain_id | default('') }} is producing blocks (height {{ _st.json.result.sync_info.latest_block_height }}),
+          genesis sha256 {{ degen_genesis_sha256 | default('') }}
+      when: hostvars['localhost'].genesis_needed | bool

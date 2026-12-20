@@ -1,0 +1,40 @@
+/* Density (03 §7): switch with data-density="dense|comfort" on <html> (or any subtree). */
+:root,
+[data-density='comfort'] {
+  --text-base: 15px;
+  --text-sm: 13px;
+  --text-xs: 12px;
+  --row-h: 48px;
+  --ctl-h: 44px;
+  --ctl-h-sm: 36px;
+  --ctl-px: 16px;
+  --cell-px: 12px;
+  --gap: 12px;
+  --gap-lg: 20px;
+  --card-pad: 20px;
+  --icon: 18px;
+}
+
+[data-density='dense'] {
+  --text-base: 13px;
+  --text-sm: 12px;
+  --text-xs: 11px;
+  --row-h: 32px;
+  --ctl-h: 32px;
+  --ctl-h-sm: 26px;
+  --ctl-px: 10px;
+  --cell-px: 8px;
+  --gap: 8px;
+  --gap-lg: 12px;
+  --card-pad: 12px;
+  --icon: 16px;
+}
+
+/* Touch screens: tap targets never below 44px (00 §9.8), even in dense apps. */
+@media (pointer: coarse) {
+  [data-density='dense'] {
+    --ctl-h: 44px;
+    --ctl-h-sm: 36px;
+    --row-h: 44px;
+  }
+}

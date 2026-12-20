@@ -1,0 +1,569 @@
+/* Buttons, inputs, toggles, tabs — 03 §4 (crate corners, 2px input radius, stamp shadow). */
+
+.dg-btn {
+  --btn-bg: var(--mud-800);
+  --btn-fg: var(--bone);
+  --btn-border: var(--line-strong);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ctl-h);
+  padding: 0 var(--ctl-px);
+  border: 1px solid var(--btn-border);
+  border-radius: 0;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: var(--text-base);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: var(--shadow-stamp);
+  transition:
+    transform var(--dur-micro) var(--ease),
+    box-shadow var(--dur-micro) var(--ease),
+    background-color var(--dur-micro) var(--ease),
+    border-color var(--dur-micro) var(--ease);
+}
+.dg-btn:hover:not(:disabled) {
+  --btn-bg: color-mix(in srgb, var(--mud-800) 70%, var(--line-strong));
+}
+.dg-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: var(--shadow-stamp-pressed);
+}
+.dg-btn:disabled,
+.dg-btn[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+.dg-btn:disabled {
+  --btn-fg: var(--bone-faint);
+  --btn-bg: var(--mud-900);
+  --btn-border: var(--line);
+  box-shadow: none;
+}
+
+/* Filled CTAs: crate corners via a clipped background layer; drop-shadow follows the cut. */
+.dg-btn--filled {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 0 var(--stamp));
+}
+.dg-btn--filled::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--btn-bg);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--notch)) 0,
+    100% var(--notch),
+    100% 100%,
+    var(--notch) 100%,
+    0 calc(100% - var(--notch))
+  );
+  transition: background-color var(--dur-micro) var(--ease);
+}
+.dg-btn--filled:active:not(:disabled) {
+  filter: drop-shadow(0 1px 0 var(--stamp));
+  box-shadow: none;
+}
+.dg-btn--filled:disabled {
+  filter: none;
+}
+.dg-btn--primary {
+  --btn-bg: var(--chem);
+  --btn-fg: var(--chem-ink);
+}
+.dg-btn--primary:hover:not(:disabled) {
+  --btn-bg: color-mix(in srgb, var(--chem) 88%, var(--bone));
+}
+.dg-btn--buy {
+  --btn-bg: var(--up);
+  --btn-fg: var(--mud-950);
+}
+.dg-btn--buy:hover:not(:disabled) {
+  --btn-bg: color-mix(in srgb, var(--up) 88%, var(--bone));
+}
+.dg-btn--sell {
+  --btn-bg: var(--down);
+  --btn-fg: var(--mud-950);
+}
+.dg-btn--sell:hover:not(:disabled) {
+  --btn-bg: color-mix(in srgb, var(--down) 88%, var(--bone));
+}
+.dg-btn--filled:disabled {
+  --btn-bg: var(--mud-800);
+  --btn-fg: var(--bone-faint);
+}
+.dg-btn--ghost {
+  --btn-bg: transparent;
+  --btn-border: transparent;
+  --btn-fg: var(--bone-dim);
+  box-shadow: none;
+}
+.dg-btn--ghost:hover:not(:disabled) {
+  --btn-bg: var(--mud-800);
+  --btn-fg: var(--bone);
+}
+.dg-btn--danger {
+  --btn-bg: transparent;
+  --btn-border: var(--down);
+  --btn-fg: var(--down);
+}
+.dg-btn--danger:hover:not(:disabled) {
+  --btn-bg: var(--down-soft);
+}
+.dg-btn--sm {
+  min-height: var(--ctl-h-sm);
+  padding: 0 calc(var(--ctl-px) * 0.75);
+  font-size: var(--text-sm);
+}
+.dg-btn--lg {
+  min-height: calc(var(--ctl-h) + 4px);
+  padding: 0 calc(var(--ctl-px) * 1.25);
+  font-size: calc(var(--text-base) + 1px);
+  font-weight: 700;
+}
+.dg-btn--block {
+  display: flex;
+  width: 100%;
+}
+.dg-btn__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.dg-btn__icon {
+  display: inline-flex;
+}
+.dg-btn--loading .dg-btn__content {
+  visibility: hidden;
+}
+.dg-btn__spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+.dg-iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ctl-h);
+  height: var(--ctl-h);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--bone-dim);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease),
+    color var(--dur-micro) var(--ease);
+}
+.dg-iconbtn:hover:not(:disabled) {
+  background: var(--mud-800);
+  color: var(--bone);
+}
+.dg-iconbtn--sm {
+  width: var(--ctl-h-sm);
+  height: var(--ctl-h-sm);
+}
+.dg-iconbtn--secondary {
+  border-color: var(--line-strong);
+  background: var(--mud-800);
+  box-shadow: var(--shadow-stamp);
+}
+.dg-iconbtn[aria-pressed='true'] {
+  color: var(--chem);
+}
+.dg-iconbtn:disabled {
+  color: var(--bone-faint);
+  cursor: not-allowed;
+}
+
+.dg-spinner {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  animation: dg-spin 900ms steps(8) infinite;
+}
+.dg-spinner span {
+  position: absolute;
+  left: 7px;
+  top: 0;
+  width: 2px;
+  height: 5px;
+  background: currentColor;
+  transform-origin: 1px 8px;
+}
+.dg-spinner span:nth-child(2) {
+  transform: rotate(90deg);
+  opacity: 0.75;
+}
+.dg-spinner span:nth-child(3) {
+  transform: rotate(180deg);
+  opacity: 0.5;
+}
+.dg-spinner span:nth-child(4) {
+  transform: rotate(270deg);
+  opacity: 0.25;
+}
+@keyframes dg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Fields */
+.dg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.dg-field__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dg-field__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--bone-dim);
+}
+.dg-field__aside {
+  font-size: var(--text-xs);
+  color: var(--bone-faint);
+}
+.dg-field__hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--bone-faint);
+}
+.dg-field__error {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--down);
+}
+
+.dg-input {
+  display: flex;
+  align-items: center;
+  min-height: var(--ctl-h);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--mud-800);
+  transition:
+    border-color var(--dur-micro) var(--ease),
+    box-shadow var(--dur-micro) var(--ease);
+}
+.dg-input:focus-within {
+  border-color: var(--chem);
+  box-shadow: 0 0 0 1px var(--chem);
+}
+.dg-field--error .dg-input,
+.dg-amountin--error .dg-input {
+  border-color: var(--down);
+}
+.dg-input--disabled {
+  opacity: 0.6;
+}
+.dg-input__control {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: calc(var(--ctl-h) - 2px);
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: var(--bone);
+  font-size: max(16px, var(--text-base)); /* ≥16px: no zoom-on-focus in iOS in-app browsers */
+  outline: none;
+}
+.dg-input__control::placeholder {
+  color: var(--bone-faint);
+}
+.dg-input--mono .dg-input__control {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.dg-input__affix {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  color: var(--bone-faint);
+  font-size: var(--text-sm);
+}
+
+.dg-textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--mud-800);
+  color: var(--bone);
+  font-size: max(16px, var(--text-base));
+  resize: vertical;
+  outline: none;
+}
+.dg-textarea:focus {
+  border-color: var(--chem);
+  box-shadow: 0 0 0 1px var(--chem);
+}
+
+.dg-select {
+  position: relative;
+}
+.dg-select__control {
+  width: 100%;
+  min-height: var(--ctl-h);
+  padding: 0 36px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-input);
+  background: var(--mud-800);
+  color: var(--bone);
+  font-size: max(16px, var(--text-base));
+  appearance: none;
+  cursor: pointer;
+}
+.dg-select__control:focus {
+  border-color: var(--chem);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--chem);
+}
+.dg-select__chevron {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--bone-dim);
+  pointer-events: none;
+}
+
+.dg-switch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.dg-switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-input);
+  background: var(--mud-800);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease),
+    border-color var(--dur-micro) var(--ease);
+}
+.dg-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  background: var(--bone-faint);
+  transition:
+    transform var(--dur-micro) var(--ease),
+    background-color var(--dur-micro) var(--ease);
+}
+.dg-switch--on {
+  border-color: var(--chem);
+  background: var(--chem-soft);
+}
+.dg-switch--on .dg-switch__thumb {
+  transform: translateX(18px);
+  background: var(--chem);
+}
+.dg-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.dg-switch__label {
+  font-size: var(--text-sm);
+  color: var(--bone-dim);
+}
+
+.dg-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--bone-dim);
+}
+.dg-check__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.dg-check__box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-input);
+  background: var(--mud-800);
+  color: var(--chem-ink);
+}
+.dg-check__input:checked + .dg-check__box {
+  border-color: var(--chem);
+  background: var(--chem);
+}
+.dg-check__input:focus-visible + .dg-check__box {
+  outline: 2px solid var(--chem);
+  outline-offset: 2px;
+}
+.dg-check--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Tabs */
+.dg-tabs {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dg-tabs::-webkit-scrollbar {
+  display: none;
+}
+.dg-tabs--line {
+  border-bottom: 1px solid var(--line);
+}
+.dg-tabs--fill .dg-tab {
+  flex: 1;
+}
+.dg-tab {
+  --tab-tone: var(--chem);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--ctl-h);
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--bone-faint);
+  font-weight: 600;
+  font-size: var(--text-base);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--dur-micro) var(--ease);
+}
+.dg-tab:hover:not(:disabled) {
+  color: var(--bone);
+}
+.dg-tab--up {
+  --tab-tone: var(--up);
+}
+.dg-tab--down {
+  --tab-tone: var(--down);
+}
+.dg-tabs--line .dg-tab--active {
+  color: var(--bone);
+}
+.dg-tabs--line .dg-tab--active::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--tab-tone);
+}
+.dg-tabs--boxed {
+  padding: 3px;
+  border: 1px solid var(--line);
+  background: var(--mud-900);
+}
+.dg-tabs--boxed .dg-tab {
+  min-height: calc(var(--ctl-h) - 8px);
+}
+.dg-tabs--boxed .dg-tab--active {
+  background: var(--mud-800);
+  color: var(--tab-tone);
+  box-shadow: inset 0 -2px 0 var(--tab-tone);
+}
+.dg-tab:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.dg-tab__badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--bone-faint);
+}
+.dg-tabpanel {
+  outline: none;
+}
+
+.dg-seg {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line);
+  background: var(--mud-900);
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
+}
+.dg-seg__item {
+  min-height: calc(var(--ctl-h) - 6px);
+  min-width: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--bone-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dg-seg--sm .dg-seg__item {
+  min-height: calc(var(--ctl-h-sm) - 6px);
+  padding: 0 8px;
+}
+.dg-seg__item:hover:not(:disabled) {
+  color: var(--bone);
+}
+.dg-seg__item--active {
+  background: var(--mud-800);
+  color: var(--chem);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.dg-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-input);
+  color: var(--bone-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}

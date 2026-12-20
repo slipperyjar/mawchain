@@ -1,0 +1,9 @@
+{
+  "$comment": "The Worker: no DOM, only the Web APIs workerd provides (fetch, crypto.subtle, Request, Response). D1 types are declared in worker/env.ts.",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "WebWorker"],
+    "types": []
+  },
+  "include": ["worker/**/*.ts"]
+}

@@ -1,0 +1,157 @@
+syntax = "proto3";
+package degen.token.v1;
+
+import "amino/amino.proto";
+import "cosmos/msg/v1/msg.proto";
+import "cosmos_proto/cosmos.proto";
+import "degen/token/v1/params.proto";
+import "degen/token/v1/token.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/token/types";
+
+// Msg is the x/token transaction service (01 §6).
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  // CreateToken creates a "standard" token and pays Params.creation_fee to the treasury.
+  rpc CreateToken(MsgCreateToken) returns (MsgCreateTokenResponse);
+  // UpdateMetadata replaces the metadata of a token; only the metadata admin.
+  rpc UpdateMetadata(MsgUpdateMetadata) returns (MsgUpdateMetadataResponse);
+  // RenounceAdmin irreversibly clears the metadata or mint admin.
+  rpc RenounceAdmin(MsgRenounceAdmin) returns (MsgRenounceAdminResponse);
+  // Mint mints new supply; only the mint admin of a mintable token.
+  rpc Mint(MsgMint) returns (MsgMintResponse);
+  // Burn burns tokens of the sender.
+  rpc Burn(MsgBurn) returns (MsgBurnResponse);
+  // RegisterExternal registers an external (IBC) denom; governance only.
+  rpc RegisterExternal(MsgRegisterExternal) returns (MsgRegisterExternalResponse);
+  // UpdateParams updates the module parameters; governance only.
+  rpc UpdateParams(MsgUpdateParams) returns (MsgUpdateParamsResponse);
+}
+
+// MsgCreateToken creates a token with TA = DeriveTA(creator, salt) and denom "t/{TA}".
+message MsgCreateToken {
+  option (cosmos.msg.v1.signer) = "creator";
+  option (amino.name) = "degen/token/MsgCreateToken";
+
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // salt is 32 client-chosen bytes (01 §2.3).
+  bytes salt = 2;
+  string symbol = 3;
+  string name = 4;
+  // decimals of a standard token: 0..18.
+  uint32 decimals = 5;
+  // initial_supply in base units, minted to recipient. May be zero only for mintable tokens.
+  string initial_supply = 6 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // recipient of the initial supply; empty means the creator.
+  string recipient = 7 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  Metadata metadata = 8 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // mintable makes the creator the mint admin.
+  bool mintable = 9;
+}
+
+message MsgCreateTokenResponse {
+  string ta = 1;
+  string denom = 2;
+}
+
+// MsgUpdateMetadata replaces the whole metadata of a token.
+message MsgUpdateMetadata {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "degen/token/MsgUpdateMetadata";
+
+  // authority must be the current metadata admin of the token.
+  string authority = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string ta = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  Metadata metadata = 3 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message MsgUpdateMetadataResponse {}
+
+// MsgRenounceAdmin clears an admin right. It cannot be undone.
+message MsgRenounceAdmin {
+  option (cosmos.msg.v1.signer) = "admin";
+  option (amino.name) = "degen/token/MsgRenounceAdmin";
+
+  string admin = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string ta = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  AdminKind kind = 3;
+}
+
+message MsgRenounceAdminResponse {}
+
+// MsgMint mints amount of a mintable token to recipient.
+message MsgMint {
+  option (cosmos.msg.v1.signer) = "mint_admin";
+  option (amino.name) = "degen/token/MsgMint";
+
+  string mint_admin = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string ta = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string amount = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // recipient of the minted tokens; empty means the mint admin.
+  string recipient = 4 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+
+message MsgMintResponse {}
+
+// MsgBurn burns amount of the owner's tokens.
+message MsgBurn {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "degen/token/MsgBurn";
+
+  string owner = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string ta = 2 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string amount = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+message MsgBurnResponse {}
+
+// MsgRegisterExternal registers display data for an external denom (IBC voucher).
+// The TA is DeriveTA(authority, sha256("external:" + denom)) (01 §2.3).
+message MsgRegisterExternal {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "degen/token/MsgRegisterExternal";
+
+  string authority = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // denom must be an "ibc/{HASH}" denom.
+  string denom = 2;
+  string symbol = 3;
+  string name = 4;
+  uint32 decimals = 5;
+  // origin must be ORIGIN_IBC.
+  Origin origin = 6;
+  string origin_chain = 7;
+  string origin_address = 8;
+  Metadata metadata = 9 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message MsgRegisterExternalResponse {
+  string ta = 1;
+}
+
+// MsgUpdateParams replaces all module parameters.
+message MsgUpdateParams {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "degen/x/token/MsgUpdateParams";
+
+  string authority = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  Params params = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message MsgUpdateParamsResponse {}

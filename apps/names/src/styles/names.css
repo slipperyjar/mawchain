@@ -1,0 +1,524 @@
+/*
+ * Names styles (P16): Tailwind v4 + the @degen/ui preset, plus names blocks in plain CSS on the
+ * design tokens (03-design-system.md). No raw colours. Mobile first.
+ */
+@import 'tailwindcss';
+@import '@degen/ui/tailwind';
+@import '@degen/ui/styles.css';
+
+@source "../";
+
+@layer components {
+  .nm-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 16px 64px;
+  }
+  .nm-page__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-36);
+    text-transform: uppercase;
+    color: var(--bone);
+  }
+  .nm-muted {
+    margin: 0;
+    color: var(--bone-dim);
+    font-size: var(--fs-14);
+  }
+  .nm-fine {
+    margin: 0;
+    color: var(--bone-faint);
+    font-size: var(--fs-13);
+  }
+  .nm-wait {
+    color: var(--wait);
+  }
+  .nm-break {
+    overflow-wrap: anywhere;
+  }
+  .nm-link {
+    color: var(--bone);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+    font-size: var(--fs-14);
+  }
+  .nm-link:hover {
+    text-decoration-color: var(--chem);
+  }
+  .nm-nav__link {
+    color: var(--bone-dim);
+    font-size: var(--fs-14);
+    font-weight: 500;
+    padding: 6px 2px;
+  }
+  .nm-nav__link:hover,
+  .nm-nav__link[data-status='active'] {
+    color: var(--bone);
+  }
+
+  /* ---------------------------------------------------------------- hero + search */
+  .nm-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 0 8px;
+  }
+  .nm-hero__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(40px, 8vw, 96px);
+    line-height: 0.9;
+    text-transform: uppercase;
+    color: var(--bone);
+  }
+  .nm-hero__sub {
+    max-width: 46ch;
+    margin: 0;
+    color: var(--bone-dim);
+    font-size: var(--fs-18);
+  }
+  .nm-search__field .dg-input {
+    min-height: 64px;
+    border-color: var(--line-strong);
+    background: var(--mud-900);
+  }
+  .nm-search__input {
+    font-family: var(--font-mono);
+    font-size: var(--fs-28);
+    letter-spacing: 0.01em;
+  }
+  .nm-search__tld {
+    color: var(--bone-faint);
+    font-size: var(--fs-22);
+  }
+  .nm-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--bone-faint);
+    font-size: var(--fs-13);
+  }
+  .nm-rules__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nm-rules__item.is-ok {
+    color: var(--up);
+  }
+  .nm-rules__item.is-bad {
+    color: var(--down);
+  }
+
+  /* ---------------------------------------------------------------- results */
+  .nm-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .nm-section__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--fs-22);
+    text-transform: uppercase;
+    color: var(--bone);
+  }
+  .nm-result {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid var(--line-strong);
+    background: var(--mud-900);
+  }
+  .nm-result--free {
+    border-color: color-mix(in srgb, var(--up) 40%, var(--line-strong));
+  }
+  .nm-result__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .nm-result__name {
+    font-family: var(--font-mono);
+    font-size: var(--fs-22);
+    color: var(--bone);
+    overflow-wrap: anywhere;
+  }
+  .nm-result__line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--bone-dim);
+  }
+  .nm-result__grid {
+    display: grid;
+    gap: 18px;
+  }
+  @media (min-width: 760px) {
+    .nm-result__grid {
+      grid-template-columns: 220px minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .nm-prices {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-14);
+  }
+  .nm-prices th,
+  .nm-prices td {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  .nm-prices td {
+    text-align: right;
+  }
+  .nm-tiers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    border: 1px solid var(--line);
+    background: var(--line);
+  }
+  .nm-tiers > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    background: var(--mud-900);
+  }
+  .nm-tiers dd {
+    margin: 0;
+  }
+
+  /* ---------------------------------------------------------------- register */
+  .nm-register {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .nm-register__price,
+  .nm-kv {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+  }
+  .nm-register__price {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nm-register__price > div,
+  .nm-kv > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .nm-register__price dd,
+  .nm-kv dd {
+    margin: 0;
+    color: var(--bone);
+  }
+  .nm-register--done {
+    padding: 18px;
+    border: 1px solid color-mix(in srgb, var(--up) 40%, var(--line-strong));
+    background: var(--up-soft);
+  }
+  .nm-register__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--fs-28);
+    text-transform: uppercase;
+    color: var(--bone);
+  }
+  .nm-register__followup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .nm-register__followup p {
+    margin: 0;
+    color: var(--bone-dim);
+  }
+
+  /* ---------------------------------------------------------------- notices */
+  .nm-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--line-strong);
+    font-size: var(--fs-14);
+    color: var(--bone);
+  }
+  .nm-notice p {
+    margin: 0;
+  }
+  .nm-notice--wait {
+    border-color: color-mix(in srgb, var(--wait) 50%, transparent);
+    background: var(--wait-soft);
+  }
+  .nm-notice--wait svg {
+    color: var(--wait);
+    flex: none;
+    margin-top: 2px;
+  }
+  .nm-notice--down {
+    border-color: color-mix(in srgb, var(--down) 50%, transparent);
+    background: var(--down-soft);
+  }
+
+  /* ---------------------------------------------------------------- name page */
+  .nm-name {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .nm-avatar {
+    flex: none;
+  }
+  .nm-name__text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .nm-name__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(32px, 6vw, 64px);
+    line-height: 0.95;
+    color: var(--bone);
+    overflow-wrap: anywhere;
+  }
+  .nm-name__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .nm-grid {
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 860px) {
+    .nm-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .nm-records {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .nm-records__text {
+    margin: 0;
+    color: var(--bone);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .nm-records__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nm-records__row {
+    display: grid;
+    grid-template-columns: 18px 84px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+  }
+  .nm-records__icon {
+    color: var(--khaki);
+  }
+  .nm-records__value {
+    color: var(--bone);
+    overflow-wrap: anywhere;
+  }
+  a.nm-records__value:hover {
+    color: var(--chem);
+  }
+  .nm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line-strong);
+  }
+  .nm-actions .nm-fine {
+    flex-basis: 100%;
+  }
+
+  /* ---------------------------------------------------------------- dialogs */
+  .nm-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .nm-recipient {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid var(--line-strong);
+    background: var(--mud-850);
+  }
+  .nm-recipient p {
+    margin: 0;
+  }
+  .nm-recipient__name {
+    color: var(--bone);
+    font-weight: 600;
+  }
+  .nm-recipient__addr {
+    color: var(--bone);
+    font-size: var(--fs-14);
+    overflow-wrap: anywhere;
+  }
+  .nm-avatars {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .nm-avatars__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 8px;
+  }
+  .nm-avatars__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-height: 96px;
+    padding: 8px 4px;
+    border: 1px solid var(--line);
+    background: var(--mud-900);
+    color: var(--bone-dim);
+    font-size: var(--fs-12);
+    cursor: pointer;
+  }
+  .nm-avatars__item:hover {
+    border-color: var(--line-strong);
+    color: var(--bone);
+  }
+  .nm-avatars__item[aria-checked='true'] {
+    border-color: var(--chem);
+    box-shadow: 0 0 0 1px var(--chem);
+    color: var(--bone);
+  }
+  .nm-avatars__item--none {
+    justify-content: center;
+  }
+  .nm-avatars__label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ---------------------------------------------------------------- my names */
+  .nm-owned {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--line);
+  }
+  .nm-owned__row {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'check avatar name'
+      'check avatar exp'
+      'check avatar badges';
+    align-items: center;
+    gap: 2px 12px;
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .nm-owned__row:last-child {
+    border-bottom: 0;
+  }
+  .nm-owned__row > :first-child {
+    grid-area: check;
+  }
+  .nm-owned__row--wait {
+    background: var(--wait-soft);
+    box-shadow: inset 2px 0 0 var(--wait);
+  }
+  .nm-owned__name {
+    grid-area: name;
+    color: var(--bone);
+    font-family: var(--font-mono);
+    font-size: var(--fs-16);
+    overflow-wrap: anywhere;
+  }
+  .nm-owned__name:hover {
+    color: var(--chem);
+  }
+  .nm-owned__badges {
+    grid-area: badges;
+    display: flex;
+    gap: 6px;
+  }
+  .nm-owned__exp {
+    grid-area: exp;
+    font-size: var(--fs-13);
+    color: var(--bone-dim);
+  }
+  @media (min-width: 760px) {
+    .nm-owned__row {
+      grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+      grid-template-areas: 'check avatar name badges exp';
+    }
+  }
+  .nm-bulk {
+    position: sticky;
+    bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 8px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--line-strong);
+    background: var(--mud-900);
+  }
+  .nm-bulk__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  @media (min-width: 768px) {
+    .nm-bulk {
+      bottom: 12px;
+    }
+  }
+}

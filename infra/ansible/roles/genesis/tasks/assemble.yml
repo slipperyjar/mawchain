@@ -1,0 +1,38 @@
+---
+# On the coordinator: collect the gentx files into the final genesis and validate it.
+- name: Gentx folder on the coordinator
+  ansible.builtin.file:
+    path: "{{ genesis_coordinator_home }}/config/gentx"
+    state: directory
+    owner: "{{ degen_user }}"
+    group: "{{ degen_user }}"
+    mode: "0755"
+
+- name: Copy every gentx
+  ansible.builtin.copy:
+    src: "{{ degen_artifacts_dir }}/gentx/{{ item }}.json"
+    dest: "{{ genesis_coordinator_home }}/config/gentx/{{ item }}.json"
+    owner: "{{ degen_user }}"
+    group: "{{ degen_user }}"
+    mode: "0644"
+  loop: "{{ groups['validators'] }}"
+
+- name: Collect gentxs
+  ansible.builtin.command:
+    cmd: /usr/local/bin/degend genesis collect-gentxs --home {{ genesis_coordinator_home }}
+  become: true
+  become_user: "{{ degen_user }}"
+  changed_when: true
+
+- name: Validate the genesis
+  ansible.builtin.command:
+    cmd: /usr/local/bin/degend genesis validate-genesis --home {{ genesis_coordinator_home }}
+  become: true
+  become_user: "{{ degen_user }}"
+  changed_when: false
+
+- name: Fetch the network genesis
+  ansible.builtin.fetch:
+    src: "{{ genesis_coordinator_home }}/config/genesis.json"
+    dest: "{{ degen_artifacts_dir }}/genesis.json"
+    flat: true

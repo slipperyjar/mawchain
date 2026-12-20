@@ -1,0 +1,64 @@
+---
+# Manual: encrypted backup of the validator keys (P04 §4).
+#   ansible-playbook -i inventory/<env> backup-validator-keys.yml -e backup_age_recipient=age1… [-e backup_remove_mnemonic=true]
+# On each validator the key files are packed and encrypted with the operator's age public key
+# before they leave the machine; the controller gets only artifacts/<env>/key-backups/*.age
+# (gitignored). Decrypt offline: age -d -i key.txt file.age | tar -xz
+- name: Backup validator keys
+  hosts: validators
+  become: true
+  gather_facts: true
+  vars:
+    _stamp: "{{ ansible_facts['date_time']['iso8601_basic_short'] }}"
+    _archive: "/root/degen-keys-{{ inventory_hostname }}-{{ ansible_facts['date_time']['iso8601_basic_short'] }}.tar.gz.age"
+  roles:
+    - common
+  tasks:
+    - name: Recipient
+      ansible.builtin.assert:
+        that: backup_age_recipient | default('') is match('^age1[0-9a-z]{58}$')
+        fail_msg: "Pass the operator's age public key: -e backup_age_recipient=age1… (age-keygen -o key.txt, keep key.txt offline)"
+        quiet: true
+
+    - name: Files present on this validator
+      ansible.builtin.stat:
+        path: "{{ degen_home }}/{{ item }}"
+      loop:
+        - config/priv_validator_key.json
+        - config/node_key.json
+        - data/priv_validator_state.json
+        - keyring-file
+        - operator-mnemonic.txt
+      register: _files
+
+    - name: Pack and encrypt on the validator
+      ansible.builtin.shell:
+        cmd: >-
+          set -o pipefail &&
+          tar -C {{ degen_home }} -cz {{ _present | join(' ') }}
+          | age -r {{ backup_age_recipient }} -o {{ _archive }}
+        executable: /bin/bash
+      vars:
+        _present: "{{ _files.results | selectattr('stat.exists') | map(attribute='item') | list }}"
+      changed_when: true
+
+    - name: Fetch the encrypted archive
+      ansible.builtin.fetch:
+        src: "{{ _archive }}"
+        dest: "{{ degen_artifacts_dir }}/key-backups/"
+        flat: true
+
+    - name: Remove the archive from the validator
+      ansible.builtin.file:
+        path: "{{ _archive }}"
+        state: absent
+
+    - name: Remove the plaintext operator mnemonic (after the backup is verified offline)
+      ansible.builtin.file:
+        path: "{{ degen_home }}/operator-mnemonic.txt"
+        state: absent
+      when: backup_remove_mnemonic | default(false) | bool
+
+    - name: Where the backup is
+      ansible.builtin.debug:
+        msg: "{{ degen_artifacts_dir }}/key-backups/{{ _archive | basename }} — move it offline; never restore a priv_validator_key.json on a second running machine (double sign)."

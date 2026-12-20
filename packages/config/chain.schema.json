@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:degen:config:chain",
+  "title": "Network configuration (packages/config/chain.json)",
+  "description": "Single source of truth for network identity. Contract: docs/knowledge/01-chain-spec.md §1. After editing chain.json run `pnpm codegen`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "codename",
+    "brand",
+    "bech32Prefix",
+    "coinType",
+    "coinTypeStatus",
+    "nativeDenom",
+    "chains",
+    "gasPrice",
+    "memoAppTagPrefix",
+    "taVanitySuffix",
+    "simUsdRate",
+    "apps"
+  ],
+  "properties": {
+    "codename": {
+      "description": "Internal code name: Go module, proto packages, binary name. May survive a rebrand.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]{1,31}$"
+    },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "short", "domain", "x", "telegram"],
+      "properties": {
+        "name": { "type": "string", "$ref": "#/$defs/displayText", "maxLength": 64 },
+        "short": { "type": "string", "$ref": "#/$defs/displayText", "maxLength": 32 },
+        "domain": {
+          "description": "Apex domain; every product lives on a subdomain of it (00 §6).",
+          "type": "string",
+          "pattern": "^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"
+        },
+        "x": { "$ref": "#/$defs/httpsUrl" },
+        "telegram": { "$ref": "#/$defs/httpsUrl" }
+      }
+    },
+    "bech32Prefix": {
+      "description": "Bech32 HRP. Lowercase letters only, 1–83 chars. Frozen before the public testnet (04 §4).",
+      "type": "string",
+      "pattern": "^[a-z]{1,83}$"
+    },
+    "coinType": {
+      "description": "SLIP-44 coin type used in m/44'/{coinType}'/0'/0/{i}.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "coinTypeStatus": { "enum": ["temporary", "final"] },
+    "nativeDenom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base", "display", "exponent"],
+      "properties": {
+        "base": { "type": "string", "pattern": "^[a-z][a-z0-9]{2,127}$" },
+        "display": { "type": "string", "pattern": "^[A-Z][A-Z0-9]{1,11}$" },
+        "exponent": { "type": "integer", "minimum": 0, "maximum": 18 }
+      }
+    },
+    "chains": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["local", "devnet", "testnet"],
+      "properties": {
+        "local": { "$ref": "#/$defs/chainEndpoints" },
+        "devnet": { "$ref": "#/$defs/chainEndpoints" },
+        "testnet": { "$ref": "#/$defs/chainEndpoints" }
+      }
+    },
+    "gasPrice": {
+      "description": "Minimum gas price: decimal amount followed by the base denom, e.g. 0.01udegen.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,18})?[a-z][a-z0-9]{2,127}$"
+    },
+    "memoAppTagPrefix": {
+      "description": "Prefix of the app tag in tx memos (02 §1.6).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*:app=$"
+    },
+    "taVanitySuffix": {
+      "description": "Required Token Address suffix (bech32 charset) or null to disable (01 §2.3).",
+      "oneOf": [
+        { "type": "null" },
+        { "type": "string", "pattern": "^[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{1,8}$" }
+      ]
+    },
+    "simUsdRate": {
+      "description": "Fixed synthetic USD price of 1 display unit (shown only with the SIM badge) or null.",
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/decString" }]
+    },
+    "apps": {
+      "description": "Local dev ports of the apps (00 §6).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hub",
+        "wallet",
+        "swap",
+        "pump",
+        "screener",
+        "trade",
+        "bridge",
+        "nft",
+        "scan",
+        "faucet",
+        "quests",
+        "docs",
+        "names",
+        "waitlist"
+      ],
+      "properties": {
+        "hub": { "$ref": "#/$defs/port" },
+        "wallet": { "$ref": "#/$defs/port" },
+        "swap": { "$ref": "#/$defs/port" },
+        "pump": { "$ref": "#/$defs/port" },
+        "screener": { "$ref": "#/$defs/port" },
+        "trade": { "$ref": "#/$defs/port" },
+        "bridge": { "$ref": "#/$defs/port" },
+        "nft": { "$ref": "#/$defs/port" },
+        "scan": { "$ref": "#/$defs/port" },
+        "faucet": { "$ref": "#/$defs/port" },
+        "quests": { "$ref": "#/$defs/port" },
+        "docs": { "$ref": "#/$defs/port" },
+        "names": { "$ref": "#/$defs/port" },
+        "waitlist": { "$ref": "#/$defs/port" }
+      }
+    }
+  },
+  "$defs": {
+    "displayText": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u2069\\ufeff]+$"
+    },
+    "httpsUrl": { "type": "string", "pattern": "^https://[^\\s]+$" },
+    "endpointUrl": {
+      "description": "http(s) URL without trailing slash; may contain the {domain} placeholder.",
+      "type": "string",
+      "pattern": "^https?://[^\\s/]+(/[^\\s]*[^\\s/])?$"
+    },
+    "chainEndpoints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chainId", "rpc", "rest", "api"],
+      "properties": {
+        "chainId": {
+          "description": "Cosmos chain ID in the {identifier}-{revision} form.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*-[1-9][0-9]*$",
+          "maxLength": 48
+        },
+        "rpc": { "$ref": "#/$defs/endpointUrl" },
+        "rest": { "$ref": "#/$defs/endpointUrl" },
+        "api": { "$ref": "#/$defs/endpointUrl" }
+      }
+    },
+    "port": { "type": "integer", "minimum": 1024, "maximum": 65535 },
+    "decString": { "type": "string", "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,18})?$" }
+  }
+}

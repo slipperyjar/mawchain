@@ -1,0 +1,34 @@
+packages:
+  - packages/*
+  - apps/*
+  - services/*
+  - contracts/*
+  - infra/localnet
+  - infra/bridge-stand
+  - security/load
+allowBuilds:
+  '@bufbuild/buf': true
+  esbuild: true
+  # Cloudflare Worker runtime of the waitlist site (wrangler dev, Miniflare D1 in tests).
+  workerd: true
+minimumReleaseAgeExclude:
+  - '@tanstack/query-core@5.108.7'
+  - '@tanstack/react-query@5.108.7'
+  - '@aws-sdk/client-s3@3.1187.0'
+# One copy of the noble crypto libraries in every bundle (P05): @scure/bip32 pins exact
+# versions, CosmJS asks for ^2; both work with the newest patch line.
+overrides:
+  '@noble/curves': 2.5.0
+  '@noble/hashes': 2.5.0
+  # P14: viem (EVM side of the bridge) and its ox/scure stack import the v1 noble entry points
+  # (`@noble/hashes/sha3`); they keep their own v1 copies. Only the bridge app and attester load viem.
+  'viem>@noble/curves': 1.9.1
+  'viem>@noble/hashes': 1.8.0
+  'ox>@noble/curves': 1.9.1
+  'ox>@noble/hashes': 1.8.0
+  '@noble/curves@1.9.1>@noble/hashes': 1.8.0
+  '@scure/bip32@1.7.0>@noble/curves': 1.9.1
+  '@scure/bip32@1.7.0>@noble/hashes': 1.8.0
+  '@scure/bip39@1.6.0>@noble/hashes': 1.8.0
+  '@noble/post-quantum@0.4.1>@noble/curves': 1.9.1
+  '@noble/post-quantum@0.4.1>@noble/hashes': 1.8.0

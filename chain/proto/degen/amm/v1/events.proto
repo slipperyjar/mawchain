@@ -1,0 +1,64 @@
+syntax = "proto3";
+package degen.amm.v1;
+
+import "degen/amm/v1/pool.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/amm/types";
+
+// Typed events of x/amm (01 §13). Amounts are integer strings in base units, addresses bech32,
+// denoms full. reserve0/reserve1 are the pool reserves after the operation.
+
+// EventPoolCreated is emitted by MsgCreatePool and by graduation (keeper CreatePoolFrom).
+message EventPoolCreated {
+  uint64 pool_id = 1;
+  string creator = 2;
+  string denom0 = 3;
+  string denom1 = 4;
+  string reserve0 = 5;
+  string reserve1 = 6;
+  uint32 fee_bps = 7;
+  // shares minted to the creator (total_shares minus MINIMUM_LIQUIDITY).
+  string shares = 8;
+  PoolSource source = 9;
+  string lp_denom = 10;
+}
+
+// EventLiquidityAdded is emitted by MsgAddLiquidity.
+message EventLiquidityAdded {
+  uint64 pool_id = 1;
+  string sender = 2;
+  string amount0 = 3;
+  string amount1 = 4;
+  string shares = 5;
+  string reserve0 = 6;
+  string reserve1 = 7;
+}
+
+// EventLiquidityRemoved is emitted by MsgRemoveLiquidity.
+message EventLiquidityRemoved {
+  uint64 pool_id = 1;
+  string sender = 2;
+  string amount0 = 3;
+  string amount1 = 4;
+  string shares = 5;
+  string reserve0 = 6;
+  string reserve1 = 7;
+}
+
+// EventSwap is emitted once per hop of MsgSwapExactIn / MsgSwapExactOut.
+message EventSwap {
+  uint64 pool_id = 1;
+  string sender = 2;
+  string denom_in = 3;
+  string amount_in = 4;
+  string denom_out = 5;
+  string amount_out = 6;
+  // fee_amount is the whole swap fee of the hop in denom_in; protocol_fee is its treasury part.
+  string fee_amount = 7;
+  string protocol_fee = 8;
+  string reserve0 = 9;
+  string reserve1 = 10;
+  // hop is the 0-based index of this hop in a route of route_len hops.
+  uint32 hop = 11;
+  uint32 route_len = 12;
+}

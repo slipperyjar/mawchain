@@ -1,0 +1,44 @@
+# golangci-lint v2 (pinned in the Makefile: GOLANGCI_VERSION).
+version: '2'
+
+run:
+  tests: true
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose
+    - copyloopvar
+    - durationcheck
+    - errorlint
+    - gosec
+    - misspell
+    - nilerr
+    - nolintlint
+    - predeclared
+    - unconvert
+    - usestdlibvars
+  settings:
+    gosec:
+      excludes:
+        - G304 # file paths come from CLI flags of operator tools, not from users
+    misspell:
+      locale: US
+  exclusions:
+    generated: strict
+    presets:
+      - comments
+      - std-error-handling
+    paths:
+      - proto/third_party
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/slipperyjar/degen-chain
+  exclusions:
+    generated: strict

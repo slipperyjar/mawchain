@@ -1,0 +1,103 @@
+syntax = "proto3";
+package degen.nftlaunch.v1;
+
+import "amino/amino.proto";
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "cosmos/query/v1/query.proto";
+import "cosmos_proto/cosmos.proto";
+import "degen/nftlaunch/v1/nftlaunch.proto";
+import "gogoproto/gogo.proto";
+import "google/api/annotations.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/nftlaunch/types";
+
+// Query is the x/nftlaunch query service (01 §10).
+service Query {
+  // Params returns the module parameters.
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/nftlaunch/v1/params";
+  }
+  // Collections lists all collections ordered by address.
+  rpc Collections(QueryCollectionsRequest) returns (QueryCollectionsResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/nftlaunch/v1/collections";
+  }
+  // Collection returns a collection with its active phase at the current block time.
+  rpc Collection(QueryCollectionRequest) returns (QueryCollectionResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/nftlaunch/v1/collections/{address}";
+  }
+  // CollectionsByCreator lists the collections created by an address.
+  rpc CollectionsByCreator(QueryCollectionsByCreatorRequest) returns (QueryCollectionsByCreatorResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/nftlaunch/v1/creators/{creator}/collections";
+  }
+  // MintedBy returns how many NFTs an address minted in a phase (per_wallet_limit accounting).
+  rpc MintedBy(QueryMintedByRequest) returns (QueryMintedByResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/nftlaunch/v1/collections/{collection}/phases/{phase_index}/minted/{address}";
+  }
+  // TokenURI returns the metadata URI of a minted NFT: placeholder_uri before the reveal,
+  // base_uri + id + ".json" after.
+  rpc TokenURI(QueryTokenURIRequest) returns (QueryTokenURIResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/nftlaunch/v1/collections/{collection}/tokens/{id}/uri";
+  }
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message QueryCollectionRequest {
+  string address = 1;
+}
+
+message QueryCollectionResponse {
+  Collection collection = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // active_phase is the index of the phase active at the block time, or -1.
+  int32 active_phase = 2;
+  // revealed is true once base_uri is set.
+  bool revealed = 3;
+}
+
+message QueryCollectionsRequest {
+  cosmos.base.query.v1beta1.PageRequest pagination = 1;
+}
+
+message QueryCollectionsResponse {
+  repeated Collection collections = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryCollectionsByCreatorRequest {
+  string creator = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryCollectionsByCreatorResponse {
+  repeated Collection collections = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryMintedByRequest {
+  string collection = 1;
+  uint32 phase_index = 2;
+  string address = 3 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+
+message QueryMintedByResponse {
+  uint32 count = 1;
+}
+
+message QueryTokenURIRequest {
+  string collection = 1;
+  string id = 2;
+}
+
+message QueryTokenURIResponse {
+  string uri = 1;
+}

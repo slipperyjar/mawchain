@@ -1,0 +1,45 @@
+---
+- name: rclone
+  ansible.builtin.apt:
+    name: rclone
+    state: present
+  when: services_backup_s3_bucket | length > 0
+
+- name: Backup folder
+  ansible.builtin.file:
+    path: "{{ services_backup_dir }}"
+    state: directory
+    mode: "0700"
+
+- name: S3/R2 credentials
+  ansible.builtin.template:
+    src: rclone.env.j2
+    dest: "{{ services_dir }}/secrets/rclone.env"
+    mode: "0600"
+  when: services_backup_s3_bucket | length > 0
+  no_log: true
+
+- name: Backup script
+  ansible.builtin.template:
+    src: pg-backup.sh.j2
+    dest: "{{ degen_lib_dir }}/pg-backup.sh"
+    mode: "0750"
+
+- name: Backup units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop:
+    - degen-pg-backup.service
+    - degen-pg-backup.timer
+  notify: Reload systemd
+
+- name: Apply systemd changes
+  ansible.builtin.meta: flush_handlers
+
+- name: Backup timer
+  ansible.builtin.systemd:
+    name: degen-pg-backup.timer
+    state: started
+    enabled: true

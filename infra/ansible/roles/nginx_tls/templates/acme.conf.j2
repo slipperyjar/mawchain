@@ -1,0 +1,44 @@
+# {{ ansible_managed }} (P04 nginx_tls): port 80 serves ACME challenges and redirects to HTTPS.
+{% set ring = nginx_tls_ring %}
+{% set idx = ring.index(inventory_hostname) if inventory_hostname in ring else -1 %}
+{% set next_host = ring[(idx + 1) % (ring | length)] if (ring | length) > 1 and idx >= 0 else '' %}
+map $http_x_degen_acme_hops $degen_acme_hops_next {
+    default "stop";
+{% for i in range([0, (ring | length) - 1] | max) %}
+    "{{ '' if i == 0 else i }}" "{{ i + 1 }}";
+{% endfor %}
+}
+
+server {
+    listen 80 default_server;
+{% if nginx_tls_ipv6 | default(true) %}
+    listen [::]:80 default_server;
+{% endif %}
+    server_name _;
+
+    location /.well-known/acme-challenge/ {
+        root {{ nginx_tls_webroot }};
+{% if next_host %}
+        try_files $uri @acme_next;
+{% else %}
+        try_files $uri =404;
+{% endif %}
+    }
+{% if next_host %}
+
+    # Round-robin DNS may send the CA to a proxy that did not start the challenge: ask the next
+    # proxy of the ring, at most ring size − 1 hops.
+    location @acme_next {
+        if ($degen_acme_hops_next = "stop") {
+            return 404;
+        }
+        proxy_set_header Host $host;
+        proxy_set_header X-Degen-Acme-Hops $degen_acme_hops_next;
+        proxy_pass http://{{ hostvars | degen_host_ip(next_host) }};
+    }
+{% endif %}
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}

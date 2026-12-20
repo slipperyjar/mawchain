@@ -1,0 +1,297 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  ci:
+    name: install → codegen → lint → typecheck → test → go → build
+    runs-on: ubuntu-latest
+    # 24.5 min on main before the waitlist app; with it the job ran past 30 min while building apps.
+    timeout-minutes: 45
+    # P06: indexer and API integration tests (fixture replay, REST, WS) run against these. Each
+    # suite creates its own database `degen_test_<suite>` and Redis DB index.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: degen_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d degen_test" --health-interval 2s --health-timeout 3s --health-retries 30
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/degen_test
+      TEST_REDIS_URL: redis://localhost:6379/1
+    steps:
+      - uses: actions/checkout@v6
+
+      # Version comes from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Detect Go module
+        id: go
+        run: |
+          if [ -f chain/go.mod ]; then echo "module=true" >> "$GITHUB_OUTPUT"; else echo "module=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Set up Go (chain module)
+        if: steps.go.outputs.module == 'true'
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: chain/go.mod
+          cache-dependency-path: chain/go.sum
+
+      - name: Set up Go (generated params only)
+        if: steps.go.outputs.module != 'true'
+        uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate chain.json
+        run: pnpm config:validate
+
+      - name: Codegen
+        run: pnpm codegen
+
+      - name: Generated files are committed (no diff after codegen)
+        run: pnpm exec tsx scripts/check-clean.ts
+
+      - name: Test vectors
+        run: pnpm vectors:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit tests (vitest)
+        run: pnpm test
+
+      - name: Go params package compiles without dependencies
+        run: pnpm go:params-check
+
+      - name: 'chain: make test (unit, integration, ta.json, config templates, literals)'
+        if: steps.go.outputs.module == 'true'
+        run: make -C chain test
+
+      - name: 'chain: make lint (golangci-lint, buf lint)'
+        if: steps.go.outputs.module == 'true'
+        run: make -C chain lint
+
+      - name: 'chain: generated Go protobufs are committed'
+        if: steps.go.outputs.module == 'true'
+        run: make -C chain proto-go && pnpm exec tsx scripts/check-clean.ts
+
+      - name: 'chain: build degend'
+        if: steps.go.outputs.module == 'true'
+        run: make -C chain build
+
+      - name: Build all apps
+        run: pnpm build
+
+      - name: 'sdk: browser bundle size (core <= 60 KB gzip)'
+        run: pnpm --filter @degen/sdk size
+
+  chain-docker:
+    name: chain → docker image (build only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # git describe for the vX.Y.Z tag
+
+      - name: Detect Dockerfile
+        id: docker
+        run: |
+          if [ -f chain/Dockerfile ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: make -C chain docker
+        if: steps.docker.outputs.present == 'true'
+        run: make -C chain docker
+
+      - name: Image runs
+        if: steps.docker.outputs.present == 'true'
+        run: docker run --rm degend:local version --long
+
+  services-docker:
+    name: indexer + api + faucet + bridge attester → docker images (build only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build the indexer image
+        run: docker build -f services/indexer/Dockerfile -t degen-indexer:ci .
+
+      - name: Build the API image
+        run: docker build -f services/api/Dockerfile -t degen-api:ci .
+
+      - name: Build the faucet image
+        run: docker build -f services/faucet/Dockerfile -t degen-faucet:ci .
+
+      - name: Build the bridge attester image
+        run: docker build -f services/bridge-attester/Dockerfile -t degen-bridge-attester:ci .
+
+      - name: Bundles load (sharp native module, migrations folder)
+        run: |
+          docker run --rm --entrypoint node degen-faucet:ci -e "require('node:fs').readdirSync(process.env.DEGEN_FAUCET_MIGRATIONS_DIR)"
+          docker run --rm --entrypoint sh degen-faucet:ci -c 'test -s dist/main.js'
+          docker run --rm --entrypoint node degen-api:ci -e "require('sharp'); require('node:fs').readdirSync(process.env.DEGEN_MIGRATIONS_DIR)"
+          docker run --rm --entrypoint node degen-indexer:ci -e "require('node:fs').readdirSync(process.env.DEGEN_MIGRATIONS_DIR)"
+          docker run --rm --entrypoint sh degen-api:ci -c 'test -s dist/main.js'
+          docker run --rm --entrypoint sh degen-indexer:ci -c 'test -s dist/main.js'
+          docker run --rm --entrypoint node degen-bridge-attester:ci -e "require('node:fs').readdirSync(process.env.DEGEN_BRIDGE_MIGRATIONS_DIR)"
+          docker run --rm --entrypoint sh degen-bridge-attester:ci -c 'test -s dist/main.js'
+
+  bridge-contracts:
+    # P14: the EVM contract (Foundry) and the Solana program (Anchor image), the committed ABI and IDL
+    # match the sources, and the program tests run in LiteSVM against the .so built here.
+    name: bridge contracts → forge test, anchor build, cargo test, LiteSVM
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+
+      - name: 'evm-bridge: forge build + test (ci profile: 4096 fuzz runs)'
+        working-directory: contracts/evm-bridge
+        env:
+          FOUNDRY_PROFILE: ci
+        run: |
+          forge build
+          forge test
+
+      - name: 'evm-bridge: the committed ABI matches the contract'
+        run: pnpm --filter @degen/evm-bridge abi && pnpm exec tsx scripts/check-clean.ts
+
+      - name: 'solana-bridge: anchor build + cargo test (solanafoundation/anchor:v0.32.1)'
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work/contracts/solana-bridge solanafoundation/anchor:v0.32.1 \
+            sh -c 'anchor build && cargo test --locked'
+          sudo chown -R "$(id -u):$(id -g)" contracts/solana-bridge/target
+
+      - name: 'solana-bridge: the committed IDL matches the build'
+        run: diff -u contracts/solana-bridge/idl/degen_bridge.json contracts/solana-bridge/target/idl/degen_bridge.json
+
+      - name: 'solana-bridge: program tests in LiteSVM'
+        run: pnpm --filter @degen/solana-bridge test:anchor
+
+  infra:
+    name: infra → ansible-lint, playbook syntax, pytest, shellcheck, alert rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: infra/ansible/requirements.txt
+
+      - name: Install Ansible and test tools (pinned)
+        run: pip install -r infra/ansible/requirements.txt
+
+      - name: pytest (filters, peers.json schema, install.sh, compose)
+        run: pytest -q infra/ansible/tests
+
+      - name: ansible-lint (production profile)
+        working-directory: infra/ansible
+        run: ansible-lint
+
+      - name: Playbook syntax
+        working-directory: infra/ansible
+        run: |
+          for p in site.yml genesis.yml reset.yml upgrade.yml bootstrap.yml backup-validator-keys.yml; do
+            ansible-playbook --syntax-check -i inventory/devnet "$p"
+            ansible-playbook --syntax-check -i inventory/e2e "$p"
+          done
+
+      - name: shellcheck
+        run: |
+          shellcheck -x infra/ansible/*.sh infra/ansible/scripts/*.sh infra/test/e2e/run.sh infra/monitoring/check.sh
+          (cd infra/public && shellcheck -x install.sh)
+
+      - name: Alert rules, alertmanager config, Telegram template
+        run: infra/monitoring/check.sh
+
+  ui-browser:
+    # P07: axe (WCAG 2.1 AA) over every Storybook story + demo page LCP/axe. Visual snapshots stay local
+    # (font rasterisation differs between Chromium builds — see packages/ui/SETUP.md).
+    name: ui kit → storybook axe + demo LCP
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium for Playwright
+        run: pnpm --filter @degen/ui exec playwright install --with-deps chromium
+
+      - name: Build Storybook + demo
+        run: pnpm --filter @degen/ui build
+
+      - name: axe over Storybook, demo LCP < 1.5 s
+        run: pnpm --filter @degen/ui exec playwright test --project=a11y --project=lcp
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-playwright-report
+          path: packages/ui/playwright-report
+          retention-days: 7

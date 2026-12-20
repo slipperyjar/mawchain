@@ -1,0 +1,28 @@
+# {{ ansible_managed }} (P04 degend)
+[Unit]
+Description={{ degen_brand_name }} node {{ degen_chain_id }} (testnet, tokens have no value)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User={{ degen_user }}
+Group={{ degen_user }}
+Environment=DAEMON_NAME=degend
+Environment=DAEMON_HOME={{ degen_home }}
+Environment=DAEMON_ALLOW_DOWNLOAD_BINARIES=false
+Environment=DAEMON_RESTART_AFTER_UPGRADE=true
+Environment=DAEMON_RESTART_DELAY={{ degend_restart_delay }}
+Environment=DAEMON_SHUTDOWN_GRACE={{ degend_shutdown_grace }}
+Environment=UNSAFE_SKIP_BACKUP={{ 'false' if degend_upgrade_backup else 'true' }}
+Environment=COSMOVISOR_COLOR_LOGS=false
+ExecStart=/usr/local/bin/cosmovisor run start --home {{ degen_home }}
+Restart=always
+RestartSec=5
+TimeoutStopSec=60
+LimitNOFILE=65535
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

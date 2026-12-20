@@ -1,0 +1,55 @@
+# 4 validators + 1 RPC node on one machine (P01 §5): consensus and fault-tolerance checks.
+# Use scripts/testnet-4val/testnet.sh (or make -C chain testnet-4val*) rather than compose
+# directly. The image comes from `make -C chain docker` (degend:local by default).
+#
+# Host ports (127.0.0.1 only): RPC node — RPC 36657, REST 31317, gRPC 39090;
+# validators val0..val3 — RPC 36650..36653.
+name: degen-testnet-4val
+
+x-node: &node
+  image: ${IMAGE:-degend:local}
+  depends_on:
+    setup:
+      condition: service_completed_successfully
+  volumes:
+    - testnet-data:/home/degen/testnet
+  restart: 'no'
+
+services:
+  setup:
+    image: ${IMAGE:-degend:local}
+    entrypoint: ['/opt/degen/scripts/testnet-4val/setup.sh']
+    environment:
+      FORCE: ${FORCE:-0}
+    volumes:
+      - testnet-data:/home/degen/testnet
+    healthcheck:
+      disable: true
+    restart: 'no'
+
+  val0:
+    <<: *node
+    command: ['start', '--home', '/home/degen/testnet/val0']
+    ports: ['127.0.0.1:36650:26657']
+  val1:
+    <<: *node
+    command: ['start', '--home', '/home/degen/testnet/val1']
+    ports: ['127.0.0.1:36651:26657']
+  val2:
+    <<: *node
+    command: ['start', '--home', '/home/degen/testnet/val2']
+    ports: ['127.0.0.1:36652:26657']
+  val3:
+    <<: *node
+    command: ['start', '--home', '/home/degen/testnet/val3']
+    ports: ['127.0.0.1:36653:26657']
+  rpc:
+    <<: *node
+    command: ['start', '--home', '/home/degen/testnet/rpc']
+    ports:
+      - '127.0.0.1:${TESTNET_RPC_PORT:-36657}:26657'
+      - '127.0.0.1:${TESTNET_REST_PORT:-31317}:1317'
+      - '127.0.0.1:${TESTNET_GRPC_PORT:-39090}:9090'
+
+volumes:
+  testnet-data:

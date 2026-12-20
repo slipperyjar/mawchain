@@ -1,0 +1,54 @@
+---
+# Default deny inbound. Public: SSH and p2p on nodes, 80/443 on proxies. Metrics ports only from
+# the monitoring hosts. RPC, REST and gRPC listen on loopback behind the proxy (P04 §2, DECISIONS).
+- name: Firewall defaults
+  community.general.ufw:
+    default: "{{ item.policy }}"
+    direction: "{{ item.direction }}"
+  loop:
+    - { direction: incoming, policy: deny }
+    - { direction: outgoing, policy: allow }
+    - { direction: routed, policy: deny }
+
+- name: SSH (rate limited)
+  community.general.ufw:
+    rule: limit
+    port: "{{ base_ssh_port }}"
+    proto: tcp
+    comment: ssh
+
+- name: p2p on nodes
+  community.general.ufw:
+    rule: allow
+    port: "{{ degen_p2p_port }}"
+    proto: tcp
+    comment: cometbft p2p
+  when: degen_is_node | bool
+
+- name: Metrics from the monitoring hosts
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.0 }}"
+    proto: tcp
+    from_ip: "{{ item.1 }}"
+    comment: metrics
+  loop: "{{ _metrics_ports | product(degen_monitoring_ips) | list }}"
+  vars:
+    _metrics_ports: >-
+      {{ [degen_node_exporter_port]
+         + ([degen_cometbft_metrics_port] if degen_is_node | bool else [])
+         + ([degen_mtail_port] if inventory_hostname in groups['rpc'] | default([]) else [])
+         + ([degen_cadvisor_port, degen_services_metrics_port] if inventory_hostname in groups['services'] | default([]) else []) }}
+
+- name: Extra rules for this host
+  community.general.ufw:
+    rule: "{{ item.rule | default('allow') }}"
+    port: "{{ item.port }}"
+    proto: "{{ item.proto | default('tcp') }}"
+    from_ip: "{{ item.from | default('any') }}"
+    comment: "{{ item.comment | default(omit) }}"
+  loop: "{{ base_firewall_extra_rules }}"
+
+- name: Enable the firewall
+  community.general.ufw:
+    state: enabled

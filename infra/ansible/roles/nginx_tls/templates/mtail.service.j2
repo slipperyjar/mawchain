@@ -1,0 +1,15 @@
+# {{ ansible_managed }} (P04 nginx_tls): nginx status codes → Prometheus (:{{ degen_mtail_port }}).
+[Unit]
+Description=mtail (nginx metrics for Prometheus)
+After=nginx.service
+
+[Service]
+ExecStart=/usr/bin/mtail --progs /etc/mtail/degen --logs {{ nginx_metrics_log }} --port {{ degen_mtail_port }} --logtostderr
+Restart=always
+RestartSec=5
+DynamicUser=true
+SupplementaryGroups=adm
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

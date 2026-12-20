@@ -1,0 +1,341 @@
+{
+  "counts": {
+    "txs": 26,
+    "tx_msgs": 26,
+    "events_raw": 1249,
+    "balances": 12,
+    "address_meta": 22,
+    "tokens": 0,
+    "curves": 0,
+    "pools": 0,
+    "pool_swaps": 0,
+    "liquidity_events": 0,
+    "trades": 0,
+    "candles": 0,
+    "positions": 0,
+    "token_stats": 0,
+    "nft_collections": 2,
+    "nft_items": 8,
+    "nft_listings": 2,
+    "nft_sales": 3,
+    "nft_activity": 14,
+    "names": 1,
+    "name_registrations": 1,
+    "activity": 29,
+    "validator_signing": 2
+  },
+  "tokens": [],
+  "curves": [],
+  "pools": [],
+  "trades": [],
+  "positions": [],
+  "candles1m": [],
+  "supply": [
+    {
+      "denom": "udegen",
+      "holders": 8,
+      "total": "1000000115661492"
+    }
+  ],
+  "nftItems": [
+    {
+      "collection": "maw143quup0qw0s25zd2z4xkq4m5mcqd446qesp24ynmkfl2zg47mm9svp6res",
+      "nft_id": "1",
+      "owner": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "escrow": false,
+      "metadata_status": "pending"
+    },
+    {
+      "collection": "maw1w5d2s5qkpfwx9p8qs9cgcuppdmlwy0y895dt2pa2q9yfnlgqyezq7lk6me",
+      "nft_id": "1",
+      "owner": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "escrow": false,
+      "metadata_status": "pending"
+    },
+    {
+      "collection": "maw1w5d2s5qkpfwx9p8qs9cgcuppdmlwy0y895dt2pa2q9yfnlgqyezq7lk6me",
+      "nft_id": "2",
+      "owner": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "escrow": false,
+      "metadata_status": "pending"
+    },
+    {
+      "collection": "maw1w5d2s5qkpfwx9p8qs9cgcuppdmlwy0y895dt2pa2q9yfnlgqyezq7lk6me",
+      "nft_id": "3",
+      "owner": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "escrow": false,
+      "metadata_status": "pending"
+    },
+    {
+      "collection": "maw1w5d2s5qkpfwx9p8qs9cgcuppdmlwy0y895dt2pa2q9yfnlgqyezq7lk6me",
+      "nft_id": "4",
+      "owner": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "escrow": false,
+      "metadata_status": "pending"
+    },
+    {
+      "collection": "maw1w5d2s5qkpfwx9p8qs9cgcuppdmlwy0y895dt2pa2q9yfnlgqyezq7lk6me",
+      "nft_id": "5",
+      "owner": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "escrow": false,
+      "metadata_status": "pending"
+    },
+    {
+      "collection": "maw1w5d2s5qkpfwx9p8qs9cgcuppdmlwy0y895dt2pa2q9yfnlgqyezq7lk6me",
+      "nft_id": "6",
+      "owner": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "escrow": false,
+      "metadata_status": "pending"
+    },
+    {
+      "collection": "maw1w5d2s5qkpfwx9p8qs9cgcuppdmlwy0y895dt2pa2q9yfnlgqyezq7lk6me",
+      "nft_id": "7",
+      "owner": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "escrow": false,
+      "metadata_status": "pending"
+    }
+  ],
+  "nftActivity": [
+    {
+      "id": "6:0:18:0",
+      "kind": "mint",
+      "nft_id": "1",
+      "from_addr": null,
+      "to_addr": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "price": "1000000"
+    },
+    {
+      "id": "6:0:18:1",
+      "kind": "mint",
+      "nft_id": "2",
+      "from_addr": null,
+      "to_addr": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "price": "1000000"
+    },
+    {
+      "id": "39:0:21:0",
+      "kind": "mint",
+      "nft_id": "3",
+      "from_addr": null,
+      "to_addr": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "price": "2000000"
+    },
+    {
+      "id": "39:0:21:1",
+      "kind": "mint",
+      "nft_id": "4",
+      "from_addr": null,
+      "to_addr": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "price": "2000000"
+    },
+    {
+      "id": "39:0:21:2",
+      "kind": "mint",
+      "nft_id": "5",
+      "from_addr": null,
+      "to_addr": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "price": "2000000"
+    },
+    {
+      "id": "39:0:21:3",
+      "kind": "mint",
+      "nft_id": "6",
+      "from_addr": null,
+      "to_addr": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "price": "2000000"
+    },
+    {
+      "id": "39:0:21:4",
+      "kind": "mint",
+      "nft_id": "7",
+      "from_addr": null,
+      "to_addr": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "price": "2000000"
+    },
+    {
+      "id": "48:0:9",
+      "kind": "list",
+      "nft_id": "3",
+      "from_addr": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "to_addr": null,
+      "price": "10000000"
+    },
+    {
+      "id": "49:0:9",
+      "kind": "list",
+      "nft_id": "4",
+      "from_addr": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "to_addr": null,
+      "price": "10000001"
+    },
+    {
+      "id": "52:0:21",
+      "kind": "sale",
+      "nft_id": "3",
+      "from_addr": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "to_addr": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "price": "10000000"
+    },
+    {
+      "id": "52:0:35",
+      "kind": "sale",
+      "nft_id": "4",
+      "from_addr": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "to_addr": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "price": "10000001"
+    },
+    {
+      "id": "53:0:12",
+      "kind": "offer",
+      "nft_id": null,
+      "from_addr": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "to_addr": null,
+      "price": "5000000"
+    },
+    {
+      "id": "54:0:21",
+      "kind": "sale",
+      "nft_id": "5",
+      "from_addr": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "to_addr": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "price": "5000000"
+    },
+    {
+      "id": "60:0:9:0",
+      "kind": "mint",
+      "nft_id": "1",
+      "from_addr": null,
+      "to_addr": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "price": null
+    }
+  ],
+  "names": [
+    {
+      "name": "smoke6046",
+      "owner": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "expires_at": "2028-12-08T10:49:38.762Z",
+      "records": {}
+    }
+  ],
+  "primaryNames": [],
+  "nftOffers": [
+    {
+      "id": 1,
+      "kind": "collection",
+      "collection": "maw1w5d2s5qkpfwx9p8qs9cgcuppdmlwy0y895dt2pa2q9yfnlgqyezq7lk6me",
+      "nft_id": null,
+      "bidder": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "price_per_item": "5000000",
+      "quantity": 3,
+      "remaining": 2,
+      "active": false
+    }
+  ],
+  "nftSales": [
+    {
+      "id": "52:0:21",
+      "nft_id": "3",
+      "seller": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "buyer": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "price": "10000000",
+      "royalty": "500000",
+      "fee": "200000",
+      "kind": "listing"
+    },
+    {
+      "id": "52:0:35",
+      "nft_id": "4",
+      "seller": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "buyer": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "price": "10000001",
+      "royalty": "500000",
+      "fee": "200001",
+      "kind": "listing"
+    },
+    {
+      "id": "54:0:21",
+      "nft_id": "5",
+      "seller": "maw1n9anqmzv0pmr2csv3gjwdajcmtsunupmjcvywd",
+      "buyer": "maw1cz5y326xrw6d4r4vuyduf47ujvccv92x5ge9ks",
+      "price": "5000000",
+      "royalty": "250000",
+      "fee": "100000",
+      "kind": "collection_offer"
+    }
+  ],
+  "collections": [
+    {
+      "address": "maw143quup0qw0s25zd2z4xkq4m5mcqd446qesp24ynmkfl2zg47mm9svp6res",
+      "minted": 1,
+      "revealed": false,
+      "metadata_frozen": false,
+      "phases": [],
+      "phase_minted": [],
+      "proceeds": "0"
+    },
+    {
+      "address": "maw1w5d2s5qkpfwx9p8qs9cgcuppdmlwy0y895dt2pa2q9yfnlgqyezq7lk6me",
+      "minted": 7,
+      "revealed": true,
+      "metadata_frozen": true,
+      "phases": [
+        {
+          "name": "Allowlist",
+          "price": "1000000",
+          "end_time": 1796813355000,
+          "allowlist": true,
+          "start_time": 1796813270000,
+          "per_wallet_limit": 2
+        },
+        {
+          "name": "Public",
+          "price": "2000000",
+          "end_time": null,
+          "allowlist": false,
+          "start_time": 1796813355000,
+          "per_wallet_limit": 5
+        }
+      ],
+      "phase_minted": [
+        2,
+        5
+      ],
+      "proceeds": "0"
+    }
+  ],
+  "activityKinds": [
+    {
+      "kind": "claim",
+      "n": 1
+    },
+    {
+      "kind": "name_register",
+      "n": 2
+    },
+    {
+      "kind": "nft_buy",
+      "n": 3
+    },
+    {
+      "kind": "nft_list",
+      "n": 3
+    },
+    {
+      "kind": "nft_mint",
+      "n": 6
+    },
+    {
+      "kind": "nft_offer",
+      "n": 1
+    },
+    {
+      "kind": "nft_sell",
+      "n": 2
+    },
+    {
+      "kind": "other",
+      "n": 11
+    }
+  ],
+  "tokenStats": []
+}

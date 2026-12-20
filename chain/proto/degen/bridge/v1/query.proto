@@ -1,0 +1,137 @@
+syntax = "proto3";
+package degen.bridge.v1;
+
+import "amino/amino.proto";
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "cosmos/query/v1/query.proto";
+import "cosmos_proto/cosmos.proto";
+import "degen/bridge/v1/bridge.proto";
+import "gogoproto/gogo.proto";
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/bridge/types";
+
+// Query is the x/bridge query service (P14 §2).
+service Query {
+  // Params returns the module parameters (attesters, threshold, guardian, paused, chains, assets).
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/bridge/v1/params";
+  }
+  // Inbound returns a deposit event with its votes; NotFound before the first vote.
+  rpc Inbound(QueryInboundRequest) returns (QueryInboundResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/bridge/v1/inbound/{chain}/{origin_tx_id}/{event_index}";
+  }
+  // Outbound returns a withdrawal with its signatures and the release payload to sign.
+  rpc Outbound(QueryOutboundRequest) returns (QueryOutboundResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/bridge/v1/outbound/{id}";
+  }
+  // PendingOutbound lists the withdrawals to a chain in a status (REQUESTED by default:
+  // still collecting signatures; SIGNED: ready for relayers), oldest first.
+  rpc PendingOutbound(QueryPendingOutboundRequest) returns (QueryPendingOutboundResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/bridge/v1/chains/{chain}/outbound";
+  }
+  // Limits returns the limits of an asset and how much of its rolling 24 h window is used.
+  rpc Limits(QueryLimitsRequest) returns (QueryLimitsResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/bridge/v1/limits/{ta}";
+  }
+  // Status returns the pause flag and the backlog counters.
+  rpc Status(QueryStatusRequest) returns (QueryStatusResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/bridge/v1/status";
+  }
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message QueryInboundRequest {
+  string chain = 1;
+  string origin_tx_id = 2;
+  uint32 event_index = 3;
+}
+
+message QueryInboundResponse {
+  Inbound inbound = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // votes is the largest number of current attesters agreeing on one payload.
+  uint32 votes = 2;
+  uint32 threshold = 3;
+}
+
+message QueryOutboundRequest {
+  uint64 id = 1;
+}
+
+message QueryOutboundResponse {
+  Outbound outbound = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // release_payload is what the attesters sign: the 32-byte EVM digest (before the EIP-191
+  // prefix) or the borsh message for Solana.
+  bytes release_payload = 2;
+  // signatures is the number of signatures by current attesters with their current keys.
+  uint32 signatures = 3;
+  uint32 threshold = 4;
+}
+
+message QueryPendingOutboundRequest {
+  string chain = 1;
+  // status defaults to OUTBOUND_STATUS_REQUESTED.
+  OutboundStatus status = 2;
+  cosmos.base.query.v1beta1.PageRequest pagination = 3;
+}
+
+message QueryPendingOutboundResponse {
+  repeated Outbound outbounds = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryLimitsRequest {
+  // ta of the wrapped token (or its "t/{TA}" denom).
+  string ta = 1;
+}
+
+message QueryLimitsResponse {
+  Asset asset = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // used is the sum of mints and burns in the last 24 h; remaining = max(daily_limit − used, 0).
+  string used = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string remaining = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // next_release is when the oldest window entry leaves the window (zero time when empty).
+  google.protobuf.Timestamp next_release = 4
+      [(gogoproto.nullable) = false, (gogoproto.stdtime) = true, (amino.dont_omitempty) = true];
+  AssetTotals totals = 5 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // supply is the x/bank supply of the wrapped token (= totals.minted − totals.burned).
+  string supply = 6 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+message QueryStatusRequest {}
+
+message QueryStatusResponse {
+  bool paused = 1;
+  // requested_outbound: withdrawals still collecting signatures.
+  uint64 requested_outbound = 2;
+  // queued_inbound: deposits with threshold votes waiting for the daily limit.
+  uint64 queued_inbound = 3;
+  uint64 next_outbound_id = 4;
+}

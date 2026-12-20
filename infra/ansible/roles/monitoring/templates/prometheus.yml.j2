@@ -1,0 +1,73 @@
+# {{ ansible_managed }} (P04 monitoring)
+{% set ns = namespace() %}
+{% macro role_of(h) -%}
+{%- if h in groups['validators'] | default([]) %}validator{% elif h in groups['rpc'] | default([]) %}rpc{% elif h in groups['seed'] | default([]) %}seed{% elif h in groups['services'] | default([]) %}services{% else %}monitoring{% endif -%}
+{%- endmacro %}
+{% macro target(h, port) %}
+      - targets: ["{{ hostvars | degen_host_ip(h) }}:{{ port }}"]
+        labels:
+          instance: {{ h }}
+          role: {{ role_of(h) }}
+          moniker: {{ hostvars[h].moniker | default(h) }}
+          provider: {{ hostvars[h].provider | default('unknown') }}
+{%- endmacro %}
+global:
+  scrape_interval: {{ monitoring_scrape_interval }}
+  evaluation_interval: {{ monitoring_scrape_interval }}
+  external_labels:
+    network: {{ degen_env }}
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["127.0.0.1:9093"]
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["127.0.0.1:9093"]
+
+  - job_name: cometbft
+    honor_labels: false
+    static_configs:
+{% for h in degen_node_hosts %}
+{{ target(h, degen_cometbft_metrics_port) }}
+{% endfor %}
+
+  - job_name: node
+    static_configs:
+{% for h in groups['all'] | difference(groups['ungrouped'] | default([])) %}
+{{ target(h, degen_node_exporter_port) }}
+{% endfor %}
+
+{% if groups['rpc'] | default([]) | length > 0 %}
+  - job_name: proxy
+    static_configs:
+{% for h in groups['rpc'] %}
+{{ target(h, degen_mtail_port) }}
+{% endfor %}
+{% endif %}
+
+{% if groups['services'] | default([]) | length > 0 %}
+  - job_name: cadvisor
+    static_configs:
+{% for h in groups['services'] %}
+{{ target(h, degen_cadvisor_port) }}
+{% endfor %}
+{% endif %}
+{% for h in groups['services'] | default([]) %}
+{% for app in hostvars[h].services_apps | default([]) if app.metrics_port is defined %}
+
+  - job_name: {{ app.job | default(app.name) }}
+    metrics_path: /{{ app.name }}/metrics
+    static_configs:
+{{ target(h, degen_services_metrics_port) }}
+{% endfor %}
+{% endfor %}

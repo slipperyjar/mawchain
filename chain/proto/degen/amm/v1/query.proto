@@ -1,0 +1,141 @@
+syntax = "proto3";
+package degen.amm.v1;
+
+import "amino/amino.proto";
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "cosmos/query/v1/query.proto";
+import "cosmos_proto/cosmos.proto";
+import "degen/amm/v1/params.proto";
+import "degen/amm/v1/pool.proto";
+import "gogoproto/gogo.proto";
+import "google/api/annotations.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/amm/types";
+
+// Query is the x/amm query service (01 §7).
+service Query {
+  // Params returns the module parameters.
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/amm/v1/params";
+  }
+  // Pools lists all pools by id.
+  rpc Pools(QueryPoolsRequest) returns (QueryPoolsResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/amm/v1/pools";
+  }
+  // Pool returns a pool by id.
+  rpc Pool(QueryPoolRequest) returns (QueryPoolResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/amm/v1/pools/{pool_id}";
+  }
+  // PoolsByDenom lists the pools that contain a denom, by id.
+  rpc PoolsByDenom(QueryPoolsByDenomRequest) returns (QueryPoolsByDenomResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/amm/v1/pools_by_denom";
+  }
+  // PoolByPair returns the pool of a pair and fee tier; the denoms may come in any order.
+  rpc PoolByPair(QueryPoolByPairRequest) returns (QueryPoolByPairResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/amm/v1/pool_by_pair";
+  }
+  // QuoteExactIn simulates MsgSwapExactIn against the current state.
+  rpc QuoteExactIn(QueryQuoteExactInRequest) returns (QueryQuoteExactInResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/amm/v1/quote/exact_in";
+  }
+  // QuoteExactOut simulates MsgSwapExactOut against the current state.
+  rpc QuoteExactOut(QueryQuoteExactOutRequest) returns (QueryQuoteExactOutResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/amm/v1/quote/exact_out";
+  }
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message QueryPoolRequest {
+  uint64 pool_id = 1;
+}
+
+message QueryPoolResponse {
+  Pool pool = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message QueryPoolsRequest {
+  cosmos.base.query.v1beta1.PageRequest pagination = 1;
+}
+
+message QueryPoolsResponse {
+  repeated Pool pools = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryPoolsByDenomRequest {
+  string denom = 1;
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+message QueryPoolsByDenomResponse {
+  repeated Pool pools = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryPoolByPairRequest {
+  string denom_a = 1;
+  string denom_b = 2;
+  uint32 fee_bps = 3;
+}
+
+message QueryPoolByPairResponse {
+  Pool pool = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+// QueryQuoteExactInRequest: sell amount_in of denom_in through pool_ids in order. Each hop
+// receives the other denom of its pool. Plain fields so that REST can pass them as a query string:
+// ?denom_in=…&amount_in=…&pool_ids=1&pool_ids=2.
+message QueryQuoteExactInRequest {
+  string denom_in = 1;
+  // amount_in of denom_in, in base units.
+  // A plain string (base-10 integer) so that REST can pass it as a query parameter.
+  string amount_in = 2 [(cosmos_proto.scalar) = "cosmos.Int"];
+  repeated uint64 pool_ids = 3;
+}
+
+message QueryQuoteExactInResponse {
+  string amount_out = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // routes are ready to put into MsgSwapExactIn.
+  repeated SwapRoute routes = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  repeated SwapHop hops = 3 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+// QueryQuoteExactOutRequest: buy amount_out of denom_out through pool_ids (listed from the input
+// side to the output side; the last pool must contain denom_out).
+message QueryQuoteExactOutRequest {
+  string denom_out = 1;
+  // amount_out of denom_out, in base units.
+  // A plain string (base-10 integer) so that REST can pass it as a query parameter.
+  string amount_out = 2 [(cosmos_proto.scalar) = "cosmos.Int"];
+  repeated uint64 pool_ids = 3;
+}
+
+message QueryQuoteExactOutResponse {
+  string amount_in = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string denom_in = 2;
+  // routes are ready to put into MsgSwapExactOut.
+  repeated SwapRoute routes = 3 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  repeated SwapHop hops = 4 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}

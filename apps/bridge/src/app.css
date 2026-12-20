@@ -1,0 +1,232 @@
+/* Degen Bridge styles: Tailwind v4 + the @degen/ui preset (P07 §1). Colours only from tokens. */
+@import 'tailwindcss';
+@import '@degen/ui/tailwind';
+@import '@degen/ui/styles.css';
+
+@source "./";
+
+.bridge-page {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 12px 32px;
+}
+.bridge-page--narrow {
+  max-width: 720px;
+}
+.bridge-grid {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 960px) {
+  .bridge-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.bridge-h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  letter-spacing: 0.04em;
+  color: var(--bone);
+}
+
+.bridge-dim {
+  color: var(--bone-dim);
+}
+.bridge-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.bridge-link {
+  color: var(--bone);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.bridge-link:hover {
+  color: var(--chem);
+  text-decoration-color: var(--chem);
+}
+
+/* From / To rows: the network select and the wallet of that side. */
+.bridge-side {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.bridge-side__wallet {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.bridge-flip {
+  display: flex;
+  justify-content: center;
+  margin: -6px 0;
+}
+.bridge-max {
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--chem);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+.bridge-max:hover {
+  border-color: var(--chem);
+}
+
+.bridge-preview {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--mud-900);
+}
+.bridge-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+.bridge-row dt {
+  color: var(--bone-dim);
+}
+.bridge-row dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.bridge-warn {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--wait);
+  background: var(--wait-soft);
+  color: var(--bone);
+  font-size: 13px;
+}
+.bridge-warn--down {
+  border-color: var(--down);
+  background: var(--down-soft);
+}
+.bridge-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--wait);
+  background: var(--wait-soft);
+  color: var(--bone);
+}
+.bridge-honesty {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px dashed var(--line-strong);
+  font-size: 13px;
+}
+.bridge-honesty p {
+  margin: 0;
+}
+
+/* Tracker steps. */
+.bridge-steps {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bridge-step {
+  display: flex;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 0;
+  border-left: 2px solid var(--line);
+  padding-left: 12px;
+  color: var(--bone-dim);
+}
+.bridge-step__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.bridge-step__body {
+  display: grid;
+  gap: 2px;
+}
+.bridge-step__label {
+  font-weight: 600;
+}
+.bridge-step__detail {
+  font-size: 13px;
+}
+.bridge-step--done {
+  border-left-color: var(--chem);
+  color: var(--bone);
+}
+.bridge-step--done .bridge-step__mark {
+  color: var(--chem);
+}
+.bridge-step--active {
+  border-left-color: var(--wait);
+  color: var(--bone);
+}
+.bridge-step--failed {
+  border-left-color: var(--down);
+  color: var(--bone);
+}
+.bridge-step--failed .bridge-step__mark {
+  color: var(--down);
+}
+
+/* History rows. */
+.bridge-hist {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 48px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.bridge-hist > :nth-child(4) {
+  grid-column: 2 / 4;
+}
+.bridge-hist__icon {
+  color: var(--bone-dim);
+}
+
+.bridge-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.bridge-table th,
+.bridge-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+.bridge-table th:first-child {
+  text-align: left;
+}
+.bridge-table thead th {
+  color: var(--bone-dim);
+  font-weight: 600;
+}

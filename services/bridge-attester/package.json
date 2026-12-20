@@ -1,0 +1,32 @@
+{
+  "name": "@degen/service-bridge-attester",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bridge attester and relayer (P14): watches EVM and Solana deposits, votes on x/bridge, signs and relays withdrawals, reconciles supply against the vaults every 5 minutes and pauses through the guardian key. Testnet only, federated.",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "dev": "tsx watch src/main.ts",
+    "build": "tsx ../shared/scripts/bundle.ts bridge-attester",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@degen/bridge-kit": "workspace:*",
+    "@degen/config": "workspace:*",
+    "@degen/proto-ts": "workspace:*",
+    "@degen/sdk": "workspace:*",
+    "@degen/service-shared": "workspace:*",
+    "@noble/curves": "2.5.0",
+    "@solana/kit": "8.6.0",
+    "postgres": "4.2.0",
+    "viem": "2.58.13"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

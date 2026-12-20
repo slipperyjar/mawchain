@@ -1,0 +1,85 @@
+{
+  "env": "local",
+  "chainId": "degen-local-1",
+  "startedAt": "2026-12-14T15:13:24.908Z",
+  "target": {
+    "tps": 200,
+    "durationS": 1800,
+    "wallets": 600,
+    "mix": {
+      "buy": 40,
+      "sell": 20,
+      "swap": 25,
+      "send": 15
+    }
+  },
+  "sent": {
+    "total": 359997,
+    "byKind": {
+      "buy": 143587,
+      "swap": 90215,
+      "sell": 72349,
+      "send": 53846
+    },
+    "clientStarved": 0
+  },
+  "checkTx": {
+    "ok": 359997
+  },
+  "broadcastMs": {
+    "n": 359997,
+    "min": 3,
+    "p50": 11,
+    "p95": 364,
+    "p99": 658,
+    "max": 1578
+  },
+  "blocks": {
+    "from": 2786,
+    "to": 4865,
+    "count": 2080,
+    "intervalMs": {
+      "n": 2079,
+      "min": 806,
+      "p50": 816,
+      "p95": 1110,
+      "p99": 1742,
+      "max": 3134
+    },
+    "txsPerBlock": {
+      "n": 2080,
+      "min": 86,
+      "p50": 164,
+      "p95": 234,
+      "p99": 351,
+      "max": 615
+    },
+    "gasPerBlock": {
+      "n": 2080,
+      "min": 9818586,
+      "p50": 19032281,
+      "p95": 27219805,
+      "p99": 40506559,
+      "max": 71111803
+    }
+  },
+  "included": {
+    "txs": 359997,
+    "ok": 359997,
+    "deliverFailed": {},
+    "tpsOverBlocks": 200
+  },
+  "mempool": {
+    "n": 1797,
+    "min": 25,
+    "p50": 147,
+    "p95": 315,
+    "p99": 488,
+    "max": 861
+  },
+  "node": {
+    "cpuSeconds": 2473,
+    "cpuCoresAvg": 1.37,
+    "diskGrowthBytes": 2372976088
+  }
+}

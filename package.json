@@ -1,0 +1,48 @@
+{
+  "name": "degen",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22.12.0 <23"
+  },
+  "scripts": {
+    "codegen": "tsx packages/config/scripts/codegen.ts && pnpm codegen:proto && pnpm codegen:sdk",
+    "codegen:proto": "pnpm --filter @degen/proto-ts run codegen",
+    "codegen:sdk": "pnpm --filter @degen/sdk run codegen",
+    "codegen:check": "pnpm codegen && tsx scripts/check-clean.ts",
+    "config:validate": "tsx packages/config/scripts/validate.ts",
+    "go:params-check": "tsx packages/config/scripts/check-go-params.ts",
+    "rename": "tsx packages/config/scripts/rename.ts",
+    "brand:build": "pnpm --filter @degen/ui brand:build",
+    "vectors:check": "tsx packages/config/scripts/vectors-check.ts",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "turbo run typecheck && tsc -p tsconfig.json --noEmit",
+    "test": "turbo run test && vitest run",
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "dev:stack": "pnpm --filter @degen/localnet run up",
+    "dev:stack:down": "pnpm --filter @degen/localnet run down",
+    "dev:stack:reset": "pnpm --filter @degen/localnet run reset",
+    "e2e": "pnpm --filter @degen/localnet run e2e",
+    "indexer:reconcile": "pnpm --filter @degen/service-indexer run reconcile"
+  },
+  "devDependencies": {
+    "@degen/config": "workspace:*",
+    "@eslint/css": "2.0.1",
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.7",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "tsx": "4.23.15",
+    "turbo": "2.11.14",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

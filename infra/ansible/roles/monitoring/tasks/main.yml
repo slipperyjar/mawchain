@@ -1,0 +1,125 @@
+---
+- name: Docker
+  ansible.builtin.include_role:
+    name: docker
+
+- name: Telegram settings
+  ansible.builtin.assert:
+    that:
+      - (monitoring_telegram_chat_id | int) != 0
+      - vault_telegram_bot_token | default('') | length > 0
+    fail_msg: >-
+      Alerts go to Telegram: set monitoring_telegram_chat_id (env.yml) and vault_telegram_bot_token
+      (vault.yml), see SETUP.md. monitoring_telegram_enabled=false turns Telegram off.
+    quiet: true
+  when: monitoring_telegram_enabled | bool
+
+- name: Grafana admin password
+  ansible.builtin.assert:
+    that: vault_grafana_admin_password | default('') | length >= 12
+    fail_msg: Set vault_grafana_admin_password (12+ characters) in vault.yml.
+    quiet: true
+
+- name: Folders
+  ansible.builtin.file:
+    path: "{{ monitoring_dir }}/{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner | default('root') }}"
+    mode: "{{ item.mode | default('0755') }}"
+  loop:
+    - { path: "" }
+    - { path: prometheus }
+    - { path: prometheus/rules }
+    - { path: alertmanager }
+    - { path: alertmanager/templates }
+    - { path: grafana/provisioning/datasources }
+    - { path: grafana/provisioning/dashboards }
+    - { path: grafana/dashboards }
+
+- name: Prometheus config
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: "{{ monitoring_dir }}/prometheus/prometheus.yml"
+    mode: "0644"
+  notify: Reload prometheus
+
+- name: Alert rules (infra/monitoring/prometheus/rules)
+  ansible.builtin.copy:
+    src: "{{ monitoring_rules_dir }}/"
+    dest: "{{ monitoring_dir }}/prometheus/rules/"
+    mode: "0644"
+  notify: Reload prometheus
+
+- name: Alertmanager config
+  ansible.builtin.template:
+    src: alertmanager.yml.j2
+    dest: "{{ monitoring_dir }}/alertmanager/alertmanager.yml"
+    mode: "0644"
+  notify: Reload alertmanager
+
+- name: Alert message template
+  ansible.builtin.copy:
+    src: "{{ monitoring_alert_templates }}"
+    dest: "{{ monitoring_dir }}/alertmanager/templates/telegram.tmpl"
+    mode: "0644"
+  notify: Reload alertmanager
+
+- name: Telegram bot token
+  ansible.builtin.copy:
+    content: "{{ vault_telegram_bot_token }}"
+    dest: "{{ monitoring_dir }}/alertmanager/telegram_bot_token"
+    owner: "65534"
+    group: "65534"
+    mode: "0400"
+  when: monitoring_telegram_enabled | bool
+  no_log: true
+  notify: Reload alertmanager
+
+- name: Grafana env
+  ansible.builtin.template:
+    src: grafana.env.j2
+    dest: "{{ monitoring_dir }}/grafana.env"
+    mode: "0600"
+  no_log: true
+  notify: Restart grafana
+
+- name: Grafana provisioning
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ monitoring_dir }}/grafana/provisioning/{{ item.dest }}"
+    mode: "0644"
+  loop:
+    - { src: datasource.yml, dest: datasources/degen.yml }
+    - { src: dashboards.yml, dest: dashboards/degen.yml }
+  notify: Restart grafana
+
+- name: Grafana dashboards (infra/monitoring/grafana/dashboards)
+  ansible.builtin.copy:
+    src: "{{ monitoring_dashboards_dir }}/"
+    dest: "{{ monitoring_dir }}/grafana/dashboards/"
+    mode: "0644"
+
+- name: Compose project
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ monitoring_dir }}/compose.yml"
+    mode: "0644"
+
+- name: Prometheus config is valid
+  ansible.builtin.command: >-
+    docker run --rm --entrypoint promtool -v {{ monitoring_dir }}/prometheus:/etc/prometheus:ro
+    {{ monitoring_prometheus_image }} check config /etc/prometheus/prometheus.yml
+  changed_when: false
+
+- name: Alertmanager config is valid
+  ansible.builtin.command: >-
+    docker run --rm --entrypoint amtool -v {{ monitoring_dir }}/alertmanager:/etc/alertmanager:ro
+    {{ monitoring_alertmanager_image }} check-config /etc/alertmanager/alertmanager.yml
+  changed_when: false
+
+- name: Start the monitoring stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ monitoring_dir }}"
+    state: present
+    pull: missing
+    remove_orphans: true

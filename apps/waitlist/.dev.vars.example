@@ -1,0 +1,7 @@
+# Local Worker secrets for `pnpm dev` and `pnpm preview` (copy to .dev.vars, which git ignores).
+# Production secrets are set with `wrangler secret put` (SETUP.md §2). No real values here.
+SESSION_SECRET=
+X_CLIENT_ID=
+X_CLIENT_SECRET=
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET=

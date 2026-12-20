@@ -1,0 +1,20 @@
+syntax = "proto3";
+package degen.token.v1;
+
+import "amino/amino.proto";
+import "cosmos/base/v1beta1/coin.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/token/types";
+
+// Params of x/token (01 §6, all TUNE).
+message Params {
+  option (amino.name) = "degen/x/token/Params";
+
+  // creation_fee is paid by MsgCreateToken and goes to the treasury module account.
+  cosmos.base.v1beta1.Coin creation_fee = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // max_description_len caps Metadata.description, in Unicode code points.
+  uint32 max_description_len = 2;
+  // allowed_image_schemes lists the URI schemes accepted in Metadata.image_uri.
+  repeated string allowed_image_schemes = 3;
+}

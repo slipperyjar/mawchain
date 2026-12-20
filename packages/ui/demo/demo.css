@@ -1,0 +1,6 @@
+/* Demo app styles: Tailwind v4 + the @degen/ui preset, the same setup every app uses (P07 §1). */
+@import 'tailwindcss';
+@import '@degen/ui/tailwind';
+@import '@degen/ui/styles.css';
+
+@source "./";

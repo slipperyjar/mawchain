@@ -1,0 +1,62 @@
+{
+  "name": "@degen/wallet-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared core of Degen Wallet (web and extension): vault, keyring, engine, risk and phishing checks, provider protocol, shared React screens (P08).",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./provider": "./src/provider/index.ts",
+    "./inpage": "./src/provider/inpage.ts",
+    "./stores/indexeddb": "./src/stores/indexeddb.ts",
+    "./ui": "./src/ui/index.ts",
+    "./ui/styles.css": "./src/ui/wallet.css",
+    "./extension": "./src/extension/index.ts",
+    "./content": "./src/provider/content.ts",
+    "./web": "./src/web/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "fixtures:degend": "tsx scripts/gen-degend-keys.ts"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@cosmjs/amino": "0.39.0",
+    "@cosmjs/proto-signing": "0.39.0",
+    "@degen/config": "workspace:*",
+    "@degen/react": "workspace:*",
+    "@degen/sdk": "workspace:*",
+    "@degen/types": "workspace:*",
+    "@degen/ui": "workspace:*",
+    "@noble/hashes": "2.5.0",
+    "@scure/bip39": "2.4.0",
+    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-router": "1.171.0",
+    "cosmjs-types": "0.11.0",
+    "jsqr": "1.4.0",
+    "lucide-react": "1.88.0",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.14",
+    "@types/node": "22.20.7",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "fake-indexeddb": "6.2.9",
+    "jsdom": "31.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

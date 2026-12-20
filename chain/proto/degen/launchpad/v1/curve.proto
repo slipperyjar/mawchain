@@ -1,0 +1,117 @@
+syntax = "proto3";
+package degen.launchpad.v1;
+
+import "amino/amino.proto";
+import "cosmos_proto/cosmos.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/launchpad/types";
+
+// TradeSide is the side of a curve trade.
+enum TradeSide {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  TRADE_SIDE_UNSPECIFIED = 0;
+  TRADE_SIDE_BUY = 1;
+  TRADE_SIDE_SELL = 2;
+}
+
+// CurveFilter selects curves by status in the Curves query.
+enum CurveFilter {
+  option (gogoproto.goproto_enum_prefix) = false;
+
+  // CURVE_FILTER_ALL returns every curve.
+  CURVE_FILTER_ALL = 0;
+  // CURVE_FILTER_ACTIVE returns curves that still trade (complete = false).
+  CURVE_FILTER_ACTIVE = 1;
+  // CURVE_FILTER_COMPLETE returns graduated curves.
+  CURVE_FILTER_COMPLETE = 2;
+}
+
+// Curve is the bonding curve of a launchpad token (01 §8), keyed by its Token Address.
+// Price = v_quote / v_token. v_quote - r_quote and v_token - r_token never change.
+message Curve {
+  string ta = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // denom is "t/{ta}".
+  string denom = 2;
+  string creator = 3 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string v_quote = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string v_token = 5 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // r_quote is the native coin collected by the curve (0 after graduation).
+  string r_quote = 6 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // r_token is the token left for sale on the curve.
+  string r_token = 7 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  // reserved_token waits for the graduation pool (0 after graduation).
+  string reserved_token = 8 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  bool complete = 9;
+  // graduated_pool_id is the x/amm pool created on graduation; 0 before.
+  uint64 graduated_pool_id = 10;
+  // creator_fees_accrued is the creator share of trade fees not claimed yet (native coin).
+  string creator_fees_accrued = 11 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  int64 created_height = 12;
+  // initial_real_token is r_token at creation; progress_bps is computed from it.
+  string initial_real_token = 13 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// CurveState is the trading part of a curve: what Buy and Sell read and write.
+message CurveState {
+  string v_quote = 1 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string v_token = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string r_quote = 3 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  string r_token = 4 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}

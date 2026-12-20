@@ -1,0 +1,117 @@
+syntax = "proto3";
+package degen.names.v1;
+
+import "amino/amino.proto";
+import "cosmos/msg/v1/msg.proto";
+import "cosmos_proto/cosmos.proto";
+import "degen/names/v1/names.proto";
+import "gogoproto/gogo.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/names/types";
+
+// Msg is the x/names transaction service (01 §9).
+service Msg {
+  option (cosmos.msg.v1.service) = true;
+
+  // Register registers an available name for 1..max_years years; the price goes to the treasury.
+  rpc Register(MsgRegister) returns (MsgRegisterResponse);
+  // Renew extends a name; anyone may pay while it is active, only the owner during grace.
+  rpc Renew(MsgRenew) returns (MsgRenewResponse);
+  // Transfer gives an active name to another address; records and the primary flag are cleared.
+  rpc Transfer(MsgTransfer) returns (MsgTransferResponse);
+  // SetPrimary sets (or clears with an empty name) the reverse name of the owner.
+  rpc SetPrimary(MsgSetPrimary) returns (MsgSetPrimaryResponse);
+  // SetRecords replaces the records of an active name.
+  rpc SetRecords(MsgSetRecords) returns (MsgSetRecordsResponse);
+  // UpdateParams updates the module parameters; governance only.
+  rpc UpdateParams(MsgUpdateParams) returns (MsgUpdateParamsResponse);
+}
+
+// MsgRegister registers name for owner (the signer and payer).
+message MsgRegister {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "degen/names/MsgRegister";
+
+  string owner = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string name = 2;
+  uint32 years = 3;
+}
+
+message MsgRegisterResponse {
+  google.protobuf.Timestamp expires_at = 1
+      [(gogoproto.nullable) = false, (gogoproto.stdtime) = true, (amino.dont_omitempty) = true];
+  string paid = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgRenew adds years to expires_at; payer pays.
+message MsgRenew {
+  option (cosmos.msg.v1.signer) = "payer";
+  option (amino.name) = "degen/names/MsgRenew";
+
+  string payer = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string name = 2;
+  uint32 years = 3;
+}
+
+message MsgRenewResponse {
+  google.protobuf.Timestamp expires_at = 1
+      [(gogoproto.nullable) = false, (gogoproto.stdtime) = true, (amino.dont_omitempty) = true];
+  string paid = 2 [
+    (cosmos_proto.scalar) = "cosmos.Int",
+    (gogoproto.customtype) = "cosmossdk.io/math.Int",
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+}
+
+// MsgTransfer gives name to another address.
+message MsgTransfer {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "degen/names/MsgTransfer";
+
+  string owner = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string name = 2;
+  string to = 3 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+
+message MsgTransferResponse {}
+
+// MsgSetPrimary sets the primary (reverse) name of owner; an empty name clears it.
+message MsgSetPrimary {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "degen/names/MsgSetPrimary";
+
+  string owner = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string name = 2;
+}
+
+message MsgSetPrimaryResponse {}
+
+// MsgSetRecords replaces all records of a name.
+message MsgSetRecords {
+  option (cosmos.msg.v1.signer) = "owner";
+  option (amino.name) = "degen/names/MsgSetRecords";
+
+  string owner = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  string name = 2;
+  Records records = 3 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message MsgSetRecordsResponse {}
+
+// MsgUpdateParams replaces all module parameters.
+message MsgUpdateParams {
+  option (cosmos.msg.v1.signer) = "authority";
+  option (amino.name) = "degen/x/names/MsgUpdateParams";
+
+  string authority = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  Params params = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message MsgUpdateParamsResponse {}

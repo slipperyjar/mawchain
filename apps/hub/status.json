@@ -1,0 +1,4 @@
+{
+  "$comment": "Incident log of the hub /status page. Edit by pull request: newest first, times in ISO 8601 UTC. Schema: src/status/incidents.ts.",
+  "incidents": []
+}

@@ -1,0 +1,22 @@
+---
+# Prometheus + Alertmanager (→ Telegram) + Grafana on the monitoring host (P04 §2.7), in docker with
+# the host network: they listen on 127.0.0.1 only (Grafana through an SSH tunnel, SETUP.md).
+monitoring_prometheus_image: prom/prometheus:v3.16.0
+monitoring_alertmanager_image: prom/alertmanager:v0.35.1
+monitoring_grafana_image: grafana/grafana:13.3.3
+monitoring_dir: "{{ degen_opt_dir }}/monitoring"
+monitoring_retention: 30d
+monitoring_scrape_interval: 15s
+monitoring_rules_dir: "{{ degen_repo_root }}/infra/monitoring/prometheus/rules"
+monitoring_dashboards_dir: "{{ degen_repo_root }}/infra/monitoring/grafana/dashboards"
+monitoring_alert_templates: "{{ degen_repo_root }}/infra/monitoring/alertmanager/telegram.tmpl"
+
+# Telegram: bot token in the vault (vault_telegram_bot_token), chat id here (env.yml).
+monitoring_telegram_enabled: true
+monitoring_telegram_chat_id: 0
+monitoring_telegram_api_url: https://api.telegram.org
+monitoring_group_wait: 30s
+monitoring_group_interval: 2m
+monitoring_repeat_interval: 3h
+
+monitoring_grafana_admin_user: admin

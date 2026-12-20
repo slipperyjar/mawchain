@@ -1,0 +1,102 @@
+syntax = "proto3";
+package degen.names.v1;
+
+import "amino/amino.proto";
+import "cosmos/base/query/v1beta1/pagination.proto";
+import "cosmos/base/v1beta1/coin.proto";
+import "cosmos/query/v1/query.proto";
+import "cosmos_proto/cosmos.proto";
+import "degen/names/v1/names.proto";
+import "gogoproto/gogo.proto";
+import "google/api/annotations.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/names/types";
+
+// Query is the x/names query service (01 §9). Every answer applies expiry at the block time.
+service Query {
+  // Params returns the module parameters.
+  rpc Params(QueryParamsRequest) returns (QueryParamsResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/names/v1/params";
+  }
+  // Resolve returns an active or in-grace name; address is set only while it is active.
+  // Unregistered names and names past their grace period are NotFound.
+  rpc Resolve(QueryResolveRequest) returns (QueryResolveResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/names/v1/names/{name}";
+  }
+  // Reverse returns the primary name of an address if it is set and active, else NotFound.
+  rpc Reverse(QueryReverseRequest) returns (QueryReverseResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/names/v1/reverse/{address}";
+  }
+  // NamesByOwner lists the active and in-grace names of an owner in name order.
+  rpc NamesByOwner(QueryNamesByOwnerRequest) returns (QueryNamesByOwnerResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/names/v1/owners/{owner}/names";
+  }
+  // Price returns the registration price of a name for years and whether it is available.
+  rpc Price(QueryPriceRequest) returns (QueryPriceResponse) {
+    option (cosmos.query.v1.module_query_safe) = true;
+    option (google.api.http).get = "/degen/names/v1/price/{name}/{years}";
+  }
+}
+
+message QueryParamsRequest {}
+
+message QueryParamsResponse {
+  Params params = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+}
+
+message QueryResolveRequest {
+  // name without ".degen" (a trailing ".degen" is accepted and stripped).
+  string name = 1;
+}
+
+message QueryResolveResponse {
+  NameRecord record = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  NameStatus status = 2;
+  // address is the owner while the name is active, empty during grace.
+  string address = 3 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  // avatar_verified is true when records.avatar points to an NFT the owner owns now.
+  bool avatar_verified = 4;
+}
+
+message QueryReverseRequest {
+  string address = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+}
+
+message QueryReverseResponse {
+  string name = 1;
+  NameRecord record = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  bool avatar_verified = 3;
+}
+
+message QueryNamesByOwnerRequest {
+  string owner = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
+  cosmos.base.query.v1beta1.PageRequest pagination = 2;
+}
+
+// OwnedName is a name with its status at the block time.
+message OwnedName {
+  NameRecord record = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  NameStatus status = 2;
+}
+
+message QueryNamesByOwnerResponse {
+  repeated OwnedName names = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.query.v1beta1.PageResponse pagination = 2;
+}
+
+message QueryPriceRequest {
+  string name = 1;
+  uint32 years = 2;
+}
+
+message QueryPriceResponse {
+  // price is price_per_year × years.
+  cosmos.base.v1beta1.Coin price = 1 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  cosmos.base.v1beta1.Coin price_per_year = 2 [(gogoproto.nullable) = false, (amino.dont_omitempty) = true];
+  // available is true when MsgRegister would accept the name now.
+  bool available = 3;
+}

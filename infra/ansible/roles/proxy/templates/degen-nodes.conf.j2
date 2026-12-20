@@ -1,0 +1,121 @@
+# {{ ansible_managed }} (P04 proxy): {{ degen_net.rpc_host }}, {{ degen_net.rest_host }}, {{ degen_net.grpc_host }}
+limit_req_zone $binary_remote_addr zone=degen_rpc:10m rate={{ proxy_rpc_rate }}r/s;
+limit_req_zone $binary_remote_addr zone=degen_rest:10m rate={{ proxy_rest_rate }}r/s;
+limit_req_zone $binary_remote_addr zone=degen_grpc:10m rate={{ proxy_grpc_rate }}r/s;
+limit_conn_zone $binary_remote_addr zone=degen_ws:10m;
+limit_req_status 429;
+limit_conn_status 429;
+
+# Browser origins allowed to call the endpoints (apps of chain.json + proxy_extra_origins).
+# Requests without Origin (CLIs, servers, wallets) pass.
+map $http_origin $degen_origin_ok {
+    default 0;
+    "" 1;
+{% for o in (degen_app_origins + proxy_extra_origins) | unique %}
+    "{{ o }}" 1;
+{% endfor %}
+}
+
+upstream degen_cometbft {
+    server 127.0.0.1:{{ degen_rpc_port }};
+    keepalive 32;
+}
+
+upstream degen_rest {
+    server 127.0.0.1:{{ degen_rest_port }};
+    keepalive 32;
+}
+
+server {
+    listen 443 ssl http2;
+{% if nginx_tls_ipv6 | default(true) %}
+    listen [::]:443 ssl http2;
+{% endif %}
+    server_name {{ degen_net.rpc_host }};
+    include /etc/nginx/snippets/degen-tls.conf;
+
+    # Network files for node operators and install.sh (peers.json: 02 §13).
+    location = /peers.json {
+        root {{ degen_webroot }};
+        default_type application/json;
+        add_header Cache-Control "no-cache" always;
+        add_header Access-Control-Allow-Origin "*" always;
+    }
+    location = /genesis.json {
+        root {{ degen_webroot }};
+        default_type application/json;
+        add_header Access-Control-Allow-Origin "*" always;
+    }
+    location = /install.sh {
+        root {{ degen_webroot }};
+        default_type text/plain;
+        add_header Cache-Control "no-cache" always;
+    }
+    location /bin/ {
+        root {{ degen_webroot }};
+        default_type application/octet-stream;
+    }
+
+    location ~* ^/({{ proxy_blocked_rpc_routes | join('|') }})$ {
+        return 403;
+    }
+
+    location = /websocket {
+        if ($degen_origin_ok = 0) {
+            return 403;
+        }
+        limit_conn degen_ws {{ proxy_ws_conn_per_ip }};
+        proxy_pass http://degen_cometbft/websocket;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    location / {
+        if ($degen_origin_ok = 0) {
+            return 403;
+        }
+        limit_req zone=degen_rpc burst={{ proxy_rpc_burst }} nodelay;
+        proxy_pass http://degen_cometbft;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_read_timeout 30s;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+{% if nginx_tls_ipv6 | default(true) %}
+    listen [::]:443 ssl http2;
+{% endif %}
+    server_name {{ degen_net.rest_host }};
+    include /etc/nginx/snippets/degen-tls.conf;
+
+    location / {
+        if ($degen_origin_ok = 0) {
+            return 403;
+        }
+        limit_req zone=degen_rest burst={{ proxy_rest_burst }} nodelay;
+        proxy_pass http://degen_rest;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_read_timeout 30s;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+{% if nginx_tls_ipv6 | default(true) %}
+    listen [::]:443 ssl http2;
+{% endif %}
+    server_name {{ degen_net.grpc_host }};
+    include /etc/nginx/snippets/degen-tls.conf;
+
+    location / {
+        limit_req zone=degen_grpc burst={{ proxy_grpc_burst }} nodelay;
+        grpc_pass grpc://127.0.0.1:{{ degen_grpc_port }};
+        grpc_read_timeout 60s;
+    }
+}

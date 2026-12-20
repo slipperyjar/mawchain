@@ -1,0 +1,61 @@
+---
+// Module parameters: the spec default next to the live value read from the chain REST through
+// @degen/sdk in the browser (P16 §2: "formulas and parameters with live values").
+import { configValues } from '../lib/cfg.ts';
+import type { LiveKind, LiveModule } from '../scripts/live-format.ts';
+
+export interface LiveRow {
+  /** chain parameter name as in 01 (snake_case) */
+  key: string;
+  label: string;
+  kind: LiveKind;
+  /** default from 01, as text */
+  spec: string;
+}
+
+interface Props {
+  module: LiveModule;
+  rows: LiveRow[];
+}
+const { module, rows } = Astro.props;
+const { rest } = configValues(__DOCS_ENV__);
+---
+
+<section class="dg-live not-content" data-live-params data-module={module} data-env={__DOCS_ENV__}>
+  <div class="dg-live__head">
+    <span class="dg-mark">[ x/{module} params ]</span>
+    <span class="dg-mark dg-live__state" data-state="idle" aria-live="polite">Reading {rest}</span>
+  </div>
+  <table class="dg-live__table">
+    <thead>
+      <tr>
+        <th scope="col">Parameter</th>
+        <th scope="col">Spec default</th>
+        <th scope="col">Live</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((r) => (
+          <tr>
+            <td>
+              <code>{r.key}</code>
+              <br />
+              {r.label}
+            </td>
+            <td class="dg-live__value">{r.spec}</td>
+            <td class="dg-live__value" data-key={r.key} data-kind={r.kind}>
+              —
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</section>
+
+<script>
+  import { mountLiveParams } from '../scripts/live-params.ts';
+
+  mountLiveParams(document);
+</script>

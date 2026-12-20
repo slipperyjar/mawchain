@@ -1,0 +1,126 @@
+syntax = "proto3";
+package degen.bridge.v1;
+
+import "degen/bridge/v1/bridge.proto";
+import "gogoproto/gogo.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/bridge/types";
+
+// Typed events of x/bridge (01 §12–§13). Amounts are integer strings in base units, addresses
+// are bech32 (Degen) or the external format (dest_address, origin_asset), denom is the full
+// "t/{TA}" and ta duplicates it.
+
+// EventInboundVote is emitted for every accepted MsgSubmitInbound.
+message EventInboundVote {
+  string chain = 1;
+  string origin_tx_id = 2;
+  uint32 event_index = 3;
+  string attester = 4;
+  string origin_asset = 5;
+  string ta = 6;
+  string amount = 7;
+  string recipient = 8;
+  uint64 deposit_nonce = 9;
+  string payload_hash = 10;
+  // votes is the number of current attesters that voted for payload_hash.
+  uint32 votes = 11;
+  uint32 threshold = 12;
+}
+
+// EventInboundConflict is emitted when a vote disagrees with an earlier vote on the same event.
+// It is an alert: an attester is faulty, misconfigured or compromised.
+message EventInboundConflict {
+  string chain = 1;
+  string origin_tx_id = 2;
+  uint32 event_index = 3;
+  string attester = 4;
+  string payload_hash = 5;
+  // hashes are all distinct payload hashes voted for this event so far, sorted.
+  repeated string hashes = 6;
+}
+
+// EventInboundQueued is emitted when threshold is reached but the daily limit has no room:
+// the mint waits in the queue and the end blocker mints it once the window allows.
+message EventInboundQueued {
+  string chain = 1;
+  string origin_tx_id = 2;
+  uint32 event_index = 3;
+  string ta = 4;
+  string denom = 5;
+  string amount = 6;
+  string recipient = 7;
+  uint32 votes = 8;
+  uint32 threshold = 9;
+}
+
+// EventInboundMinted is emitted when a deposit is minted on Degen. Each event key mints once.
+message EventInboundMinted {
+  string chain = 1;
+  string origin_tx_id = 2;
+  uint32 event_index = 3;
+  string ta = 4;
+  string denom = 5;
+  string amount = 6;
+  string recipient = 7;
+  uint64 deposit_nonce = 8;
+  string origin_asset = 9;
+  uint32 votes = 10;
+  uint32 threshold = 11;
+}
+
+// EventOutboundRequested is emitted by MsgBridgeOut after the burn.
+message EventOutboundRequested {
+  string outbound_id = 1;
+  string sender = 2;
+  string ta = 3;
+  string denom = 4;
+  string amount = 5;
+  string dest_chain = 6;
+  string dest_address = 7;
+  string origin_asset = 8;
+}
+
+// EventOutboundSigSubmitted is emitted for every accepted signature.
+message EventOutboundSigSubmitted {
+  string outbound_id = 1;
+  string attester = 2;
+  string signer = 3;
+  uint32 signatures = 4;
+  uint32 threshold = 5;
+}
+
+// EventOutboundSigned is emitted once, when threshold valid signatures are collected. The
+// signatures are also in the Outbound state for relayers.
+message EventOutboundSigned {
+  string outbound_id = 1;
+  string sender = 2;
+  string ta = 3;
+  string denom = 4;
+  string amount = 5;
+  string dest_chain = 6;
+  string dest_address = 7;
+  string origin_asset = 8;
+  repeated OutboundSignature signatures = 9 [(gogoproto.nullable) = false];
+  uint32 threshold = 10;
+}
+
+// EventBridgePaused is emitted by MsgPause.
+message EventBridgePaused {
+  string by = 1;
+  string reason = 2;
+}
+
+// EventBridgeUnpaused is emitted by MsgUnpause.
+message EventBridgeUnpaused {
+  string by = 1;
+}
+
+// EventAssetRegistered is emitted when MsgUpdateBridgeParams registers a new asset.
+message EventAssetRegistered {
+  string origin_chain = 1;
+  string origin_address = 2;
+  string ta = 3;
+  string denom = 4;
+  string symbol = 5;
+  uint32 decimals = 6;
+}

@@ -1,0 +1,17 @@
+---
+- name: Certificate from the controller
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ nginx_tls_dir }}/{{ item.dest }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { src: "{{ nginx_tls_cert_file }}", dest: "{{ nginx_tls_cert_name }}.crt", mode: "0644" }
+    - { src: "{{ nginx_tls_key_file }}", dest: "{{ nginx_tls_cert_name }}.key", mode: "0600" }
+  loop_control:
+    label: "{{ item.dest }}"
+  notify: Reload nginx
+
+- name: Certificate paths
+  ansible.builtin.set_fact:
+    nginx_tls_fullchain: "{{ nginx_tls_dir }}/{{ nginx_tls_cert_name }}.crt"
+    nginx_tls_privkey: "{{ nginx_tls_dir }}/{{ nginx_tls_cert_name }}.key"

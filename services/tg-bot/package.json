@@ -1,0 +1,7 @@
+{
+  "name": "@degen/service-tg-bot",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Degen Bot — implemented in block P18 (optional)."
+}

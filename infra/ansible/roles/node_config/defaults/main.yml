@@ -1,0 +1,30 @@
+---
+# Node settings per role (P04 §2.3). Values are written into chain/config-templates (P01) with the
+# degen_toml_patch filter, so every other option keeps the P01 default.
+
+moniker: "{{ inventory_hostname }}"
+
+# p2p over the public internet: strict address book. inventory/e2e turns it off (private IPs).
+node_addr_book_strict: true
+node_max_inbound_peers: 40
+node_max_outbound_peers: 10
+
+# Validators and the seed do not serve queries: small pruning window, no tx index, no snapshots.
+node_validator_pruning_keep_recent: "1000"
+node_validator_pruning_interval: "10"
+
+# RPC nodes: archive flag switches to config-templates/app-archive.toml (pruning "nothing").
+node_archive: false
+node_rpc_max_open_connections: 2000
+node_rpc_max_subscription_clients: 200
+node_api_max_open_connections: 2000
+
+# State sync snapshots: written by state-sync providers (host var state_sync_provider: true).
+node_snapshot_interval: 1000
+node_snapshot_keep_recent: 2
+
+# Trust period of the light client: 2/3 of the 24 h unbonding time (01 §4).
+node_state_sync_trust_period: 16h0m0s
+
+# Rolling restart: wait this long for a restarted node to answer and catch up.
+node_restart_timeout: 300

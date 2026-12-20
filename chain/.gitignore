@@ -1,0 +1,16 @@
+# build output
+build/
+release/
+# local node homes and test networks
+.localnet/
+scripts/testnet-4val/.testnet/
+# coverage and profiles
+*.out
+*.prof
+coverage.txt
+# editors
+.idea/
+.vscode/
+.DS_Store
+*.log
+vendor/

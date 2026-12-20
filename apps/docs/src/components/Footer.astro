@@ -1,0 +1,18 @@
+---
+// Starlight footer + the disclaimer and links every app carries (03 §8).
+import Default from '@astrojs/starlight/components/Footer.astro';
+import { configValues } from '../lib/cfg.ts';
+
+const v = configValues(__DOCS_ENV__);
+---
+
+<Default />
+<div class="dg-foot">
+  <p class="dg-foot__line">Testnet. Not financial advice. Tokens have no monetary value.</p>
+  <nav class="dg-foot__links" aria-label="Network">
+    <a href={v['url.hub']}>Hub</a>
+    <a href={`${v['url.hub']}/status/`}>Status</a>
+    <a href={`${v['url.hub']}/brand/`}>Brand kit</a>
+    <a href={v['url.faucet']}>Faucet</a>
+  </nav>
+</div>

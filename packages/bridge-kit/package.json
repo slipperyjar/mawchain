@@ -1,0 +1,28 @@
+{
+  "name": "@degen/bridge-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "External-chain side of Degen Bridge (P14): DegenBridge.sol ABI and payloads (viem), Solana program instructions, accounts, events and Ed25519 release payloads (@solana/kit). Shared by the attester service, the bridge app and the E2E stand.",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./evm": "./src/evm/index.ts",
+    "./solana": "./src/solana/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@degen/config": "workspace:*",
+    "@solana/kit": "8.6.0",
+    "viem": "2.58.13"
+  },
+  "devDependencies": {
+    "@noble/curves": "2.5.0",
+    "@types/node": "22.20.7",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

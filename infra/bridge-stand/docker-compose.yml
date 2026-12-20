@@ -1,0 +1,109 @@
+# P14 bridge E2E stand: Degen localnet + anvil + solana-test-validator + Postgres + 3 attesters
+# (threshold 2). Do not run it by hand: `pnpm --filter @degen/bridge-stand stand:up` writes .stand/
+# (genesis bridge params and the attester env files), starts the nodes, deploys the contracts,
+# then starts the attesters. TEST ONLY keys throughout (lib/keys.ts); nothing here is a real network.
+#
+# Host ports are the localnet defaults (@degen/config, bridge.json), so the localnet stack
+# (infra/localnet) must be down while the stand runs. Postgres listens on 55432.
+name: degen-bridge-stand
+
+x-attester: &attester
+  profiles: [attesters]
+  build:
+    context: ../..
+    dockerfile: services/bridge-attester/Dockerfile
+    args:
+      NODE_IMAGE: ${STAND_NODE_IMAGE:-node}
+  image: degen-bridge-attester:stand
+  depends_on:
+    postgres: { condition: service_healthy }
+    degend: { condition: service_healthy }
+    anvil: { condition: service_started }
+    solana: { condition: service_healthy }
+  restart: unless-stopped
+
+services:
+  anvil:
+    image: ghcr.io/foundry-rs/foundry:v1.7.1
+    entrypoint: ['anvil']
+    command: ['--host', '0.0.0.0', '--port', '8545', '--chain-id', '31337', '--block-time', '1']
+    # No container healthcheck: the image has no HTTP client we can rely on across releases; stand.ts
+    # polls eth_chainId from the host before it deploys.
+    ports:
+      - '127.0.0.1:8545:8545'
+
+  solana:
+    image: solanafoundation/anchor:v0.32.1
+    # The program is built by `anchor build` (contracts/solana-bridge) and loaded at its local id.
+    command:
+      - solana-test-validator
+      - --reset
+      - --quiet
+      - --ledger
+      - /tmp/ledger
+      - --bind-address
+      - 0.0.0.0
+      - --rpc-port
+      - '8899'
+      - --bpf-program
+      - ${STAND_SOLANA_PROGRAM_ID:?run through stand.ts}
+      - /program/degen_bridge.so
+    volumes:
+      - ../../contracts/solana-bridge/target/deploy:/program:ro
+    ports:
+      - '127.0.0.1:8899:8899'
+      - '127.0.0.1:8900:8900'
+    healthcheck:
+      test: ['CMD-SHELL', 'solana cluster-version -u http://127.0.0.1:8899 >/dev/null']
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  degend:
+    build:
+      context: ../../chain
+      dockerfile: Dockerfile
+    image: degend:localnet
+    env_file:
+      - path: ../localnet/chain.env
+        required: true
+    entrypoint: ['/opt/degen/scripts/localnet.sh', 'ensure']
+    environment:
+      LOCALNET_HOME: /home/degen/.degen
+      LOCALNET_BIND: 0.0.0.0
+      LOCALNET_BRIDGE_PARAMS: /stand/bridge-params.json
+    volumes:
+      - ./.stand:/stand:ro
+    ports:
+      - '127.0.0.1:26657:26657'
+      - '127.0.0.1:1317:1317'
+      - '127.0.0.1:9090:9090'
+
+  postgres:
+    image: ${STAND_POSTGRES_IMAGE:-postgres:16}
+    environment:
+      POSTGRES_USER: degen
+      POSTGRES_PASSWORD: degen
+      POSTGRES_DB: bridge
+    ports:
+      - '127.0.0.1:55432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U degen -d bridge']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  attester-1:
+    <<: *attester
+    env_file: [./.stand/attester-1.env]
+    ports: ['127.0.0.1:9471:9467']
+
+  attester-2:
+    <<: *attester
+    env_file: [./.stand/attester-2.env]
+    ports: ['127.0.0.1:9472:9467']
+
+  attester-3:
+    <<: *attester
+    env_file: [./.stand/attester-3.env]
+    ports: ['127.0.0.1:9473:9467']

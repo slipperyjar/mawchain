@@ -1,0 +1,24 @@
+{
+  "name": "@degen/security-load",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "P19 load harness: chain transaction generator, API REST + WS load, UI frame-rate probe.",
+  "scripts": {
+    "chain": "tsx src/chain-load.ts",
+    "api": "tsx src/api-load.ts",
+    "ui": "tsx src/ui-fps.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@degen/config": "workspace:*",
+    "@degen/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

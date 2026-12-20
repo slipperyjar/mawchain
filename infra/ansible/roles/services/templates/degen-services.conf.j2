@@ -1,0 +1,45 @@
+# {{ ansible_managed }} (P04 services)
+{% for app in services_apps if app.vhost is defined %}
+server {
+    listen 443 ssl http2;
+{% if nginx_tls_ipv6 | default(true) %}
+    listen [::]:443 ssl http2;
+{% endif %}
+    server_name {{ app.vhost.host }};
+    ssl_certificate {{ nginx_tls_fullchain }};
+    ssl_certificate_key {{ nginx_tls_privkey }};
+    ssl_protocols TLSv1.2 TLSv1.3;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:{{ app.port }};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+{% if app.vhost.websocket | default(false) %}
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 3600s;
+{% endif %}
+    }
+}
+
+{% endfor %}
+# Metrics gateway for Prometheus: /<app>/metrics → 127.0.0.1:<metrics_port>/metrics.
+server {
+    listen {{ degen_services_metrics_port }};
+{% for ip in degen_monitoring_ips %}
+    allow {{ ip }};
+{% endfor %}
+    allow 127.0.0.1;
+    deny all;
+{% for app in services_apps if app.metrics_port is defined %}
+    location = /{{ app.name }}/metrics {
+        proxy_pass http://127.0.0.1:{{ app.metrics_port }}/metrics;
+    }
+{% endfor %}
+    location / {
+        return 404;
+    }
+}

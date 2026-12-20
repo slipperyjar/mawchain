@@ -1,0 +1,131 @@
+---
+# Config of one node (runs with serial: 1 in site.yml, so restarts are rolling).
+- name: Node identity is known (site.yml runs identity.yml and collect.yml first)
+  ansible.builtin.assert:
+    that:
+      - degen_node_id is defined
+      - degen_node_peers is defined
+    fail_msg: Run node_config through site.yml or genesis.yml (identity.yml + collect.yml come first).
+    quiet: true
+
+- name: Node groups
+  ansible.builtin.set_fact:
+    _node_validators: "{{ groups['validators'] | default([]) }}"
+    _node_rpcs: "{{ groups['rpc'] | default([]) }}"
+    _node_seeds: "{{ groups['seed'] | default([]) }}"
+
+- name: Role settings
+  ansible.builtin.set_fact:
+    _node_overrides_config: "{{ _common_config | combine(_role_config[degen_node_role]) | combine(_statesync_config) }}"
+    _node_overrides_app: "{{ _common_app | combine(_role_app[degen_node_role]) }}"
+  vars:
+    _ids: "{{ degen_node_ids }}"
+    _peers_of: "{{ degen_node_peers }}"
+    _common_config:
+      moniker: "{{ moniker }}"
+      p2p.laddr: "tcp://0.0.0.0:{{ degen_p2p_port }}"
+      p2p.external_address: "{{ degen_public_ip }}:{{ degen_p2p_port }}"
+      p2p.addr_book_strict: "{{ node_addr_book_strict | bool }}"
+      p2p.max_num_inbound_peers: "{{ node_max_inbound_peers | int }}"
+      p2p.max_num_outbound_peers: "{{ node_max_outbound_peers | int }}"
+      p2p.seeds: "{{ (_peers_of | dict2items | selectattr('key', 'in', _node_seeds) | rejectattr('key', 'equalto', inventory_hostname) | map(attribute='value') | list) | join(',') }}"
+      rpc.laddr: "tcp://127.0.0.1:{{ degen_rpc_port }}"
+      instrumentation.prometheus: true
+      instrumentation.prometheus_listen_addr: ":{{ degen_cometbft_metrics_port }}"
+    _role_config:
+      validator:
+        p2p.pex: true
+        p2p.seed_mode: false
+        p2p.persistent_peers: "{{ (_peers_of | dict2items | selectattr('key', 'in', _node_validators + _node_rpcs) | rejectattr('key', 'equalto', inventory_hostname) | map(attribute='value') | list) | join(',') }}"
+        p2p.unconditional_peer_ids: "{{ (_ids | dict2items | selectattr('key', 'in', _node_validators) | rejectattr('key', 'equalto', inventory_hostname) | map(attribute='value') | list) | join(',') }}"
+        p2p.private_peer_ids: ""
+        tx_index.indexer: "null"
+      rpc:
+        p2p.pex: true
+        p2p.seed_mode: false
+        p2p.persistent_peers: "{{ (_peers_of | dict2items | selectattr('key', 'in', _node_validators + _node_rpcs) | rejectattr('key', 'equalto', inventory_hostname) | map(attribute='value') | list) | join(',') }}"
+        p2p.unconditional_peer_ids: "{{ (_ids | dict2items | selectattr('key', 'in', _node_validators) | map(attribute='value') | list) | join(',') }}"
+        # Validator addresses are never gossiped to the public network.
+        p2p.private_peer_ids: "{{ (_ids | dict2items | selectattr('key', 'in', _node_validators) | map(attribute='value') | list) | join(',') }}"
+        rpc.max_open_connections: "{{ node_rpc_max_open_connections | int }}"
+        rpc.max_subscription_clients: "{{ node_rpc_max_subscription_clients | int }}"
+        tx_index.indexer: kv
+      seed:
+        p2p.pex: true
+        p2p.seed_mode: true
+        p2p.persistent_peers: "{{ (_peers_of | dict2items | selectattr('key', 'in', _node_rpcs) | map(attribute='value') | list) | join(',') }}"
+        p2p.unconditional_peer_ids: ""
+        p2p.private_peer_ids: "{{ (_ids | dict2items | selectattr('key', 'in', _node_validators) | map(attribute='value') | list) | join(',') }}"
+        tx_index.indexer: "null"
+    # Off by default; statesync.yml fills it for a node that has no chain data yet.
+    _statesync_config:
+      statesync.enable: false
+      statesync.rpc_servers: ""
+      statesync.trust_height: 0
+      statesync.trust_hash: ""
+      statesync.trust_period: "{{ node_state_sync_trust_period }}"
+    _common_app:
+      state-sync.snapshot-keep-recent: "{{ node_snapshot_keep_recent | int }}"
+    _role_app:
+      validator:
+        pruning: custom
+        pruning-keep-recent: "{{ node_validator_pruning_keep_recent }}"
+        pruning-interval: "{{ node_validator_pruning_interval }}"
+        api.enable: false
+        api.address: "tcp://127.0.0.1:{{ degen_rest_port }}"
+        grpc.address: "127.0.0.1:{{ degen_grpc_port }}"
+        state-sync.snapshot-interval: 0
+      rpc:
+        api.enable: true
+        api.address: "tcp://127.0.0.1:{{ degen_rest_port }}"
+        api.max-open-connections: "{{ node_api_max_open_connections | int }}"
+        grpc.address: "127.0.0.1:{{ degen_grpc_port }}"
+        state-sync.snapshot-interval: "{{ (node_snapshot_interval | int) if (state_sync_provider | default(false) | bool) else 0 }}"
+      seed:
+        pruning: custom
+        pruning-keep-recent: "{{ node_validator_pruning_keep_recent }}"
+        pruning-interval: "{{ node_validator_pruning_interval }}"
+        api.enable: false
+        api.address: "tcp://127.0.0.1:{{ degen_rest_port }}"
+        grpc.address: "127.0.0.1:{{ degen_grpc_port }}"
+        state-sync.snapshot-interval: 0
+
+- name: Chain data present
+  ansible.builtin.stat:
+    path: "{{ degen_home }}/data/blockstore.db"
+  register: _node_has_data
+
+- name: State sync trust point (joining node without chain data)
+  ansible.builtin.include_tasks: statesync.yml
+  when: node_state_sync | bool and not _node_has_data.stat.exists
+
+- name: config.toml
+  ansible.builtin.copy:
+    content: "{{ lookup('ansible.builtin.file', degen_repo_root ~ '/chain/config-templates/config.toml') | degen_toml_patch(_node_overrides_config) }}\n"
+    dest: "{{ degen_home }}/config/config.toml"
+    owner: "{{ degen_user }}"
+    group: "{{ degen_user }}"
+    mode: "0640"
+  notify: Restart degend
+
+- name: app.toml
+  ansible.builtin.copy:
+    content: "{{ lookup('ansible.builtin.file', degen_repo_root ~ '/chain/config-templates/' ~ _app_template) | degen_toml_patch(_node_overrides_app) }}\n"
+    dest: "{{ degen_home }}/config/app.toml"
+    owner: "{{ degen_user }}"
+    group: "{{ degen_user }}"
+    mode: "0640"
+  vars:
+    _app_template: "{{ 'app-archive.toml' if (degen_node_role == 'rpc' and node_archive | bool) else 'app.toml' }}"
+  notify: Restart degend
+
+- name: client.toml (CLI on the node talks to the local RPC)
+  ansible.builtin.template:
+    src: client.toml.j2
+    dest: "{{ degen_home }}/config/client.toml"
+    owner: "{{ degen_user }}"
+    group: "{{ degen_user }}"
+    mode: "0640"
+
+- name: Network genesis and start
+  ansible.builtin.include_tasks: start.yml

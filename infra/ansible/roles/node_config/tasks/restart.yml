@@ -1,0 +1,22 @@
+---
+# Restart one node and wait until it answers and has caught up (site.yml runs nodes with serial: 1).
+- name: Restart degend
+  ansible.builtin.systemd:
+    name: degend
+    state: restarted
+    enabled: true
+
+- name: Wait for the local RPC
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ degen_rpc_port }}"
+    timeout: "{{ node_restart_timeout }}"
+
+- name: Wait until the node has caught up
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ degen_rpc_port }}/status"
+    return_content: true
+  register: _status
+  until: _status.status == 200 and not (_status.json.result.sync_info.catching_up | bool)
+  retries: "{{ (node_restart_timeout | int) // 5 }}"
+  delay: 5

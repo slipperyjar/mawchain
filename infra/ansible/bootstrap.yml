@@ -1,0 +1,24 @@
+---
+# ./deploy.sh <env> --bootstrap <user>: first contact with fresh servers as root (or the provider's
+# sudo user, e.g. ubuntu). Creates the admin account from base_admin_ssh_keys; every later run uses
+# that account and the base role disables root and password logins.
+- name: Bootstrap the admin account
+  hosts: all:!localhost
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Wait for SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 300
+
+    - name: Python for Ansible
+      ansible.builtin.raw: test -e /usr/bin/python3 || (apt-get update && apt-get install -y python3)
+      changed_when: false
+
+    - name: Facts
+      ansible.builtin.setup:
+
+    - name: Admin account
+      ansible.builtin.include_role:
+        name: base
+        tasks_from: admin

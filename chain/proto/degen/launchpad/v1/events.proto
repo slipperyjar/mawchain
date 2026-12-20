@@ -1,0 +1,64 @@
+syntax = "proto3";
+package degen.launchpad.v1;
+
+import "degen/launchpad/v1/curve.proto";
+
+option go_package = "github.com/slipperyjar/degen-chain/chain/x/launchpad/types";
+
+// Typed events of x/launchpad (01 §13). Amounts are integer strings in base units (quote = the
+// native coin), addresses bech32; denom is "t/{ta}" and ta duplicates it.
+
+// EventCurveCreated is emitted by MsgCreate (after x/token's EventTokenCreated).
+message EventCurveCreated {
+  string ta = 1;
+  string denom = 2;
+  string creator = 3;
+  string v_quote = 4;
+  string v_token = 5;
+  string r_token = 6;
+  string reserved_token = 7;
+}
+
+// EventCurveTrade is emitted by every buy (MsgBuy, dev buy of MsgCreate) and sell.
+// Always quote_gross = quote_net + fee_total and fee_total = fee_protocol + fee_creator.
+// Buy: quote_gross is what the trader paid, quote_net went into the curve.
+// Sell: quote_gross left the curve, quote_net is what the trader received.
+// v_*, r_* are the curve state after the trade.
+message EventCurveTrade {
+  string ta = 1;
+  string denom = 2;
+  string trader = 3;
+  TradeSide side = 4;
+  string token_amount = 5;
+  string quote_gross = 6;
+  string quote_net = 7;
+  string fee_total = 8;
+  string fee_protocol = 9;
+  string fee_creator = 10;
+  string v_quote = 11;
+  string v_token = 12;
+  string r_quote = 13;
+  string r_token = 14;
+  uint32 progress_bps = 15;
+}
+
+// EventGraduated is emitted in the tx whose buy took the last curve token.
+message EventGraduated {
+  string ta = 1;
+  string denom = 2;
+  uint64 pool_id = 3;
+  // quote_amount (native coin) and token_amount went into the pool.
+  string quote_amount = 4;
+  string token_amount = 5;
+  // lp_burned is the whole LP supply of the pool, locked in the burn account.
+  string lp_burned = 6;
+  string graduation_fee = 7;
+}
+
+// EventCreatorFeesClaimed is emitted by MsgClaimCreatorFees.
+message EventCreatorFeesClaimed {
+  string ta = 1;
+  string denom = 2;
+  string creator = 3;
+  string amount = 4;
+}

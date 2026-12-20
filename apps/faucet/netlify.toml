@@ -1,0 +1,18 @@
+# Degen Faucet on Netlify (P09). Site settings: base directory `apps/faucet`; env `DEGEN_ENV`
+# (devnet | testnet) and `FAUCET_SERVICE_URL` (the faucet service origin). The build writes
+# dist/_redirects with the /api proxy (tools/redirects.ts). Setup: services/faucet/SETUP.md §6.
+
+[build]
+  command = "pnpm build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Security headers (CSP, anti-framing, nosniff, referrer and permissions policies) are generated
+# into dist/_headers by securityHeaders() from @degen/ui/vite at build time (P19 finding 001).

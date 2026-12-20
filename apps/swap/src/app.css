@@ -1,0 +1,125 @@
+/* Degen Swap styles: Tailwind v4 + the @degen/ui preset (P07 §1). Colours only from tokens. */
+@import 'tailwindcss';
+@import '@degen/ui/tailwind';
+@import '@degen/ui/styles.css';
+
+@source "./";
+
+/* Picker rows and other full-width list buttons. */
+.swap-row {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--bone);
+  cursor: pointer;
+  min-height: 44px;
+  transition: background-color 120ms var(--ease);
+}
+.swap-row:hover,
+.swap-row:focus-visible {
+  border-color: var(--line);
+  background: var(--mud-800);
+}
+.swap-row--active {
+  border-color: var(--chem);
+  background: var(--mud-850);
+}
+
+/* Token button inside a swap field. */
+.swap-tokenbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  max-width: 60%;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--mud-850);
+  color: var(--bone);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-stamp);
+}
+.swap-tokenbtn:hover {
+  border-color: var(--khaki);
+}
+.swap-tokenbtn:active {
+  transform: translateY(1px);
+  box-shadow: var(--shadow-stamp-pressed);
+}
+.swap-tokenbtn--empty {
+  border-color: var(--chem);
+  color: var(--chem);
+}
+
+/* The flip button sits on the seam between the two fields. */
+.swap-flip {
+  display: flex;
+  justify-content: center;
+  margin: -6px 0;
+  position: relative;
+  z-index: 1;
+}
+.swap-flip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  background: var(--mud-900);
+  color: var(--bone-dim);
+  cursor: pointer;
+}
+.swap-flip button:hover {
+  color: var(--chem);
+  border-color: var(--chem);
+}
+
+.swap-field {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--mud-900);
+}
+.swap-field:focus-within {
+  border-color: var(--line-strong);
+}
+.swap-field__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.swap-field__amount {
+  flex: 1;
+  /* an <input> keeps its intrinsic ~20ch width unless told otherwise; flex grows it back */
+  width: 0;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--bone);
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+}
+.swap-field__amount::placeholder {
+  color: var(--bone-faint);
+}
+.swap-field__amount[readonly] {
+  color: var(--bone-dim);
+}
+
+.swap-warn {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--wait);
+  background: var(--wait-soft);
+  color: var(--bone);
+  font-size: 13px;
+}
+.swap-warn--down {
+  border-color: var(--down);
+  background: var(--down-soft);
+}

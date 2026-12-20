@@ -1,0 +1,32 @@
+---
+title: Endpoints
+description: RPC, REST, gRPC, Indexer API, WebSocket and manifests of every network.
+---
+
+import Endpoints from '../../../components/Endpoints.astro';
+import { v } from '../../../lib/values.ts';
+
+Every value below comes from the network config (`packages/config/chain.json`) at build time. This
+build documents **{v.env}** (`{v.chainId}`).
+
+<Endpoints />
+
+## What each endpoint is for
+
+| Endpoint            | Use it for                                                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| CometBFT RPC        | Broadcasting transactions, blocks, `status`, event subscriptions over the RPC WebSocket                                                      |
+| REST (gRPC-gateway) | Chain state: balances, module queries such as `/degen/launchpad/v1/params`                                                                   |
+| gRPC                | The same queries over gRPC (port 443 behind TLS on public networks)                                                                          |
+| Indexer API         | History and aggregates the chain does not keep: trades, candles, holders, portfolios, NFT activity, search. See [REST API](/developers/api/) |
+| API WebSocket       | Live channels: trades, candles, Pulse, wallet activity, transaction inclusion. See [WebSocket](/developers/websocket/)                       |
+| Chain info          | Keplr-compatible network description; see [Add the network to a wallet](/developers/add-network/)                                            |
+| Network manifest    | `peers.json`: genesis, binaries with sha256, seeds, peers, state sync trust point. See [State sync](/validators/state-sync/)                 |
+
+## Limits
+
+- Public endpoints sit behind a TLS proxy with per-IP rate limits. Unsafe and heavy RPC routes
+  (`unsafe_*`, `dial_*`, `dump_consensus_state`, `consensus_state`) are closed.
+- Browsers can call REST and RPC only from the network's own app origins (CORS). Run your own node
+  or call from a server for anything else.
+- The Indexer API answers `429 RATE_LIMITED` when you go too fast; back off and retry.

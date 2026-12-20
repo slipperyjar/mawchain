@@ -1,0 +1,71 @@
+/* Pump styles: Tailwind v4 + the @degen/ui preset (P07 §1) plus the few Pump-only motions (03 §5). */
+@import 'tailwindcss';
+@import '@degen/ui/tailwind';
+@import '@degen/ui/styles.css';
+
+@source "./";
+
+/* A new card on the board slides in from the top in 180 ms (03 §5). */
+.pump-slide-in {
+  animation: pump-slide-in var(--dur-panel) var(--ease) both;
+}
+@keyframes pump-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+/* "DEPLOYED" / "GRADUATED" stencil stamp: lands once, no bounce (a tool, not a toy). */
+.pump-stamp {
+  display: inline-block;
+  border: 2px solid currentColor;
+  padding: 2px 10px;
+  font-family: var(--font-display);
+  letter-spacing: var(--tracking-mark);
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  animation: pump-stamp var(--dur-sheet) var(--ease) both;
+}
+@keyframes pump-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.6);
+  }
+}
+
+/* Chem pulse around a freshly deployed coin (replaces confetti, P11 §2). */
+.pump-chem-pulse {
+  animation: pump-chem-pulse 1.2s var(--ease) 2;
+}
+@keyframes pump-chem-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--chem-glow);
+  }
+  100% {
+    box-shadow: 0 0 0 16px transparent;
+  }
+}
+
+/* Crop viewport: the image is panned with pointer drag, no text selection or page scroll. */
+.pump-crop {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.pump-crop:active {
+  cursor: grabbing;
+}
+
+/* Sticky Buy/Sell bar on mobile sits above the app tab bar and the safe area. */
+.pump-trade-bar {
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pump-slide-in,
+  .pump-stamp,
+  .pump-chem-pulse {
+    animation: none;
+  }
+}

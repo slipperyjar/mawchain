@@ -1,0 +1,122 @@
+# Indexer + API (P06) and the faucet (P09) with their own Postgres and Redis, against any node.
+#
+#   docker compose -f docker-compose.services.yml up -d --build
+#       → local degend on this machine (make -C chain localnet), API on http://localhost:8080,
+#         faucet on http://localhost:8090 (FAUCET_MNEMONIC etc. from services/faucet/.env)
+#   DEGEN_ENV=devnet RPC_URL= RPC_WS_URL= REST_URL= docker compose -f docker-compose.services.yml up -d --build
+#       → devnet: empty node URLs mean the endpoints from @degen/config (packages/config/chain.json)
+#
+# The full local stack (degend + indexer + API in one project) is `pnpm dev:stack`
+# (infra/localnet, profile "data"); servers use the Ansible role `services` (P04, see
+# services/api/SETUP.md and services/faucet/SETUP.md). Optional secrets (SESSION_SECRET,
+# INTERNAL_TOKEN, X_*, MODERATORS, S3_*, FAUCET_MNEMONIC, TURNSTILE_*) come from
+# services/{indexer,api,faucet}/.env; without them those features answer 503 and /healthz lists
+# the missing names. Host ports bind to 127.0.0.1 only.
+name: degen-services
+
+x-node: &node
+  DEGEN_ENV: ${DEGEN_ENV:-local}
+  RPC_URL: ${RPC_URL-http://host.docker.internal:26657}
+  REST_URL: ${REST_URL-http://host.docker.internal:1317}
+  DATABASE_URL: postgres://degen:${SERVICES_PG_PASSWORD:-degen}@postgres:5432/degen
+  REDIS_URL: redis://redis:6379
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: degen
+      POSTGRES_USER: degen
+      POSTGRES_PASSWORD: ${SERVICES_PG_PASSWORD:-degen}
+    ports:
+      - '127.0.0.1:${SERVICES_PG_PORT:-55432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U degen -d degen']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    # Cache and pub/sub only: everything in it is rebuilt by the indexer.
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  indexer:
+    build:
+      context: .
+      dockerfile: services/indexer/Dockerfile
+    image: degen-indexer:local
+    env_file:
+      - path: services/indexer/.env
+        required: false
+    environment:
+      <<: *node
+      RPC_WS_URL: ${RPC_WS_URL-ws://host.docker.internal:26657/websocket}
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    ports:
+      - '127.0.0.1:${SERVICES_INDEXER_METRICS_PORT:-9464}:9464'
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    image: degen-api:local
+    env_file:
+      - path: services/api/.env
+        required: false
+    environment:
+      <<: *node
+      API_PUBLIC_URL: ${API_PUBLIC_URL:-http://localhost:8080}
+      MEDIA_DIR: /app/.data/media
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    volumes:
+      - api-media:/app/.data
+    ports:
+      - '127.0.0.1:${SERVICES_API_PORT:-8080}:8080'
+      - '127.0.0.1:${SERVICES_API_METRICS_PORT:-9465}:9465'
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      indexer: { condition: service_started }
+    restart: unless-stopped
+
+  faucet:
+    build:
+      context: .
+      dockerfile: services/faucet/Dockerfile
+    image: degen-faucet:local
+    env_file:
+      - path: services/faucet/.env
+        required: false
+    environment:
+      <<: *node
+      API_URL: http://api:8080
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    ports:
+      - '127.0.0.1:${SERVICES_FAUCET_PORT:-8090}:8090'
+      - '127.0.0.1:${SERVICES_FAUCET_METRICS_PORT:-9466}:9466'
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      api: { condition: service_started }
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  api-media:
