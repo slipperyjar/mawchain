@@ -3,15 +3,18 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: var(--radius-card);
   background: var(--mud-900);
+  box-shadow: var(--shadow-glass);
+  overflow: hidden;
 }
 .dg-chart__toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 8px;
+  padding: 10px;
   border-bottom: 1px solid var(--line);
 }
 .dg-chart__toolbar-end {

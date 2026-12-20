@@ -1,4 +1,4 @@
-/* Tooltip, popover, menu, modal, sheet, command palette. */
+/* Tooltip, popover, menu, modal, sheet, command palette: frosted glass over a soft ink scrim. */
 
 .dg-trigger {
   display: inline-flex;
@@ -7,10 +7,12 @@
 .dg-tooltip {
   z-index: 60;
   max-width: min(360px, calc(100vw - 16px));
-  padding: 6px 8px;
+  padding: 7px 10px;
   border: 1px solid var(--line-strong);
-  background: var(--mud-850);
-  color: var(--bone);
+  border-radius: 10px;
+  background: var(--maw-ink);
+  color: var(--maw-ice);
+  box-shadow: 0 12px 28px -14px var(--maw-shadow);
   font-size: var(--text-xs);
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -21,16 +23,19 @@
   z-index: 55;
   min-width: 200px;
   max-width: min(420px, calc(100vw - 16px));
-  border: 1px solid var(--line-strong);
-  background: var(--mud-850);
-  box-shadow: var(--shadow-stamp);
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: 18px;
+  background: var(--mud-pop);
+  box-shadow: var(--shadow-pop);
+  backdrop-filter: blur(var(--maw-blur)) saturate(1.3);
+  -webkit-backdrop-filter: blur(var(--maw-blur)) saturate(1.3);
   outline: none;
 }
 
 .dg-menu {
   display: flex;
   flex-direction: column;
-  padding: 4px;
+  padding: 6px;
 }
 .dg-menu__head {
   display: flex;
@@ -51,6 +56,7 @@
   min-height: 40px;
   padding: 0 10px;
   border: 0;
+  border-radius: 12px;
   background: transparent;
   color: var(--bone-dim);
   font-size: var(--text-sm);
@@ -77,6 +83,8 @@
   position: fixed;
   inset: 0;
   background: var(--scrim);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 .dg-overlay--sheet {
   place-items: end stretch;
@@ -94,20 +102,15 @@
   display: flex;
   flex-direction: column;
   max-height: calc(100dvh - 32px);
-  border: 1px solid var(--line-strong);
-  background: var(--mud-900);
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: var(--radius-panel);
+  background: var(--mud-pop);
+  box-shadow: var(--shadow-pop);
   outline: none;
+  overflow: hidden;
 }
 .dg-modal {
   width: 100%;
-  clip-path: polygon(
-    0 0,
-    calc(100% - var(--notch)) 0,
-    100% var(--notch),
-    100% 100%,
-    var(--notch) 100%,
-    0 calc(100% - var(--notch))
-  );
 }
 .dg-modal--sm {
   max-width: 420px;
@@ -133,8 +136,9 @@
 .dg-modal__title {
   margin: 0;
   font-size: var(--fs-22);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 .dg-modal__desc {
   margin: 0;
@@ -159,6 +163,8 @@
   width: 100%;
   max-height: 90dvh;
   border-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
   padding-bottom: var(--safe-bottom);
 }
 .dg-sheet__grip {
@@ -166,6 +172,7 @@
   width: 40px;
   height: 4px;
   margin-top: 8px;
+  border-radius: 2px;
   background: var(--line-strong);
 }
 
@@ -184,7 +191,7 @@
 .dg-palette__input {
   flex: 1;
   min-width: 0;
-  height: 52px;
+  height: 56px;
   border: 0;
   background: transparent;
   color: var(--bone);
@@ -193,7 +200,7 @@
 }
 .dg-palette__list {
   margin: 0;
-  padding: 4px;
+  padding: 6px;
   list-style: none;
   overflow-y: auto;
 }
@@ -206,24 +213,26 @@
   gap: 10px;
   min-height: 44px;
   padding: 0 10px;
+  border-radius: 12px;
   cursor: pointer;
 }
 .dg-palette__item--active {
   background: var(--mud-800);
-  box-shadow: inset 2px 0 0 var(--chem);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .dg-palette__kind {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border: 1px solid var(--line-strong);
+  border-radius: 8px;
   color: var(--bone-faint);
   font-size: 10px;
 }
 .dg-palette__label {
-  font-weight: 600;
+  font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -13,6 +13,10 @@
   --mud-900: rgba(242, 253, 255, 0.55); /* glass: cards, panels */
   --mud-850: rgba(242, 253, 255, 0.72); /* glass: raised, popovers */
   --mud-800: rgba(255, 255, 255, 0.88); /* glass: inputs, hover */
+  --mud-pop: rgba(242, 253, 255, 0.94); /* modals, sheets, the palette: near-opaque glass */
+  /* opaque glass for tables: pinned columns and sticky headers must hide what scrolls under them */
+  --mud-solid: color-mix(in srgb, var(--maw-ice) 82%, var(--mud-950));
+  --mud-solid-hi: color-mix(in srgb, var(--maw-white) 92%, var(--mud-950));
   --line: rgba(4, 22, 31, 0.14);
   --line-strong: rgba(4, 22, 31, 0.26);
 
@@ -139,4 +143,5 @@
   --mud-900: rgba(242, 253, 255, 0.8);
   --mud-850: rgba(242, 253, 255, 0.9);
   --mud-800: rgba(255, 255, 255, 0.96);
+  --mud-solid: color-mix(in srgb, var(--maw-ice) 90%, var(--mud-950));
 }

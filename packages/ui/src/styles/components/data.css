@@ -1,4 +1,4 @@
-/* Numbers, labels, avatars, sparkline, bars, key-value lists. */
+/* Numbers, labels, avatars, sparkline, bars, key-value lists (03 §6). */
 
 .dg-value {
   white-space: nowrap;
@@ -90,7 +90,8 @@
   color: var(--bone-faint);
 }
 .dg-change--pill {
-  padding: 1px 6px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
 }
 .dg-change--pill.dg-change--up {
   background: var(--up-soft);
@@ -151,13 +152,22 @@
   color: var(--bone);
   font-weight: 600;
 }
+/* Tracked-wallet tags show as a coloured dot: the pastel palette is not text-safe on glass. */
 .dg-addr__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   margin-right: 6px;
   font-weight: 600;
-  color: var(--addr-tag, var(--bone));
+  color: var(--bone);
 }
-.dg-addr--tag .dg-addr__text {
-  color: var(--addr-tag);
+.dg-addr--tag .dg-addr__label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--addr-tag);
+  box-shadow: 0 0 0 1px var(--line-strong);
 }
 .dg-tag-1 {
   --addr-tag: var(--tag-1);
@@ -188,14 +198,16 @@
 }
 .dg-addr__ta {
   margin-right: 6px;
-  padding: 0 4px;
-  border: 1px solid var(--chem);
-  color: var(--chem);
+  padding: 0 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  color: var(--bone-dim);
 }
 .dg-addr__ta-hover {
   display: none;
-  padding: 0 3px;
-  border: 1px solid var(--chem);
+  padding: 0 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
   color: var(--chem);
   font-family: var(--font-mono);
   font-size: 9px;
@@ -216,6 +228,7 @@
   height: 24px;
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: transparent;
   color: var(--bone-faint);
   cursor: pointer;
@@ -225,10 +238,11 @@
   height: 32px;
 }
 .dg-copy:hover {
+  background: var(--mud-850);
   color: var(--bone);
 }
 .dg-copy--done {
-  color: var(--chem);
+  color: var(--up);
 }
 .dg-copy--done::after {
   content: '';
@@ -256,7 +270,7 @@
 .dg-avatar {
   flex: none;
   object-fit: cover;
-  border-radius: var(--radius-input);
+  border-radius: 30%;
   background: var(--mud-800);
   outline: 1px solid var(--line);
   outline-offset: -1px;
@@ -284,7 +298,8 @@
   min-width: 0;
 }
 .dg-token__symbol {
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .dg-token--lg .dg-token__symbol {
@@ -317,10 +332,10 @@
   overflow: visible;
 }
 .dg-spark--up path {
-  stroke: var(--up);
+  stroke: var(--up-fill);
 }
 .dg-spark--down path {
-  stroke: var(--down);
+  stroke: var(--down-fill);
 }
 .dg-spark--flat path {
   stroke: var(--bone-faint);
@@ -338,26 +353,30 @@
 .dg-progress__track {
   position: relative;
   height: 10px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
   background: var(--mud-800);
   overflow: hidden;
 }
+/* the curve fills with ink on glass (cyan on ink), lit by a white highlight along its top */
 .dg-progress__fill {
   height: 100%;
-  background: var(--chem);
-  box-shadow: 0 0 12px var(--chem-glow);
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--chem) 78%, var(--maw-white)),
+    var(--chem)
+  );
   transition: width var(--dur-panel) var(--ease);
 }
 .dg-progress--done .dg-progress__fill {
-  background: var(--khaki);
-  box-shadow: none;
+  background: var(--up-fill);
 }
 .dg-progress__ticks {
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(to right, var(--mud-950) 1px, transparent 1px);
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
   background-size: 10% 100%;
-  opacity: 0.6;
 }
 .dg-progress__label {
   color: var(--bone-dim);
@@ -387,16 +406,19 @@
 }
 .dg-depth__track {
   display: flex;
+  gap: 2px;
   height: 6px;
+  border-radius: var(--radius-pill);
   background: var(--mud-800);
+  overflow: hidden;
 }
 .dg-depth__buy {
-  background: var(--up);
+  background: var(--up-fill);
   transition: width var(--dur-panel) var(--ease);
 }
 .dg-depth__sell {
   flex: 1;
-  background: var(--down);
+  background: var(--down-fill);
 }
 
 /* Holders */
@@ -430,12 +452,15 @@
 }
 .dg-holders__bar {
   height: 6px;
+  border-radius: var(--radius-pill);
   background: var(--mud-800);
+  overflow: hidden;
 }
 .dg-holders__bar > span {
   display: block;
   height: 100%;
-  background: var(--khaki);
+  border-radius: inherit;
+  background: var(--olive);
 }
 .dg-holders__pct {
   text-align: right;
@@ -469,7 +494,8 @@
 
 .dg-side {
   font-size: var(--text-xs);
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 0.06em;
 }
 .dg-side--buy {
   color: var(--up);

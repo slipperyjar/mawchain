@@ -1,4 +1,4 @@
-/* TradePanel, AmountInput, TokenHeader, OpenIn, RiskPanel, TxReview, wallet pieces. */
+/* TradePanel, AmountInput, TokenHeader, OpenIn, RiskPanel, TxReview, wallet pieces (MAW glass). */
 
 .dg-amountin {
   display: flex;
@@ -12,20 +12,29 @@
   font-size: max(16px, calc(var(--text-base) + 5px));
 }
 .dg-amountin__unit {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--bone-dim);
 }
 .dg-amountin__max {
-  align-self: stretch;
-  margin: 4px;
-  padding: 0 10px;
+  align-self: center;
+  height: calc(100% - 12px);
+  min-height: 28px;
+  margin: 0 6px;
+  padding: 0 12px;
   border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
   background: var(--mud-850);
-  color: var(--chem);
+  color: var(--bone);
   font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.1em;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   cursor: pointer;
+}
+.dg-amountin__max:hover:not(:disabled) {
+  background: var(--chem);
+  border-color: var(--chem);
+  color: var(--chem-ink);
 }
 .dg-amountin__max:disabled {
   color: var(--bone-faint);
@@ -50,8 +59,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
+  padding: 0 12px;
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: var(--radius-pill);
   background: var(--mud-900);
   color: var(--bone-dim);
   font-size: var(--text-xs);
@@ -61,16 +71,18 @@
   color: var(--bone);
 }
 .dg-trade__preview {
-  padding: 8px 12px;
+  padding: 10px 14px;
   border: 1px solid var(--line);
+  border-radius: 14px;
   background: var(--mud-900);
 }
 .dg-trade__impact {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 10px 12px;
+  padding: 10px 14px;
   border: 1px solid var(--down);
+  border-radius: 14px;
   background: var(--down-soft);
   font-size: var(--text-sm);
 }
@@ -81,6 +93,7 @@
   margin: 0;
   padding: 16px 12px;
   border: 1px dashed var(--line-strong);
+  border-radius: 14px;
   color: var(--bone-dim);
   text-align: center;
 }
@@ -95,24 +108,29 @@
   flex: 1;
   min-width: 52px;
   min-height: var(--ctl-h-sm);
-  padding: 0 8px;
-  border: 1px solid var(--line);
+  padding: 0 10px;
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: var(--radius-pill);
   background: var(--mud-900);
   color: var(--bone-dim);
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
   cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease),
+    color var(--dur-micro) var(--ease);
 }
 .dg-presets__chip:hover {
-  border-color: var(--line-strong);
+  background: var(--mud-800);
   color: var(--bone);
 }
 .dg-presets__input {
   flex: 1;
   min-width: 52px;
   min-height: var(--ctl-h-sm);
-  padding: 0 8px;
+  padding: 0 10px;
   border: 1px solid var(--chem);
-  border-radius: var(--radius-input);
+  border-radius: var(--radius-pill);
   background: var(--mud-800);
   color: var(--bone);
   font-size: 16px;
@@ -134,7 +152,7 @@
 }
 .dg-slip__custom input {
   min-height: 36px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-input);
   background: var(--mud-800);
 }
@@ -165,7 +183,8 @@
 .dg-tokenhead__name {
   margin: 0;
   font-size: var(--fs-22);
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
@@ -192,7 +211,7 @@
   text-decoration: none;
 }
 .dg-tokenhead__social:hover {
-  color: var(--chem);
+  color: var(--bone);
 }
 .dg-tokenhead__actions {
   display: flex;
@@ -204,16 +223,18 @@
   grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 1px;
   margin: 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: 16px;
   background: var(--line);
+  overflow: hidden;
 }
 .dg-stat {
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  padding: 10px 12px;
-  background: var(--mud-900);
+  padding: 10px 14px;
+  background: var(--mud-solid);
 }
 .dg-stat dt {
   font-size: 10px;
@@ -275,21 +296,23 @@
   align-items: center;
   gap: 6px;
   min-height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
+  padding: 0 12px;
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: var(--radius-pill);
+  background: var(--mud-900);
   color: var(--bone-dim);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 a.dg-openin__item:hover {
-  border-color: var(--line-strong);
+  background: var(--mud-800);
   color: var(--bone);
 }
 .dg-openin__item--current {
-  border-color: var(--line-strong);
-  background: var(--mud-800);
-  color: var(--bone);
+  border-color: var(--chem);
+  background: var(--chem);
+  color: var(--chem-ink);
 }
 
 /* Risk */
@@ -304,7 +327,7 @@ a.dg-openin__item:hover {
   align-items: center;
 }
 .dg-risk__title {
-  font-weight: 700;
+  font-weight: 600;
 }
 .dg-risk__list {
   display: flex;
@@ -315,8 +338,9 @@ a.dg-openin__item:hover {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding: 6px 10px;
-  border-left: 2px solid transparent;
+  padding: 7px 12px;
+  border-radius: 10px;
+  box-shadow: inset 3px 0 0 transparent;
   font-size: var(--text-sm);
 }
 .dg-risk__row dt {
@@ -339,20 +363,20 @@ a.dg-openin__item:hover {
 }
 .dg-risk__help:hover,
 .dg-risk__help:focus-visible {
-  color: var(--chem);
+  color: var(--bone);
 }
 .dg-risk__row dd {
   margin: 0;
 }
 .dg-risk__row--wait {
-  border-left-color: var(--wait);
+  box-shadow: inset 3px 0 0 var(--wait-fill);
   background: var(--wait-soft);
 }
 .dg-risk__row--wait dd {
   color: var(--wait);
 }
 .dg-risk__row--down {
-  border-left-color: var(--down);
+  box-shadow: inset 3px 0 0 var(--down-fill);
   background: var(--down-soft);
 }
 .dg-risk__row--down dd {
@@ -376,17 +400,18 @@ a.dg-openin__item:hover {
   list-style: none;
 }
 .dg-txreview__msg {
-  padding: 10px 12px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--line-strong);
+  border-radius: 14px;
   background: var(--mud-850);
+  box-shadow: inset 3px 0 0 var(--line-strong);
 }
 .dg-txreview__msg--medium {
-  border-left-color: var(--wait);
+  box-shadow: inset 3px 0 0 var(--wait-fill);
 }
 .dg-txreview__msg--high,
 .dg-txreview__msg--unknown {
-  border-left-color: var(--down);
+  box-shadow: inset 3px 0 0 var(--down-fill);
 }
 .dg-txreview__head {
   display: flex;
@@ -395,7 +420,7 @@ a.dg-openin__item:hover {
   margin-bottom: 6px;
 }
 .dg-txreview__title {
-  font-weight: 700;
+  font-weight: 600;
 }
 .dg-txreview__msg--unknown .dg-txreview__title {
   color: var(--down);
@@ -404,7 +429,8 @@ a.dg-openin__item:hover {
   margin-left: auto;
   font-family: var(--font-mono);
   font-size: 10px;
-  letter-spacing: 0.1em;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   color: var(--bone-faint);
 }
 .dg-txreview__risk--medium {
@@ -444,19 +470,21 @@ a.dg-openin__item:hover {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 60px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: 16px;
   background: var(--mud-850);
 }
 .dg-wallets__icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--olive);
-  color: var(--bone);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--chem);
+  color: var(--chem-ink);
 }
 .dg-wallets__text {
   display: flex;
@@ -465,7 +493,7 @@ a.dg-openin__item:hover {
   min-width: 0;
 }
 .dg-wallets__name {
-  font-weight: 700;
+  font-weight: 600;
 }
 .dg-wallets__note {
   color: var(--bone-faint);
@@ -477,16 +505,18 @@ a.dg-openin__item:hover {
   align-items: center;
   gap: 8px;
   min-height: var(--ctl-h-sm);
-  padding: 0 10px;
-  border: 1px solid var(--line-strong);
+  padding: 0 14px;
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: var(--radius-pill);
   background: var(--mud-800);
   color: var(--bone);
   font-size: var(--text-sm);
   cursor: pointer;
   box-shadow: var(--shadow-stamp);
+  transition: background-color var(--dur-micro) var(--ease);
 }
 .dg-walletbtn:hover {
-  border-color: var(--khaki);
+  background: var(--mud-pop);
 }
 .dg-walletbtn--ghost {
   border-color: var(--line);
@@ -501,7 +531,7 @@ a.dg-openin__item:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 600;
+  font-weight: 500;
 }
 @media (max-width: 479px) {
   .dg-walletbtn__bal {
