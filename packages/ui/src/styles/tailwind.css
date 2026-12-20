@@ -1,10 +1,13 @@
 /*
- * Tailwind v4 preset «Trench Ops» — `@import "@degen/ui/tailwind";` right after `@import "tailwindcss";`.
+ * Tailwind v4 preset for the MAW kit — `@import "@degen/ui/tailwind";` right after `@import "tailwindcss";`.
  *
  * - The default palette, radii and shadows are dropped: only design tokens exist as utilities
  *   (bg-mud-900, text-bone-dim, border-line, text-up, ring-chem…). Arbitrary hex is a lint error.
  * - Values point at the CSS variables from @degen/ui/styles.css (`@theme inline`), so a token change
- *   in tokens.css reaches every utility without rebuilding the preset.
+ *   in tokens.css or theme-ink.css reaches every utility without rebuilding the preset.
+ * - Radius and shadow tokens share Tailwind's namespaces (`--radius-card`, `--shadow-glass`). The
+ *   unlayered tokens in styles.css win over the preset's layered copies, so `var(--radius-card)`
+ *   below always reads the kit value.
  */
 @theme inline {
   --color-*: initial;
@@ -31,6 +34,13 @@
   --color-up-soft: var(--up-soft);
   --color-down-soft: var(--down-soft);
   --color-wait-soft: var(--wait-soft);
+  --color-up-fill: var(--up-fill);
+  --color-down-fill: var(--down-fill);
+  --color-wait-fill: var(--wait-fill);
+  --color-mud-pop: var(--mud-pop);
+  --color-mud-solid: var(--mud-solid);
+  --color-mud-solid-hi: var(--mud-solid-hi);
+  --color-glass-edge: var(--maw-glass-edge);
   --color-tag-1: var(--tag-1);
   --color-tag-2: var(--tag-2);
   --color-tag-3: var(--tag-3);
@@ -60,17 +70,24 @@
 
   --radius-*: initial;
   --radius-none: 0;
-  --radius-input: 2px;
+  --radius-sm: var(--radius-sm);
+  --radius-input: var(--radius-input);
+  --radius-card: var(--radius-card);
+  --radius-panel: var(--radius-panel);
+  --radius-pill: var(--radius-pill);
 
   --shadow-*: initial;
   --shadow-none: none;
   --shadow-stamp: var(--shadow-stamp);
   --shadow-stamp-pressed: var(--shadow-stamp-pressed);
+  --shadow-glass: var(--shadow-glass);
+  --shadow-pop: var(--shadow-pop);
 
   --ease-*: initial;
   --ease-trench: var(--ease);
 
   --tracking-mark: var(--tracking-mark);
+  --tracking-display: var(--tracking-display);
 
   --spacing-row: var(--row-h);
   --spacing-ctl: var(--ctl-h);

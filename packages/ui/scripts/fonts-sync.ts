@@ -13,26 +13,7 @@ const out = resolve(here, '../fonts');
 
 /** [fontsource package, file stem, formats] — woff2 for browsers, woff for satori/opentype.js. */
 const FILES: Array<[string, string, Array<'woff2' | 'woff'>]> = [
-  ['@fontsource/saira-stencil-one', 'saira-stencil-one-latin-400-normal', ['woff2', 'woff']],
-  [
-    '@fontsource/barlow-semi-condensed',
-    'barlow-semi-condensed-latin-400-normal',
-    ['woff2', 'woff'],
-  ],
-  [
-    '@fontsource/barlow-semi-condensed',
-    'barlow-semi-condensed-latin-500-normal',
-    ['woff2', 'woff'],
-  ],
-  ['@fontsource/barlow-semi-condensed', 'barlow-semi-condensed-latin-600-normal', ['woff2']],
-  [
-    '@fontsource/barlow-semi-condensed',
-    'barlow-semi-condensed-latin-700-normal',
-    ['woff2', 'woff'],
-  ],
-  ['@fontsource/chivo-mono', 'chivo-mono-latin-400-normal', ['woff2', 'woff']],
-  ['@fontsource/chivo-mono', 'chivo-mono-latin-500-normal', ['woff2', 'woff']],
-  // MAW theme (03 §11): Geist for display and UI, Geist Mono for numbers and labels
+  // Geist for display and UI, Geist Mono for numbers and labels (03 §3)
   ['@fontsource/geist-sans', 'geist-sans-latin-400-normal', ['woff2', 'woff']],
   ['@fontsource/geist-sans', 'geist-sans-latin-500-normal', ['woff2']],
   ['@fontsource/geist-sans', 'geist-sans-latin-600-normal', ['woff2', 'woff']],

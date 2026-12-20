@@ -66,7 +66,7 @@ export interface MonoValueProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: 'bone' | 'dim' | 'faint' | 'up' | 'down' | 'wait' | 'chem';
 }
 
-/** Chivo Mono + tabular numbers for any number on screen (03 §3). */
+/** Geist Mono + tabular numbers for any number on screen (03 §3). */
 export function MonoValue({ children, roll, tone, className, ...rest }: MonoValueProps) {
   return (
     <span className={cn('dg-mono dg-value', tone && `dg-tone--${tone}`, className)} {...rest}>

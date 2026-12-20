@@ -1840,3 +1840,45 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
 - **Status words are mono caps with a dot in the bridge** (Open, Paused, Backed, Short, In flight, Arrived) —
   `--up` and `--down` mark healthy and broken states, `--wait` a pause; a short local component until the kit has
   one.
+
+## ui · MAW becomes the design of every app — 2026-12-20
+
+### Versions
+
+- No dependency was added. Geist and Geist Mono stay at `@fontsource/geist-sans` 5.3.1 and `@fontsource/geist-mono`
+  5.3.1 (already pinned on 2026-12-20 for the pre-launch site). Tailwind 4.3.5, lightweight-charts 5.3.0,
+  lucide-react 1.88.0 unchanged.
+
+### Decisions
+
+- **MAW replaces «Trench Ops» in the kit itself, not as an opt-in theme** — the owner asked for every app in the new
+  design. The glass values moved to `:root` in `tokens.css`; `theme-maw.css` and `components/theme-maw.css` were
+  removed and their rules folded into the component files, so an app gets the new look by importing
+  `@degen/ui/styles.css` with no attribute. `data-theme="maw"` is still accepted and changes nothing.
+- **Token names stay (`mud-*`, `bone-*`, `chem`, `olive`, `khaki`)** — five app threads were restyling in parallel on
+  top of the kit; renaming 40 variables and every Tailwind utility would have broken all of them at once. 03 §2.4 maps
+  each historic name to its role (surface, text, accent).
+- **A second, dark variant: ink (`data-theme="ink"`)** — dense, number-heavy screens (terminal, screener, scan) read
+  better on deep ink than on bright cyan for hours at a time; it is the brand's ink colour, not a generic dark mode.
+  Apps pick it with `degenUi({ theme: 'ink' })` (set before first paint) or `<AppShell theme="ink">`. `tokens.ts`
+  mirrors it as `INK_COLORS`, and `themeColors()` + `useTheme()` let canvas code (the candle chart) follow it.
+- **Separate fill colours for candles, bars and sparklines (`--up-fill`, `--down-fill`, `--wait-fill`)** — the text
+  trio has to be dark to pass AA on cyan, and dark candles read as noise; fills are not text, so they keep bright
+  green, red and amber on both themes.
+- **Opaque `--mud-solid` for table rows and pinned columns** — a translucent row under a pinned column showed the
+  scrolled cells through it.
+- **Tracked-wallet tags are a coloured dot, not tinted text** — the eight pastel tag colours fail AA as text on glass;
+  `TAG_COLORS` stays frozen because the terminal stores tag indexes.
+- **Labels lose their brackets (`[ LIVE ]` → `LIVE`) through `unbracket()` inside the kit** — apps still pass the old
+  strings; the components strip them, so no app had to change at the same time.
+- **App icons were redrawn as line glyphs on a 24 px grid (rocket, candles, radar, drop…)** — the stencil patches
+  belonged to the old look; labels and `INSIGNIA` keys did not change, so every call site still works.
+- **`GlassBackdrop`, `SectionHead` and `AddressInput` moved into the kit** — the site had its own glass backdrop and
+  three apps were about to copy it; `AddressInput` takes `parse` as a prop so the kit still does not depend on the SDK,
+  and shows the resolved `maw1…` under an emoji address (03 §6).
+- **The Tailwind preset carries the MAW utilities (`rounded-card`, `shadow-glass`, `bg-up-fill`, `bg-mud-solid`…)** —
+  the old preset only had `rounded-input: 2px`, which would have drawn square fields next to 12 px kit fields.
+- **Tab panels and text inputs can shrink below their content (`min-width: 0`, `width: 100%`)** — a wide table in a
+  tab panel and the input's default 20-character size widened the page to 437 px on a 390 px phone.
+- **Old font files are deleted only after every OG function probes Geist** — scan and screener look up their font
+  directory by a file name; `OG_FONT_PROBE` now exports the name so it changes in one place.

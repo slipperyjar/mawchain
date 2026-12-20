@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "UI kit «Trench Ops»: tokens, fonts, chrome, components, insignia, brand kit (P07).",
+  "description": "MAW UI kit: tokens, fonts, chrome, components, app icons, brand kit (P07).",
   "sideEffects": [
     "**/*.css"
   ],
@@ -60,11 +60,8 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@fontsource/barlow-semi-condensed": "5.3.1",
-    "@fontsource/chivo-mono": "5.3.1",
     "@fontsource/geist-mono": "5.3.1",
     "@fontsource/geist-sans": "5.3.1",
-    "@fontsource/saira-stencil-one": "5.3.1",
     "@playwright/test": "1.65.2",
     "@storybook/addon-a11y": "11.0.3",
     "@storybook/react-vite": "11.0.3",

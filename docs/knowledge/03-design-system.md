@@ -149,7 +149,7 @@ Self-hosted from `packages/ui/fonts/` (OFL). The `degenUi()` Vite plugin preload
 
 ## §4. Shapes and material
 
-- **Radii:** 8 px small pieces, 12 px fields, 20 px cards, 24 px panels and sheets, pill buttons, pill tabs, pill badges. No cut corners (`--notch` is 0 and stays only for old call sites).
+- **Radii:** 8 px small pieces, 12 px fields, 20 px cards, 24 px panels and sheets, pill buttons, pill tabs, pill badges. No cut corners (`--notch` is 0 and stays only for old call sites). In Tailwind: `rounded-sm`, `rounded-input`, `rounded-card`, `rounded-panel`, `rounded-pill`; `shadow-glass`, `shadow-pop`; `bg-mud-solid`, `bg-up-fill`, `border-glass-edge`, `tracking-display`.
 - **Glass:** cards are frosted ice: a `--mud-900` fill, a white 1 px edge (`--maw-glass-edge`), an inner top highlight and a soft deep-cyan shadow (`--shadow-glass`), `backdrop-filter: blur(18px) saturate(1.2)`. Popovers, menus and toasts use `--mud-850` and `--shadow-pop`. Never more than two layers of glass on glass.
 - **Lines:** 1 px `--line`. Fields and the block that holds attention get `--line-strong`.
 - **Shadows:** a soft ink contact line under buttons (`--shadow-stamp`); glass shadows as above. No hard black stamps.
