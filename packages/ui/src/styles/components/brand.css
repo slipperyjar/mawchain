@@ -136,7 +136,7 @@
   max-width: none;
   overflow: visible;
 }
-:root[data-theme='ink'] .dg-ripple {
+:root:is([data-theme='ink'], [data-theme='dark']) .dg-ripple {
   --ripple: var(--maw-cyan-hi);
 }
 .dg-ripple__rings {
@@ -206,7 +206,7 @@
   animation: none;
 }
 /* on ink the light is a cyan glow, dimmer */
-:root[data-theme='ink'] .dg-glass__light {
+:root:is([data-theme='ink'], [data-theme='dark']) .dg-glass__light {
   opacity: 0.35;
 }
 .dg-glass__ribs {

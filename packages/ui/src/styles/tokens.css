@@ -6,7 +6,7 @@
    The token names are older than the brand (mud = surfaces, bone = text, chem = the accent) and
    stay as they are: every app and component already speaks them. 03 §2 maps each name to its
    MAW role. The default theme is the light glass one; <html data-theme="ink"> switches to the
-   dark ink variant (theme-ink.css). data-theme="maw" is accepted and changes nothing. */
+   dark ink variant (theme-ink.css; "dark" is an alias). data-theme="maw" changes nothing. */
 :root {
   /* surfaces: the page is a cyan field, cards are frosted ice over it */
   --mud-950: #14b8e9; /* page */
@@ -138,8 +138,8 @@
 }
 
 /* Dense screens (tables, order books, charts) read better through near-opaque glass. */
-:root:not([data-theme='ink'])[data-density='dense'],
-:root:not([data-theme='ink']) [data-density='dense'] {
+:root:not([data-theme='ink'], [data-theme='dark'])[data-density='dense'],
+:root:not([data-theme='ink'], [data-theme='dark']) [data-density='dense'] {
   --mud-900: rgba(242, 253, 255, 0.8);
   --mud-850: rgba(242, 253, 255, 0.9);
   --mud-800: rgba(255, 255, 255, 0.96);

@@ -1,16 +1,18 @@
 ---
-// Patch with the "field manual" insignia (03 §6) + "<Brand> Docs".
-import { insigniaSvg } from '@degen/ui/insignia';
+// The MAW mark + "<Brand> Docs", as in the top bar of every app (03 §4, §8).
+import { mawMarkSvg } from '@degen/ui/brand';
 import { BRAND } from '@degen/config';
 
 const { siteTitleHref } = Astro.locals.starlightRoute;
-// Our own static SVG from @degen/ui (no user input), rendered at build time.
-const patch = insigniaSvg('docs', { size: 20 });
+// Our own static SVG from @degen/ui (no user input), rendered at build time. currentColor lets
+// the mark follow the theme: ink on glass, the cyan highlight on ink.
+const mark = mawMarkSvg({ size: 26, fill: 'currentColor', background: null });
 ---
 
 <a href={siteTitleHref} class="dg-title">
-  <span class="dg-title__patch" set:html={patch} />
+  <span class="dg-title__mark" set:html={mark} />
   <span class="dg-title__name" translate="no">
-    <span class="dg-title__brand">{BRAND.short}</span> Docs
+    <span class="dg-title__brand">{BRAND.short}</span>
+    <span class="dg-title__app">Docs</span>
   </span>
 </a>

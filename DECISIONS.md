@@ -1882,3 +1882,10 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   tab panel and the input's default 20-character size widened the page to 437 px on a 390 px phone.
 - **Old font files are deleted only after every OG function probes Geist** — scan and screener look up their font
   directory by a file name; `OG_FONT_PROBE` now exports the name so it changes in one place.
+- **`data-theme="dark"` is an alias of ink in the kit** — Starlight names its themes `light` and `dark` and its
+  own styles test for those names, so the docs keep Starlight's theme switch and get the ink palette for free;
+  `useTheme()` reads both names.
+- **The docs get both themes back (Auto, Light = glass, Dark = ink), replacing "dark only"** — the old rule existed
+  because «Trench Ops» had one dark theme; MAW has two. Content pages sit on a lifted reading sheet (ice on glass,
+  a raised ink layer on ink) because long text on saturated cyan tires the eye; code blocks stay ink panels in both
+  themes with one dark Expressive Code theme.

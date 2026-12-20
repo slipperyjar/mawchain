@@ -1,9 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { AddressInput } from '../src/components/AddressInput';
 import { GlassCard, NotchedCard, SectionHead, StencilLabel } from '../src/components/feedback';
 import { GlassBackdrop } from '../src/brand/GlassBackdrop';
+import { useTheme } from '../src/hooks/useTheme';
 import { unbracket } from '../src/lib/label';
 
 const ADDR = 'maw1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqhv7s5d';
@@ -100,5 +101,27 @@ describe('AddressInput', () => {
     fireEvent.blur(input);
     expect(screen.getByRole('alert')).toHaveTextContent('Not an account address');
     expect(input).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
+describe('useTheme', () => {
+  it('reads glass by default, ink for data-theme ink and its alias dark, and follows changes', async () => {
+    const html = document.documentElement;
+    delete html.dataset.theme;
+    const { result } = renderHook(() => useTheme());
+    expect(result.current).toBe('glass');
+    for (const [attr, want] of [
+      ['ink', 'ink'],
+      ['dark', 'ink'],
+      ['light', 'glass'],
+      ['maw', 'glass'],
+    ] as const) {
+      await act(async () => {
+        html.dataset.theme = attr;
+        await Promise.resolve();
+      });
+      expect(result.current).toBe(want);
+    }
+    delete html.dataset.theme;
   });
 });

@@ -11,6 +11,7 @@
     ".": "./src/index.ts",
     "./styles.css": "./src/styles/index.css",
     "./tokens.css": "./src/styles/tokens.css",
+    "./theme-ink.css": "./src/styles/theme-ink.css",
     "./fonts.css": "./src/styles/fonts.css",
     "./tailwind": {
       "style": "./src/styles/tailwind.css",

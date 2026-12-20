@@ -1,5 +1,5 @@
 ---
-// Starlight header with the TESTNET strip on top (00 honesty rules, 03 §8.1).
+// Starlight header with the ink TESTNET strip on top (00 honesty rules, 03 §8.1).
 import Default from '@astrojs/starlight/components/Header.astro';
 import { configValues } from '../lib/cfg.ts';
 
@@ -7,9 +7,9 @@ const { chainId } = configValues(__DOCS_ENV__);
 ---
 
 <div class="dg-strip" role="note">
-  <span class="dg-strip__tag">[ TESTNET ]</span>
+  <span class="dg-strip__tag">Testnet</span>
   <span>Tokens have no value</span>
-  <span class="dg-strip__opt" aria-hidden="true">·</span>
+  <span class="dg-strip__opt dg-strip__sep" aria-hidden="true">·</span>
   <span class="dg-strip__opt">{chainId}</span>
 </div>
 <Default />

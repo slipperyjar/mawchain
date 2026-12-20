@@ -1,7 +1,9 @@
-# @degen/docs — field manual
+# @degen/docs — network docs
 
-The documentation site of the network (block **P16**): Astro Starlight themed with the Trench Ops
-tokens, fonts and the "field manual" patch. Every network value on every page comes from
+The documentation site of the network (block **P16**): Astro Starlight in the MAW look of
+`@degen/ui` (03): Starlight's light theme is the cyan glass field with content on an ice sheet, its
+dark theme is the ink variant, code blocks are ink panels in both, and the header carries the MAW
+mark and the ink TESTNET strip. Every network value on every page comes from
 `@degen/config` at build time, the module parameters on the product pages are read live from the
 chain, the REST reference is generated from the Indexer API's OpenAPI document and the SDK
 reference from Typedoc. Search is Starlight's built-in Pagefind.
@@ -12,7 +14,7 @@ Port: `APP_PORTS.docs` (3011) from `@degen/config`.
 
 | Path                          | Content                                                                                                                                                                  |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/`                           | Field manual index                                                                                                                                                       |
+| `/`                           | Docs home                                                                                                                                                                |
 | `/start/…`                    | What the network is, addresses / TA / names, wallet, faucet, first steps                                                                                                 |
 | `/products/…`                 | Pump (curve formulas, graduation, fees + live `x/launchpad` params), Swap (+ live `x/amm` params), Terminal, Screener, Market, Bridge, Names (+ live `x/names` params)   |
 | `/developers/…`               | Endpoints of every network, SDK guide, REST conventions, WebSocket, module events, memo tags, transaction examples, `window.degen` provider, add the network to a wallet |

@@ -1,10 +1,10 @@
 ---
-title: Field manual
+title: Docs
 description: 'Everything about the testnet in one place: wallets, apps, SDK, API and validators.'
 template: splash
 hero:
-  title: Field manual
-  tagline: How the network works, how each app works and how to build on it. Testnet. Tokens have no value.
+  title: How it all works
+  tagline: The chain, every app and how to build on it. Testnet. Tokens have no value.
   actions:
     - text: Start here
       link: /start/
@@ -21,7 +21,7 @@ import { LinkCard } from '@astrojs/starlight/components';
 import { v } from '../../lib/values.ts';
 
 <p class="dg-mark">
-  [ {v.chainId} ] · prefix {v.prefix}1 · coin {v.display}
+  {v.chainId} · prefix {v.prefix}1 · coin {v.display}
 </p>
 
 ## 01 · Start

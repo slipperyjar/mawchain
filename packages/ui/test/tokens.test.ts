@@ -169,9 +169,13 @@ describe('contrast (WCAG AA, 03 §2.4)', () => {
 describe('theme structure', () => {
   it('glass is the default at :root and the ink variant is scoped', () => {
     expect(glassCss).toMatch(/^:root \{/m);
-    expect(inkCss).toMatch(/^:root\[data-theme='ink'\] \{/m);
     const selectors = [...inkCss.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/^([^\s}][^{]*)\{/gm)];
-    for (const m of selectors) expect((m[1] ?? '').trim()).toBe(":root[data-theme='ink']");
+    expect(selectors).toHaveLength(1);
+    for (const m of selectors) {
+      expect((m[1] ?? '').trim().replace(/\s+/g, ' ')).toBe(
+        ":root[data-theme='ink'], :root[data-theme='dark']",
+      );
+    }
   });
 
   it('no stylesheet is scoped to the retired data-theme="maw" switch', () => {

@@ -78,10 +78,11 @@ Dense screens (`data-density="dense"`) raise the glass fills to 80 %, 90 % and 9
 
 ### §2.3 Ink (the dark variant)
 
-`<html data-theme="ink">` (or `<AppShell theme="ink">`, or `degenUi({ theme: 'ink' })`). The same brand at night, meant for dense screens such as the terminal and the screener. Surfaces are opaque: glass over a dark field buys nothing but repaints. Mirrored in `INK_COLORS`.
+`<html data-theme="ink">` (or `<AppShell theme="ink">`, or `degenUi({ theme: 'ink' })`; `data-theme="dark"` is an alias for hosts such as Starlight that name their dark theme so). The same brand at night, meant for dense screens such as the terminal and the screener. Surfaces are opaque: glass over a dark field buys nothing but repaints. Mirrored in `INK_COLORS`.
 
 ```css
-:root[data-theme='ink'] {
+:root[data-theme='ink'],
+:root[data-theme='dark'] {
   --mud-950: #04161F;
   --mud-900: #071E2A;
   --mud-850: #0A2635;
