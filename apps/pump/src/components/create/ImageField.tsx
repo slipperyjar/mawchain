@@ -5,7 +5,7 @@
  * so and the coin deploys without an on-chain image instead of failing on chain.
  */
 import type { MediaUpload } from '@degen/sdk';
-import { Button, StencilLabel, TokenAvatar, cn } from '@degen/ui';
+import { Button, LiveDot, TokenAvatar, cn } from '@degen/ui';
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { useId, useRef, useState, type DragEvent } from 'react';
 import { useMediaUpload } from '../../hooks/useMediaUpload';
@@ -81,11 +81,13 @@ export function ImageField({
         onDragLeave={() => setOver(false)}
         onDrop={onDrop}
         className={cn(
-          'flex items-center gap-4 border border-dashed p-card transition-colors',
+          'pump-drop flex items-center gap-4 border border-dashed p-card transition-colors',
           over ? 'border-chem bg-chem-soft' : 'border-line-strong bg-mud-900',
         )}
       >
-        <TokenAvatar src={value?.url ?? null} seed={seed} alt="Coin image preview" size={80} />
+        <span className="pump-card__avatar">
+          <TokenAvatar src={value?.url ?? null} seed={seed} alt="Coin image preview" size={80} />
+        </span>
         <div className="grid min-w-0 flex-1 gap-2">
           <p className="m-0 text-14 text-bone-dim">
             {value ? 'Image uploaded.' : 'Drop an image here or pick a file.'}
@@ -128,7 +130,12 @@ export function ImageField({
           }}
         />
       </div>
-      {upload.isPending && <StencilLabel tone="wait">UPLOADING…</StencilLabel>}
+      {upload.isPending && (
+        <span className="flex items-center gap-2 text-13 text-bone-dim" role="status">
+          <LiveDot status="reconnecting" size="sm" />
+          Uploading…
+        </span>
+      )}
       {error && (
         <p role="alert" className="dg-field__error m-0">
           {error}

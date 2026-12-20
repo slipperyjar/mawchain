@@ -1,7 +1,8 @@
 /**
- * Board (P11 §1): King of the Trench on top, then the tabs Trending / New / About to graduate /
- * Graduated with filters (has socials, min mcap, hide NSFW). The list is window-virtualized by
- * rows; live stats arrive through the 250 ms batch store; new coins slide in on the New tab.
+ * Board (P11 §1) in the MAW look (03 §11): a fluted-glass hero with the coin closest to graduation
+ * in its ripple, then the tabs Trending / New / About to graduate / Graduated with filters (has
+ * socials, min market cap, hide NSFW) and How it works. The list is window-virtualized by rows;
+ * live stats arrive through the 250 ms batch store; new coins slide in on the New tab.
  */
 import { DENOM } from '@degen/config';
 import type { TokenWithStats } from '@degen/types';
@@ -9,21 +10,40 @@ import {
   Button,
   EmptyState,
   ErrorState,
+  Eyebrow,
   Input,
+  MawRipple,
+  MonoValue,
+  ProgressBar,
   Skeleton,
   SoundToggle,
-  StencilLabel,
   Switch,
   Tabs,
-  TopoBackground,
+  TokenAvatar,
+  cleanText,
+  formatAmount,
+  formatBps,
+  formatCompact,
   sanitizeAmountTyping,
+  useMediaQuery,
 } from '@degen/ui';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, SlidersHorizontal } from 'lucide-react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import { LinkButton } from '../components/LinkButton';
+import { PageHead } from '../components/PageHead';
 import { TokenCard } from '../components/TokenCard';
 import { useBoardList, useKing, type BoardTab } from '../hooks/useBoard';
+import { useLaunchParams } from '../hooks/useChainParams';
+import { graduationTarget } from '../lib/curve';
 import { useSettings } from '../state/settings';
 
 const TAB_LABEL: Record<BoardTab, string> = {
@@ -81,22 +101,157 @@ function useFreshSet(tab: BoardTab, tokens: readonly TokenWithStats[]): Readonly
   }, [tokens]);
 }
 
-function KingOfTheTrench({ king }: { king: TokenWithStats }) {
-  return (
-    <section
-      aria-label="King of the Trench"
-      className="notch relative overflow-hidden border border-line-strong bg-mud-900"
-    >
-      <TopoBackground seed={king.ta ?? 'king'} glow={{ x: 82, y: 28 }} />
-      <div className="relative grid gap-3 p-card md:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <StencilLabel tone="chem" dot>
-            KING OF THE TRENCH
-          </StencilLabel>
-          <span className="mark">Highest progress · last 6h</span>
-        </div>
-        <TokenCard token={king} size="lg" sound />
+/** Rings that follow the coin picture's outline and fade outwards (the MAW ripple, 03 §11.3). */
+const RINGS = [
+  { k: 1, o: 0.9 },
+  { k: 2, o: 0.62 },
+  { k: 3, o: 0.4 },
+  { k: 4, o: 0.22 },
+] as const;
+
+/**
+ * The coin closest to graduation (the old "King of the Trench"): on its curve with the highest
+ * progress among the coins that traded or launched in the last 6 hours. Shown inside its ripple
+ * next to the hero copy; the brand ripple stands in while the board is empty.
+ */
+function LeadingCoin({ king }: { king: TokenWithStats | null }) {
+  const wide = useMediaQuery('(min-width: 960px)');
+  if (!king) {
+    return (
+      <div className="hidden justify-items-center lg:grid" aria-hidden>
+        <MawRipple rings={9} className="w-[280px] text-bone" />
       </div>
+    );
+  }
+  const symbol = cleanText(king.symbol, 12);
+  const name = cleanText(king.name, 32) || symbol;
+  const progress = king.stats.curve?.progressBps ?? 0;
+  return (
+    <section aria-label="Closest to graduation" className="pump-lead-coin">
+      <div className="pump-rings" aria-hidden>
+        {RINGS.map((ring) => (
+          <span key={ring.k} style={{ '--k': ring.k, '--o': ring.o } as CSSProperties} />
+        ))}
+        <span className="pump-rings__img">
+          <TokenAvatar
+            src={king.image}
+            seed={king.ta ?? king.symbol}
+            alt=""
+            size={wide ? 112 : 64}
+          />
+        </span>
+      </div>
+      <div className="pump-lead-coin__info">
+        <Eyebrow>Closest to graduation</Eyebrow>
+        <a
+          href={king.ta ? `/t/${king.ta}` : undefined}
+          className="flex min-w-0 max-w-full items-center gap-2 text-18 font-semibold tracking-tight text-bone no-underline hover:underline lg:text-22"
+        >
+          <span className="min-w-0 truncate">{name}</span>
+          <span className="pump-ticker">${symbol}</span>
+        </a>
+        <span className="flex items-baseline gap-2 text-14 text-bone-dim">
+          <span className="pump-label">Market cap</span>
+          <MonoValue roll className="text-16 text-bone">
+            {formatCompact(king.stats.mcapQuote)}
+          </MonoValue>
+          {DENOM.display}
+        </span>
+        <ProgressBar
+          valueBps={progress}
+          complete={king.stats.curve?.complete}
+          label="{pct} to graduation"
+          className="w-full max-w-[240px]"
+        />
+      </div>
+    </section>
+  );
+}
+
+function Hero({ king }: { king: TokenWithStats | null }) {
+  const { params } = useLaunchParams();
+  return (
+    <section className="pump-hero" aria-labelledby="board-title">
+      <span className="pump-flutes" aria-hidden />
+      <div className="grid gap-4">
+        <Eyebrow index="01">Launchpad</Eyebrow>
+        <h1 id="board-title" className="pump-title">
+          Launch a coin
+          <span className="pump-title__soft pump-title__soft--break"> in one block</span>
+        </h1>
+        <p className="pump-lead">
+          Picture, name, ticker. Your coin trades on a bonding curve from its first block and moves
+          into a Swap pool when the curve sells out.
+        </p>
+        <div className="pump-hero__actions">
+          <LinkButton
+            href="/create"
+            variant="primary"
+            size="lg"
+            iconEnd={<ArrowRight size={18} strokeWidth={1.75} aria-hidden />}
+          >
+            Launch coin
+          </LinkButton>
+          <LinkButton href="#how-it-works" size="lg">
+            How it works
+          </LinkButton>
+        </div>
+        {params && (
+          <ul className="pump-hero__facts" aria-label="Launchpad fees">
+            <li>
+              Create fee <b>{formatAmount(params.createFee, DENOM.exponent)}</b> {DENOM.display}
+            </li>
+            <li>
+              Trade fee <b>{formatBps(params.curve.tradeFeeBps)}</b>
+            </li>
+            <li>
+              Creator share <b>{formatBps(params.curve.creatorShareBps)}</b> of fees
+            </li>
+          </ul>
+        )}
+      </div>
+      <LeadingCoin king={king} />
+    </section>
+  );
+}
+
+function HowItWorks() {
+  const { params } = useLaunchParams();
+  const cap = params ? formatBps(params.curve.maxDevBuyBps ?? 0) : null;
+  const target = params
+    ? formatAmount(graduationTarget(params.curve), DENOM.exponent, { maxFrac: 0 })
+    : null;
+  return (
+    <section id="how-it-works" aria-labelledby="how-title" className="grid gap-gap scroll-mt-24">
+      <PageHead as="h2" index="02" eyebrow="How it works" title="Three steps" soft="to a pool" />
+      <ol className="pump-steps">
+        <li className="pump-glass pump-step">
+          <Eyebrow index="1">Launch</Eyebrow>
+          <h3>One transaction</h3>
+          <p>
+            A picture, a name and a ticker create the coin and its curve. An optional first buy goes
+            through the same curve and fee as everyone else
+            {cap ? `, capped at ${cap} of the curve` : ''}.
+          </p>
+        </li>
+        <li className="pump-glass pump-step">
+          <Eyebrow index="2">Trade</Eyebrow>
+          <h3>Price follows the curve</h3>
+          <p>
+            Every buy moves the price up the bonding curve and every sell moves it down. Quotes are
+            the chain&apos;s own math, checked again right before you sign.
+          </p>
+        </li>
+        <li className="pump-glass pump-step">
+          <Eyebrow index="3">Graduate</Eyebrow>
+          <h3>Liquidity moves to Swap</h3>
+          <p>
+            When the curve sells out
+            {target ? ` (about ${target} ${DENOM.display} in it)` : ''}, its liquidity becomes a
+            Swap pool and the pool shares are burned. Trading carries on in Swap and the Terminal.
+          </p>
+        </li>
+      </ol>
     </section>
   );
 }
@@ -161,6 +316,7 @@ export function BoardPage() {
   const list = useBoardList(tab, filters, reported);
   const { king } = useKing(filters, reported);
   const [mcapInput, setMcapInput] = useState(filters.minMcap);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -171,6 +327,9 @@ export function BoardPage() {
 
   const setTab = (next: BoardTab) =>
     void navigate({ search: next === 'trending' ? {} : { tab: next }, replace: true });
+
+  const activeFilters =
+    Number(filters.socials) + Number(filters.minMcap !== '') + Number(!filters.hideNsfw);
 
   let body;
   if (list.isLoading) {
@@ -187,16 +346,37 @@ export function BoardPage() {
     body = (
       <EmptyState
         seed={tab}
-        phrase={tab === 'new' ? 'Nothing deployed yet.' : undefined}
+        phrase={
+          tab === 'new'
+            ? 'No coins yet.'
+            : tab === 'migrated'
+              ? 'No coin has graduated yet.'
+              : tab === 'stretch'
+                ? 'No coin is close yet.'
+                : 'Quiet on the board.'
+        }
         hint={
-          tab === 'migrated'
-            ? 'No coin has graduated yet. Push one over the line.'
-            : 'Deploy a coin and it shows up here in seconds.'
+          activeFilters > 0
+            ? 'Your filters hide every coin here. Reset them to see the whole board.'
+            : tab === 'migrated'
+              ? 'A coin graduates when its curve sells out.'
+              : 'Launch a coin and it shows up here in seconds.'
         }
         action={
-          <LinkButton href="/create" variant="primary">
-            Deploy coin
-          </LinkButton>
+          activeFilters > 0 ? (
+            <Button
+              onClick={() => {
+                setMcapInput('');
+                setFilters({ socials: false, minMcap: '', hideNsfw: true });
+              }}
+            >
+              Reset filters
+            </Button>
+          ) : (
+            <LinkButton href="/create" variant="primary">
+              Launch coin
+            </LinkButton>
+          )
         }
       />
     );
@@ -205,67 +385,80 @@ export function BoardPage() {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-[1320px] gap-gap-lg px-4 py-5 md:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="grid gap-1">
-          <StencilLabel tone="faint">UNIT-11 · LAUNCHPAD</StencilLabel>
-          <h1 className="m-0 font-display text-28 uppercase text-bone md:text-36">The board</h1>
-        </div>
-        <LinkButton href="/create" variant="primary" size="lg">
-          Deploy coin
-        </LinkButton>
-      </div>
+    <div className="pump-page max-w-[1320px]">
+      <Hero king={king} />
 
-      {king && <KingOfTheTrench king={king} />}
-
-      <section aria-label="Coins" className="grid gap-gap">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Tabs<BoardTab>
-            label="Board"
-            value={tab}
-            onChange={setTab}
-            items={TAB_ORDER.map((id) => ({ id, label: TAB_LABEL[id] }))}
-            className="max-w-full overflow-x-auto"
-          />
-          <SoundToggle />
-        </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <Switch
-            checked={filters.socials}
-            onChange={(socials) => setFilters({ socials })}
-            label="Has socials"
-          />
-          <Switch
-            checked={filters.hideNsfw}
-            onChange={(hideNsfw) => setFilters({ hideNsfw })}
-            label="Hide NSFW reports"
-          />
-          <Input
-            label="Min mcap"
-            hideLabel
-            placeholder="Min mcap"
-            inputMode="decimal"
-            mono
-            value={mcapInput}
-            onChange={(e) => setMcapInput(sanitizeAmountTyping(e.target.value, 2))}
-            suffix={<span className="text-12 text-bone-faint">{DENOM.display}</span>}
-            wrapperClassName="w-[180px]"
-          />
-          {(filters.socials || filters.minMcap || !filters.hideNsfw) && (
+      <section aria-labelledby="coins-title" className="grid gap-gap">
+        <h2 id="coins-title" className="sr-only">
+          Coins
+        </h2>
+        <div className="pump-toolbar">
+          <div className="pump-toolbar__tabs">
+            <Tabs<BoardTab>
+              label="Board"
+              value={tab}
+              onChange={setTab}
+              items={TAB_ORDER.map((id) => ({ id, label: TAB_LABEL[id] }))}
+            />
+          </div>
+          <div className="flex items-center gap-2">
             <Button
               size="sm"
-              variant="ghost"
-              onClick={() => {
-                setMcapInput('');
-                setFilters({ socials: false, minMcap: '', hideNsfw: true });
-              }}
+              variant={filtersOpen ? 'secondary' : 'ghost'}
+              aria-expanded={filtersOpen}
+              aria-controls="board-filters"
+              icon={<SlidersHorizontal size={16} strokeWidth={1.75} aria-hidden />}
+              onClick={() => setFiltersOpen((o) => !o)}
             >
-              Reset filters
+              Filters{activeFilters > 0 ? ` · ${activeFilters}` : ''}
             </Button>
-          )}
+            <SoundToggle />
+          </div>
         </div>
+        {filtersOpen && (
+          <div
+            id="board-filters"
+            className="pump-glass flex flex-wrap items-center gap-x-5 gap-y-3 p-4"
+          >
+            <Switch
+              checked={filters.socials}
+              onChange={(socials) => setFilters({ socials })}
+              label="Has socials"
+            />
+            <Switch
+              checked={filters.hideNsfw}
+              onChange={(hideNsfw) => setFilters({ hideNsfw })}
+              label="Hide NSFW reports"
+            />
+            <Input
+              label="Min market cap"
+              hideLabel
+              placeholder="Min market cap"
+              inputMode="decimal"
+              mono
+              value={mcapInput}
+              onChange={(e) => setMcapInput(sanitizeAmountTyping(e.target.value, 2))}
+              suffix={<span className="text-12 text-bone-faint">{DENOM.display}</span>}
+              wrapperClassName="w-full sm:w-[220px]"
+            />
+            {activeFilters > 0 && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setMcapInput('');
+                  setFilters({ socials: false, minMcap: '', hideNsfw: true });
+                }}
+              >
+                Reset filters
+              </Button>
+            )}
+          </div>
+        )}
         {body}
       </section>
+
+      <HowItWorks />
     </div>
   );
 }

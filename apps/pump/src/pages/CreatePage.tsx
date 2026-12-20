@@ -11,10 +11,11 @@ import {
   AmountInput,
   Badge,
   Button,
+  Eyebrow,
   Input,
   NotchedCard,
-  StencilLabel,
   Textarea,
+  useIsMobile,
   formatAmount,
   formatBps,
   parseAmountInput,
@@ -25,6 +26,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { ImageField, type ImageValue } from '../components/create/ImageField';
 import { VanityIndicator } from '../components/create/VanityIndicator';
+import { PageHead } from '../components/PageHead';
 import { TokenCardView, type CardData } from '../components/TokenCard';
 import { useLaunchParams, useTokenRules } from '../hooks/useChainParams';
 import { useVanityTA } from '../hooks/useVanityTA';
@@ -86,6 +88,7 @@ export function CreatePage() {
   const { balance } = useBalance();
   const vanity = useVanityTA(wallet.address, params ? params.requiredTaSuffix : null);
   const tx = useSendTx();
+  const mobile = useIsMobile();
   const formRef = useRef<HTMLFormElement>(null);
 
   const [f, setF] = useState(EMPTY);
@@ -165,7 +168,7 @@ export function CreatePage() {
     if (!params || vanity.state.status !== 'ready' || devBuyError || insufficient) return;
     const ta = vanity.state.ta;
     const opt = (v: string) => (v === '' ? undefined : v);
-    const t = txToast.pending({ description: `Deploying $${f.symbol}` });
+    const t = txToast.pending({ description: `Launching $${f.symbol}` });
     try {
       const msg = msgs.launchpad.create({
         creator: wallet.address,
@@ -216,28 +219,25 @@ export function CreatePage() {
   } else if (!ready) {
     cta = (
       <Button type="button" size="lg" block disabled>
-        Forging address…
+        Finding address…
       </Button>
     );
   } else {
     cta = (
       <Button type="submit" form={FORM_ID} variant="primary" size="lg" block loading={busy}>
-        Deploy coin
+        Launch coin
       </Button>
     );
   }
 
   const suffix = params?.requiredTaSuffix ?? '';
   return (
-    <div className="mx-auto grid w-full max-w-[1120px] gap-gap-lg px-4 py-5 md:px-6">
-      <div className="grid gap-1">
-        <StencilLabel tone="faint">UNIT-11 · DEPLOY</StencilLabel>
-        <h1 className="m-0 font-display text-28 uppercase text-bone md:text-36">Deploy coin</h1>
-        <p className="m-0 text-14 text-bone-dim">
-          Image, name, ticker, button. The coin trades on the bonding curve and graduates into a
-          Swap pool when the curve sells out.
-        </p>
-      </div>
+    <div className="pump-page max-w-[1120px] pb-44 lg:pb-12">
+      <PageHead
+        eyebrow="Launchpad"
+        title="Launch a coin"
+        lead="Picture, name, ticker. The coin trades on the bonding curve and moves into a Swap pool when the curve sells out."
+      />
 
       <div className="grid gap-gap-lg lg:grid-cols-[minmax(0,1fr)_380px]">
         <form
@@ -266,7 +266,7 @@ export function CreatePage() {
                     {charCount(f.name)}/{MAX_NAME_CHARS}
                   </span>
                 }
-                placeholder="Trench Rat"
+                placeholder="Glass Frog"
                 autoComplete="off"
                 value={f.name}
                 onChange={(e) => set('name', e.target.value)}
@@ -278,7 +278,7 @@ export function CreatePage() {
                 label="Ticker"
                 mono
                 prefix={<span className="text-bone-faint">$</span>}
-                placeholder="RAT"
+                placeholder="FROG"
                 autoComplete="off"
                 autoCapitalize="characters"
                 spellCheck={false}
@@ -302,7 +302,7 @@ export function CreatePage() {
             </div>
           </NotchedCard>
 
-          <NotchedCard title="Links (optional)">
+          <NotchedCard title="Links" marking="Optional">
             <div className="grid gap-4 md:grid-cols-3">
               <Input
                 name="x"
@@ -337,7 +337,7 @@ export function CreatePage() {
             </div>
           </NotchedCard>
 
-          <NotchedCard title="Buy first (optional)">
+          <NotchedCard title="First buy" marking="Optional">
             <div className="grid gap-3">
               <AmountInput
                 label="Amount"
@@ -383,7 +383,6 @@ export function CreatePage() {
             <VanityIndicator state={vanity.state} suffix={suffix} onRegrind={vanity.regrind} />
           </NotchedCard>
 
-          <div className="grid gap-3 lg:hidden">{cta}</div>
           {submitError && (
             <p role="alert" className="dg-field__error m-0">
               {submitError.title}
@@ -400,7 +399,7 @@ export function CreatePage() {
 
         <aside className="grid content-start gap-gap-lg lg:sticky lg:top-[calc(var(--testnet-bar-h)+var(--topbar-h)+16px)] lg:self-start">
           <div className="grid gap-2">
-            <StencilLabel tone="faint">PREVIEW · AS ON THE BOARD</StencilLabel>
+            <Eyebrow>Preview on the board</Eyebrow>
             <TokenCardView data={card} href={null} marking={<Badge kind="ON CURVE" />} />
           </div>
           <NotchedCard title="Fees">
@@ -434,7 +433,20 @@ export function CreatePage() {
               </div>
             </dl>
           </NotchedCard>
-          <div className="hidden lg:grid">{cta}</div>
+          {mobile ? (
+            <div className="pump-trade-bar fixed inset-x-0 z-30 grid gap-2 p-3">
+              <span className="flex items-baseline justify-between gap-3 text-13 text-bone-dim">
+                Total
+                <span className="dg-mono text-bone">
+                  {formatAmount(createFee + devBuyUnits, DENOM.exponent)} {DENOM.display} + network
+                  fee
+                </span>
+              </span>
+              {cta}
+            </div>
+          ) : (
+            <div className="grid">{cta}</div>
+          )}
           {insufficient && (
             <p className="m-0 text-13 text-bone-faint">
               You need {formatAmount(needed, DENOM.exponent)} {DENOM.display} including the network

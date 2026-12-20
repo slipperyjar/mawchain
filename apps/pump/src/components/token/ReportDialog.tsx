@@ -57,7 +57,7 @@ export function ReportDialog({
     <Modal
       open={open}
       onClose={close}
-      eyebrow="[ REPORT ]"
+      eyebrow="Report"
       title={`Report this ${what}`}
       description="Moderators review reports. The chain itself is not censored; hiding affects this site only."
       size="sm"
@@ -81,7 +81,7 @@ export function ReportDialog({
     >
       {done ? (
         <p role="status" className="m-0 text-14 text-bone-dim">
-          Report sent. Thanks for keeping the trench clean.
+          Report sent. Thanks for keeping the board clean.
         </p>
       ) : (
         <div className="grid gap-4">

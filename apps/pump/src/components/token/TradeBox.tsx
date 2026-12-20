@@ -9,7 +9,6 @@ import { useBalance, useDegen, useSendTx, useWallet } from '@degen/react';
 import { TxError, links, msgs } from '@degen/sdk';
 import type { TokenWithStats } from '@degen/types';
 import {
-  StencilLabel,
   TradePanel,
   formatAmount,
   txToast,
@@ -158,8 +157,8 @@ export function GraduatedPanel({
   return (
     <div className="grid gap-3">
       <div className="flex items-center justify-between gap-2">
-        <StencilLabel tone="bone">GRADUATED</StencilLabel>
-        {justGraduated && <Stamp tone="bone">GRADUATED</Stamp>}
+        <span className="text-16 font-semibold text-bone">Graduated</span>
+        {justGraduated && <Stamp tone="bone">Graduated</Stamp>}
       </div>
       <p className="m-0 text-14 text-bone-dim">
         The curve sold out. Liquidity moved into a Swap pool, so trading continues there.

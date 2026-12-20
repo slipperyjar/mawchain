@@ -1,5 +1,5 @@
 /**
- * Root layout: the shared chrome of @degen/ui (TESTNET strip, top bar with the signal-flare patch,
+ * Root layout: the shared chrome of @degen/ui (TESTNET strip, top bar with the Pump app icon,
  * app switcher, ⌘K search, network status, wallet button, mobile tab bar, footer, toasts) and the
  * wallet picker every page can open.
  */
@@ -88,7 +88,7 @@ export function Shell() {
       icon: <Sparkles {...ICON} />,
       active: path === '/' && tab === 'new',
     },
-    { href: '/create', label: 'Deploy', icon: <Rocket {...ICON} />, active: path === '/create' },
+    { href: '/create', label: 'Launch', icon: <Rocket {...ICON} />, active: path === '/create' },
     me
       ? {
           href: `/profile/${me}`,
@@ -115,7 +115,7 @@ export function Shell() {
           </a>
           <a href="/create" aria-current={path === '/create' ? 'page' : undefined}>
             <Rocket size={14} strokeWidth={1.5} className="mr-1 inline" aria-hidden />
-            Deploy coin
+            Launch coin
           </a>
           {me && (
             <a

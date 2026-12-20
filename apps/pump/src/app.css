@@ -1,10 +1,305 @@
-/* Pump styles: Tailwind v4 + the @degen/ui preset (P07 §1) plus the few Pump-only motions (03 §5). */
+/* Pump styles: Tailwind v4 + the @degen/ui preset (P07 §1) plus the Pump-only pieces of the MAW
+   look (03 §11): the board hero, the coin card, the ripple around the leading coin and the few
+   Pump motions (03 §5). Colours come only from @degen/ui tokens. */
 @import 'tailwindcss';
 @import '@degen/ui/tailwind';
 @import '@degen/ui/styles.css';
 
 @source "./";
 
+/* ------------------------------------------------------------------ page frame */
+/* One column that never grows past the viewport: a grid's implicit `auto` column takes the
+   min-content width of its widest child (the tab row), which scrolled the whole page sideways
+   on phones. */
+.pump-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-lg);
+  width: 100%;
+  margin-inline: auto;
+  padding: 20px 16px 32px;
+}
+@media (min-width: 768px) {
+  .pump-page {
+    padding: 28px 24px 48px;
+  }
+}
+
+/* Page title block: eyebrow, sentence-case display title, one calm lead line. */
+.pump-head {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.pump-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(32px, 7vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--bone);
+}
+.pump-title__soft {
+  font-weight: 400;
+  color: var(--bone-dim);
+}
+.pump-title__soft--break {
+  display: block;
+}
+.pump-lead {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--bone-dim);
+}
+
+/* ------------------------------------------------------------------ glass */
+/* Frosted glass panel (03 §11.3): ice fill, white edge, inner highlight, soft deep shadow. */
+.pump-glass {
+  position: relative;
+  border: 1px solid var(--maw-glass-edge, var(--line));
+  border-radius: var(--radius-card, 0);
+  background: var(--mud-900);
+  box-shadow: var(--shadow-glass, none);
+  backdrop-filter: blur(var(--maw-blur, 0)) saturate(1.2);
+}
+
+/* Fluted glass behind the hero: vertical ribs over a slow light (CSS gradients only). */
+.pump-flutes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.pump-flutes::before {
+  content: '';
+  position: absolute;
+  inset: -20% -10%;
+  background: radial-gradient(
+    40% 60% at 78% 30%,
+    color-mix(in srgb, var(--maw-white, var(--bone)) 55%, transparent),
+    transparent 70%
+  );
+  animation: pump-light 18s var(--ease) infinite alternate;
+}
+.pump-flutes::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--maw-rib-light, transparent) 0,
+    transparent 3px,
+    transparent 22px,
+    var(--maw-rib-shade, transparent) 25px,
+    transparent 28px
+  );
+}
+@keyframes pump-light {
+  to {
+    transform: translateX(-14%);
+  }
+}
+
+/* ------------------------------------------------------------------ board hero */
+.pump-hero {
+  position: relative;
+  display: grid;
+  gap: 28px;
+  padding: 28px 20px;
+  overflow: hidden;
+  border: 1px solid var(--maw-glass-edge, var(--line));
+  border-radius: calc(var(--radius-card, 0) + 8px);
+  background: color-mix(in srgb, var(--mud-900) 60%, transparent);
+  box-shadow: var(--shadow-glass, none);
+}
+.pump-hero > :not(.pump-flutes) {
+  position: relative;
+}
+.pump-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.pump-hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--bone-dim);
+}
+.pump-hero__facts b {
+  font-weight: 500;
+  color: var(--bone);
+}
+@media (min-width: 960px) {
+  .pump-hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    padding: 48px 44px;
+  }
+}
+
+/* The leading coin: its picture inside rings that follow its outline and fade outwards,
+   the same ripple idea as the brand mark. */
+.pump-lead-coin {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.pump-lead-coin__info {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+.pump-rings {
+  --avatar: 64px;
+  --step: 14px;
+  display: grid;
+  place-items: center;
+  width: calc(var(--avatar) + 8 * var(--step));
+  aspect-ratio: 1;
+}
+.pump-rings > * {
+  grid-area: 1 / 1;
+}
+.pump-rings > span:not(.pump-rings__img) {
+  width: calc(var(--avatar) + var(--k) * 2 * var(--step));
+  aspect-ratio: 1;
+  border: 1.5px solid var(--maw-white, var(--line-strong));
+  border-radius: calc(var(--avatar) * 0.25 + var(--k) * var(--step) * 0.9);
+  opacity: var(--o);
+}
+.pump-rings__img {
+  overflow: hidden;
+  border-radius: calc(var(--avatar) * 0.25);
+  box-shadow: 0 18px 40px -18px var(--maw-shadow, transparent);
+}
+@media (min-width: 960px) {
+  .pump-lead-coin {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+  .pump-lead-coin__info {
+    justify-items: center;
+  }
+  .pump-rings {
+    --avatar: 112px;
+    --step: 22px;
+  }
+}
+
+/* ------------------------------------------------------------------ coin card */
+.pump-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px solid var(--maw-glass-edge, var(--line));
+  border-radius: var(--radius-card, 0);
+  background: var(--mud-900);
+  box-shadow: var(--shadow-glass, none);
+  backdrop-filter: blur(var(--maw-blur, 0)) saturate(1.2);
+  transition:
+    background-color var(--dur-micro) var(--ease),
+    transform var(--dur-panel) var(--ease);
+}
+.pump-card--link:hover {
+  background: var(--mud-850);
+  transform: translateY(-2px);
+}
+.pump-card--link:focus-within {
+  outline: 2px solid var(--chem);
+  outline-offset: 2px;
+}
+.pump-card__avatar {
+  overflow: hidden;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+.pump-ticker {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill, 0);
+  background: color-mix(in srgb, var(--bone) 8%, transparent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bone);
+}
+.pump-label {
+  font-size: 12px;
+  color: var(--bone-faint);
+}
+
+/* Toolbar over the board: tabs on the left, filters on the right; one row that scrolls inside
+   itself on phones instead of pushing the page wider. */
+.pump-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.pump-toolbar__tabs {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pump-toolbar__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* How it works: three steps in glass, numbers in mono. */
+.pump-steps {
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 768px) {
+  .pump-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.pump-step {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 20px;
+}
+.pump-step h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--bone);
+}
+.pump-step p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--bone-dim);
+}
+
+/* ------------------------------------------------------------------ motions */
 /* A new card on the board slides in from the top in 180 ms (03 §5). */
 .pump-slide-in {
   animation: pump-slide-in var(--dur-panel) var(--ease) both;
@@ -16,25 +311,32 @@
   }
 }
 
-/* "DEPLOYED" / "GRADUATED" stencil stamp: lands once, no bounce (a tool, not a toy). */
+/* "Deployed" / "Graduated" seal: a pill that settles once, no bounce (a tool, not a toy). */
 .pump-stamp {
-  display: inline-block;
-  border: 2px solid currentColor;
-  padding: 2px 10px;
-  font-family: var(--font-display);
-  letter-spacing: var(--tracking-mark);
-  text-transform: uppercase;
-  transform: rotate(-6deg);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill, 0);
+  background: var(--chem);
+  color: var(--chem-ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   animation: pump-stamp var(--dur-sheet) var(--ease) both;
+}
+.pump-stamp--soft {
+  background: var(--mud-800);
+  color: var(--bone);
 }
 @keyframes pump-stamp {
   from {
     opacity: 0;
-    transform: rotate(-6deg) scale(1.6);
+    transform: scale(1.25);
   }
 }
 
-/* Chem pulse around a freshly deployed coin (replaces confetti, P11 §2). */
+/* Light pulse around a freshly deployed coin (replaces confetti, P11 §2). */
 .pump-chem-pulse {
   animation: pump-chem-pulse 1.2s var(--ease) 2;
 }
@@ -52,20 +354,36 @@
   touch-action: none;
   user-select: none;
   cursor: grab;
+  border-radius: var(--radius-card, 0);
 }
 .pump-crop:active {
   cursor: grabbing;
 }
 
-/* Sticky Buy/Sell bar on mobile sits above the app tab bar and the safe area. */
+/* Sticky bars on mobile (Buy / Sell, Deploy) sit above the app tab bar and the safe area. */
 .pump-trade-bar {
   bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--maw-glass-edge, var(--line));
+  background: color-mix(in srgb, var(--maw-ice, var(--mud-900)) 72%, transparent);
+  backdrop-filter: blur(var(--maw-blur, 0)) saturate(1.3);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .pump-slide-in,
   .pump-stamp,
-  .pump-chem-pulse {
+  .pump-chem-pulse,
+  .pump-flutes::before {
     animation: none;
   }
+  .pump-card {
+    transition: none;
+  }
+  .pump-card--link:hover {
+    transform: none;
+  }
+}
+
+/* Image drop zone on the launch form. */
+.pump-drop {
+  border-radius: var(--radius-card, 0);
 }
