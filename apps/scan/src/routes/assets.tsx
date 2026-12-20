@@ -247,7 +247,7 @@ export function TokenPage({ ta }: { ta: string }) {
   return (
     <>
       <PageHead
-        mark="TOKEN"
+        mark="Token"
         title={<TokenLabel token={t} size="lg" showName badges />}
         actions={t.hidden ? <Badge kind="HIDDEN" /> : undefined}
       />
@@ -446,7 +446,7 @@ export function PoolPage({ id }: { id: number }) {
   return (
     <>
       <PageHead
-        mark="POOL"
+        mark="Pool"
         title={`Pool #${p.id}`}
         sub={`${d0?.label ?? ''} / ${d1?.label ?? ''}`}
         actions={
@@ -527,7 +527,7 @@ export function CollectionPage({ address }: { address: string }) {
   return (
     <>
       <PageHead
-        mark="COLLECTION"
+        mark="Collection"
         title={cleanText(col.name, 60) || 'Untitled collection'}
         sub={cleanText(col.symbol, 16)}
         actions={
@@ -596,7 +596,7 @@ export function NamePage({ name: raw }: { name: string }) {
   if (!r)
     return (
       <>
-        <PageHead mark="NAME" title={formatName(name)} />
+        <PageHead mark="Name" title={formatName(name)} />
         <NotFound
           what="owner for this name"
           hint={
@@ -615,7 +615,7 @@ export function NamePage({ name: raw }: { name: string }) {
   return (
     <>
       <PageHead
-        mark="NAME"
+        mark="Name"
         title={formatName(cleanText(r.name, 24))}
         actions={
           <a className="text-chem" href={links().names(r.name)}>

@@ -97,23 +97,23 @@ export function ScanShell() {
         onSearchSelect={(r) => router.history.push(resultPath(r))}
         tabs={tabs}
         nav={
-          <nav aria-label="Scan" className="flex items-center gap-4 text-14">
+          <>
             {NAV.slice(0, 4).map((n) => (
-              <a
-                key={n.to}
-                href={n.to}
-                aria-current={n.match(pathname) ? 'page' : undefined}
-                className={n.match(pathname) ? 'text-bone' : 'text-bone-dim hover:text-bone'}
-              >
+              <a key={n.to} href={n.to} aria-current={n.match(pathname) ? 'page' : undefined}>
                 {n.label}
               </a>
             ))}
-          </nav>
+          </>
         }
       >
-        <div className="mx-auto w-full max-w-[1280px] px-gap py-gap-lg">
+        {pathname === '/' ? (
+          // the home hero runs edge to edge; it lays out its own content width
           <Outlet />
-        </div>
+        ) : (
+          <div className="scan-wrap">
+            <Outlet />
+          </div>
+        )}
       </AppShell>
     </div>
   );

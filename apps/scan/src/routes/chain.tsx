@@ -131,7 +131,7 @@ export function ValidatorsPage() {
   return (
     <>
       <PageHead
-        mark="VALIDATORS"
+        mark="Validators"
         title="Validators"
         sub={rows ? `${rows.length} validators` : undefined}
       />
@@ -207,7 +207,7 @@ export function ValidatorPage({ operator }: { operator: string }) {
   return (
     <>
       <PageHead
-        mark="VALIDATOR"
+        mark="Validator"
         title={cleanText(sv?.description.moniker ?? info?.moniker ?? '', 60) || 'Unnamed validator'}
         actions={
           info ? (
@@ -373,7 +373,7 @@ export function ProposalsPage() {
   const q = useProposals();
   return (
     <>
-      <PageHead mark="GOVERNANCE" title="Proposals" />
+      <PageHead mark="Governance" title="Proposals" />
       <Section flush>
         <Rows
           label="Proposals"

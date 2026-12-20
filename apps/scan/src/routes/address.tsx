@@ -30,6 +30,7 @@ import {
   formatBps,
   formatCount,
   formatPct,
+  shortAddress,
   type Column,
 } from '@degen/ui';
 import {
@@ -183,7 +184,7 @@ function NftGrid({ items }: { items: NftItem[] }) {
   return (
     <ul className="grid grid-cols-2 gap-gap sm:grid-cols-3 lg:grid-cols-6">
       {items.map((n) => (
-        <li key={`${n.collection}:${n.id}`} className="notch border border-line bg-mud-900 p-2">
+        <li key={`${n.collection}:${n.id}`} className="scan-card p-2">
           <a href={`/collection/${n.collection}`} className="block">
             <TokenAvatar
               src={n.image}
@@ -302,28 +303,41 @@ export function AddressPage({
   return (
     <>
       <PageHead
-        mark="ADDRESS"
-        title={p?.name ? formatName(cleanText(p.name, 24)) : <Hash value={address} full />}
-        sub={p?.name ? <Hash value={address} full /> : undefined}
+        mark="Address"
+        title={p?.name ? formatName(cleanText(p.name, 24)) : shortAddress(address)}
         actions={<CsvExport address={address} kind={kind} />}
       />
-      <p className="pb-gap" data-testid="emoji-address">
-        <EmojiAddress emoji={toEmojiAddress(address)} />
-      </p>
-      {m?.firstFunder && (
-        <p className="pb-gap text-14 text-bone-dim" data-testid="funded-by">
-          Funded by <Addr address={m.firstFunder} />
-          {m.firstSeen !== null && (
-            <>
-              {' '}
-              · first seen <TimeAgo ts={m.firstSeen} suffix=" ago" />
-            </>
-          )}
-        </p>
-      )}
+      <section className="scan-card scan-id" aria-label="Address">
+        <div className="scan-id__row">
+          <span className="scan-id__label">Address</span>
+          <span className="scan-id__value">
+            <Hash value={address} full />
+          </span>
+        </div>
+        <div className="scan-id__row" data-testid="emoji-address">
+          <span className="scan-id__label">Emoji address</span>
+          <span className="scan-id__value">
+            <EmojiAddress emoji={toEmojiAddress(address)} />
+          </span>
+        </div>
+        {m?.firstFunder && (
+          <div className="scan-id__row" data-testid="funded-by">
+            <span className="scan-id__label">Funded by</span>
+            <span className="scan-id__value">
+              <Addr address={m.firstFunder} />
+              {m.firstSeen !== null && (
+                <span className="text-bone-dim">
+                  {' '}
+                  · first seen <TimeAgo ts={m.firstSeen} suffix=" ago" />
+                </span>
+              )}
+            </span>
+          </div>
+        )}
+      </section>
       {empty && (
         <EmptyState
-          phrase="Fresh hole. Nothing here yet."
+          phrase="Nothing here yet."
           hint="This address has no balance and no transactions on this network."
           compact
         />

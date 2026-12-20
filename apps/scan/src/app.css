@@ -4,3 +4,327 @@
 @import '@degen/ui/styles.css';
 
 @source "./";
+
+/* MAW layout pieces of Scan (03 §11): the home hero, the search field, stat tiles, mobile row
+   cards and the address identity card. Colours and materials come from the MAW tokens. */
+@layer components {
+  .scan-wrap {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 20px 12px 32px;
+  }
+  @media (min-width: 768px) {
+    .scan-wrap {
+      padding: 32px 24px 48px;
+    }
+  }
+
+  /* ---------------------------------------------------------------- home hero */
+  .scan-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-bottom: 1px solid var(--maw-glass-edge);
+  }
+  .scan-hero__inner {
+    position: relative;
+    display: grid;
+    gap: 28px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 12px 28px;
+  }
+  @media (min-width: 768px) {
+    .scan-hero__inner {
+      padding: 48px 24px 40px;
+    }
+  }
+  .scan-hero__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .scan-hero__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(44px, 9vw, 96px);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    color: var(--bone);
+  }
+  .scan-hero__title span {
+    font-weight: 400;
+    color: var(--bone-dim);
+  }
+  .scan-hero__lede {
+    max-width: 560px;
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--bone-dim);
+  }
+  .scan-hero__emblem {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .scan-hero__inner {
+      grid-template-columns: minmax(0, 1fr) 280px;
+      align-items: center;
+      padding: 64px 24px 56px;
+    }
+    .scan-hero__emblem {
+      position: relative;
+      display: block;
+      justify-self: center;
+      width: 120px;
+      height: 120px;
+      color: var(--maw-ink);
+    }
+    .scan-hero__emblem .dg-ripple {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 480px;
+      height: 480px;
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  /* fluted glass behind the hero: a lit and a shaded rib edge over a soft white light */
+  .scan-glass {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .scan-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        34% 90% at 80% 40%,
+        color-mix(in srgb, var(--maw-white) 58%, transparent),
+        transparent 72%
+      ),
+      linear-gradient(
+        100deg,
+        color-mix(in srgb, var(--maw-cyan-deep) 55%, var(--maw-cyan)),
+        var(--maw-cyan) 45%,
+        var(--maw-cyan-hi)
+      );
+  }
+  .scan-glass::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--maw-rib-light) 0,
+      transparent 7px,
+      transparent 17px,
+      var(--maw-rib-shade) 25px,
+      transparent 28px
+    );
+  }
+
+  /* ---------------------------------------------------------------- search */
+  .scan-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 760px;
+    padding: 6px 6px 6px 18px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: var(--radius-pill);
+    background: var(--mud-800);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--maw-blur));
+    transition: box-shadow 120ms var(--ease);
+  }
+  .scan-search:focus-within {
+    box-shadow:
+      var(--shadow-glass),
+      0 0 0 3px color-mix(in srgb, var(--maw-ink) 22%, transparent);
+  }
+  .scan-search__icon {
+    flex: none;
+    color: var(--bone-dim);
+  }
+  .scan-search__input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 16px;
+    color: var(--bone);
+    outline: none;
+  }
+  .scan-search__input::placeholder {
+    color: var(--bone-faint);
+  }
+  .scan-search .dg-btn {
+    flex: none;
+  }
+  .scan-search--compact {
+    max-width: none;
+  }
+  .scan-resolved {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--bone-dim);
+  }
+  .scan-resolved--bad {
+    color: var(--down);
+  }
+  .scan-hints {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--bone-dim);
+  }
+
+  /* ---------------------------------------------------------------- stats */
+  .scan-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 0 var(--gap-lg);
+  }
+  @media (min-width: 768px) {
+    .scan-stats {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--gap);
+    }
+  }
+  .scan-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: 16px;
+    background: var(--mud-900);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--maw-blur));
+  }
+  .scan-stat:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 768px) {
+    .scan-stat:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+  .scan-stat__label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: var(--tracking-mark);
+    text-transform: uppercase;
+    color: var(--bone-dim);
+  }
+  .scan-stat__value {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--bone);
+  }
+
+  /* ---------------------------------------------------------------- page head */
+  .scan-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--gap);
+    padding-bottom: var(--gap);
+  }
+  .scan-head__title {
+    margin: 8px 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: var(--bone);
+    overflow-wrap: anywhere;
+  }
+
+  /* a hash, an address or a token label as the title: regular type, mono wraps */
+  .scan-head__title--rich {
+    font-family: var(--font-ui);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: normal;
+  }
+
+  /* ---------------------------------------------------------------- cards */
+  .scan-card {
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: 16px;
+    background: var(--mud-900);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--maw-blur));
+  }
+
+  /* the identity card of an address: name or address, the emoji address next to it, funder */
+  .scan-id {
+    display: grid;
+    gap: 14px;
+    margin-bottom: var(--gap);
+    padding: 18px;
+  }
+  .scan-id__row {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  @media (min-width: 768px) {
+    .scan-id {
+      padding: 22px 24px;
+    }
+    .scan-id__row {
+      grid-template-columns: 160px minmax(0, 1fr);
+      align-items: baseline;
+      gap: var(--gap);
+    }
+  }
+  .scan-id__label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: var(--tracking-mark);
+    text-transform: uppercase;
+    color: var(--bone-dim);
+  }
+  .scan-id__value {
+    min-width: 0;
+    font-size: 14px;
+    color: var(--bone);
+    overflow-wrap: anywhere;
+  }
+  .scan-id .dg-emoji-addr__glyphs {
+    font-size: 20px;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+  }
+}
