@@ -44,6 +44,7 @@ export function fakeUpstreams() {
   const calls: string[] = [];
   let lastToken = '';
   let turnstileOk = true;
+  let turnstileHost = new URL(SITE).hostname;
   const fetchFn: Deps['fetch'] = async (input, init) => {
     const url = String(input);
     calls.push(`${init?.method ?? 'GET'} ${url.split('?')[0]}`);
@@ -78,7 +79,11 @@ export function fakeUpstreams() {
     }
     if (url === 'https://api.x.com/2/oauth2/revoke') return Response.json({ revoked: true });
     if (url === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
-      return Response.json({ success: turnstileOk });
+      return Response.json(
+        turnstileOk
+          ? { success: true, hostname: turnstileHost, 'error-codes': [] }
+          : { success: false, 'error-codes': ['invalid-input-response'] },
+      );
     }
     return new Response('unexpected upstream', { status: 599 });
   };
@@ -92,6 +97,10 @@ export function fakeUpstreams() {
     },
     setTurnstile(ok: boolean) {
       turnstileOk = ok;
+    },
+    /** The page hostname Turnstile reports the token was solved on. */
+    setTurnstileHost(host: string) {
+      turnstileHost = host;
     },
   };
 }

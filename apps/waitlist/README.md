@@ -92,8 +92,10 @@ pnpm --filter @degen/waitlist build:local && pnpm --filter @degen/waitlist test:
 - `test/worker/`: the API end to end through `getPlatformProxy` (real D1) with a fake X and Turnstile: PKCE
   and no stored token, forged/expired/denied callbacks, the removed task and leaderboard routes, line order,
   review/ban, deletion moving the line up, the X picture proxy (allowed hosts, type and size limits, headers),
-  CSRF, rate limits, Turnstile (incl. half-configured), email. `migration.test.ts` runs 0001 → 0002 on a
-  filled database and checks that everyone keeps their id and order.
+  CSRF, rate limits, Turnstile (incl. half-configured and tokens solved on another hostname), sessions
+  (sign-out ends every copy, a token names one X account, old-format tokens refused), email.
+  `migration.test.ts` runs 0001 → 0002 → 0003 on a filled database and checks that everyone keeps their
+  id and order.
 - `test/ui/`: the waitlist panel against the SDK client with a fake fetch (sign-in, the preview card, old
   `?ref` links stripped, pause, spot and card, Post on X intent, review, email, escaping, retry), every prerendered page (footer disclaimer, no TESTNET strip and
   no testnet mention outside the roadmap, no points, tasks or leaderboard, no third-party brands or banned
@@ -110,5 +112,5 @@ pnpm --filter @degen/waitlist build:local && pnpm --filter @degen/waitlist test:
 4. The card buttons on an iPhone and an Android phone: Share opens the share sheet with the picture, Copy image
    pastes into an X post, Save image downloads a PNG, Post on X opens the composer with the text.
 5. Turnstile on the production domain (site key bound to the hostname).
-6. `db:migrate:remote` (applies `0002_queue.sql`), then `wrangler deploy` with the D1 id and secrets from SETUP.md, then `GET /api/health` → `{ ok: true }`.
+6. `db:migrate:remote` (applies `0002_queue.sql` and `0003_session_epoch.sql`), then `wrangler deploy` with the D1 id and secrets from SETUP.md, then `GET /api/health` → `{ ok: true }`.
 7. The custom domain and `SITE_URL` when the site runs on the apex.

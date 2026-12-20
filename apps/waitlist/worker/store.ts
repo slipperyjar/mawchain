@@ -20,6 +20,8 @@ export interface EntrantRow {
   status: 'ok' | 'review' | 'banned';
   joined_at: number;
   seen_at: number;
+  /** Moves on at sign-out; a session token is valid only for the epoch it was issued in (0003). */
+  session_epoch: number;
 }
 
 export const WAITLIST_PATH = '/waitlist/';
@@ -101,6 +103,14 @@ export function normalizeEmail(raw: string): string | null {
 
 export async function setEmail(db: D1Database, id: number, email: string | null): Promise<void> {
   await db.prepare('UPDATE entrants SET email = ? WHERE id = ?').bind(email, id).run();
+}
+
+/** Ends every session of the entrant: tokens issued before this carry an older epoch. */
+export async function endSessions(db: D1Database, id: number): Promise<void> {
+  await db
+    .prepare('UPDATE entrants SET session_epoch = session_epoch + 1 WHERE id = ?')
+    .bind(id)
+    .run();
 }
 
 /** Deletes the entrant: the row is all there is. */

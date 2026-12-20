@@ -556,7 +556,7 @@ export interface QuestErrorBody {
 
 ### §3.3 Waitlist API (`https://waitlist.{DOMAIN}/api`, pre-launch site)
 
-The pre-launch site `apps/waitlist` is one Cloudflare Worker: it serves the prerendered pages as static assets and answers `/api/*` itself. Its database is Cloudflare D1 (binding `DB`), reached only by the Worker. Identity is the visitor's X account: the Worker runs X OAuth 2.0 with PKCE, reads `users/me` once and revokes the token; it never stores X tokens and never posts for anyone. The session is the HMAC cookie `wl_session` of the site's own origin (30 days, `HttpOnly`, `Secure`, `SameSite=Lax`); it is unrelated to the API session of §6. Apps call it only through SDK `DegenWaitlist` (`@degen/sdk/waitlist`).
+The pre-launch site `apps/waitlist` is one Cloudflare Worker: it serves the prerendered pages as static assets and answers `/api/*` itself. Its database is Cloudflare D1 (binding `DB`), reached only by the Worker. Identity is the visitor's X account: the Worker runs X OAuth 2.0 with PKCE, reads `users/me` once and revokes the token; it never stores X tokens and never posts for anyone. The session is the HMAC cookie `wl_session` of the site's own origin (30 days, `HttpOnly`, `Secure`, `SameSite=Lax`); it is unrelated to the API session of §6. The token names the entrant's row, their X account id and the entrant's session epoch; it is valid only while all three still match, so signing out (which moves the epoch on) ends every copy of every session of that entrant. Apps call it only through SDK `DegenWaitlist` (`@degen/sdk/waitlist`).
 
 The waitlist is a plain line: sign in with X and you get the next spot. There are no tasks, points, invites or leaderboard. The site draws a share card (the caller's X picture, name, handle and spot) in the browser; the Worker only serves the picture.
 
@@ -565,7 +565,7 @@ The waitlist is a plain line: sign in with X and you get the next spot. There ar
 | `GET /state` | `WaitlistState` | public; with a session it carries the caller (`me`) |
 | `POST /auth/x/start` | `WaitlistStartResult` | body `{turnstileToken?}`; sets the signed `wl_x_oauth` cookie (state and PKCE verifier; 10 min) and answers the X authorize URL. `turnstileToken` is required when the Worker has `TURNSTILE_SECRET` |
 | `GET /auth/x/callback` | 302 | X redirects here; the Worker creates or refreshes the entrant, sets `wl_session` and redirects to the waitlist page `/waitlist/?x=<WaitlistXResult>#enlist` |
-| `POST /auth/logout` | 204 | clears `wl_session` |
+| `POST /auth/logout` | 204 | ends every session of the entrant (the session epoch moves on) and clears `wl_session` |
 | `GET /me/avatar` | image bytes | the caller's X profile picture (400×400), fetched by the Worker from `pbs.twimg.com` so the site can draw it on a canvas; `private, max-age=86400`. 404 `NO_AVATAR` when there is none or X no longer serves it |
 | `PUT /me/email` | `WaitlistMe` | body `{email}`: an address for the launch-day email, or `null` to remove it |
 | `POST /me/delete` | 204 | body `{confirm: true}`: deletes the entrant and clears the session |
@@ -578,7 +578,7 @@ The waitlist is a plain line: sign in with X and you get the next spot. There ar
 
 | HTTP | `code` | `reason` |
 |---|---|---|
-| 400 | `BAD_REQUEST` | `BAD_EMAIL`, `CAPTCHA` (Turnstile failed), or `null` (malformed body) |
+| 400 | `BAD_REQUEST` | `BAD_EMAIL`, `CAPTCHA` (Turnstile failed, or the token was solved on another hostname than `SITE_URL`'s), or `null` (malformed body) |
 | 401 | `UNAUTHORIZED` | `NO_SESSION` |
 | 403 | `FORBIDDEN` | `REVIEW`, or `null` (Origin not allowed) |
 | 404 | `NOT_FOUND` | `NO_AVATAR`, or `null` (unknown route) |

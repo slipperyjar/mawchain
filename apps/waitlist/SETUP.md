@@ -19,7 +19,9 @@ account from this repo yet.
 4. Create the tables: `pnpm --filter @degen/waitlist db:migrate:remote`. Run it again after every pull that
    adds a file to `migrations/`, before `deploy`. `0002_queue.sql` turns the old points waitlist into a plain
    line: it drops the task, points, referral and ledger tables and keeps every entrant with their id, so
-   nobody loses their place.
+   nobody loses their place. `0003_session_epoch.sql` adds the session epoch that signing out moves on; the
+   Worker that reads it signs everyone out once (old session cookies are refused), and on a database
+   without the column nobody stays signed in, so migrate first.
 
 ## 2. Secrets and settings
 

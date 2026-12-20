@@ -3,9 +3,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { D1Database, Env } from '../../worker/env.ts';
 import type { Deps } from '../../worker/router.ts';
 import { avatarUrl } from '../../worker/x.ts';
+import { signToken } from '../../worker/crypto.ts';
 import {
   BRAND_TEST,
   Browser,
+  SECRET,
   SITE,
   baseEnv,
   fakeUpstreams,
@@ -319,6 +321,25 @@ describe('CSRF and limits', () => {
     expect((await b.json('POST', '/api/auth/x/start', { turnstileToken: 't' })).status).toBe(200);
   });
 
+  it('refuses a Turnstile token solved on another hostname', async () => {
+    const b = browser({ TURNSTILE_SECRET: 'ts-secret', TURNSTILE_SITE_KEY: 'ts-site' });
+    up.setTurnstileHost('farm.example.net');
+    const other = await b.json<WaitlistErrorBody>('POST', '/api/auth/x/start', {
+      turnstileToken: 't',
+    });
+    expect(other.status).toBe(400);
+    expect(other.body.error.reason).toBe('CAPTCHA');
+    // Cloudflare's test secrets report example.com for every page: no hostname check for them.
+    up.setTurnstileHost('example.com');
+    const test = browser({
+      TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
+      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+    });
+    expect((await test.json('POST', '/api/auth/x/start', { turnstileToken: 't' })).status).toBe(
+      200,
+    );
+  });
+
   it('closes sign-up when Turnstile is half configured', async () => {
     for (const [vars, missing] of [
       [{ TURNSTILE_SITE_KEY: 'ts-site' }, 'TURNSTILE_SECRET'],
@@ -332,6 +353,46 @@ describe('CSRF and limits', () => {
       expect(health.status).toBe(503);
       expect(health.body.missingEnv).toContain(missing);
     }
+  });
+});
+
+describe('sessions', () => {
+  it('signing out ends every copy of the session, and signing in again works', async () => {
+    const b = browser();
+    await b.signIn(up, alice);
+    const copy = browser();
+    copy.jar = new Map(b.jar);
+    expect((await stateOf(copy)).me?.xHandle).toBe('alice_trench');
+    expect((await b.request('POST', '/api/auth/logout', {})).status).toBe(204);
+    expect(b.jar.has('wl_session')).toBe(false);
+    expect((await stateOf(copy)).me).toBeNull();
+    expect((await copy.json('PUT', '/api/me/email', { email: 'a@example.com' })).status).toBe(401);
+    await b.signIn(up, alice);
+    expect((await stateOf(b)).me?.xHandle).toBe('alice_trench');
+    expect((await stateOf(copy)).me).toBeNull();
+  });
+
+  it('a session names one X account: a row that now holds someone else refuses it', async () => {
+    const b = browser();
+    await b.signIn(up, alice);
+    const row = await db.prepare('SELECT id FROM entrants').first<{ id: number }>();
+    await db.prepare('DELETE FROM entrants').run();
+    await db
+      .prepare(
+        `INSERT INTO entrants (id, x_user_id, x_handle, joined_at, seen_at) VALUES (?, '9999', 'mallory', 1, 1)`,
+      )
+      .bind(row?.id)
+      .run();
+    expect((await stateOf(b)).me).toBeNull();
+  });
+
+  it('refuses session tokens of the old format', async () => {
+    const b = browser();
+    await b.signIn(up, alice);
+    const row = await db.prepare('SELECT id FROM entrants').first<{ id: number }>();
+    const old = await signToken({ v: 1, id: row?.id, exp: clock + 86_400_000 }, SECRET, 'session');
+    b.jar.set('wl_session', old);
+    expect((await stateOf(b)).me).toBeNull();
   });
 });
 

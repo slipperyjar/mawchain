@@ -24,6 +24,7 @@ import {
 } from './http.ts';
 import {
   deleteEntrant,
+  endSessions,
   entrantByX,
   getEntrant,
   hit,
@@ -56,9 +57,15 @@ const defaultDeps: Deps = {
   now: () => Date.now(),
 };
 
+/**
+ * v2: bound to the X account (`x`) and the session epoch (`ep`), so a token never outlives a
+ * sign-out or names somebody else's row. v1 tokens (id only) are no longer accepted.
+ */
 interface SessionPayload {
-  v: 1;
+  v: 2;
   id: number;
+  x: string;
+  ep: number;
   exp: number;
 }
 
@@ -94,8 +101,31 @@ async function session(ctx: Ctx, db: D1Database): Promise<EntrantRow | null> {
     ctx.cfg.sessionSecret,
     'session',
   );
-  if (!p || p.v !== 1 || typeof p.id !== 'number' || p.exp <= ctx.now) return null;
-  return getEntrant(db, p.id);
+  if (
+    !p ||
+    p.v !== 2 ||
+    typeof p.id !== 'number' ||
+    typeof p.x !== 'string' ||
+    typeof p.ep !== 'number' ||
+    typeof p.exp !== 'number' ||
+    p.exp <= ctx.now
+  ) {
+    return null;
+  }
+  const e = await getEntrant(db, p.id);
+  if (!e || e.x_user_id !== p.x || e.session_epoch !== p.ep) return null;
+  return e;
+}
+
+function sessionToken(ctx: Ctx, e: EntrantRow): Promise<string> {
+  const payload: SessionPayload = {
+    v: 2,
+    id: e.id,
+    x: e.x_user_id,
+    ep: e.session_epoch,
+    exp: ctx.now + SESSION_TTL_MS,
+  };
+  return signToken(payload, ctx.cfg.sessionSecret, 'session');
 }
 
 async function requireSession(ctx: Ctx, db: D1Database): Promise<EntrantRow> {
@@ -144,6 +174,7 @@ async function startX(ctx: Ctx, env: Env): Promise<Response> {
       cfg.turnstileSecret,
       body.turnstileToken,
       clientIp(ctx.req),
+      new URL(cfg.siteUrl).hostname,
     );
   }
   const payload: OAuthPayload = {
@@ -210,11 +241,7 @@ async function callbackX(ctx: Ctx, env: Env): Promise<Response> {
     );
     if (cfg.paused && !(await entrantByX(db, x.id))) return back('closed');
     const { entrant } = await signIn(db, x, ctx.now);
-    const token = await signToken(
-      { v: 1, id: entrant.id, exp: ctx.now + SESSION_TTL_MS } satisfies SessionPayload,
-      cfg.sessionSecret,
-      'session',
-    );
+    const token = await sessionToken(ctx, entrant);
     return back('linked', [sessionCookie(cfg, token, SESSION_TTL_MS / 1000)]);
   } catch (err) {
     console.warn('x sign-in failed', err instanceof Error ? err.message : String(err));
@@ -222,8 +249,11 @@ async function callbackX(ctx: Ctx, env: Env): Promise<Response> {
   }
 }
 
-async function logout(ctx: Ctx): Promise<Response> {
+/** Signs out everywhere: the epoch moves on, so every copy of every session token stops working. */
+async function logout(ctx: Ctx, env: Env): Promise<Response> {
   await readJson(ctx.req, ctx.cfg.siteUrl);
+  const e = env.DB ? await session(ctx, env.DB) : null;
+  if (e && env.DB) await endSessions(env.DB, e.id);
   return noContent([sessionCookie(ctx.cfg, '', 0)]);
 }
 
@@ -293,7 +323,7 @@ export async function handleApi(
     if (m === 'GET' && path === '/api/health') return health(cfg);
     if (m === 'POST' && path === '/api/auth/x/start') return await startX(ctx, env);
     if (m === 'GET' && path === '/api/auth/x/callback') return await callbackX(ctx, env);
-    if (m === 'POST' && path === '/api/auth/logout') return await logout(ctx);
+    if (m === 'POST' && path === '/api/auth/logout') return await logout(ctx, env);
     if (m === 'GET' && path === '/api/me/avatar') return await avatar(ctx, env);
     if (m === 'PUT' && path === '/api/me/email') return await email(ctx, env);
     if (m === 'POST' && path === '/api/me/delete') return await remove(ctx, env);
