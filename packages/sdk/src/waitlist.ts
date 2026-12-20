@@ -15,7 +15,14 @@ import type {
   WaitlistState,
 } from '@degen/types';
 import { DegenError } from './errors.ts';
-import { request, type FetchLike, type HttpOptions, type RequestOptions } from './http.ts';
+import {
+  isNotJson,
+  notJsonMessage,
+  request,
+  type FetchLike,
+  type HttpOptions,
+  type RequestOptions,
+} from './http.ts';
 
 /** Largest picture `avatar()` accepts, the Worker's own cap (02 §3.3). */
 export const WAITLIST_AVATAR_MAX_BYTES = 1_048_576;
@@ -111,7 +118,10 @@ export class DegenWaitlist {
 
   private async call<T>(path: string, opts: RequestOptions = {}): Promise<T> {
     const res = await request(this.baseUrl, path, opts, this.http);
-    if (res.status >= 200 && res.status < 300) return res.body as T;
+    if (res.status >= 200 && res.status < 300) {
+      if (isNotJson(res)) throw new WaitlistError(502, 'BAD_RESPONSE', notJsonMessage(path));
+      return res.body as T;
+    }
     throw toError(res.status, res.body);
   }
 

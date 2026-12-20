@@ -45,6 +45,26 @@ describe('DegenQuests (02 §3.2)', () => {
     expect(f.calls.every((c) => c.init?.credentials === 'include')).toBe(true);
   });
 
+  it('refuses a 2xx answer that is not JSON (an HTML fallback page)', async () => {
+    const f = fake(
+      () =>
+        new Response('<!doctype html><title>Quests</title>', {
+          status: 200,
+          headers: { 'content-type': 'text/html' },
+        }),
+    );
+    const q = new DegenQuests({ baseUrl: 'https://q.example/api', fetch: f.fetch });
+    const err = await q.state().catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(QuestsError);
+    expect(err).toMatchObject({ status: 502, code: 'BAD_RESPONSE' });
+    expect((err as Error).message).toContain('/state');
+    // An empty 2xx body (204) is still a success.
+    const empty = fake(() => new Response(null, { status: 204 }));
+    await expect(
+      new DegenQuests({ baseUrl: 'https://q.example/api', fetch: empty.fetch }).claimBadge('b'),
+    ).resolves.toBeNull();
+  });
+
   it('reads with GET and passes the leaderboard limit', async () => {
     const f = fake(() => Response.json({ season: null, rows: [], me: null }));
     const q = new DegenQuests({ baseUrl: 'https://q.example/api', fetch: f.fetch });

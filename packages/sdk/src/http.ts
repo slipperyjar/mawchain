@@ -96,6 +96,15 @@ async function readBody(res: Response): Promise<unknown> {
   }
 }
 
+/**
+ * True for an answer whose body is not JSON, such as the HTML fallback page of a misrouted deploy or
+ * a captive portal. Clients refuse a 2xx answer like that instead of reading fields of a string.
+ */
+export const isNotJson = (res: HttpResponse): boolean => typeof res.body === 'string';
+
+export const notJsonMessage = (path: string) =>
+  `${path.split('?')[0]}: the server answered with something that is not JSON`;
+
 /** Performs a JSON request. Non-2xx responses are returned (not thrown) for the caller to map. */
 export async function request(
   base: string,

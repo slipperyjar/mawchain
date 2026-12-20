@@ -47,6 +47,21 @@ describe('DegenWaitlist (02 §3.3)', () => {
     expect(f.calls.every((c) => c.init?.credentials === 'include')).toBe(true);
   });
 
+  it('refuses a 2xx answer that is not JSON', async () => {
+    const f = fake(
+      () =>
+        new Response('<!doctype html><title>x</title>', {
+          status: 200,
+          headers: { 'content-type': 'text/html' },
+        }),
+    );
+    const err = await new DegenWaitlist({ baseUrl: 'https://w.example/api', fetch: f.fetch })
+      .state()
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(WaitlistError);
+    expect(err).toMatchObject({ status: 502, code: 'BAD_RESPONSE' });
+  });
+
   it('reads the state with GET', async () => {
     const f = fake(() => Response.json({ total: 0 }));
     const w = new DegenWaitlist({ baseUrl: 'https://w.example/api', fetch: f.fetch });

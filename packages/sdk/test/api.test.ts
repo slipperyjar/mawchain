@@ -252,6 +252,20 @@ describe('DegenApi against the mock server (02 §3)', () => {
   });
 });
 
+describe('answers that are not JSON', () => {
+  it('a 2xx HTML page is an error, not a value', async () => {
+    const fake = (async () =>
+      new Response('<!doctype html><title>x</title>', {
+        status: 200,
+        headers: { 'content-type': 'text/html' },
+      })) as typeof fetch;
+    const client = new DegenApi({ baseUrl: 'http://api.test/v1', fetch: fake, retries: 0 });
+    const err = await client.call('/status').catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err).toMatchObject({ status: 502, code: 'BAD_RESPONSE' });
+  });
+});
+
 describe('screener endpoints (P12)', () => {
   it('passes window and order to /tokens and reads /boosts and /stats/market', async () => {
     const urls: string[] = [];

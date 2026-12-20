@@ -20,7 +20,14 @@ import type {
   Referrals,
 } from '@degen/types';
 import { DegenError } from './errors.ts';
-import { request, type FetchLike, type HttpOptions, type RequestOptions } from './http.ts';
+import {
+  isNotJson,
+  notJsonMessage,
+  request,
+  type FetchLike,
+  type HttpOptions,
+  type RequestOptions,
+} from './http.ts';
 
 export interface DegenQuestsOptions {
   /** Environment of the default base URL (`{quests app URL}/api`). Default: the current env. */
@@ -95,7 +102,10 @@ export class DegenQuests {
 
   private async call<T>(path: string, opts: RequestOptions = {}): Promise<T> {
     const res = await request(this.baseUrl, path, opts, this.http);
-    if (res.status >= 200 && res.status < 300) return res.body as T;
+    if (res.status >= 200 && res.status < 300) {
+      if (isNotJson(res)) throw new QuestsError(502, 'BAD_RESPONSE', notJsonMessage(path));
+      return res.body as T;
+    }
     const e = (
       res.body as {
         error?: {
