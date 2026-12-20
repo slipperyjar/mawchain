@@ -1679,6 +1679,40 @@ tasks and animated pages about the chain. Tracked as block `waitlist` in 04-road
 - **`looksLikeName` checks the account prefix (`BECH32.accAddr`), not the code name** — it compared with
   `degen1` from `CHAIN.codename`, a leftover from when prefix and code name were the same.
 
+## wallet MAW · Wallet in the MAW look, emoji addresses everywhere — 2026-12-20
+
+### Versions
+
+- No dependency changed. Built on the MAW-by-default `@degen/ui` on `dev` (`ui: make MAW the default design
+system`); the wallet pages no longer set `data-theme`.
+
+### Decisions
+
+- **The balance card is the wallet's one fluted-glass surface** — the brand banner (cyan into white light through
+  vertical ribs) drawn with CSS gradients from the MAW tokens; every other surface is plain frosted glass, so the
+  balance stays the brightest thing on Home (03 §11.3, "glass on glass at most two layers").
+- **Both spellings sit side by side wherever the user's own address appears** — the short pair (`maw1qz…k3d` and
+  the first and last four emoji, each with a copy button) on the balance card, in the account list and in request
+  windows; the full pair (the `maw1…` line and an 11 × 2 emoji grid, each with a labelled copy pill) on Receive and
+  "Meet your address". The emoji spelling never replaces `maw1…`: QR codes, payment links and everything signed keep
+  `maw1…` (02 §8.1).
+- **`<EmojiAddress display="grid">`** — 22 equal tiles in two rows of 11, sized by a container query, so the full
+  address fits the 360 px popup without wrapping mid-row and is easy to compare with a sender reading it out. Copy
+  always yields the 22 emoji with no spaces or variation selectors, whatever the display.
+- **Every account address in a tx review carries its short emoji** — a payee who shared an emoji address can be
+  checked at the last step; the same short form marks the signing account in request windows.
+- **Send names what the input resolved to** — name, emoji address, one of the user's own accounts or a wallet
+  address, then the full `maw1…` and its short emoji; sending to the selected account itself is flagged. SDK address
+  errors are rewritten in plain words (typo, other network, missing emoji).
+- **The new secret phrase is blurred until the user reveals it** — "I wrote it down" and "Copy phrase" stay closed
+  until then, and the grid is hidden from screen readers while covered, so the phrase is never on screen by
+  accident (shoulder surfing, screen sharing).
+- **The toolbar popup body is a fixed 360 × 600** (`html[data-surface="popup"]`, set in `mount.tsx`) — Chrome sizes
+  a popup to its document, and onboarding and unlock have no fixed-size layout, so they opened as wide as their
+  longest line. The full tab (`?view=tab`) and the request window stay fluid.
+- **Toolbar and web icons are the MAW mark on a rounded cyan tile** with the white ripple from 128 px up (the brand
+  avatar); 16 and 32 px drop the rings and enlarge the mark to stay legible.
+
 ## Fresh repository — 2026-12-20
 
 - **The code moves to a new repository, `slipperyjar/mawchain`, as one initial commit, and the repository is public**
