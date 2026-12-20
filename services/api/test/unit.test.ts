@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import { toBech32 } from '@degen/sdk/address';
 import { EMOJI_ALPHABET, toEmojiAddress } from '@degen/sdk/core';
 import { originChecker } from '../src/origin.ts';
-import { mediaShaOf, processImage, sniffImage } from '../src/media.ts';
+import { MAX_BYTES, mediaShaOf, processImage, sniffImage } from '../src/media.ts';
 import { parseQuest, QUEST_TYPES } from '../src/quests.ts';
 import { parseXUser, pkceChallenge, signXState, verifyXState } from '../src/routes/auth.ts';
 import { searchTerm } from '../src/routes/explorer.ts';
@@ -46,7 +46,7 @@ describe('session cookie (02 §6)', () => {
 });
 
 describe('origin allowlist (02 §1.8)', () => {
-  it('testnet: own domain, app ports on localhost, extra origins', () => {
+  it('testnet: own domain and extra origins, never localhost', () => {
     const ok = originChecker({ env: 'testnet', allowedOrigins: ['https://partner.example'] });
     const domain = sessionCookie({ env: 'testnet' }, 'v', 1).match(
       /Domain=\.([^;]+)/,
@@ -57,7 +57,17 @@ describe('origin allowlist (02 §1.8)', () => {
     expect(ok(`http://pump.${domain}`)).toBe(false);
     expect(ok('https://partner.example')).toBe(true);
     expect(ok('http://localhost:1')).toBe(false);
+    expect(ok('http://localhost:3000')).toBe(false);
+    expect(ok('http://127.0.0.1:3009')).toBe(false);
     expect(ok('https://evil.example')).toBe(false);
+  });
+
+  it('devnet: the app ports on localhost only', () => {
+    const ok = originChecker({ env: 'devnet', allowedOrigins: [] });
+    expect(ok('http://localhost:3000')).toBe(true);
+    expect(ok('http://127.0.0.1:3009')).toBe(true);
+    expect(ok('http://localhost:5999')).toBe(false);
+    expect(ok('http://localhost')).toBe(false);
   });
 
   it('local: any localhost port', () => {
@@ -159,6 +169,37 @@ describe('media (02 §7)', () => {
       Buffer.alloc(2 * 1024 * 1024),
     ]);
     await expect(processImage(huge, 'image')).rejects.toThrow(/larger than 2 MB/);
+  });
+
+  it('refuses images over the decode budget before decoding them', async () => {
+    // 6000 × 4500 = 27 MP of one color: a few KB of PNG.
+    const wide = await sharp({
+      create: { width: 6000, height: 4500, channels: 3, background: '#000000' },
+    })
+      .png({ compressionLevel: 9 })
+      .toBuffer();
+    expect(wide.length).toBeLessThan(MAX_BYTES.static);
+    await expect(processImage(wide, 'image')).rejects.toThrow(/larger than 25 megapixels/);
+  });
+
+  it('counts every frame of an animation against the decode budget', async () => {
+    // 1000 × 1000 per frame × 30 frames = 30 MP, although one frame is well under the budget.
+    // Frames differ, or the encoder would merge them.
+    const frames = await Promise.all(
+      Array.from({ length: 30 }, (_, i) =>
+        sharp({
+          create: { width: 1000, height: 1000, channels: 3, background: { r: i * 8, g: 0, b: 0 } },
+        })
+          .png()
+          .toBuffer(),
+      ),
+    );
+    const anim = await sharp(frames, { join: { animated: true } })
+      .gif({ effort: 1 })
+      .toBuffer();
+    expect(anim.length).toBeLessThan(MAX_BYTES.gif);
+    expect((await sharp(anim).metadata()).pages).toBe(30);
+    await expect(processImage(anim, 'image')).rejects.toThrow(/larger than 25 megapixels/);
   });
 
   it('recognizes only our media URLs', () => {
