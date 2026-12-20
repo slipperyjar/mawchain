@@ -14,7 +14,7 @@ function brandHtml(): Plugin {
 }
 
 /**
- * Degen Terminal (P13). Port from @degen/config (00 §6); the network follows the Vite mode
+ * Terminal (P13). Port from @degen/config (00 §6); the network follows the Vite mode
  * (`vite` → local, `--mode devnet`, `vite build` → testnet), see @degen/config getEnv().
  */
 export default defineConfig({

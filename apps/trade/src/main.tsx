@@ -1,4 +1,4 @@
-/** Degen Terminal (P13): Pulse, one-click trades from trading wallets, live PnL, wallet tracking. */
+/** Terminal (P13): Pulse, one-click trades from trading wallets, live PnL, wallet tracking. */
 import './app.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

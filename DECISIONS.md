@@ -1985,3 +1985,40 @@ No new dependencies: the four apps take the MAW look from `@degen/ui` (MAW is th
 - **Turnstile tokens must come from the site's hostname** — Cloudflare reports where a token was solved; checking it
   stops tokens farmed on another page with our site key. Cloudflare's documented test secrets report `example.com`
   for every page, so the check is skipped for them.
+
+## trade, screener · The MAW redesign — 2026-12-20
+
+### Versions
+
+No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the kit's default since the same day).
+
+### Decisions
+
+- **Terminal and Screener open on the ink theme, with a switch to glass** — both are dense, number-heavy screens
+  people read for hours, which is what ink is for (see the `ui` entry); the bright glass look stays one click away
+  (Terminal: Settings → General; Screener: the sun and moon button in the top bar). The choice lives in
+  `localStorage` and an inline script in `index.html` applies it before first paint, together with the browser
+  theme colour, so there is no flash of the other theme.
+- **The Screener embed takes `theme=dark|light`** — project sites are light or dark; `dark` keeps the previous
+  default, so every snippet already pasted renders as before. An inline script applies it before first paint.
+- **A trade engine sells on the chain balance while its cached balance predates our own last fill** — "Sell 50 %"
+  right after a buy halved the balance from before the buy; the engine now tracks when each wallet's last trade
+  settled and trusts the cache only if it was refreshed after that. Buys are no longer vetoed on such a cache either:
+  the chain refuses what the wallet cannot pay.
+- **After our own fill the warm router source re-reads that token's curve or pool once** — the next quote was built
+  on the snapshot from before the fill and the chain refused the sell; one re-read, then the live channel is
+  trusted again. A quote that still fails is retried once on a fresh chain read.
+- **Phones get no trading-wallet chip in the top bar** — below 480 px it showed an icon without a balance and cut the
+  app name to "Termi…"; the bottom Wallets tab already opens the same dialog.
+- **Portfolio totals stay exact below a million DEGEN** — `3K` next to `2,587.76` hid the actual value; above a
+  million the compact form returns with the full value in the tooltip.
+- **Change columns in the Screener table are 88 px** — `+1,400.3%` is nine characters and the 72 px column cut its
+  sign; compacting big moves would hide the decimal people compare.
+- **The Screener maker filter takes a pasted `maw1…` or emoji address** — the only way to filter was clicking a
+  trade, so a known wallet could not be looked up; the chip then shows both spellings (03 §6).
+- **`CandleChart` leaves negative price and mcap ticks blank** — the scale margins under a series near zero (and the
+  stacked trade markers) printed `−0.0₅4999` and `−30K` on the axis; prices are never negative.
+- **The embed plot takes its measured height** — the old fixed 74 px allowance for the header and footer missed the
+  chart's own toolbar and credit line under Geist, so the time axis ran under the caption.
+- **App titles, the embed caption and notifications use `BRAND.short`** — "Degen Screener" was hardcoded and
+  survived the rebrand.

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Degen Terminal (P13): Pulse, one-click trades from browser trading wallets, positions and PnL, wallet tracking, alerts.",
+  "description": "Trading terminal (P13): Pulse, one-click trades from browser trading wallets, positions and PnL, wallet tracking, alerts.",
   "scripts": {
     "dev": "vite",
     "dev:devnet": "vite --mode devnet",
