@@ -11,6 +11,7 @@ import {
   EmptyState,
   ErrorState,
   Eyebrow,
+  GlassBackdrop,
   Input,
   MawRipple,
   MonoValue,
@@ -164,8 +165,8 @@ function LeadingCoin({ king }: { king: TokenWithStats | null }) {
 function Hero({ king }: { king: TokenWithStats | null }) {
   const { params } = useLaunchParams();
   return (
-    <section className="pump-hero" aria-labelledby="board-title">
-      <span className="pump-flutes" aria-hidden />
+    <section className="pump-hero dg-glass-host" aria-labelledby="board-title">
+      <GlassBackdrop variant="hero" />
       <div className="grid gap-4">
         <Eyebrow index="01">Launchpad</Eyebrow>
         <h1 id="board-title" className="pump-title">

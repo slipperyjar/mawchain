@@ -76,44 +76,6 @@
   backdrop-filter: blur(var(--maw-blur, 0)) saturate(1.2);
 }
 
-/* Fluted glass behind the hero: vertical ribs over a slow light (CSS gradients only). */
-.pump-flutes {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.pump-flutes::before {
-  content: '';
-  position: absolute;
-  inset: -20% -10%;
-  background: radial-gradient(
-    40% 60% at 78% 30%,
-    color-mix(in srgb, var(--maw-white, var(--bone)) 55%, transparent),
-    transparent 70%
-  );
-  animation: pump-light 18s var(--ease) infinite alternate;
-}
-.pump-flutes::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--maw-rib-light, transparent) 0,
-    transparent 3px,
-    transparent 22px,
-    var(--maw-rib-shade, transparent) 25px,
-    transparent 28px
-  );
-}
-@keyframes pump-light {
-  to {
-    transform: translateX(-14%);
-  }
-}
-
 /* ------------------------------------------------------------------ board hero */
 .pump-hero {
   position: relative;
@@ -126,7 +88,7 @@
   background: color-mix(in srgb, var(--mud-900) 60%, transparent);
   box-shadow: var(--shadow-glass, none);
 }
-.pump-hero > :not(.pump-flutes) {
+.pump-hero > :not(.dg-glass) {
   position: relative;
 }
 .pump-hero__actions {
@@ -384,8 +346,7 @@
 @media (prefers-reduced-motion: reduce) {
   .pump-slide-in,
   .pump-stamp,
-  .pump-chem-pulse,
-  .pump-flutes::before {
+  .pump-chem-pulse {
     animation: none;
   }
   .pump-card {
