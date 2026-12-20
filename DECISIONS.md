@@ -1772,3 +1772,37 @@ No new dependencies: the card uses the canvas, `ClipboardItem` and the Web Share
   code comments.
 - **No other projects' names in the knowledge base** — the "analog" column of 00 §2 became a neutral "kind"; the
   brand guard tests keep their lists because they exist to keep those names out of the UI.
+
+## swap, bridge · The MAW redesign — 2026-12-20
+
+### Versions
+
+No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the kit's default since the same day).
+
+### Decisions
+
+- **Every Swap and Bridge page opens with an eyebrow, a display title and one lead line** — the page head of the
+  MAW site, so the apps read as the same product. On a 390 px phone the head takes about 120 px and the form still
+  starts above the fold.
+- **No decorative stencil markings** (`UNIT-02`, `PONTOON`, `LEDGER`, `OFF THE MAP`…) — they belong to «Trench
+  Ops»; MAW cards carry a plain title. Ids people need (`#7` on a withdrawal, the pool number) stay as mono text.
+- **A deposit always shows the account it lands on in both spellings** — 22 emoji are easy to misread and a
+  `maw1…` string is easy to mistype; showing the other spelling under the field (03 §6: the emoji form sits next
+  to `maw1…`, never instead of it) makes a typo in either visible before signing. The tracker does the same for
+  the deposit recipient and the withdrawal sender.
+- **An emoji address typed as a withdrawal destination is named as one** — it used to fail as "Not an EVM
+  address", which suggested a formatting problem instead of the wrong network.
+- **A wallet address in the token search is answered as a wallet** — `maw1…` and emoji input used to fall into a
+  token search that could only say "no match".
+- **The typed amount is cut to the decimals of its token** — a flip, a new token or a link could leave more
+  fraction digits than the token has, so the field showed a number the form refused ("Enter amount" next to a
+  value). Cutting truncates toward zero, so the user never pays more than they typed.
+- **Liquidity forms use one shrinkable grid column** — an implicit `auto` track let the inputs push past the
+  card edge at 400 px.
+- **On phones the pool page shows reserves, then the forms, then the chart and trades** — the forms used to sit
+  under about 700 px of chart and trades.
+- **"Failed to fetch" reads "Network unreachable"** — the raw browser string told people nothing; the status
+  page and the tracker now title their errors instead of the kit's generic one.
+- **Status words are mono caps with a dot in the bridge** (Open, Paused, Backed, Short, In flight, Arrived) —
+  `--up` and `--down` mark healthy and broken states, `--wait` a pause; a short local component until the kit has
+  one.
