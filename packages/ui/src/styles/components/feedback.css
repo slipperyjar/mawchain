@@ -332,3 +332,34 @@
     width: auto;
   }
 }
+
+/* Section head: eyebrow, display title, lead (03 §3) */
+.dg-sectionhead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 760px;
+}
+.dg-sectionhead--center {
+  align-items: center;
+  margin-inline: auto;
+  text-align: center;
+}
+.dg-sectionhead__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(30px, 5.6vw, 56px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--bone);
+  text-wrap: balance;
+}
+.dg-sectionhead__sub {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--bone-dim);
+  font-size: var(--fs-16);
+  line-height: 1.5;
+}

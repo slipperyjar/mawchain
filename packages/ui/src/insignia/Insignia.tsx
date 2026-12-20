@@ -8,15 +8,15 @@ export interface InsigniaProps extends Omit<SVGProps<SVGSVGElement>, 'children'>
   app: InsigniaApp;
   /** px, default 24 (the drawing grid) */
   size?: number;
-  /** stroke colour; inactive patches use olive (03 §2) */
+  /** stroke colour */
   tone?: InsigniaTone;
-  /** pulse the chem dot (live app); disabled under reduced motion via CSS */
+  /** pulse the accent dot (live app); disabled under reduced motion via CSS */
   live?: boolean;
   /** accessible name; null renders the glyph as decoration */
   title?: string | null;
 }
 
-/** Monochrome app patch with its chem «life» dot (03 §4). */
+/** Monochrome app icon with its accent dot (03 §4). */
 export function Insignia({
   app,
   size = 24,
@@ -27,7 +27,7 @@ export function Insignia({
   ...rest
 }: InsigniaProps) {
   const g = INSIGNIA[app];
-  const label = title === undefined ? `${g.label} insignia` : title;
+  const label = title === undefined ? `${g.label} icon` : title;
   return (
     <svg
       viewBox="0 0 24 24"
@@ -36,8 +36,8 @@ export function Insignia({
       fill="none"
       stroke="currentColor"
       strokeWidth={INSIGNIA_STROKE}
-      strokeLinecap="square"
-      strokeLinejoin="miter"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className={cn('dg-insignia', `dg-insignia--${tone}`, live && 'dg-insignia--live', className)}
       role={label ? 'img' : undefined}
       aria-label={label ?? undefined}

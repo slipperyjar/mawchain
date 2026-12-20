@@ -1,23 +1,13 @@
 /**
- * Building blocks shared by every page of the MAW site (03 §11): the fluted-glass backdrop, the
- * display title, the page hero, the section head and the closing call to the waitlist.
+ * Building blocks shared by every page of the MAW site (03 §4, §11): the display title, the page
+ * hero, the section head and the closing call to the waitlist. The fluted-glass backdrop comes from
+ * @degen/ui and is re-exported here for the sections.
  */
-import { Eyebrow, MawRipple } from '@degen/ui';
+import { Eyebrow, GlassBackdrop, MawRipple } from '@degen/ui';
 import { ArrowRight } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 
-/**
- * Fluted glass over cyan, as on the brand headers: vertical ribs, a soft diagonal light and a
- * slow drift. CSS gradients only, so it costs a few bytes of prerendered HTML and no script.
- */
-export function GlassBackdrop({ variant = 'hero' }: { variant?: 'hero' | 'page' | 'band' }) {
-  return (
-    <div className={`wl-glass wl-glass--${variant}`} aria-hidden>
-      <span className="wl-glass__light" />
-      <span className="wl-glass__ribs" />
-    </div>
-  );
-}
+export { GlassBackdrop };
 
 /**
  * Display title. The visible copy is split into words that rise in one after another; screen

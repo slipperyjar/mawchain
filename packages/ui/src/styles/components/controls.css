@@ -568,3 +568,23 @@
   font-size: 10px;
   letter-spacing: 0.04em;
 }
+
+/* AddressInput: mono for maw1…, the emoji font for emoji addresses; the resolved address below */
+.dg-addrin__control {
+  font-family: var(--font-mono), var(--font-emoji);
+}
+.dg-addrin__control--emoji {
+  letter-spacing: 0.04em;
+}
+.dg-addrin__resolved {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--bone-dim);
+}
+.dg-addrin__addr {
+  overflow-wrap: anywhere;
+  color: var(--bone);
+}

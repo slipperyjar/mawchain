@@ -56,6 +56,7 @@ export * from './insignia/index';
 // components
 export * from './components/Button';
 export * from './components/fields';
+export * from './components/AddressInput';
 export * from './components/Tabs';
 export * from './components/overlay';
 export * from './components/toast';

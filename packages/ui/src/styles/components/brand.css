@@ -16,7 +16,11 @@
   color: var(--khaki);
 }
 .dg-insignia__dot {
-  fill: var(--chem);
+  fill: var(--olive);
+}
+/* on a filled accent tile (the current app in the switcher) the dot takes the glyph colour */
+.dg-switcher__item--current .dg-insignia__dot {
+  fill: currentColor;
 }
 /*
  * An SVG child cannot be composited, so a smooth filter animation would repaint and re-layer the
@@ -32,7 +36,7 @@
     filter: drop-shadow(0 0 0 transparent);
   }
   50% {
-    filter: drop-shadow(0 0 2px var(--chem));
+    filter: drop-shadow(0 0 2px var(--olive));
   }
 }
 
@@ -135,4 +139,88 @@
 }
 .dg-ripple__mark {
   fill: currentColor;
+}
+
+/* Fluted glass backdrop (GlassBackdrop, 03 §4): a drifting white light seen through vertical ribs.
+   It fills its parent absolutely, behind the content. */
+.dg-glass-host {
+  position: relative;
+  isolation: isolate;
+}
+.dg-glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(180deg, var(--maw-ink) 62%, transparent);
+}
+.dg-glass--band {
+  mask-image: none;
+}
+.dg-glass__light {
+  position: absolute;
+  inset: -30% -20%;
+  background:
+    radial-gradient(
+      32% 48% at 70% 22%,
+      color-mix(in srgb, var(--maw-white) 78%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(
+      112deg,
+      transparent 34%,
+      color-mix(in srgb, var(--maw-white) 42%, transparent) 46%,
+      transparent 58%
+    ),
+    radial-gradient(60% 50% at 10% 90%, var(--maw-cyan-deep), transparent 70%);
+  animation: dg-glass-drift 22s ease-in-out infinite alternate;
+}
+.dg-glass--page .dg-glass__light {
+  background:
+    radial-gradient(
+      30% 60% at 82% 30%,
+      color-mix(in srgb, var(--maw-white) 70%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(
+      112deg,
+      transparent 40%,
+      color-mix(in srgb, var(--maw-white) 34%, transparent) 52%,
+      transparent 64%
+    );
+}
+.dg-glass--band .dg-glass__light {
+  background:
+    radial-gradient(
+      28% 90% at 78% 50%,
+      color-mix(in srgb, var(--maw-white) 62%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(90deg, var(--maw-cyan-deep), var(--maw-cyan) 55%, var(--maw-cyan-hi));
+  animation: none;
+}
+/* on ink the light is a cyan glow, dimmer */
+:root[data-theme='ink'] .dg-glass__light {
+  opacity: 0.35;
+}
+.dg-glass__ribs {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--maw-rib-light) 0,
+    transparent 7px,
+    transparent 17px,
+    var(--maw-rib-shade) 25px,
+    transparent 28px
+  );
+}
+@keyframes dg-glass-drift {
+  from {
+    transform: translate3d(-4%, -2%, 0);
+  }
+  to {
+    transform: translate3d(5%, 3%, 0);
+  }
 }

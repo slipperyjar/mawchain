@@ -106,6 +106,40 @@ export function Eyebrow({
   );
 }
 
+/**
+ * Section head (03 §3): an eyebrow, a display title and an optional lead. The title level is
+ * `h2` unless `as` says otherwise; `id` lets the section use `aria-labelledby`.
+ */
+export function SectionHead({
+  index,
+  mark,
+  title,
+  id,
+  sub,
+  as: H = 'h2',
+  align = 'start',
+  className,
+  ...rest
+}: Omit<HTMLAttributes<HTMLDivElement>, 'title'> & {
+  index?: string;
+  mark?: ReactNode;
+  title: ReactNode;
+  id?: string;
+  sub?: ReactNode;
+  as?: 'h1' | 'h2' | 'h3';
+  align?: 'start' | 'center';
+}) {
+  return (
+    <div className={cn('dg-sectionhead', `dg-sectionhead--${align}`, className)} {...rest}>
+      {mark && <Eyebrow index={index}>{mark}</Eyebrow>}
+      <H id={id} className="dg-sectionhead__title">
+        {title}
+      </H>
+      {sub && <p className="dg-sectionhead__sub">{sub}</p>}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------------------------
 // Live dot
 

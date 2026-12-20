@@ -79,7 +79,7 @@ export interface InputProps
   prefix?: ReactNode;
   /** content inside the box after the value (unit, MAX button) */
   suffix?: ReactNode;
-  /** Chivo Mono with tabular numbers (amounts, addresses) */
+  /** Geist Mono with tabular numbers (amounts, addresses) */
   mono?: boolean;
   /** right side of the label row (e.g. balance) */
   aside?: ReactNode;

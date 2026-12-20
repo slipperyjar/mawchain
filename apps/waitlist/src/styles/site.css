@@ -1,7 +1,7 @@
 /*
  * Pre-launch site styles: Tailwind v4 + the @degen/ui preset, plus site blocks in plain CSS on the
- * MAW theme tokens (03-design-system.md §11: cyan glass, ink type, white light; the pages set
- * <html data-theme="maw">). No raw colours (ESLint `degen/css-no-raw-color`). Mobile first: most
+ * MAW tokens (03-design-system.md: cyan glass, ink type, white light; the default look of
+ * @degen/ui). No raw colours (ESLint `degen/css-no-raw-color`). Mobile first: most
  * visitors arrive from X's in-app browser (00 §9.8). Motion is CSS-only and switches off under
  * prefers-reduced-motion (base.css shortens every animation; reveal never hides).
  */
@@ -142,81 +142,6 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-  }
-
-  /* fluted glass over cyan (common.tsx GlassBackdrop): a moving white light seen through ribs */
-  .wl-glass {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-    mask-image: linear-gradient(180deg, var(--maw-ink) 62%, transparent);
-  }
-  .wl-glass--band {
-    mask-image: none;
-  }
-  .wl-glass__light {
-    position: absolute;
-    inset: -30% -20%;
-    background:
-      radial-gradient(
-        32% 48% at 70% 22%,
-        color-mix(in srgb, var(--maw-white) 78%, transparent),
-        transparent 72%
-      ),
-      linear-gradient(
-        112deg,
-        transparent 34%,
-        color-mix(in srgb, var(--maw-white) 42%, transparent) 46%,
-        transparent 58%
-      ),
-      radial-gradient(60% 50% at 10% 90%, var(--maw-cyan-deep), transparent 70%);
-    animation: wl-drift 22s ease-in-out infinite alternate;
-  }
-  .wl-glass--page .wl-glass__light {
-    background:
-      radial-gradient(
-        30% 60% at 82% 30%,
-        color-mix(in srgb, var(--maw-white) 70%, transparent),
-        transparent 72%
-      ),
-      linear-gradient(
-        112deg,
-        transparent 40%,
-        color-mix(in srgb, var(--maw-white) 34%, transparent) 52%,
-        transparent 64%
-      );
-  }
-  .wl-glass--band .wl-glass__light {
-    background:
-      radial-gradient(
-        28% 90% at 78% 50%,
-        color-mix(in srgb, var(--maw-white) 62%, transparent),
-        transparent 72%
-      ),
-      linear-gradient(90deg, var(--maw-cyan-deep), var(--maw-cyan) 55%, var(--maw-cyan-hi));
-    animation: none;
-  }
-  .wl-glass__ribs {
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(
-      90deg,
-      var(--maw-rib-light) 0,
-      transparent 7px,
-      transparent 17px,
-      var(--maw-rib-shade) 25px,
-      transparent 28px
-    );
-  }
-  @keyframes wl-drift {
-    from {
-      transform: translate3d(-4%, -2%, 0);
-    }
-    to {
-      transform: translate3d(5%, 3%, 0);
-    }
   }
 
   /* the ripple emblem: the ink mark in white rings (common.tsx Emblem) */
