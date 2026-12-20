@@ -17,9 +17,9 @@
 <img src=".github/assets/badges/typescript.png" height="20" alt="TypeScript strict">
 
 <h3>
-  <a href="https://mawchain.com">Website</a>
+  <a href="#ecosystem">Ecosystem</a>
   <span>&nbsp;·&nbsp;</span>
-  <a href="https://x.com/mawchain">X</a>
+  <a href="#architecture">Architecture</a>
   <span>&nbsp;·&nbsp;</span>
   <a href="#quick-start">Quick start</a>
   <span>&nbsp;·&nbsp;</span>
