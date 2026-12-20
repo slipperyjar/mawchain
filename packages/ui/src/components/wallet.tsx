@@ -1,4 +1,4 @@
-import { DENOM } from '@degen/config';
+import { BRAND, DENOM } from '@degen/config';
 import type { Address, Amount as AmountT } from '@degen/types';
 import {
   ChevronDown,
@@ -37,7 +37,7 @@ export const WALLET_INSTALL_URLS: Record<Exclude<WalletId, 'degen'>, string> = {
 type WalletWindow = Window & { keplr?: unknown; leap?: unknown; degen?: { isDegen?: boolean } };
 
 /**
- * Detects installed wallets: Degen Wallet via the `degen:announceProvider` handshake (02 §5),
+ * Detects installed wallets: the network's own wallet via the `degen:announceProvider` handshake (02 §5),
  * Keplr and Leap via their injected globals. Re-checks when the tab regains focus.
  */
 export function useWalletAvailability(): WalletAvailability {
@@ -69,7 +69,7 @@ export function useWalletAvailability(): WalletAvailability {
 }
 
 const WALLETS: Array<{ id: WalletId; name: string; note: string }> = [
-  { id: 'degen', name: 'Degen Wallet', note: 'Extension or web wallet' },
+  { id: 'degen', name: `${BRAND.short} Wallet`, note: 'Extension or web wallet' },
   { id: 'keplr', name: 'Keplr', note: 'Browser extension' },
   { id: 'leap', name: 'Leap', note: 'Browser extension' },
 ];
@@ -88,7 +88,7 @@ export interface ConnectWalletModalProps {
   webWalletHref?: string;
 }
 
-/** Wallet picker: Degen Wallet, Keplr, Leap; install / web-wallet links when missing. */
+/** Wallet picker: the network wallet, Keplr, Leap; install / web-wallet links when missing. */
 export function ConnectWalletModal({
   open,
   onClose,

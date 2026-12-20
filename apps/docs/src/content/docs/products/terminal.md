@@ -12,7 +12,7 @@ wallet, hotkeys. It trades from **trading wallets**, hot keys that live in your 
   password and stored in IndexedDB. You can keep up to five, each with a label.
 - Unlock it once per session: the decrypted key lives only in the memory of that tab and locks
   itself after a period of inactivity.
-- **Deposit** from your main wallet (Degen Wallet, Keplr or Leap) with a normal transfer;
+- **Deposit** from your main wallet ({{short}} Wallet, Keplr or Leap) with a normal transfer;
   **Withdraw** sends back to your main address.
 - **Export** shows the private key after you re-enter the password; **Import** takes an existing key.
 - A multi-wallet buy splits one order across the selected wallets in parallel transactions.

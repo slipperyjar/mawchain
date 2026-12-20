@@ -1,9 +1,9 @@
 ---
 title: Wallet provider
-description: The window.degen interface of Degen Wallet, discovery events and permissions.
+description: The window.degen interface of the network wallet, discovery events and permissions.
 ---
 
-Degen Wallet injects `window.degen`. The web wallet implements the same interface through a popup and
+{{short}} Wallet injects `window.degen`. The web wallet implements the same interface through a popup and
 `postMessage`. Most apps should use the SDK's `connectWallet('degen')`, which wraps all of this.
 
 ```ts
