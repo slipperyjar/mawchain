@@ -293,8 +293,11 @@ export function DataTable<T>({
     </div>
   );
 
-  let body: ReactNode;
+  let body: ReactNode = null;
+  let state: ReactNode = null;
   // Non-data states sit in a full-width cell so the grid keeps valid row/cell ownership.
+  // They render beside the column-wide inner box, so on a narrow screen they span the
+  // visible frame instead of the full column width and the phrase is never clipped.
   const stateRow = (content: ReactNode) => (
     <div role="row" aria-rowindex={2} className="dg-table__state">
       <div role="gridcell" aria-colspan={columns.length}>
@@ -303,7 +306,7 @@ export function DataTable<T>({
     </div>
   );
   if (error) {
-    body = stateRow(<ErrorState compact message={error} onRetry={onRetry} />);
+    state = stateRow(<ErrorState compact message={error} onRetry={onRetry} />);
   } else if (loading && sorted.length === 0) {
     body = (
       <div>
@@ -324,7 +327,7 @@ export function DataTable<T>({
       </div>
     );
   } else if (sorted.length === 0) {
-    body = stateRow(empty ?? <EmptyState compact seed={label} />);
+    state = stateRow(empty ?? <EmptyState compact seed={label} />);
   } else {
     body = (
       <div className="dg-table__rows" style={{ height: virtualizer.getTotalSize() }}>
@@ -375,6 +378,7 @@ export function DataTable<T>({
           {header}
           {body}
         </div>
+        {state}
       </div>
     </div>
   );

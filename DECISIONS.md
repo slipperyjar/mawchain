@@ -1903,6 +1903,9 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   trades are kept first, merged markers read "latest amount ×n".
 - **The quests X follow quest is live** — `brand.x` is now the real profile (`@mawchain`), so the catalog lists
   `s1-follow-x` with its follow intent; Telegram and the launch repost stay hidden until their values exist.
+- **DataTable empty and error states render beside the column-wide box, sticky at the left edge** — they were centred
+  across the full column width, so on a phone the phrase was cut off at the frame; the state row is still a
+  `row`/`gridcell` inside the grid. The 57 visual baselines were re-recorded in MAW after this change.
 
 ## scan, faucet, names, hub · The MAW redesign — 2026-12-20
 

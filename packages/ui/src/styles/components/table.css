@@ -18,6 +18,11 @@
   min-width: max-content;
   width: 100%;
 }
+/* empty and error states span the visible frame and stay put if the header scrolls */
+.dg-table__state {
+  position: sticky;
+  left: 0;
+}
 .dg-table__head,
 .dg-table__row {
   display: grid;
