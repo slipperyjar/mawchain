@@ -195,7 +195,7 @@ export function SearchPage() {
   }, [debounced, navigate, search.q]);
 
   return (
-    <main className="nm-page">
+    <div className="nm-page">
       <section className="nm-hero" aria-labelledby="names-title">
         <StencilLabel tone="chem">UNIT-12 · NAME REGISTRY</StencilLabel>
         <h1 id="names-title" className="nm-hero__title">
@@ -242,6 +242,6 @@ export function SearchPage() {
       </section>
 
       <Pricing />
-    </main>
+    </div>
   );
 }

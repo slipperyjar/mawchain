@@ -26,7 +26,7 @@ export function NamePage() {
   const check = checkName(param);
   if (!check.valid) {
     return (
-      <main className="nm-page">
+      <div className="nm-page">
         <ErrorState
           title="Not a valid name"
           message={`Names are 3–20 characters of a–z, 0–9 and inner hyphens. Unicode and punycode are refused.`}
@@ -34,7 +34,7 @@ export function NamePage() {
         <Link to="/" className="nm-link">
           Back to search
         </Link>
-      </main>
+      </div>
     );
   }
   return <NameView name={check.name} />;
@@ -50,25 +50,25 @@ function NameView({ name }: { name: string }) {
 
   if (record.isLoading) {
     return (
-      <main className="nm-page">
+      <div className="nm-page">
         <Skeleton height={180} />
-      </main>
+      </div>
     );
   }
   if (record.isError) {
     return (
-      <main className="nm-page">
+      <div className="nm-page">
         <ErrorState
           message="The chain did not answer. Try again."
           onRetry={() => void record.refetch()}
         />
-      </main>
+      </div>
     );
   }
   const v = record.data;
   if (!v) {
     return (
-      <main className="nm-page">
+      <div className="nm-page">
         {lookalike && <LookalikeNotice name={name} of={lookalike} />}
         <EmptyState
           phrase={`Nobody holds ${formatName(name)} yet.`}
@@ -84,7 +84,7 @@ function NameView({ name }: { name: string }) {
             </Link>
           }
         />
-      </main>
+      </div>
     );
   }
 
@@ -94,7 +94,7 @@ function NameView({ name }: { name: string }) {
   const graceEnd = v.expiresAt + (params.data?.gracePeriodMs ?? 0);
 
   return (
-    <main className="nm-page">
+    <div className="nm-page">
       {lookalike && <LookalikeNotice name={name} of={lookalike} />}
       <header className="nm-name">
         <NameAvatar name={v.name} avatar={v.records.avatar} verified={v.avatarVerified} size={88} />
@@ -151,6 +151,6 @@ function NameView({ name }: { name: string }) {
       </div>
 
       {isOwner && <OwnerActions view={v} />}
-    </main>
+    </div>
   );
 }

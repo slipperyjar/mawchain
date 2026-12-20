@@ -41,7 +41,7 @@ export function MyNamesPage() {
   const { openConnect } = useConnect();
   if (!wallet.address) {
     return (
-      <main className="nm-page">
+      <div className="nm-page">
         <h1 className="nm-page__title">My names</h1>
         <EmptyState
           phrase="Connect to see your names."
@@ -51,7 +51,7 @@ export function MyNamesPage() {
             </Button>
           }
         />
-      </main>
+      </div>
     );
   }
   return <Owned address={wallet.address} />;
@@ -91,7 +91,7 @@ function Owned({ address }: { address: string }) {
   };
 
   return (
-    <main className="nm-page">
+    <div className="nm-page">
       <h1 className="nm-page__title">My names</h1>
       {owned.isLoading ? (
         <Skeleton height={160} />
@@ -191,6 +191,6 @@ function Owned({ address }: { address: string }) {
           </section>
         </>
       )}
-    </main>
+    </div>
   );
 }
