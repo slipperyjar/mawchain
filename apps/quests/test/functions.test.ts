@@ -3,6 +3,7 @@
  * fake Indexer internal API and a fake badge minter: CSRF, the session cookie, every check type,
  * the server timer, anti-sybil, rate limits, badges.
  */
+import { BRAND } from '@degen/config';
 import { originChecker } from '@degen/service-shared/origin';
 import { signSession } from '@degen/service-shared/session-cookie';
 import type {
@@ -288,9 +289,9 @@ describe.skipIf(!hasDb)('quests functions (P17 §6)', () => {
     expect(out.body.season?.active).toBe(true);
     expect(out.body.me).toBeNull();
     const ids = out.body.quests.map((q) => q.id);
-    // chain.json brand.x and brand.telegram are placeholders here; the repost post is not set
-    expect(ids).not.toContain('s1-follow-x');
-    expect(ids).not.toContain('s1-join-telegram');
+    // a placeholder in chain.json brand.x / brand.telegram hides the quest; the repost post is not set
+    expect(ids.includes('s1-follow-x')).toBe(!BRAND.x.includes('<'));
+    expect(ids.includes('s1-join-telegram')).toBe(!BRAND.telegram.includes('<'));
     expect(ids).not.toContain('s1-repost-launch');
     expect(ids).toContain('s1-deploy-coin');
     const deploy = out.body.quests.find((q) => q.id === 's1-deploy-coin')!;
