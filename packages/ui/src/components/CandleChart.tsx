@@ -179,7 +179,9 @@ export function CandleChart({
         timeVisible: true,
         secondsVisible: timeframe === '1s' || timeframe === '15s',
       },
-      localization: { priceFormatter: (v: number) => fmt.current(v) },
+      // prices and mcap are never negative: the scale margins under a series near zero would
+      // otherwise print negative ticks, so those ticks stay blank
+      localization: { priceFormatter: (v: number) => (v < 0 ? '' : fmt.current(v)) },
     });
     const s = c.addSeries(CandlestickSeries, {
       upColor: P['up-fill'],
@@ -190,7 +192,11 @@ export function CandleChart({
       wickDownColor: P['down-fill'],
       priceLineColor: P.chem,
       priceLineStyle: LineStyle.Solid,
-      priceFormat: { type: 'custom', minMove: 1e-12, formatter: (v: number) => fmt.current(v) },
+      priceFormat: {
+        type: 'custom',
+        minMove: 1e-12,
+        formatter: (v: number) => (v < 0 ? '' : fmt.current(v)),
+      },
     });
     const v = c.addSeries(HistogramSeries, {
       priceScaleId: '',
