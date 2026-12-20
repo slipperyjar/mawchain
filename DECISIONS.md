@@ -1889,3 +1889,35 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   because «Trench Ops» had one dark theme; MAW has two. Content pages sit on a lifted reading sheet (ice on glass,
   a raised ink layer on ink) because long text on saturated cyan tires the eye; code blocks stay ink panels in both
   themes with one dark Expressive Code theme.
+
+## scan, faucet, names, hub · The MAW redesign — 2026-12-20
+
+### Versions
+
+No new dependencies: the four apps take the MAW look from `@degen/ui` (MAW is the kit's default since the same day).
+
+### Decisions
+
+- **Each app opens on the kit's `GlassBackdrop` with the ripple mark beside the title** — the same first view as the
+  MAW site, so moving between the site, Scan, Faucet, Names and the Hub feels like one product. On phones the emblem
+  is hidden and the search field or the first step sits above the fold.
+- **No stencil markings** (`UNIT-12 · NAME REGISTRY`, `TAG`, `REC`, `[ RENEW ]`, `LOT 0042 · FIELD KIT`…) — they
+  belong to «Trench Ops»; cards carry a plain title and states are kit badges.
+- **The Scan search box resolves an emoji address before the request** — a typo in 22 emoji is easy to make and hard to
+  spot; the box shows the `maw1…` it resolves to, or names the problem (wrong length, failed checksum), so a wrong
+  paste never turns into an empty result page. The API search accepts the emoji spelling too, so the ⌘K search of
+  every app finds it.
+- **The names page shows the emoji spelling next to the resolving address, and the transfer dialog next to the
+  recipient** — a transfer cannot be undone; two spellings side by side make a wrong recipient visible (03 §6: the
+  emoji form sits next to `maw1…`, never instead of it).
+- **The hub's boot panel and topographic canvas are removed** — both were «Trench Ops» effects; the glass is CSS from
+  the kit and the ripple one SVG, so the home page needs no canvas, no Web Worker and no post-hydration panel. The
+  worker also threw `window is not defined` in dev.
+- **The hub apps grid gives four flagship apps a double tile (Pump, Terminal, Wallet, Scan)** — with twelve apps on
+  four columns this fills every row without gaps; on phones the grid is two columns and flagship tiles span both.
+- **App tiles carry an explicit accessible name (`MAW Pump`, `MAW Terminal, beta`) and describe the line and the live
+  number** — the computed name ran the badge, the brand and the line together ("BetaMAWTerminalPulse…").
+- **The hub OG card uses `renderMawOg`** — the same fluted glass and ripple card as the site, instead of the app-icon
+  card of the old look.
+- **Names hides the 1–5 year price table on phones** — the term picker already shows the price, and the table pushed
+  the claim button below the fold.

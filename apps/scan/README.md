@@ -43,7 +43,11 @@ The browser app reads no runtime env: endpoints come from `@degen/config` by Vit
 - **Search** is recognized locally before any request (`src/lib/search.ts`): 64 hex (with or
   without `0x`) is a tx, a number (or `#n`) is a block, `maw1…` of 20 bytes is an address, of 32
   bytes a TA (or a collection, resolved on the token page), `mawvaloper1…` a validator, a value
-  ending in the TLD a name; anything else goes to `/search`.
+  ending in the TLD a name, 22 emoji an emoji address (02 §8.1: the box shows the `maw1…` it
+  resolves to before you press Enter, or says the checksum or length is wrong); anything else goes
+  to `/search`. The API search answers an emoji address too.
+- **Look** (03 §11): the home page opens on the kit's fluted glass with the ripple mark and the
+  search pill; the address page shows the emoji spelling next to `maw1…`.
 - **Decoding**: the indexer gives the tx summary; the messages themselves come from the block's
   raw bytes (`client.rest` → `/cosmos/base/tendermint/v1beta1/blocks/{h}` → `decodeTxBytes` →
   matched by hash → `decodeMsg`). Token symbols and decimals are fetched for every TA the messages
