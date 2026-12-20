@@ -145,7 +145,11 @@ What happens on the first run (`site.yml`):
    - validators sign gentxs, the coordinator assembles genesis and validates it;
    - genesis is distributed to all nodes, the sha256 is checked on each, nodes start, the playbook waits for height 3.
 5. **proxy** on RPC: nginx + TLS on `rpc.`, `rest.`, `grpc.`; limits of RPC 50 rps, REST and gRPC 30 rps per IP;
-   `unsafe_*`, `dial_*`, `dump_consensus_state`, `consensus_state` are closed; browser origins are only the apps from `chain.json`.
+   the CometBFT RPC goes through `degend rpc-guard` (127.0.0.1:26670), which serves only the methods public clients
+   need, for GET routes, POST JSON-RPC bodies and batches and WebSocket messages alike (consensus dumps, `net_info`,
+   mempool listings, `broadcast_tx_commit` and every `unsafe_*`/`dial_*` route are refused); nginx closes the same
+   routes by path too; browser origins are only the apps from `chain.json`. The guard runs from the newest release of
+   the network; a release before v0.3.0 has no `rpc-guard`, and the play warns and proxies the RPC directly.
 6. **state_sync_provider** + **publish**: `peers.json`, `genesis.json`, binaries and `install.sh` at
    `https://rpc.devnet.<domain>/`; a `peers.json` snapshot for the hub in `apps/hub/public/devnet/peers.json`
    (commit it).

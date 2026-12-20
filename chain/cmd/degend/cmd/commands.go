@@ -35,6 +35,7 @@ func initRootCmd(rootCmd *cobra.Command, txConfig client.TxConfig, basicManager 
 		NewIdentityCmd(),
 		NewConfigTemplatesCmd(),
 		NewCircuitMsgsCmd(),
+		NewRPCGuardCmd(),
 	)
 
 	server.AddCommandsWithStartCmdOptions(rootCmd, app.DefaultNodeHome, newApp, appExport, server.StartCmdOptions{})

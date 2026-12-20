@@ -1,0 +1,25 @@
+# {{ ansible_managed }} (P04 proxy)
+[Unit]
+Description={{ degen_brand_name }} RPC guard: CometBFT method allowlist for {{ degen_net.rpc_host }}
+After=network-online.target degend.service
+Wants=network-online.target
+
+[Service]
+User={{ degen_user }}
+Group={{ degen_user }}
+ExecStart={{ _proxy_guard_bin }} rpc-guard --listen 127.0.0.1:{{ proxy_guard_port }} --upstream http://127.0.0.1:{{ degen_rpc_port }}
+Restart=always
+RestartSec=2
+LimitNOFILE=65535
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

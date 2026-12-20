@@ -9,13 +9,24 @@ proxy_rest_burst: 60
 proxy_grpc_rate: 30
 proxy_grpc_burst: 60
 proxy_ws_conn_per_ip: 10
-# CometBFT routes refused on GET (POST JSON-RPC bodies are not inspected; DECISIONS P04).
+# Method allowlist in front of the CometBFT RPC (`degend rpc-guard`): GET routes, POST JSON-RPC
+# bodies and batches, and WebSocket messages. Runs from the newest release of the network; a release
+# without the command (before v0.3.0) leaves the RPC proxied directly, with a warning.
+proxy_rpc_guard: true
+proxy_guard_port: 26670
+proxy_guard_version: "{{ (degend_upgrades | default([]) | map(attribute='version') | list | last) | default(degend_version, true) }}"
+# CometBFT routes refused by nginx by path as well (defense in depth; the guard refuses them in
+# every form).
 proxy_blocked_rpc_routes:
   - "unsafe_[a-z_]*"
   - dial_seeds
   - dial_peers
   - dump_consensus_state
   - consensus_state
+  - net_info
+  - unconfirmed_txs
+  - broadcast_tx_commit
+  - broadcast_evidence
 proxy_extra_origins: []
 proxy_tls_mode: letsencrypt
 proxy_hosts:
