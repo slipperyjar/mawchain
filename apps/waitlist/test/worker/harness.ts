@@ -39,13 +39,17 @@ export interface FakeXUser {
 export function fakeUpstreams() {
   const codes = new Map<string, FakeXUser>();
   /** pbs.twimg.com URL → bytes and content type */
-  const images = new Map<string, { bytes: Uint8Array; type: string }>();
+  const images = new Map<string, { bytes: Uint8Array; type: string; redirectTo?: string }>();
   const tokens = new Map<string, FakeXUser>();
   const calls: string[] = [];
   let lastToken = '';
   let turnstileOk = true;
   let turnstileHost = new URL(SITE).hostname;
   const fetchFn: Deps['fetch'] = async (input, init) => {
+    // workerd refuses `redirect: 'error'` unless the fetch_redirect_error flag is on; so does the fake
+    if (init?.redirect !== undefined && init.redirect !== 'follow' && init.redirect !== 'manual') {
+      throw new TypeError('Invalid redirect value. Use "follow" or "manual".');
+    }
     const url = String(input);
     calls.push(`${init?.method ?? 'GET'} ${url.split('?')[0]}`);
     if (url === 'https://api.x.com/2/oauth2/token') {
@@ -73,6 +77,13 @@ export function fakeUpstreams() {
     }
     if (url.startsWith('https://pbs.twimg.com/')) {
       const img = images.get(url);
+      if (img?.redirectTo) {
+        // what workerd hands back with redirect: 'manual'; 'follow' would go on to the target
+        if (init?.redirect === 'manual') {
+          return new Response(null, { status: 302, headers: { location: img.redirectTo } });
+        }
+        return fetchFn(img.redirectTo, init);
+      }
       return img
         ? new Response(new Uint8Array(img.bytes), { headers: { 'content-type': img.type } })
         : new Response('not found', { status: 404 });

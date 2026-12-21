@@ -378,6 +378,16 @@ describe('the X picture', () => {
 
     up.images.set(`${PIC}_400x400.jpg`, { bytes: new Uint8Array(1_048_577), type: 'image/jpeg' });
     expect((await a.request('GET', '/api/me/avatar')).status).toBe(404);
+
+    // a redirect is not followed, wherever it points
+    up.images.set('https://evil.example/x.jpg', { bytes: JPEG, type: 'image/jpeg' });
+    up.images.set(`${PIC}_400x400.jpg`, {
+      bytes: JPEG,
+      type: 'image/jpeg',
+      redirectTo: 'https://evil.example/x.jpg',
+    });
+    expect((await a.request('GET', '/api/me/avatar')).status).toBe(404);
+    expect(up.calls).not.toContain('GET https://evil.example/x.jpg');
   });
 });
 

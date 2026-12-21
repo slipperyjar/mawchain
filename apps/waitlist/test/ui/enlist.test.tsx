@@ -29,8 +29,13 @@ describe('Enlist panel', () => {
     render(<Waitlist />);
     const btn = await screen.findByRole('button', { name: 'Continue with X' });
     expect(within(panel()).getByText('42 in line')).toBeInTheDocument();
-    // the preview card shows the spot the next person gets, no tasks or points anywhere
-    expect(await within(panel()).findByText('#43')).toBeInTheDocument();
+    // signed out the panel is one line and the button: no preview card, no fine print
+    expect(
+      within(panel()).getByText('Sign in with X to take the next spot in line.'),
+    ).toBeInTheDocument();
+    expect(within(panel()).queryByRole('img')).toBeNull();
+    expect(within(panel()).queryByRole('figure')).toBeNull();
+    expect(within(panel()).queryByText(/post your card|we read your public x profile/i)).toBeNull();
     expect(within(panel()).queryByText(/points|task|invite/i)).toBeNull();
     await userEvent.click(btn);
     await waitFor(() =>
@@ -117,6 +122,40 @@ describe('Enlist panel', () => {
     expect(post).toHaveAttribute('rel', 'noopener noreferrer');
     // the picture is asked for through the SDK (same origin), not hot-linked from X
     await waitFor(() => expect(api.calls.some((c) => c.path === '/me/avatar')).toBe(true));
+  });
+
+  it('signed in: the X picture, name and handle sit next to the spot', async () => {
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
+    const api = installFakeApi(
+      state({ total: 7, me: me({ spot: 2, avatar: true, xName: 'Trench\u202eRat' }) }),
+      (c) =>
+        c.path === '/me/avatar'
+          ? new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } })
+          : undefined,
+    );
+    const { container } = render(<Waitlist />);
+    const row = await screen.findByRole('group', { name: 'Your spot on the waitlist' });
+    // the name is cleaned of bidi controls before it is shown
+    expect(within(row).getByText('TrenchRat')).toBeInTheDocument();
+    expect(within(row).getByText('@trench_rat')).toBeInTheDocument();
+    expect(within(row).getByText('#2')).toBeInTheDocument();
+    expect(within(row).getByText('of 7 in line')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(container.querySelector('.wl-me__pic img')?.getAttribute('src')).toMatch(
+        /^data:image\/jpeg;base64,/,
+      ),
+    );
+    // one request for the picture, shared by the row and the card
+    expect(api.calls.filter((c) => c.path === '/me/avatar')).toHaveLength(1);
+  });
+
+  it('signed in without an X picture: the first letter of the handle', async () => {
+    installFakeApi(state({ me: me({ avatar: false, xName: '' }) }));
+    const { container } = render(<Waitlist />);
+    const row = await screen.findByRole('group', { name: 'Your spot on the waitlist' });
+    expect(within(row).getByText('@trench_rat')).toBeInTheDocument();
+    expect(container.querySelector('.wl-me__pic')?.textContent).toBe('T');
+    expect(container.querySelector('.wl-me__pic img')).toBeNull();
   });
 
   it('review status shows the hold notice, no spot and no card', async () => {

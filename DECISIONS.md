@@ -2100,3 +2100,17 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
 - **The X Client ID lives in `wrangler.jsonc`** — `wrangler deploy` replaces dashboard variables (no
   `keep_vars`), so an id typed in the dashboard would vanish on the next deploy; the secret stays a Worker
   secret.
+
+## waitlist · The panel after the first live sign-in — 2026-12-21
+
+- **The X picture is fetched with `redirect: 'manual'`** — the first live sign-in showed the first letter instead of
+  the picture: workerd refuses `redirect: 'error'` unless the `fetch_redirect_error` compatibility flag is on, so
+  every `GET /api/me/avatar` threw and answered `NO_AVATAR`. `'manual'` hands back a 3xx, which is not `ok`, so
+  redirects are still never followed. The test upstream now refuses `'error'` the way workerd does; the old code
+  fails the picture test.
+- **Signed out, the panel is one line and Continue with X** — the owner's request: no preview card, no "post your
+  card" and no fine print about what is read (the privacy page keeps it).
+- **Signed in, one row says who you are and where you stand** — the X picture (or the first letter), the name and
+  `@handle` on the left, the spot and "of N in line" on the right, in the site's sans and display type; the
+  uppercase mono labels and the mono number read as a different component. The picture is fetched once and
+  shared by the row (as a data: URL) and the card.

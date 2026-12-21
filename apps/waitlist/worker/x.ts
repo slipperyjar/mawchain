@@ -158,7 +158,10 @@ const AVATAR_TYPES: ReadonlySet<string> = new Set([
 
 /**
  * Fetches a stored picture URL for `GET /me/avatar`. Returns the bytes and their type, or null when
- * X does not serve it (any non-2xx, a non-image or one over 1 MB): the site then draws initials.
+ * X does not serve it (any non-2xx, a redirect, a non-image or one over 1 MB): the site then draws
+ * initials. Redirects are not followed: `redirect: 'manual'` hands back the 3xx, which is not `ok`.
+ * (`'error'` throws in workerd without the `fetch_redirect_error` flag, which made every picture
+ * fall back to initials on the live site.)
  */
 export async function fetchAvatar(
   fetchFn: FetchLike,
@@ -167,7 +170,7 @@ export async function fetchAvatar(
   if (avatarUrl(url) !== url) return null;
   const r = await fetchFn(url, {
     headers: { accept: 'image/*' },
-    redirect: 'error',
+    redirect: 'manual',
     signal: AbortSignal.timeout(X_TIMEOUT_MS),
   }).catch(() => null);
   if (!r?.ok) return null;

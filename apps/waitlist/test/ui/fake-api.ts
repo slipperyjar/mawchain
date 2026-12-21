@@ -36,7 +36,8 @@ export interface Call {
   body: unknown;
 }
 
-export type Handler = (c: Call) => { status?: number; body: unknown } | undefined;
+/** A JSON answer, a raw Response (e.g. an image), or undefined for the default. */
+export type Handler = (c: Call) => { status?: number; body: unknown } | Response | undefined;
 
 export function installFakeApi(initial: WaitlistState, handler: Handler = () => undefined) {
   let current = initial;
@@ -50,6 +51,7 @@ export function installFakeApi(initial: WaitlistState, handler: Handler = () => 
     };
     calls.push(call);
     const custom = handler(call);
+    if (custom instanceof Response) return custom;
     if (custom) return Response.json(custom.body, { status: custom.status ?? 200 });
     if (call.path === '/state') return Response.json({ ...current, now: Date.now() });
     return Response.json(

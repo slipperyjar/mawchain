@@ -23,8 +23,6 @@ export interface CardInput {
   avatar: CanvasImageSource | null;
   /** the site's host, printed at the bottom (where to join) */
   host: string;
-  /** the signed-out preview: a dashed avatar ring and "Preview" in the corner */
-  sample?: boolean;
 }
 
 /** "#1,234", or "#—" while the spot is unknown (held for review). */
@@ -200,11 +198,9 @@ function picture(
 
   ctx.strokeStyle = c.white;
   ctx.lineWidth = 6;
-  if (input.sample) ctx.setLineDash([14, 10]);
   ctx.beginPath();
   ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.setLineDash([]);
 }
 
 function mark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
@@ -254,7 +250,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, input: CardInput): void 
   ctx.font = `500 22px ${MONO}`;
   setSpacing(ctx, '0.12em');
   ctx.fillStyle = c['ink-dim'];
-  ctx.fillText(input.sample ? 'YOUR SPOT IN LINE' : 'SPOT IN LINE', 66, 252);
+  ctx.fillText('SPOT IN LINE', 66, 252);
 
   const label = spotLabel(input.spot);
   let size = 196;
@@ -279,11 +275,6 @@ export function drawCard(ctx: CanvasRenderingContext2D, input: CardInput): void 
   ctx.fillStyle = c.ink;
   ctx.fillText(fitText(ctx, `${input.host}/waitlist`.toUpperCase(), 620), 66, H - 66);
 
-  if (input.sample) {
-    ctx.textAlign = 'right';
-    ctx.fillStyle = c['ink-dim'];
-    ctx.fillText('PREVIEW', W - 64, 96);
-  }
   setSpacing(ctx, '0px');
 
   // a hairline frame: the card reads as a ticket
@@ -322,6 +313,20 @@ export async function renderCard(input: CardInput): Promise<RenderedCard | null>
   return { dataUrl: cv.toDataURL('image/png'), blob };
 }
 
+/** A blob as a data: URL (the CSP allows data: images, not blob:), or null when it cannot be read. */
+export async function dataUrlOf(blob: Blob): Promise<string | null> {
+  const bytes = await blob
+    .arrayBuffer()
+    .then((b) => new Uint8Array(b))
+    .catch(() => null);
+  if (!bytes || bytes.length === 0) return null;
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return `data:${blob.type || 'application/octet-stream'};base64,${btoa(bin)}`;
+}
+
 /** The X picture blob → something the canvas can draw (ImageBitmap where available). */
 export async function decodePicture(blob: Blob): Promise<CanvasImageSource | null> {
   if (typeof createImageBitmap === 'function') {
@@ -331,12 +336,7 @@ export async function decodePicture(blob: Blob): Promise<CanvasImageSource | nul
       return null;
     }
   }
-  const url = await new Promise<string | null>((res) => {
-    const fr = new FileReader();
-    fr.onload = () => res(typeof fr.result === 'string' ? fr.result : null);
-    fr.onerror = () => res(null);
-    fr.readAsDataURL(blob);
-  });
+  const url = await dataUrlOf(blob);
   if (!url) return null;
   return new Promise((res) => {
     const img = new Image();

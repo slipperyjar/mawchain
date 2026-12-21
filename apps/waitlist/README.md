@@ -24,17 +24,17 @@ redeploy.
 
 ## Routes
 
-| Path                                                  | What                                                                                                                                                                                                                              |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                                                   | The ripple hero (a ring leaves the mark every second, the pointer and taps add more), the manifesto that lights up word by word on scroll, the two pillars (block conveyor, address anatomy), the app marquee, the roadmap teaser |
-| `/waitlist/`                                          | The waitlist panel (Continue with X straight to X, your spot in line, the share card with your X picture and number: Post on X, Copy image, Save image, Share; launch-day email), how it works, FAQ. The X callback lands here    |
-| `/chain/`                                             | Block conveyor, address anatomy, a live Token Address grinder (the real SDK, in the browser), modules, the life of a coin on a scroll-drawn bonding curve, the stack, the spec sheet                                              |
-| `/ecosystem/`                                         | App wall, one coin through the apps, every product by group with its host and milestone (hosts are text, not links, until the apps are live)                                                                                      |
-| `/roadmap/`                                           | Twelve phases in four stages (Build, Network, Testnet, Mainnet) with their exit tests and the apps that go live in each; node runners and a validator testnet come before the public testnet                                      |
-| `/privacy/`                                           | What is stored and why, cookies, self-service deletion (`#delete`)                                                                                                                                                                |
-| `404.html`                                            | Served by the asset server for unknown paths                                                                                                                                                                                      |
-| `/api/*`                                              | The Worker: `state`, `health`, `auth/x/start` (`GET` direct, `POST` with Turnstile), `auth/x/callback`, `auth/logout`, `me/avatar`, `me/email`, `me/delete` (02 §3.3)                                                             |
-| `/og.png`, `/robots.txt`, `/sitemap.xml`, `/_headers` | Written by `scripts/prerender.ts` (`_headers` carries the CSP and asset caching)                                                                                                                                                  |
+| Path                                                  | What                                                                                                                                                                                                                                                                           |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`                                                   | The ripple hero (a ring leaves the mark every second, the pointer and taps add more), the manifesto that lights up word by word on scroll, the two pillars (block conveyor, address anatomy), the app marquee, the roadmap teaser                                              |
+| `/waitlist/`                                          | The waitlist panel (signed out: one line and Continue with X straight to X; signed in: your X picture, name and spot, the share card with your X picture and number: Post on X, Copy image, Save image, Share; launch-day email), how it works, FAQ. The X callback lands here |
+| `/chain/`                                             | Block conveyor, address anatomy, a live Token Address grinder (the real SDK, in the browser), modules, the life of a coin on a scroll-drawn bonding curve, the stack, the spec sheet                                                                                           |
+| `/ecosystem/`                                         | App wall, one coin through the apps, every product by group with its host and milestone (hosts are text, not links, until the apps are live)                                                                                                                                   |
+| `/roadmap/`                                           | Twelve phases in four stages (Build, Network, Testnet, Mainnet) with their exit tests and the apps that go live in each; node runners and a validator testnet come before the public testnet                                                                                   |
+| `/privacy/`                                           | What is stored and why, cookies, self-service deletion (`#delete`)                                                                                                                                                                                                             |
+| `404.html`                                            | Served by the asset server for unknown paths                                                                                                                                                                                                                                   |
+| `/api/*`                                              | The Worker: `state`, `health`, `auth/x/start` (`GET` direct, `POST` with Turnstile), `auth/x/callback`, `auth/logout`, `me/avatar`, `me/email`, `me/delete` (02 §3.3)                                                                                                          |
+| `/og.png`, `/robots.txt`, `/sitemap.xml`, `/_headers` | Written by `scripts/prerender.ts` (`_headers` carries the CSP and asset caching)                                                                                                                                                                                               |
 
 ## Run
 
@@ -101,14 +101,15 @@ pnpm --filter @degen/waitlist build:local && pnpm --filter @degen/waitlist test:
 - `test/worker/`: the API end to end through `getPlatformProxy` (real D1) with a fake X and Turnstile: PKCE
   and no stored token, the direct start (one hop to X; other sites, embeds, other hosts and Turnstile go back
   to the panel; closed and limited), forged/expired/denied/flooded callbacks, the removed task and leaderboard routes, line order,
-  review/ban, deletion moving the line up, the X picture proxy (allowed hosts, type and size limits, headers),
+  review/ban, deletion moving the line up, the X picture proxy (allowed hosts, type and size limits, headers,
+  redirects not followed; the fake upstream refuses `redirect: 'error'` as workerd does),
   CSRF, rate limits, Turnstile (incl. half-configured and tokens solved on another hostname), sessions
   (sign-out ends every copy, a token names one X account, old-format tokens refused), email.
   `migration.test.ts` runs 0001 → 0002 → 0003 on a filled database and checks that everyone keeps their
   id and order. `deploy.test.ts` keeps `wrangler.jsonc` on one host: the custom domain is `SITE_URL`, under
   `brand.domain`, workers.dev off, and a testnet build prints the same origin.
 - `test/ui/`: the waitlist panel against the SDK client with a fake fetch (direct sign-in, the Turnstile path,
-  the "too many tries" toast, the preview card, old
+  the "too many tries" toast, a signed-out panel with no card, the picture shared by the spot row and the card, old
   `?ref` links stripped, pause, spot and card, Post on X intent, review, email, escaping, retry), every prerendered page (footer disclaimer, no TESTNET strip and
   no testnet mention outside the roadmap, no points, tasks or leaderboard, no third-party brands or banned
   words, no dead links), meta, CSP, robots and sitemap, the roadmap order and the card text helpers.
