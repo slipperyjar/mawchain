@@ -105,7 +105,7 @@ export function glassPrint(): HTMLCanvasElement | null {
   return printHalftone(
     W,
     H,
-    { scene: 'flutes', seed: 3, cell: 10, screenAngle: 0, horizon: 0.3, fade: [0, 0] },
+    { scene: 'flutes', seed: 3, cell: 10, screenAngle: 0, dotCenter: true, horizon: 0.3 },
     frame,
     {
       dark: hexToRgb(MAW_COLORS.page),

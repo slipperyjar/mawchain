@@ -108,8 +108,9 @@ bundled into the pages.
   transitions.
 - **The halftone.** Two WebGL 1 passes per frame: a grayscale picture drawn at a quarter of the CSS size, then
   a dot screen at up to 2× device pixels within a 2.6-megapixel budget, where dots grow with the light.
-  - Glass prints `flutes`: fluted glass over a light that rises from left to right, ribs four dots wide, each
-    mirroring the light behind it and lit on its left edge, on a square screen of 10 px cells (7.5 px on phones).
+  - Glass prints `flutes`: fluted glass over a light that rises from left to right, ribs four dot columns wide
+    (the first lit, the last shaded, so the ribs read as straight lines), on a square screen of 10 px cells
+    (7.5 px on phones) where every dot takes the light at its own centre.
     The light stops short of full, so the brightest dots touch and leave small cyan stars between them. White
     dots on the page cyan (`--mud-950`, `--maw-white`).
   - Ink prints the reel's picture (a whirlpool on the home page and 404, marbled smoke, rising cumulus; each
@@ -123,10 +124,11 @@ bundled into the pages.
   without WebGL (and on the home page the line rings of `RippleField` then carry the ring a second). Colours come
   from the `--ht-*` properties of the canvas.
 
-- **The page print.** Between the heroes the ink look is not bare paper: one faint halftone fixed to the
-  screen (`PageField` in `src/sections/halftone.tsx`: smoke at twice the scale, pale cyan dots at 70% opacity,
-  calmer behind the reading column) sits behind every page, and heroes and bands fade their print into it, so
-  a page reads as one sheet. It never moves on its own: the smoke folds with the scroll position and is
+- **The page print.** Between the heroes neither look is a flat fill: one faint halftone fixed to the screen
+  (`PageField` in `src/sections/halftone.tsx`) sits behind every page, calmer behind the reading column, and
+  heroes and bands fade their print into it, so a page reads as one sheet. Glass prints the fluted glass at half
+  the light (white dots at 85% opacity, ribs lined up with the heroes'); ink prints smoke at twice the scale in
+  pale cyan dots at 70% opacity. It never moves on its own: the picture follows the scroll position and is
   redrawn only on scroll, resize, a look switch or a return to the tab.
 - **Abuse.** Origin + JSON content-type checks on every write (CSRF), per-IP (hashed) and per-entrant rate
   limits in D1, optional Turnstile before X sign-in, manual review and bans (SETUP.md §6).
