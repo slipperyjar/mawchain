@@ -126,9 +126,9 @@ bundled into the pages.
 
 - **The page print.** Between the heroes neither look is a flat fill: one faint halftone fixed to the screen
   (`PageField` in `src/sections/halftone.tsx`) sits behind every page, calmer behind the reading column, and
-  heroes and bands fade their print into it, so a page reads as one sheet. Glass prints the fluted glass at half
-  the light (white dots at 85% opacity, ribs lined up with the heroes'); ink prints smoke at twice the scale in
-  pale cyan dots at 70% opacity. It never moves on its own: the picture follows the scroll position and is
+  heroes and bands fade their print into it, so a page reads as one sheet. Both looks print the same smoke at
+  twice the scale on the 45° screen at 70% opacity: white dots on the glass cyan, pale cyan dots on sky paper.
+  The ribs of the glass stay in the heroes. It never moves on its own: the picture follows the scroll position and is
   redrawn only on scroll, resize, a look switch or a return to the tab.
 - **Abuse.** Origin + JSON content-type checks on every write (CSRF), per-IP (hashed) and per-entrant rate
   limits in D1, optional Turnstile before X sign-in, manual review and bans (SETUP.md §6).
