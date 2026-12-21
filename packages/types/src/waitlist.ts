@@ -24,8 +24,8 @@ export interface WaitlistState {
 
 export interface WaitlistStartResult { url: string }   // the X authorize URL; navigate the top window to it
 
-/** `?x=` on the page after the X callback. */
-export type WaitlistXResult = 'linked' | 'denied' | 'expired' | 'failed' | 'closed';
+/** `?x=` on the page after the X callback or a direct sign-in start (`limited`: too many tries). */
+export type WaitlistXResult = 'linked' | 'denied' | 'expired' | 'failed' | 'closed' | 'limited';
 
 /** Why a request is refused: `reason` of an error body. */
 export type WaitlistDenyReason =

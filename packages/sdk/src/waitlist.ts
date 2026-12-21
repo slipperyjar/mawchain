@@ -131,6 +131,15 @@ export class DegenWaitlist {
   }
 
   /**
+   * The direct X sign-in link (`GET /auth/x/start`): navigating the top window here lands on X's
+   * consent screen in one hop. Use it when the site has no Turnstile; with Turnstile, solve the
+   * captcha and call `startXSignIn`.
+   */
+  xSignInUrl(): string {
+    return `${this.baseUrl}/auth/x/start`;
+  }
+
+  /**
    * Starts X sign-in: returns the X authorize URL to navigate the top window to.
    * `turnstileToken` is required when the site shows Turnstile (`state.turnstileSiteKey`).
    */

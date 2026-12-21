@@ -161,6 +161,32 @@ async function state(ctx: Ctx, env: Env): Promise<Response> {
   return json({ ...base, total, me });
 }
 
+/** A fresh OAuth state and PKCE verifier: the X authorize URL and the signed cookie that holds them. */
+async function beginX(ctx: Ctx): Promise<{ url: string; cookie: string }> {
+  const { cfg } = ctx;
+  const payload: OAuthPayload = {
+    state: base64url(randomBytes(24)),
+    verifier: base64url(randomBytes(48)),
+    exp: ctx.now + OAUTH_TTL_MS,
+  };
+  const token = await signToken(payload, cfg.sessionSecret, 'x-oauth');
+  const url = authorizeUrl(
+    { clientId: cfg.xClientId, clientSecret: cfg.xClientSecret },
+    `${cfg.siteUrl}${OAUTH_PATH}/callback`,
+    payload.state,
+    await pkceChallenge(payload.verifier),
+  );
+  return {
+    url,
+    cookie: cookie(OAUTH_COOKIE, token, {
+      maxAgeSec: OAUTH_TTL_MS / 1000,
+      path: OAUTH_PATH,
+      secure: secure(cfg),
+    }),
+  };
+}
+
+/** `POST /auth/x/start`: the sign-in start that carries a Turnstile token; answers the X URL. */
 async function startX(ctx: Ctx, env: Env): Promise<Response> {
   const { cfg } = ctx;
   const body = await readJson(ctx.req, cfg.siteUrl);
@@ -177,30 +203,45 @@ async function startX(ctx: Ctx, env: Env): Promise<Response> {
       new URL(cfg.siteUrl).hostname,
     );
   }
-  const payload: OAuthPayload = {
-    state: base64url(randomBytes(24)),
-    verifier: base64url(randomBytes(48)),
-    exp: ctx.now + OAUTH_TTL_MS,
-  };
-  const token = await signToken(payload, cfg.sessionSecret, 'x-oauth');
-  const url = authorizeUrl(
-    { clientId: cfg.xClientId, clientSecret: cfg.xClientSecret },
-    `${cfg.siteUrl}${OAUTH_PATH}/callback`,
-    payload.state,
-    await pkceChallenge(payload.verifier),
-  );
-  return json(
-    { url },
-    {
-      cookies: [
-        cookie(OAUTH_COOKIE, token, {
-          maxAgeSec: OAUTH_TTL_MS / 1000,
-          path: OAUTH_PATH,
-          secure: secure(cfg),
-        }),
-      ],
-    },
-  );
+  const { url, cookie: oauth } = await beginX(ctx);
+  return json({ url }, { cookies: [oauth] });
+}
+
+/**
+ * A top-level navigation that started on the site itself or was typed in, by the Fetch Metadata
+ * headers. Browsers that send none of them pass: there is nothing to tell them apart by.
+ */
+function siteNavigation(req: Request): boolean {
+  const site = req.headers.get('sec-fetch-site');
+  const mode = req.headers.get('sec-fetch-mode');
+  const dest = req.headers.get('sec-fetch-dest');
+  if (mode !== null && mode !== 'navigate') return false;
+  if (dest !== null && dest !== 'document') return false;
+  return site === null || site === 'same-origin' || site === 'none';
+}
+
+/**
+ * `GET /auth/x/start`: the direct sign-in. A tap on "Continue with X" navigates here and the
+ * Worker answers with X's consent screen, one hop, no script in between. It starts the flow only
+ * for a navigation from the site's own origin; a link from another site, an embed or another host
+ * of this Worker lands on the waitlist panel instead. With Turnstile on, the panel solves the
+ * captcha and uses `POST /auth/x/start`.
+ */
+async function startXDirect(ctx: Ctx, env: Env): Promise<Response> {
+  const { cfg } = ctx;
+  const panel = (x?: WaitlistXResult) =>
+    redirect(`${cfg.siteUrl}${WAITLIST_PATH}${x ? `?x=${x}` : ''}#enlist`);
+  if (ctx.url.origin !== cfg.siteUrl || !siteNavigation(ctx.req)) return panel();
+  if (cfg.missing.length > 0 || !env.DB || cfg.paused) return panel('closed');
+  if (cfg.turnstileSecret) return panel();
+  try {
+    await limitByIp(ctx, env.DB, 'start', 10, 10 * 60_000);
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 429) return panel('limited');
+    throw e;
+  }
+  const { url, cookie: oauth } = await beginX(ctx);
+  return redirect(url, [oauth]);
 }
 
 async function callbackX(ctx: Ctx, env: Env): Promise<Response> {
@@ -216,8 +257,8 @@ async function callbackX(ctx: Ctx, env: Env): Promise<Response> {
   const db = env.DB;
   try {
     await limitByIp(ctx, db, 'callback', 20, 10 * 60_000);
-  } catch {
-    return back('failed');
+  } catch (e) {
+    return back(e instanceof ApiError && e.status === 429 ? 'limited' : 'failed');
   }
   const q = ctx.url.searchParams;
   const st = await verifyToken<OAuthPayload>(
@@ -321,6 +362,7 @@ export async function handleApi(
   try {
     if (m === 'GET' && path === '/api/state') return await state(ctx, env);
     if (m === 'GET' && path === '/api/health') return health(cfg);
+    if (m === 'GET' && path === '/api/auth/x/start') return await startXDirect(ctx, env);
     if (m === 'POST' && path === '/api/auth/x/start') return await startX(ctx, env);
     if (m === 'GET' && path === '/api/auth/x/callback') return await callbackX(ctx, env);
     if (m === 'POST' && path === '/api/auth/logout') return await logout(ctx, env);

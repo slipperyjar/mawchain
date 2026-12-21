@@ -2065,3 +2065,38 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   phase exists, and a status older than 15 s never holds it.
 - **Position wrappers around images instead of `absolute` on the image** — `NftImage` sets `relative`, and with
   plain class joining `relative` won, so the collection avatar never overlapped its banner.
+
+## waitlist · Direct X sign-in on mawchain.com — 2026-12-21
+
+### Versions
+
+- `jsonc-parser` 3.3.1 (latest on npm, already in the lockfile through other tools), dev dependency of
+  `@degen/waitlist`: the build reads `wrangler.jsonc`, which has comments and trailing commas.
+
+### Decisions
+
+- **The site has one public host, `https://mawchain.com`** — the owner is moving the site from workers.dev to the
+  domain. The live Worker still called `degen-waitlist.mawchain.workers.dev` its own while it was served on the
+  apex, so every sign-in start from the apex was refused ("Origin not allowed") and X would have sent people back
+  to workers.dev without their OAuth cookie. `SITE_URL`, the Custom Domain in `routes` and the build origin are
+  now the same host, `workers_dev` is off, and `www` is a zone redirect rule rather than a second host of the
+  Worker. A test keeps `SITE_URL` and the Custom Domain equal and under `brand.domain`.
+- **The build takes its origin from `wrangler.jsonc`** — canonical and OG URLs, `robots.txt` and `sitemap.xml`
+  of the live site named workers.dev because the deploy was built with a hand-set `WAITLIST_SITE_URL`. A
+  testnet build now reads `SITE_URL` from the Worker config (`scripts/site-url.ts`); `WAITLIST_SITE_URL` still
+  overrides it.
+- **"Continue with X" goes straight to X: `GET /api/auth/x/start` answers with the consent screen** — the owner
+  asked for a direct X login that connects cleanly. The tap is a plain top-level navigation; the Worker sets the
+  state cookie and redirects to X in the same response, with no JSON round trip and no script between the tap
+  and X. `POST /api/auth/x/start` stays for the Turnstile path, where a token has to travel first.
+- **The direct start runs only for a navigation from the site itself** — Fetch Metadata must say `same-origin`
+  or `none` (typed or bookmarked), mode `navigate`, destination `document`; browsers that send none of these
+  pass. A link from another site, an image or frame, or the same Worker on another host lands on the waitlist
+  panel without touching the OAuth cookie, so a third-party page cannot start or reset someone's sign-in.
+- **`limited` is a sign-in result** — a rate-limited direct start or callback used to come back as "failed",
+  which tells people X is down; now the panel says "Too many tries" (`WaitlistXResult`, `@degen/types` 0.21.0).
+- **The panel drops its spinner when the page comes back from the back-forward cache** — after Back from X's
+  consent screen the button kept spinning.
+- **The X Client ID lives in `wrangler.jsonc`** — `wrangler deploy` replaces dashboard variables (no
+  `keep_vars`), so an id typed in the dashboard would vanish on the next deploy; the secret stays a Worker
+  secret.

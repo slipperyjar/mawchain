@@ -30,6 +30,7 @@ describe('DegenWaitlist (02 §3.3)', () => {
         : Response.json({ ok: true }),
     );
     const w = new DegenWaitlist({ baseUrl: 'https://w.example/api', fetch: f.fetch });
+    expect(w.xSignInUrl()).toBe('https://w.example/api/auth/x/start');
     await w.startXSignIn({ turnstileToken: 'tok' });
     await w.startXSignIn();
     await w.setEmail('a@b.example');

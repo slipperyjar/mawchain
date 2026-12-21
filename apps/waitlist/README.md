@@ -10,9 +10,12 @@ The look is the MAW theme (03-design-system.md §11): every page sets `<html dat
 `PageHero`, `SectionHead`, `JoinBand`) are in `src/sections/common.tsx`, the home sections in
 `src/sections/home.tsx`.
 
-Port: `APP_PORTS.waitlist` (3013) from `@degen/config`. Public URL: `APP_URLS[env].waitlist`
-(`https://waitlist.{DOMAIN}`), or any origin set in `SITE_URL` (Worker) and `WAITLIST_SITE_URL` (build),
-for example the apex domain before the hub takes it over.
+Port: `APP_PORTS.waitlist` (3013) from `@degen/config`. Public URL: the Worker's `SITE_URL` in
+`wrangler.jsonc`, now the apex `https://mawchain.com` (until the hub takes it over at launch); without it,
+`APP_URLS[env].waitlist` (`https://waitlist.{DOMAIN}`). The site has exactly one public host: the session and
+OAuth cookies, the CSRF check and the X callback belong to `SITE_URL`, the custom domain in `routes` is the
+same host, `workers_dev` is off, and the build reads `SITE_URL` for canonical and OG URLs, `robots.txt` and
+`sitemap.xml` (`scripts/site-url.ts`; `WAITLIST_SITE_URL` overrides it for a one-off build).
 
 The name on every page is `brand.name` from `packages/config/chain.json` (now `MAW Chain`). To rename:
 `pnpm rename --name "<Name>" --short <SHORT>` (it edits `chain.json`, runs `pnpm codegen` and the brand kit
@@ -24,13 +27,13 @@ redeploy.
 | Path                                                  | What                                                                                                                                                                                                                              |
 | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/`                                                   | The ripple hero (a ring leaves the mark every second, the pointer and taps add more), the manifesto that lights up word by word on scroll, the two pillars (block conveyor, address anatomy), the app marquee, the roadmap teaser |
-| `/waitlist/`                                          | The waitlist panel (Continue with X, your spot in line, the share card with your X picture and number: Post on X, Copy image, Save image, Share; launch-day email), how it works, FAQ. The X callback lands here                  |
+| `/waitlist/`                                          | The waitlist panel (Continue with X straight to X, your spot in line, the share card with your X picture and number: Post on X, Copy image, Save image, Share; launch-day email), how it works, FAQ. The X callback lands here    |
 | `/chain/`                                             | Block conveyor, address anatomy, a live Token Address grinder (the real SDK, in the browser), modules, the life of a coin on a scroll-drawn bonding curve, the stack, the spec sheet                                              |
 | `/ecosystem/`                                         | App wall, one coin through the apps, every product by group with its host and milestone (hosts are text, not links, until the apps are live)                                                                                      |
 | `/roadmap/`                                           | Twelve phases in four stages (Build, Network, Testnet, Mainnet) with their exit tests and the apps that go live in each; node runners and a validator testnet come before the public testnet                                      |
 | `/privacy/`                                           | What is stored and why, cookies, self-service deletion (`#delete`)                                                                                                                                                                |
 | `404.html`                                            | Served by the asset server for unknown paths                                                                                                                                                                                      |
-| `/api/*`                                              | The Worker: `state`, `health`, `auth/x/start`, `auth/x/callback`, `auth/logout`, `me/avatar`, `me/email`, `me/delete` (02 §3.3)                                                                                                   |
+| `/api/*`                                              | The Worker: `state`, `health`, `auth/x/start` (`GET` direct, `POST` with Turnstile), `auth/x/callback`, `auth/logout`, `me/avatar`, `me/email`, `me/delete` (02 §3.3)                                                             |
 | `/og.png`, `/robots.txt`, `/sitemap.xml`, `/_headers` | Written by `scripts/prerender.ts` (`_headers` carries the CSP and asset caching)                                                                                                                                                  |
 
 ## Run
@@ -39,7 +42,7 @@ redeploy.
 pnpm --filter @degen/waitlist dev          # Vite on :3013 with /api served by the real Worker router on a local D1
 pnpm --filter @degen/waitlist build        # testnet build + prerender into dist/
 pnpm --filter @degen/waitlist build:local  # production bundle with local URLs
-pnpm --filter @degen/waitlist preview      # the built site in workerd (wrangler dev), assets + Worker + local D1
+pnpm --filter @degen/waitlist preview      # the built site in workerd (wrangler dev) on :3013, assets + Worker + local D1
 pnpm --filter @degen/waitlist db:migrate   # apply migrations/ to the local D1 (dev applies them on first request too)
 pnpm --filter @degen/waitlist deploy       # build + wrangler deploy (SETUP.md first)
 ```
@@ -52,19 +55,20 @@ line is open; X sign-in itself needs a real X app whose callback is `http://loca
 
 Worker vars (`wrangler.jsonc` → `vars`) and secrets (`wrangler secret put`, `.dev.vars` locally):
 
-| Name                 | Kind   | What                                                                                                  |
-| -------------------- | ------ | ----------------------------------------------------------------------------------------------------- |
-| `DEGEN_ENV`          | var    | `testnet` (default), `devnet` or `local`: picks `APP_URLS` for the default site origin                |
-| `SITE_URL`           | var    | Public origin when it is not `APP_URLS[env].waitlist` (e.g. the apex). CSRF and the X callback use it |
-| `WAITLIST_OPEN`      | var    | `0` pauses new sign-ups; people already in line keep working                                          |
-| `X_CLIENT_ID`        | var    | OAuth 2.0 client id of the X app                                                                      |
-| `TURNSTILE_SITE_KEY` | var    | Turnstile site key; set together with `TURNSTILE_SECRET` or sign-up stays closed                      |
-| `SESSION_SECRET`     | secret | ≥ 32 random characters; signs the session and OAuth cookies and salts IP hashes                       |
-| `X_CLIENT_SECRET`    | secret | X app client secret (confidential client); leave empty for a public PKCE client                       |
-| `TURNSTILE_SECRET`   | secret | Turnstile secret key                                                                                  |
+| Name                 | Kind   | What                                                                                     |
+| -------------------- | ------ | ---------------------------------------------------------------------------------------- |
+| `DEGEN_ENV`          | var    | `testnet` (default), `devnet` or `local`: picks `APP_URLS` for the default site origin   |
+| `SITE_URL`           | var    | The one public origin (now the apex); cookies, CSRF, the X callback and the build use it |
+| `WAITLIST_OPEN`      | var    | `0` pauses new sign-ups; people already in line keep working                             |
+| `X_CLIENT_ID`        | var    | OAuth 2.0 client id of the X app                                                         |
+| `TURNSTILE_SITE_KEY` | var    | Turnstile site key; set together with `TURNSTILE_SECRET` or sign-up stays closed         |
+| `SESSION_SECRET`     | secret | ≥ 32 random characters; signs the session and OAuth cookies and salts IP hashes          |
+| `X_CLIENT_SECRET`    | secret | X app client secret (confidential client); leave empty for a public PKCE client          |
+| `TURNSTILE_SECRET`   | secret | Turnstile secret key                                                                     |
 
-Build env: `WAITLIST_SITE_URL` sets the origin in canonical/OG tags, `robots.txt` and `sitemap.xml`
-(`.env.example`). Nothing secret is ever bundled into the pages.
+Build env: `WAITLIST_SITE_URL` overrides the origin in canonical/OG tags, `robots.txt` and `sitemap.xml`
+(`.env.example`); without it a testnet build takes `SITE_URL` from `wrangler.jsonc`. Nothing secret is ever
+bundled into the pages.
 
 ## How it works
 
@@ -76,8 +80,13 @@ Build env: `WAITLIST_SITE_URL` sets the origin in canonical/OG tags, `robots.txt
   `GET /api/me/avatar`, a same-origin proxy of the caller's own X picture (only `pbs.twimg.com/profile_images/…`,
   images up to 1 MB), so the canvas is never tainted and the CSP stays `img-src 'self' data:`. X does not attach
   a picture from a link, so the panel offers Copy image, Save image and the system share sheet next to Post on X.
-- **X sign-in** is OAuth 2.0 with PKCE. The access token reads `users/me` (with `profile_image_url`) once, is
-  revoked at once and is never stored. Sessions are HMAC-signed HttpOnly cookies.
+- **X sign-in** is OAuth 2.0 with PKCE, straight between the site and X, no auth service in between. "Continue
+  with X" navigates the page to `GET /api/auth/x/start`, which sets the signed state cookie and answers with X's
+  consent screen in one hop; X sends the visitor back to `/api/auth/x/callback` on the same host. Only a tap on
+  the site itself starts it (Fetch Metadata); a link from elsewhere or another host lands on the panel. With
+  Turnstile on, the panel solves the captcha and uses `POST /api/auth/x/start` instead. The access token reads
+  `users/me` (with `profile_image_url`) once, is revoked at once and is never stored. Sessions are HMAC-signed
+  HttpOnly cookies.
 - **Abuse.** Origin + JSON content-type checks on every write (CSRF), per-IP (hashed) and per-entrant rate
   limits in D1, optional Turnstile before X sign-in, manual review and bans (SETUP.md §6).
 
@@ -90,13 +99,16 @@ pnpm --filter @degen/waitlist build:local && pnpm --filter @degen/waitlist test:
 ```
 
 - `test/worker/`: the API end to end through `getPlatformProxy` (real D1) with a fake X and Turnstile: PKCE
-  and no stored token, forged/expired/denied callbacks, the removed task and leaderboard routes, line order,
+  and no stored token, the direct start (one hop to X; other sites, embeds, other hosts and Turnstile go back
+  to the panel; closed and limited), forged/expired/denied/flooded callbacks, the removed task and leaderboard routes, line order,
   review/ban, deletion moving the line up, the X picture proxy (allowed hosts, type and size limits, headers),
   CSRF, rate limits, Turnstile (incl. half-configured and tokens solved on another hostname), sessions
   (sign-out ends every copy, a token names one X account, old-format tokens refused), email.
   `migration.test.ts` runs 0001 → 0002 → 0003 on a filled database and checks that everyone keeps their
-  id and order.
-- `test/ui/`: the waitlist panel against the SDK client with a fake fetch (sign-in, the preview card, old
+  id and order. `deploy.test.ts` keeps `wrangler.jsonc` on one host: the custom domain is `SITE_URL`, under
+  `brand.domain`, workers.dev off, and a testnet build prints the same origin.
+- `test/ui/`: the waitlist panel against the SDK client with a fake fetch (direct sign-in, the Turnstile path,
+  the "too many tries" toast, the preview card, old
   `?ref` links stripped, pause, spot and card, Post on X intent, review, email, escaping, retry), every prerendered page (footer disclaimer, no TESTNET strip and
   no testnet mention outside the roadmap, no points, tasks or leaderboard, no third-party brands or banned
   words, no dead links), meta, CSP, robots and sitemap, the roadmap order and the card text helpers.
@@ -107,10 +119,13 @@ pnpm --filter @degen/waitlist build:local && pnpm --filter @degen/waitlist test:
    a tap adds one, no jank while scrolling, it stops when scrolled away), the manifesto lighting up, the app
    marquee, the waitlist panel on `/waitlist/` at 390 px.
 2. Glass readability on a real phone in sunlight and in dark mode of the OS (the site stays light on purpose).
-3. A real X sign-in with your X app (callback URL, consent screen, the `?x=linked` toast), then the card shows
-   your real X picture (UNVERIFIED against live X).
+3. A real X sign-in on `https://mawchain.com/waitlist/` with your X app (callback
+   `https://mawchain.com/api/auth/x/callback`, X's consent screen right after the tap, the `?x=linked` toast),
+   then the card shows your real X picture (UNVERIFIED against live X). Once in Safari or Chrome, once in the X
+   in-app browser.
 4. The card buttons on an iPhone and an Android phone: Share opens the share sheet with the picture, Copy image
    pastes into an X post, Save image downloads a PNG, Post on X opens the composer with the text.
 5. Turnstile on the production domain (site key bound to the hostname).
 6. `db:migrate:remote` (applies `0002_queue.sql` and `0003_session_epoch.sql`), then `wrangler deploy` with the D1 id and secrets from SETUP.md, then `GET /api/health` → `{ ok: true }`.
-7. The custom domain and `SITE_URL` when the site runs on the apex.
+7. `https://mawchain.com/api/health` → `{"ok":true,"missingEnv":[]}`; the old workers.dev address no longer
+   answers; `https://www.mawchain.com/waitlist/` redirects to `https://mawchain.com/waitlist/` (SETUP.md §5).

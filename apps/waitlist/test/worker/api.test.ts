@@ -1,7 +1,7 @@
 import type { WaitlistErrorBody, WaitlistMe, WaitlistState } from '@degen/types';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { D1Database, Env } from '../../worker/env.ts';
-import type { Deps } from '../../worker/router.ts';
+import { handleApi, type Deps } from '../../worker/router.ts';
 import { avatarUrl } from '../../worker/x.ts';
 import { signToken } from '../../worker/crypto.ts';
 import {
@@ -47,6 +47,14 @@ beforeEach(async () => {
 
 const env = (extra: Partial<Env> = {}) => baseEnv(db, extra);
 const browser = (extra: Partial<Env> = {}, ip?: string) => new Browser(env(extra), deps, ip);
+
+/** A tap on a link of the site: a same-origin top-level navigation, as browsers label it. */
+const NAV = {
+  'sec-fetch-site': 'same-origin',
+  'sec-fetch-mode': 'navigate',
+  'sec-fetch-dest': 'document',
+};
+const PANEL = `${SITE}/waitlist/#enlist`;
 
 async function stateOf(b: Browser) {
   const r = await b.json<WaitlistState>('GET', '/api/state');
@@ -161,6 +169,105 @@ describe('X sign-in', () => {
     expect(closed.status).toBe(503);
     expect(closed.body.error.reason).toBe('CLOSED');
     expect((await stateOf(paused)).open).toBe(false);
+  });
+
+  it('direct start: a tap on the site lands on X in one hop, then the callback signs in', async () => {
+    const b = browser();
+    const r = await b.request('GET', '/api/auth/x/start', undefined, NAV);
+    expect(r.status).toBe(302);
+    expect(r.headers.get('cache-control')).toBe('no-store');
+    const auth = new URL(r.headers.get('location') ?? '');
+    expect(`${auth.origin}${auth.pathname}`).toBe('https://x.com/i/oauth2/authorize');
+    expect(auth.searchParams.get('redirect_uri')).toBe(`${SITE}/api/auth/x/callback`);
+    expect(auth.searchParams.get('client_id')).toBe('client-id');
+    expect(auth.searchParams.get('code_challenge_method')).toBe('S256');
+    const oauth = r.headers.getSetCookie().find((c) => c.startsWith('wl_x_oauth='));
+    expect(oauth).toMatch(/; Path=\/api\/auth\/x; Max-Age=600; HttpOnly; SameSite=Lax; Secure$/);
+
+    up.codes.set('direct-code', alice);
+    const state = auth.searchParams.get('state');
+    const cb = await b.request('GET', `/api/auth/x/callback?state=${state}&code=direct-code`);
+    expect(cb.headers.get('location')).toBe(`${SITE}/waitlist/?x=linked#enlist`);
+    expect((await stateOf(b)).me).toMatchObject({ xHandle: 'alice_trench', spot: 1 });
+
+    // a typed or bookmarked link, and browsers that send no Fetch Metadata, go to X as well
+    const typedOrOld: Record<string, string>[] = [
+      { 'sec-fetch-site': 'none', 'sec-fetch-mode': 'navigate' },
+      {},
+    ];
+    for (const h of typedOrOld) {
+      const t = await browser().request('GET', '/api/auth/x/start', undefined, h);
+      expect(new URL(t.headers.get('location') ?? '').host).toBe('x.com');
+    }
+  });
+
+  it('direct start sends other sites, embeds, other hosts and the captcha back to the panel', async () => {
+    const b = browser();
+    for (const h of [
+      { ...NAV, 'sec-fetch-site': 'cross-site' },
+      { ...NAV, 'sec-fetch-site': 'same-site' },
+      { ...NAV, 'sec-fetch-mode': 'no-cors', 'sec-fetch-dest': 'image' },
+      { ...NAV, 'sec-fetch-dest': 'iframe' },
+    ]) {
+      const r = await b.request('GET', '/api/auth/x/start', undefined, h);
+      expect(r.status, JSON.stringify(h)).toBe(302);
+      expect(r.headers.get('location')).toBe(PANEL);
+    }
+    expect(b.jar.has('wl_x_oauth')).toBe(false);
+
+    // the same Worker reached on another host (an old workers.dev link)
+    const other = await handleApi(
+      new Request('https://degen-waitlist.example.workers.dev/api/auth/x/start', { headers: NAV }),
+      env(),
+      deps,
+    );
+    expect(other.headers.get('location')).toBe(PANEL);
+    expect(other.headers.getSetCookie()).toEqual([]);
+
+    // with Turnstile on, the panel solves the captcha and uses POST
+    const ts = browser({ TURNSTILE_SECRET: 'ts-secret', TURNSTILE_SITE_KEY: 'ts-site' });
+    expect(
+      (await ts.request('GET', '/api/auth/x/start', undefined, NAV)).headers.get('location'),
+    ).toBe(PANEL);
+    expect(up.calls.some((c) => c.includes('turnstile'))).toBe(false);
+  });
+
+  it('direct start says closed or limited instead of going to X', async () => {
+    const closed = `${SITE}/waitlist/?x=closed#enlist`;
+    const paused = await browser({ WAITLIST_OPEN: '0' }).request(
+      'GET',
+      '/api/auth/x/start',
+      undefined,
+      NAV,
+    );
+    expect(paused.headers.get('location')).toBe(closed);
+    const unset = await browser({ X_CLIENT_ID: '' }).request(
+      'GET',
+      '/api/auth/x/start',
+      undefined,
+      NAV,
+    );
+    expect(unset.headers.get('location')).toBe(closed);
+
+    const b = browser({}, '198.51.100.11');
+    for (let i = 0; i < 10; i++) {
+      const r = await b.request('GET', '/api/auth/x/start', undefined, NAV);
+      expect(new URL(r.headers.get('location') ?? '').host).toBe('x.com');
+    }
+    const limited = await b.request('GET', '/api/auth/x/start', undefined, NAV);
+    expect(limited.headers.get('location')).toBe(`${SITE}/waitlist/?x=limited#enlist`);
+    // the POST start shares the same budget
+    expect((await b.request('POST', '/api/auth/x/start', {})).status).toBe(429);
+  });
+
+  it('a flood of callbacks from one IP comes back as limited', async () => {
+    const b = browser({}, '198.51.100.12');
+    for (let i = 0; i < 20; i++) {
+      const r = await b.request('GET', '/api/auth/x/callback?state=s&code=c');
+      expect(r.headers.get('location')).toBe(`${SITE}/waitlist/?x=expired#enlist`);
+    }
+    const r = await b.request('GET', '/api/auth/x/callback?state=s&code=c');
+    expect(r.headers.get('location')).toBe(`${SITE}/waitlist/?x=limited#enlist`);
   });
 
   it('ignores a ref code from an old invite link', async () => {

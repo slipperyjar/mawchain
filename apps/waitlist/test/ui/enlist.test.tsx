@@ -6,24 +6,26 @@ import { installFakeApi, me, state } from './fake-api.ts';
 
 const panel = () => screen.getByRole('region', { name: /join the waitlist|you are in line/i });
 
+/** `window.location` with a spy for `assign`, the rest as jsdom has it. */
+function mockAssign() {
+  const assign = vi.fn();
+  vi.spyOn(window, 'location', 'get').mockReturnValue({
+    ...window.location,
+    href: window.location.href,
+    origin: window.location.origin,
+    host: window.location.host,
+    pathname: '/waitlist/',
+    search: '',
+    hash: '',
+    assign,
+  } as Location);
+  return assign;
+}
+
 describe('Enlist panel', () => {
-  it('signed out: Continue with X starts sign-in and navigates to X', async () => {
-    const api = installFakeApi(state(), (c) =>
-      c.path === '/auth/x/start'
-        ? { body: { url: 'https://x.com/i/oauth2/authorize?client_id=c&state=s' } }
-        : undefined,
-    );
-    const assign = vi.fn();
-    vi.spyOn(window, 'location', 'get').mockReturnValue({
-      ...window.location,
-      href: window.location.href,
-      origin: window.location.origin,
-      host: window.location.host,
-      pathname: '/waitlist/',
-      search: '',
-      hash: '',
-      assign,
-    } as Location);
+  it('signed out: Continue with X goes straight to the direct sign-in link', async () => {
+    const api = installFakeApi(state());
+    const assign = mockAssign();
     render(<Waitlist />);
     const btn = await screen.findByRole('button', { name: 'Continue with X' });
     expect(within(panel()).getByText('42 in line')).toBeInTheDocument();
@@ -32,9 +34,50 @@ describe('Enlist panel', () => {
     expect(within(panel()).queryByText(/points|task|invite/i)).toBeNull();
     await userEvent.click(btn);
     await waitFor(() =>
-      expect(assign).toHaveBeenCalledWith('https://x.com/i/oauth2/authorize?client_id=c&state=s'),
+      expect(assign).toHaveBeenCalledWith('https://waitlist.test/api/auth/x/start'),
     );
-    expect(api.calls.find((c) => c.path === '/auth/x/start')?.body).toEqual({});
+    // one hop: the Worker answers that navigation with X's consent screen, no API call first
+    expect(api.calls.some((c) => c.path === '/auth/x/start')).toBe(false);
+  });
+
+  it('with Turnstile: the token goes to POST /auth/x/start, then the page navigates to X', async () => {
+    const turnstile = {
+      render: vi.fn((_el: HTMLElement, opts: Record<string, unknown>) => {
+        (opts.callback as (t: string) => void)('ts-token');
+        return 'w1';
+      }),
+      reset: vi.fn(),
+      remove: vi.fn(),
+    };
+    window.turnstile = turnstile;
+    const api = installFakeApi(state({ turnstileSiteKey: 'site-key' }), (c) =>
+      c.path === '/auth/x/start'
+        ? { body: { url: 'https://x.com/i/oauth2/authorize?client_id=c&state=s' } }
+        : undefined,
+    );
+    const assign = mockAssign();
+    try {
+      render(<Waitlist />);
+      const btn = await screen.findByRole('button', { name: 'Continue with X' });
+      await userEvent.click(btn);
+      await waitFor(() =>
+        expect(assign).toHaveBeenCalledWith('https://x.com/i/oauth2/authorize?client_id=c&state=s'),
+      );
+      expect(api.calls.find((c) => c.path === '/auth/x/start')).toMatchObject({
+        method: 'POST',
+        body: { turnstileToken: 'ts-token' },
+      });
+    } finally {
+      delete window.turnstile;
+    }
+  });
+
+  it('says when there were too many sign-in tries', async () => {
+    window.history.replaceState(null, '', '/waitlist/?x=limited#enlist');
+    installFakeApi(state());
+    render(<Waitlist />);
+    expect(await screen.findByText('Too many tries')).toBeInTheDocument();
+    expect(window.location.search).toBe('');
   });
 
   it('strips ?x= and a leftover ?ref= from the address bar', async () => {

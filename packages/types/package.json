@@ -1,6 +1,6 @@
 {
   "name": "@degen/types",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "private": true,
   "type": "module",
   "description": "DTOs, WebSocket messages and wallet provider types \u2014 verbatim from docs/knowledge/02-interfaces.md \u00a72\u2013\u00a75, \u00a73.1 (faucet), \u00a73.2 (quests) and \u00a73.3 (waitlist).",

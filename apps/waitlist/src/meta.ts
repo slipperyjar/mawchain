@@ -1,8 +1,8 @@
 /**
  * Page metadata of the pre-launch site: title, description, canonical and OG / twitter:card with
  * absolute URLs. Used by the Vite HTML transform, the prerender script and tests. Every network
- * value comes from `@degen/config`; `WAITLIST_SITE_URL` (build env) overrides the origin when the
- * site is served somewhere other than `APP_URLS[env].waitlist`, e.g. the apex before launch.
+ * value comes from `@degen/config`; the origin is `APP_URLS[env].waitlist` unless the build passes
+ * another one: the deployed Worker's `SITE_URL` (scripts/site-url.ts), e.g. the apex before launch.
  */
 import { APP_URLS, BECH32, BRAND, parseEnv, type DegenEnv } from '@degen/config';
 

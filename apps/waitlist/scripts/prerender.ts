@@ -6,7 +6,8 @@
  * 3. writes `_headers` (CSP and caching for Workers Static Assets), `robots.txt`, `sitemap.xml`.
  *
  *   tsx scripts/prerender.ts [--mode testnet|devnet|development]
- * WAITLIST_SITE_URL overrides the public origin (e.g. the apex domain before launch).
+ * The public origin is the Worker's `SITE_URL` from wrangler.jsonc for a build of the network it runs
+ * on (scripts/site-url.ts); WAITLIST_SITE_URL overrides it.
  */
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -17,10 +18,11 @@ import { renderMawOg } from '@degen/ui/og';
 import { envForMode, siteOrigin, TAGLINE } from '../src/meta.ts';
 import { PREFIX } from '../src/content/chain.ts';
 import { assetHeaders, checkBuiltHtml, robotsTxt, sitemapXml } from './headers.ts';
+import { buildSiteUrl } from './site-url.ts';
 
 const { values } = parseArgs({ options: { mode: { type: 'string', default: 'production' } } });
 const env = envForMode(values.mode ?? 'production');
-const origin = siteOrigin(env, process.env['WAITLIST_SITE_URL']);
+const origin = siteOrigin(env, buildSiteUrl(env, process.env['WAITLIST_SITE_URL']));
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
 const ssrDir = join(root, 'dist-ssr');

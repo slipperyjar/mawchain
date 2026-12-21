@@ -3,6 +3,10 @@
 Synchronised with `docs/knowledge/02-interfaces.md` §13: every contract change there gets an entry here in the same
 change, and the minor version is bumped. `test/changelog.test.ts` checks that every §13 row is mentioned below.
 
+## 0.21.0 — 2026-12-21
+
+- waitlist X sign-in — §3.3: new `GET /auth/x/start`, the direct sign-in: a tap on the site navigates there and the Worker answers with the X consent screen in one hop (cookie and redirect), only for a top-level navigation from the site on `SITE_URL`'s host; other sites, embeds, other hosts and a Worker with Turnstile land on `/waitlist/#enlist`. `POST /auth/x/start` stays for the Turnstile path. The site has one public origin, `SITE_URL`, which the build also prints. Affected blocks: waitlist, P05 (SDK `DegenWaitlist.xSignInUrl()`). TS: `WaitlistXResult` gains `limited` (too many sign-in starts or callbacks from one IP).
+
 ## 0.20.0 — 2026-12-20
 
 - MAW apps — §3 `GET /search`: an emoji address (§8.1) in `q` is read as the `maw1…` account it spells, so ⌘K finds it in every app; a broken one stays free text. The address result's `sub` and the name label use the TLD from config instead of a literal. Response shape unchanged. §1, §8: the domain is `mawchain.com` (01 §17). Affected blocks: P06, P09, P16 and every app with ⌘K. TS: no shape change.
