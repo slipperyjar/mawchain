@@ -88,24 +88,24 @@ const PIC = { cx: 905, cy: 300, r: 138 } as const;
 
 /**
  * The glass card's backdrop: the fluted glass printed as white dots on the cyan page, as on the
- * site's heroes. The light starts past the spot and rises towards the picture on the right; the
- * dots clear under the name and handle, so they read.
+ * site's heroes, a little dimmer. The dots shrink behind the spot and the lines on the left, so
+ * they read; the ribs run on through the picture's side.
  */
 export function glassPrint(): HTMLCanvasElement | null {
   const { width: W, height: H } = CARD;
   const frame: HalftoneFrame = {
     time: 0,
     center: [PIC.cx, PIC.cy],
-    keep: [PIC.cx, PIC.cy + PIC.r + 92, 230, 52],
-    keepStrength: 0.9,
-    keepSoft: 110,
+    keep: [330, 400, 290, 250],
+    keepStrength: 0.85,
+    keepSoft: 120,
     light: [0, 0, 0],
     rings: [],
   };
   return printHalftone(
     W,
     H,
-    { scene: 'flutes', seed: 3, cell: 10, screenAngle: 0, dotCenter: true, horizon: 0.3 },
+    { scene: 'flutes', seed: 3, cell: 10, screenAngle: 0, dotCenter: true, gain: 0.8 },
     frame,
     {
       dark: hexToRgb(MAW_COLORS.page),
@@ -326,6 +326,26 @@ function picture(
   ctx.stroke();
 }
 
+/** Fills text, over a round stroke of the `halo` colour when one is given. */
+function haloText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  halo: string | null,
+  width: number,
+): void {
+  if (halo) {
+    ctx.save();
+    ctx.strokeStyle = halo;
+    ctx.lineWidth = width;
+    ctx.lineJoin = 'round';
+    ctx.strokeText(text, x, y);
+    ctx.restore();
+  }
+  ctx.fillText(text, x, y);
+}
+
 function mark(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -364,14 +384,16 @@ export function drawCard(ctx: CanvasRenderingContext2D, input: CardInput): void 
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
+  // on the glass print the name and handle sit on the dots: a halo of the page cyan keeps them clear
+  const halo = look === 'glass' && input.print ? MAW_COLORS.page : null;
   ctx.fillStyle = p.text;
   ctx.font = `600 36px ${DISPLAY}`;
   setSpacing(ctx, '-0.02em');
-  ctx.fillText(fitText(ctx, input.name || input.handle, 420), cx, cy + r + 78);
+  haloText(ctx, fitText(ctx, input.name || input.handle, 420), cx, cy + r + 78, halo, 12);
   ctx.fillStyle = p.dim;
   ctx.font = `500 24px ${MONO}`;
   setSpacing(ctx, '0px');
-  ctx.fillText(fitText(ctx, `@${input.handle}`, 420), cx, cy + r + 116);
+  haloText(ctx, fitText(ctx, `@${input.handle}`, 420), cx, cy + r + 116, halo, 10);
 
   // brand, top left
   ctx.textAlign = 'left';

@@ -2221,3 +2221,17 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   page print like the ink look's. `PageField` prints one picture (large marbled smoke, fine 45° dots, calmer
   behind the reading column) in both looks and only swaps the colours: white dots on the glass cyan at 70%
   opacity, pale cyan on sky paper as before. The ribs stay in heroes and bands.
+
+## waitlist · An even light for the glass print — 2026-12-21
+
+- **The glass light is nearly even** — the owner found too much white on the right of the glass heroes (the
+  light rose to merged dots there, and the clearing behind text left that side as the only print). The light
+  now runs from 0.2 to 0.32 across the width, capped at 0.46, so dots stay under about half a cell everywhere
+  and the ribs carry the picture. The reference banner's full cyan-to-white ramp is dropped for this.
+- **Gentler, tighter clearing behind text** — at 0.8 of the ink strength, with a short pad and edge, the dots
+  behind words shrink to specks and the lit rib lines keep running through, so the print reads as one even
+  sheet and the text stays clean.
+- **Rings at half strength on glass** — at full strength a ring merged the dots it crossed into a white band,
+  most of all on phones where the mark sits near the top.
+- **Share card** — the same even print, a little dimmer (`gain` 0.8), cleared behind the spot and its lines
+  on the left; the name and handle get a halo of the page cyan, since the print runs on behind them.

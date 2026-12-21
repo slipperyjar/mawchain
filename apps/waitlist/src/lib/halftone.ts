@@ -205,8 +205,8 @@ float clouds(vec2 p) {
 
 // fluted glass over a soft light, the brand banner printed: vertical ribs of uUnit px, four dot
 // columns each. A rib mirrors the light behind it, its first column is lit and its last shaded, and
-// it is a little brighter or dimmer than the next, so the ribs print as straight vertical lines,
-// even on the solid cyan. The light rises from the left edge to the right and drifts slowly.
+// it is a little brighter or dimmer than the next, so the ribs print as straight vertical lines.
+// The light is nearly even, rises a little to the right and drifts slowly.
 float flutes(vec2 p) {
   float w = uUnit;
   float x = p.x + w * 0.125;
@@ -216,12 +216,13 @@ float flutes(vec2 p) {
   vec2 q = vec2(xs, p.y) / uCss;
   float drift = 0.05 * sin(uTime * 0.16 + uSeed * 1.7);
   float d = q.x + (1.0 - q.y) * 0.14 + drift;
-  // at most 0.78: the brightest dots touch but leave small cyan stars between them
-  float L = 0.78 * smoothstep(0.04 + uHorizon, 1.02, d);
+  // an even light: about the same dots across the width, a little larger to the right, never
+  // merging into a white block; the ribs carry the picture
+  float L = 0.2 + 0.12 * smoothstep(uHorizon, 1.0, d);
   L *= 0.86 + 0.28 * hash(vec2(k, uSeed));
   float lit = 1.0 - step(0.5, col);
   float shade = step(2.5, col);
-  return clamp(L + lit * (0.17 + 0.12 * L) - shade * (0.05 + 0.18 * L), 0.0, 0.84);
+  return clamp(L + lit * (0.12 + 0.1 * L) - shade * (0.04 + 0.15 * L), 0.0, 0.46);
 }
 
 void main() {
