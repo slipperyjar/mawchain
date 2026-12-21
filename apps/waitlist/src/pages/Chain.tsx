@@ -35,8 +35,8 @@ export function Chain() {
         scene="smoke"
         seed={1}
         eyebrow="The chain"
-        title="Built for speed"
-        lead={`${BRAND.name} is a layer-1 chain tuned for fast trading: one-second final blocks, its own ${PREFIX}… addresses and markets built into the chain itself.`}
+        title="Markets, built in"
+        lead={`${BRAND.name} is a layer-1 where markets live in the chain itself: coins, bonding curves, pools, NFTs and names are native, every account has its own ${PREFIX}… address, and a block is final in about a second.`}
         art={<BlockConveyor />}
       />
 

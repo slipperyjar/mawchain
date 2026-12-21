@@ -33,8 +33,12 @@ export interface HalftoneOptions {
   cell?: number;
   /** CSS px per unit of the picture (default: from the size and the scene) */
   unit?: number;
+  /** multiplies the default unit: larger, softer forms */
+  unitScale?: number;
   /** vertical squash of the whirlpool (default: 1.32 landscape, 0.92 portrait) */
   squash?: number;
+  /** scales the light of the picture before rings and the pointer light (default 1) */
+  gain?: number;
 }
 
 /** One ring of light: centre and radius in CSS px, strength 0…1. */
@@ -75,6 +79,7 @@ uniform float uSeed;
 uniform float uUnit;
 uniform float uSquash;
 uniform float uHorizon;
+uniform float uGain;
 uniform int uScene;
 uniform vec2 uCenter;
 uniform vec4 uKeep;
@@ -176,6 +181,7 @@ void main() {
   if (uScene == 0) L = vortex(p);
   else if (uScene == 1) L = smoke(p);
   else L = clouds(p);
+  L *= uGain;
   for (int i = 0; i < ${MAX_RINGS}; i++) {
     vec4 g = uRings[i];
     if (g.w <= 0.0) continue;
@@ -229,6 +235,7 @@ const FIELD_UNIFORMS = [
   'uUnit',
   'uSquash',
   'uHorizon',
+  'uGain',
   'uScene',
   'uCenter',
   'uKeep',
@@ -417,9 +424,10 @@ export class HalftoneRenderer {
     gl.uniform2f(fu.uCss, cssW, cssH);
     gl.uniform1f(fu.uTime, frame.time);
     gl.uniform1f(fu.uSeed, this.opts.seed ?? 0);
-    gl.uniform1f(fu.uUnit, this.opts.unit ?? this.unit());
+    gl.uniform1f(fu.uUnit, this.opts.unit ?? this.unit() * (this.opts.unitScale ?? 1));
     gl.uniform1f(fu.uSquash, this.opts.squash ?? (portrait ? 0.92 : 1.32));
     gl.uniform1f(fu.uHorizon, this.opts.horizon ?? 0.52);
+    gl.uniform1f(fu.uGain, this.opts.gain ?? 1);
     gl.uniform1i(fu.uScene, SCENES[this.opts.scene]);
     gl.uniform2f(fu.uCenter, frame.center[0], frame.center[1]);
     const k = frame.keep;

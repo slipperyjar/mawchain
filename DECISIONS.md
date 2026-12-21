@@ -2142,3 +2142,11 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   on ink they turn cyan instead of disappearing on black.
 - **The share card follows the look** — in ink the picture sits in the throat of a still whirlpool, printed by
   the same renderer; without WebGL the card is plain black with the same type.
+- **One dim page print under the sections, not plain black and not more heroes** — the owner found the plain
+  black under the heroes flat and asked for one whole page that does not tire the eyes. A single fixed canvas
+  per page prints a large, dim smoke (deep-cyan dots at 45% opacity, calmer behind the reading column) and
+  heroes and bands fade into it. It is still while the reader reads: the picture follows the scroll position
+  and is drawn only on scroll, resize and a look switch, so it costs nothing on a still page.
+- **The chain page leads with markets, not speed** — the owner wants the emphasis off speed. The title is
+  "Markets, built in" and the lead names the native markets first; one-second finality stays a fact in the
+  lead and in the consensus section.

@@ -264,6 +264,96 @@ export function HalftoneField({
 }
 
 /**
+ * The page print of the ink look: one dim halftone behind the whole page, fixed to the screen, so
+ * the sections between the heroes sit on the same paper. It is calm on purpose: dim deep-cyan dots,
+ * calmer still behind the reading column, and it never moves on its own. Scrolling slowly folds the
+ * smoke (the picture follows the scroll position); a still page is a still picture.
+ */
+export function PageField() {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let gl: HalftoneRenderer | null = null;
+    let failed = false;
+    let raf = 0;
+
+    const ensure = (): HalftoneRenderer | null => {
+      if (gl || failed) return gl;
+      gl = HalftoneRenderer.create(cv, {
+        scene: 'smoke',
+        seed: 11,
+        gain: 0.62,
+        cell: 6,
+        unitScale: 2,
+      });
+      if (!gl) {
+        failed = true;
+        return null;
+      }
+      const pal = paletteOf(cv);
+      if (pal) gl.setPalette(pal);
+      return gl;
+    };
+
+    const draw = () => {
+      raf = 0;
+      if (currentLook() !== 'ink' || document.hidden) return;
+      const w = cv.clientWidth || window.innerWidth;
+      const h = cv.clientHeight || window.innerHeight;
+      const r = ensure();
+      if (!r || w < 1 || h < 1) return;
+      r.resize(w, h, window.devicePixelRatio || 1);
+      const column = Math.min(620, w * 0.36);
+      r.draw({
+        time: reduce ? 0 : window.scrollY / 140,
+        center: [w / 2, h / 2],
+        keep: [w / 2, h / 2, column, h],
+        keepStrength: w < 768 ? 0.4 : 0.62,
+        keepSoft: Math.max(120, w * 0.16),
+        light: [0, 0, 0],
+        rings: [],
+      });
+      if (!cv.hasAttribute('data-live')) cv.setAttribute('data-live', '');
+    };
+    const request = () => {
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
+    const onScroll = () => {
+      if (!reduce) request();
+    };
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      gl = null;
+      cv.removeAttribute('data-live');
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', request);
+    window.addEventListener(LOOK_EVENT, request);
+    document.addEventListener('visibilitychange', request);
+    cv.addEventListener('webglcontextlost', onLost);
+    cv.addEventListener('webglcontextrestored', request);
+    request();
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', request);
+      window.removeEventListener(LOOK_EVENT, request);
+      document.removeEventListener('visibilitychange', request);
+      cv.removeEventListener('webglcontextlost', onLost);
+      cv.removeEventListener('webglcontextrestored', request);
+      gl?.dispose();
+      gl = null;
+    };
+  }, []);
+
+  return <canvas ref={ref} className="wl-field" aria-hidden />;
+}
+
+/**
  * The backdrop of a hero or band in both looks: fluted glass (glass) and a halftone field (ink).
  * The parent needs `position: relative; isolation: isolate`, as for `GlassBackdrop`.
  */

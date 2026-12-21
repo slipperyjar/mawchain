@@ -313,6 +313,7 @@ Glass is the default; nothing needs to be set. `data-theme="ink"` on `<html>` sw
 The pre-launch site (`apps/waitlist`) has two looks and a **Glass / Ink** switch in its top bar, to compare them live on the real pages. Glass is the default and is the MAW glass above. **Ink** is the look of the ink promo reel:
 
 - **Field:** `--maw-black` (`#03080B`), not the deep ink of the app variant: the site sets `--mud-950` to it under `<html data-look="ink">` and otherwise uses the ink variant (§2.3) for every component.
+- **Page print:** the sections between heroes sit on one dim halftone fixed to the screen (large smoke, `--maw-cyan-deep` dots at 45% opacity, calmer behind the reading column), still unless the page scrolls; heroes and bands fade their print into it, so the page is one sheet and never plain black.
 - **Picture:** a live halftone instead of the fluted glass: a 45° dot screen of `--maw-cyan-hi` on black whose dots grow with the light and merge into `--maw-ice` at the brightest. The picture is procedural (a whirlpool on the home page, marbled smoke, rising cumulus), drifts slowly, and is printed again for each page with its own seed. Behind text the dots shrink instead of a scrim; edges fade by shrinking dots too.
 - **The mark** sits bare and ice-white in the dark throat of the whirlpool, where the glass look has the lens; the ring a second is a ring of larger dots.
 - **Details:** sections part on a row of cyan dots; the big figures (`≈ 1 s`, `maw1`) are screened; accents that are ink on glass (`--chem`) are cyan.
@@ -328,3 +329,4 @@ The pre-launch site (`apps/waitlist`) has two looks and a **Glass / Ink** switch
 | 2026-12-20 | MAW becomes the design of every app and replaces «Trench Ops». Glass tokens move to `:root`; the ink variant is added; Geist replaces Saira Stencil One, Barlow Semi Condensed and Chivo Mono; fill tokens `--up-fill`, `--down-fill`, `--wait-fill` are added; labels lose their brackets; the copy loses the trench vocabulary. Token names and component APIs are unchanged. | P07, P08–P18, waitlist |
 | 2026-12-20 | The MAW theme for the pre-launch site (scoped to `data-theme="maw"`). | P07, waitlist |
 | 2026-12-21 | Brand constant `--maw-black` (`#03080B`, `MAW_COLORS.black`): the halftone field. §11.5: the ink look of the pre-launch site (halftone on black) and its Glass / Ink switch. No token of §2.2–§2.4 changes. | waitlist, P07 |
+| 2026-12-21 | §11.5: the page print of the ink look (one dim halftone under the sections; heroes fade into it). | waitlist |

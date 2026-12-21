@@ -156,14 +156,18 @@ describe('look switch', () => {
 describe('prerendered heroes carry both looks', () => {
   const paths = Object.keys(PAGES) as Array<keyof typeof PAGES>;
 
-  it.each(paths)('%s has the glass and the halftone backdrop, and the switch', (p) => {
-    const html = renderPage(p);
-    const glass = html.match(/class="dg-glass /g)?.length ?? 0;
-    const ink = html.match(/<canvas[^>]*class="wl-ht /g)?.length ?? 0;
-    expect(glass).toBeGreaterThan(0);
-    expect(ink).toBe(glass);
-    expect(html).toContain('aria-label="Site look"');
-  });
+  it.each(paths)(
+    '%s has the glass and the halftone backdrop, the page print and the switch',
+    (p) => {
+      const html = renderPage(p);
+      const glass = html.match(/class="dg-glass /g)?.length ?? 0;
+      const ink = html.match(/<canvas[^>]*class="wl-ht /g)?.length ?? 0;
+      expect(glass).toBeGreaterThan(0);
+      expect(ink).toBe(glass);
+      expect(html.match(/<canvas[^>]*class="wl-field"/g)?.length ?? 0).toBe(1);
+      expect(html).toContain('aria-label="Site look"');
+    },
+  );
 });
 
 describe('halftone helpers', () => {
