@@ -83,6 +83,8 @@ export const MAW_COLORS = {
   ink: '#04161F',
   // the halftone field of the ink promo reel
   black: '#03080B',
+  // the paper of the site's ink look: a pale sky, so white cards stand off it
+  sky: '#C4ECFA',
   'ink-dim': '#06384D',
   'ink-faint': '#08405A',
   ice: '#F2FDFF',
@@ -97,6 +99,7 @@ export const MAW_TOKEN_OF: Record<keyof typeof MAW_COLORS, string> = {
   'cyan-deep': 'maw-cyan-deep',
   ink: 'maw-ink',
   black: 'maw-black',
+  sky: 'maw-sky',
   'ink-dim': 'bone-dim',
   'ink-faint': 'bone-faint',
   ice: 'maw-ice',

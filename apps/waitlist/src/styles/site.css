@@ -2217,11 +2217,11 @@
 
   /* ------------------------------------------------------ ink: halftone */
   /* The halftone field (src/lib/halftone.ts) takes the place of the fluted glass and the ripple
-     canvas: the ink reel inverted, cyan dots printed on ice paper, ink where they merge. It fades
+     canvas: the ink reel inverted, cyan dots printed on sky paper, ink where they merge. It fades
      in on its first frame; until then, and where WebGL is missing, a still dot screen in CSS
      stands in. */
   .wl-ht {
-    --ht-dark: var(--maw-ice);
+    --ht-dark: var(--maw-sky);
     --ht-dot: var(--maw-cyan);
     --ht-hi: var(--maw-ink);
     position: absolute;
@@ -2291,7 +2291,7 @@
 
   /* the page print (PageField): one faint halftone behind the whole page, fixed to the screen */
   .wl-field {
-    --ht-dark: var(--maw-ice);
+    --ht-dark: var(--maw-sky);
     --ht-dot: var(--maw-cyan-hi);
     --ht-hi: var(--maw-cyan);
     position: fixed;
@@ -2308,7 +2308,7 @@
     display: block;
   }
   .wl-field[data-live] {
-    opacity: 0.45;
+    opacity: 0.7;
   }
 
   /* print details: sections part on a row of halftone dots */
@@ -2338,8 +2338,8 @@
   /* small labels of hero art (the app wall) over the print */
   :root[data-look='ink'] .wl-phero__art {
     text-shadow:
-      0 0 2px var(--maw-ice),
-      0 0 10px var(--maw-ice);
+      0 0 2px var(--maw-sky),
+      0 0 10px var(--maw-sky);
   }
   :root[data-look='ink'] :is(.wl-enlist__logo, .wl-me__pic) {
     box-shadow: inset 0 0 0 1px var(--line-strong);
@@ -2371,12 +2371,12 @@
 
 /* ------------------------------------------------------------------ ink look tokens */
 /* Unlayered and after the @degen/ui import, so they win over the glass tokens: the ink look keeps
-   the light theme (ink type, ink accent) and prints on ice paper instead of the cyan field; cards
-   are white paper over it. */
+   the light theme (ink type, ink accent) and prints on pale sky paper instead of the cyan field;
+   cards are white paper over it. */
 :root[data-look='ink'] {
-  --mud-950: var(--maw-ice);
-  --mud-900: color-mix(in srgb, var(--maw-white) 82%, transparent);
-  --mud-850: color-mix(in srgb, var(--maw-white) 90%, transparent);
+  --mud-950: var(--maw-sky);
+  --mud-900: color-mix(in srgb, var(--maw-white) 90%, transparent);
+  --mud-850: color-mix(in srgb, var(--maw-white) 95%, transparent);
   --page-light: color-mix(in srgb, var(--maw-cyan-hi) 14%, transparent);
   --page-pool: color-mix(in srgb, var(--maw-cyan) 5%, transparent);
 }

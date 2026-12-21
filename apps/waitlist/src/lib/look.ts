@@ -2,7 +2,7 @@
  * The two looks of the site, switched live from the top bar (SiteShell):
  *
  * - **glass** (default): cyan fluted glass, ink type, white light (03 §2.2);
- * - **ink**: the ink reel inverted, a cyan halftone printed on ice paper, ink type (03 §11.5).
+ * - **ink**: the ink reel inverted, a cyan halftone printed on pale sky paper, ink type (03 §11.5).
  *
  * The look lives on `<html data-look>`. Both looks use the light `@degen/ui` tokens
  * (`data-theme="maw"`); the ink look only swaps the page and card fills (site.css).

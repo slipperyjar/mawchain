@@ -82,7 +82,7 @@ function paintOf(look: Look): CardPaint {
 const PIC = { cx: 905, cy: 300, r: 138 } as const;
 
 /**
- * The ink card's backdrop: a still halftone whirlpool printed on ice paper. The picture sinks into the
+ * The ink card's backdrop: a still halftone whirlpool printed on sky paper. The picture sinks into the
  * top of its empty throat, so the name and handle under it sit on paper; two rings leave the picture,
  * and the dots shrink behind the spot on the left.
  */
@@ -106,7 +106,7 @@ export function inkPrint(): HTMLCanvasElement | null {
     { scene: 'vortex', cell: 9, unit: 720, squash: 1, fade: [0, 0] },
     frame,
     {
-      dark: hexToRgb(MAW_COLORS.ice),
+      dark: hexToRgb(MAW_COLORS.sky),
       dot: hexToRgb(MAW_COLORS.cyan),
       hi: hexToRgb(MAW_COLORS.ink),
     },
@@ -317,7 +317,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, input: CardInput): void 
   // the picture, right half: in its ripple (glass) or in the throat of the whirlpool (ink)
   const { cx, cy, r } = PIC;
   if (look === 'ink') {
-    ctx.fillStyle = MAW_COLORS.ice;
+    ctx.fillStyle = MAW_COLORS.sky;
     ctx.fillRect(0, 0, W, H);
     if (input.print) ctx.drawImage(input.print, 0, 0, W, H);
   } else {

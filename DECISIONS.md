@@ -2160,3 +2160,8 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   figures ugly.
 - **A brighter page print was tried and dropped** — a full-strength print under every section, with the dots
   shrinking around each block of words, made the page loud; the owner asked to go back.
+- **The ink paper is pale sky (`--maw-sky`, `#C4ECFA`), not ice** — on ice the white cards melted into the
+  page; the owner asked for a bluer page or brighter dots. The sky paper keeps ink type far above AA and lets
+  white cards (now near-opaque) stand off it; the faint page print goes from 45% to 70%. A brand constant, not
+  a `color-mix()`, because the halftone reads its paper colour through a 2D canvas, which older in-app
+  browsers may not parse for `color-mix()`.

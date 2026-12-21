@@ -10,11 +10,11 @@ The look is the MAW theme (03-design-system.md §11): every page sets `<html dat
 `PageHero`, `SectionHead`, `JoinBand`) are in `src/sections/common.tsx`, the home sections in
 `src/sections/home.tsx`.
 
-The site has a second look, **Ink** (03 §11.5): the ink promo reel inverted, a cyan halftone printed on ice
-paper with ink where the dots merge, ink type, the mark in the throat of a whirlpool. A **Glass / Ink** switch in the top bar of every page
-flips the whole site live, so the two can be compared on the real pages; the choice is remembered on the
-device, and `?look=ink` or `?look=glass` in any link opens that look (and remembers it). Glass stays the
-default. The halftone is drawn live with WebGL (`src/lib/halftone.ts`, `src/sections/halftone.tsx`); the share
+The site has a second look, **Ink** (03 §11.5): the ink promo reel inverted, a cyan halftone printed on pale
+sky paper with ink where the dots merge, ink type, the mark in the throat of a whirlpool. A **Glass / Ink**
+switch in the top bar of every page flips the whole site live, so the two can be compared on the real pages;
+the choice is remembered on the device, and `?look=ink` or `?look=glass` in any link opens that look (and
+remembers it). Glass stays the default. The halftone is drawn live with WebGL (`src/lib/halftone.ts`, `src/sections/halftone.tsx`); the share
 card follows the look.
 
 Port: `APP_PORTS.waitlist` (3013) from `@degen/config`. Public URL: the Worker's `SITE_URL` in
@@ -96,7 +96,7 @@ bundled into the pages.
   `users/me` (with `profile_image_url`) once, is revoked at once and is never stored. Sessions are HMAC-signed
   HttpOnly cookies.
 - **The looks.** `<html data-look>` is `glass` or `ink`. Both keep the light `@degen/ui` tokens
-  (`data-theme="maw"`): the ink look only swaps the page fill to ice paper and the cards to white paper
+  (`data-theme="maw"`): the ink look only swaps the page fill to pale sky paper (`--maw-sky`) and the cards to white paper
   (unlayered tokens at the end of `site.css`), and the `theme-color` meta takes its `data-glass` / `data-ink`
   colour. `public/look.js` is a classic same-origin script at the top of `<head>` (the CSP has no inline
   scripts): it reads `?look=` or `localStorage["maw.look"]` and sets the look before the first paint, so a
@@ -111,9 +111,9 @@ bundled into the pages.
   Range), edges fade out, and on the home page a ring of light leaves the mark every second, a tap adds one and
   the mouse carries a light. 30 fps at most, only on screen, in a visible tab and in the ink look; one still
   frame under reduced motion; a CSS dot screen stands in without WebGL. Colours come from the `--ht-*`
-  properties: ice paper, cyan dots, ink (`--maw-ice`, `--maw-cyan`, `--maw-ink`).
+  properties: sky paper, cyan dots, ink (`--maw-sky`, `--maw-cyan`, `--maw-ink`).
 - **The page print.** Between the heroes the ink look is not bare paper: one faint halftone fixed to the
-  screen (`PageField` in `src/sections/halftone.tsx`: smoke at twice the scale, pale cyan dots at 45% opacity,
+  screen (`PageField` in `src/sections/halftone.tsx`: smoke at twice the scale, pale cyan dots at 70% opacity,
   calmer behind the reading column) sits behind every page, and heroes and bands fade their print into it, so
   a page reads as one sheet. It never moves on its own: the smoke folds with the scroll position and is
   redrawn only on scroll, resize, a look switch or a return to the tab.
