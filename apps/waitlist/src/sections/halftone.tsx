@@ -8,8 +8,13 @@ import { GlassBackdrop, cn, type GlassBackdropVariant } from '@degen/ui';
 import { useEffect, useRef, type RefObject } from 'react';
 import {
   HalftoneRenderer,
+  MAX_KEEPS,
+  boxesInView,
   paletteOf,
+  textBlocks,
   textBox,
+  type HalftoneBox,
+  type PageRect,
   type HalftoneOptions,
   type HalftoneRing,
 } from '../lib/halftone.ts';
@@ -66,7 +71,7 @@ export function HalftoneField({
     let w = 0;
     let h = 0;
     let center: [number, number] = [0, 0];
-    let keep: [number, number, number, number] | null = null;
+    let keep: HalftoneBox | null = null;
     const light = { x: 0, y: 0, s: 0, target: 0, tx: 0, ty: 0, last: 0 };
 
     const ensure = (): HalftoneRenderer | null => {
@@ -263,11 +268,15 @@ export function HalftoneField({
   return <canvas ref={ref} className={cn('wl-ht', `wl-ht--${scene}`, className)} aria-hidden />;
 }
 
+/** The heroes and bands draw their own print; the page print keeps clear of their words. */
+const OWN_PRINT = '.wl-home, .wl-phero, .wl-hero, .wl-band';
+
 /**
- * The page print of the ink look: one dim halftone behind the whole page, fixed to the screen, so
- * the sections between the heroes sit on the same paper. It is calm on purpose: dim deep-cyan dots,
- * calmer still behind the reading column, and it never moves on its own. Scrolling slowly folds the
- * smoke (the picture follows the scroll position); a still page is a still picture.
+ * The page print of the ink look: one halftone behind the whole page, fixed to the screen, as light as
+ * the heroes, so the sections between them sit on the same print. Around every block of words that sits
+ * right on it (a heading, a paragraph, a label) the dots shrink, as behind the hero copy, so the text reads;
+ * cards and chips have surfaces of their own. It never moves on its own: scrolling slowly folds the smoke
+ * (the picture follows the scroll position); a still page is a still picture.
  */
 export function PageField() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -279,15 +288,17 @@ export function PageField() {
     let gl: HalftoneRenderer | null = null;
     let failed = false;
     let raf = 0;
+    let idle = 0;
+    let words: PageRect[] | null = null;
 
     const ensure = (): HalftoneRenderer | null => {
       if (gl || failed) return gl;
       gl = HalftoneRenderer.create(cv, {
         scene: 'smoke',
         seed: 11,
-        gain: 0.62,
-        cell: 6,
-        unitScale: 2,
+        gain: 0.85,
+        // finer smoke on a phone, so one dark fold never fills the whole screen
+        unitScale: window.innerWidth < 768 ? 1 : 1.5,
       });
       if (!gl) {
         failed = true;
@@ -297,6 +308,10 @@ export function PageField() {
       if (pal) gl.setPalette(pal);
       return gl;
     };
+    const measure = () => {
+      const roots = [...document.querySelectorAll('#main, .dg-footer')];
+      words = textBlocks(roots, OWN_PRINT, [40, 28]);
+    };
 
     const draw = () => {
       raf = 0;
@@ -305,14 +320,18 @@ export function PageField() {
       const h = cv.clientHeight || window.innerHeight;
       const r = ensure();
       if (!r || w < 1 || h < 1) return;
+      if (!words) measure();
+      const soft = w < 768 ? 36 : 56;
       r.resize(w, h, window.devicePixelRatio || 1);
-      const column = Math.min(620, w * 0.36);
       r.draw({
-        time: reduce ? 0 : window.scrollY / 140,
+        time: reduce ? 0 : window.scrollY / 160,
         center: [w / 2, h / 2],
-        keep: [w / 2, h / 2, column, h],
-        keepStrength: w < 768 ? 0.4 : 0.62,
-        keepSoft: Math.max(120, w * 0.16),
+        keep: null,
+        boxes: boxesInView(words ?? [], window.scrollY, h, soft, MAX_KEEPS).map(
+          ([x, y, hw, hh]) => [x - window.scrollX, y, hw + 14, hh + 10] as const,
+        ),
+        keepStrength: 0.9,
+        keepSoft: soft,
         light: [0, 0, 0],
         rings: [],
       });
@@ -321,27 +340,40 @@ export function PageField() {
     const request = () => {
       if (!raf) raf = requestAnimationFrame(draw);
     };
+    const remeasure = () => {
+      words = null;
+      request();
+    };
+    // the layout settles after reveals and lazy content: measure again once the scrolling stops
     const onScroll = () => {
       if (!reduce) request();
+      window.clearTimeout(idle);
+      idle = window.setTimeout(remeasure, 220);
     };
     const onLost = (e: Event) => {
       e.preventDefault();
       gl = null;
       cv.removeAttribute('data-live');
     };
+    const layout =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => remeasure());
+    layout?.observe(document.body);
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', request);
-    window.addEventListener(LOOK_EVENT, request);
+    window.addEventListener('resize', remeasure);
+    window.addEventListener(LOOK_EVENT, remeasure);
     document.addEventListener('visibilitychange', request);
     cv.addEventListener('webglcontextlost', onLost);
     cv.addEventListener('webglcontextrestored', request);
+    void document.fonts?.ready.then(remeasure);
     request();
     return () => {
       if (raf) cancelAnimationFrame(raf);
+      window.clearTimeout(idle);
+      layout?.disconnect();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', request);
-      window.removeEventListener(LOOK_EVENT, request);
+      window.removeEventListener('resize', remeasure);
+      window.removeEventListener(LOOK_EVENT, remeasure);
       document.removeEventListener('visibilitychange', request);
       cv.removeEventListener('webglcontextlost', onLost);
       cv.removeEventListener('webglcontextrestored', request);

@@ -2288,11 +2288,12 @@
     opacity: 0.45;
   }
 
-  /* the page print (PageField): one dim halftone behind the whole page, fixed to the screen */
+  /* the page print (PageField): one halftone behind the whole page, fixed to the screen, as light as
+     the heroes; the dots shrink around the words that sit on it */
   .wl-field {
     --ht-dark: var(--maw-black);
-    --ht-dot: var(--maw-cyan-deep);
-    --ht-hi: var(--maw-cyan-hi);
+    --ht-dot: var(--maw-cyan-hi);
+    --ht-hi: var(--maw-ice);
     position: fixed;
     inset: 0;
     z-index: -1;
@@ -2307,10 +2308,10 @@
     display: block;
   }
   .wl-field[data-live] {
-    opacity: 0.45;
+    opacity: 1;
   }
 
-  /* print details: sections part on a row of halftone dots, the big figures are screened */
+  /* print details: sections part on a row of halftone dots, the big figures glow ice */
   :root[data-look='ink'] .wl-section + .wl-section {
     border-top-color: transparent;
     background: radial-gradient(
@@ -2321,12 +2322,8 @@
       top center / 8px 4px repeat-x;
   }
   :root[data-look='ink'] .wl-pillar__big {
-    background:
-      radial-gradient(circle at center, var(--maw-cyan-hi) 0 1.7px, transparent 2.2px) 0 0 / 6px 6px,
-      linear-gradient(var(--maw-ice) 30%, transparent 92%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--maw-ice);
+    text-shadow: 0 0 36px color-mix(in srgb, var(--maw-cyan-hi) 45%, transparent);
   }
   @media (max-width: 380px) {
     .wl-top__name {
@@ -2337,10 +2334,10 @@
   /* glass tints that read as grey on black: the ink look uses its own surfaces */
   :root[data-look='ink'] :is(.wl-phase--later, .wl-phase--next) .wl-phase__card,
   :root[data-look='ink'] :is(.wl-track__step--later, .wl-track__step--next) {
-    background: color-mix(in srgb, var(--mud-900) 55%, transparent);
+    background: color-mix(in srgb, var(--mud-900) 88%, transparent);
   }
   :root[data-look='ink'] .wl-phase--done .wl-phase__card {
-    background: color-mix(in srgb, var(--mud-900) 80%, transparent);
+    background: color-mix(in srgb, var(--mud-900) 92%, transparent);
   }
   :root[data-look='ink'] .wl-phero__emblem {
     display: none;

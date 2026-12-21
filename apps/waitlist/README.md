@@ -111,11 +111,14 @@ bundled into the pages.
   the mouse carries a light. 30 fps at most, only on screen, in a visible tab and in the ink look; one still
   frame under reduced motion; a CSS dot screen stands in without WebGL. Colours come from the `--ht-*`
   properties (`--maw-black`, `--maw-cyan-hi`, `--maw-ice`).
-- **The page print.** Between the heroes the ink look is not plain black: one dim halftone fixed to the screen
-  (`PageField` in `src/sections/halftone.tsx`: smoke at twice the scale, deep-cyan dots at 45% opacity,
-  calmer behind the reading column) sits behind every page, and heroes and bands fade their bright print into
-  it, so a page reads as one sheet. It never moves on its own: the smoke folds with the scroll position and is
-  redrawn only on scroll, resize, a look switch or a return to the tab.
+- **The page print.** Between the heroes the ink look is not plain black: one halftone fixed to the screen
+  (`PageField` in `src/sections/halftone.tsx`: smoke in the heroes' cyan and ice, finer on a phone) sits behind
+  every page, as light as the heroes, and heroes and bands fade their own print into it, so a page reads as one
+  sheet. The words that sit right on it keep their contrast the way the hero copy does: the dots shrink in a
+  soft box around each block of text (`textBlocks`, measured from the words with a Range and merged where
+  blocks nearly touch; text on a card or chip is left out, the card has its own surface). It never moves on
+  its own: the smoke folds with the scroll position and is redrawn only on scroll, resize, a look switch or a
+  return to the tab; the words are measured again when scrolling stops or the layout changes.
 - **Abuse.** Origin + JSON content-type checks on every write (CSRF), per-IP (hashed) and per-entrant rate
   limits in D1, optional Turnstile before X sign-in, manual review and bans (SETUP.md §6).
 
@@ -155,7 +158,8 @@ pnpm --filter @degen/waitlist build:local && pnpm --filter @degen/waitlist test:
 2. Glass readability on a real phone in sunlight and in dark mode of the OS (the site stays light on purpose).
 3. The Ink look (top bar → Ink, or `https://mawchain.com/?look=ink`): the whirlpool turns smoothly and the
    phone stays cool in the X in-app browser on an iPhone and a mid-range Android, the text over the halftone
-   reads, the page print under the sections stays calm while reading and scrolls without jank, the switch
+   reads, the page print under the sections is light but every heading and paragraph on it reads, and it scrolls
+   without jank, the switch
    opens the new look as a circle (Chrome, Safari 18+) and snaps elsewhere, the look holds across pages and
    after a reload, and the share card comes out in ink (UNVERIFIED on real devices).
 4. A real X sign-in on `https://mawchain.com/waitlist/` with your X app (callback
