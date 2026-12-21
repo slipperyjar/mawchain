@@ -2165,3 +2165,40 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   white cards (now near-opaque) stand off it; the faint page print goes from 45% to 70%. A brand constant, not
   a `color-mix()`, because the halftone reads its paper colour through a 2D canvas, which older in-app
   browsers may not parse for `color-mix()`.
+
+## waitlist · Copy that says what the chain is for — 2026-12-21
+
+- **The tagline names the job, not the speed** — "A layer-1 for launching and trading coins. Trades settle in about
+  a second. Same rules for every coin." replaces "A layer-1 built for fast markets…". A review of 28 chain sites
+  (owner research, 2026-12-21) showed the clear ones lead with what the chain is for and back it with one or two
+  proofs; "fast markets" did not tell a visitor what they would do here.
+- **A "Rules, not promises" block on the home page** — the four rules every launched coin follows, each checked
+  against 01-chain-spec §8 and 02 §1.6: no mint key and no admin, a dev buy capped at 10% of the curve, the LP
+  burned at graduation, boosts that never touch trending. They are the reasons to trust a coin here, and before
+  this they were only on /chain/ and in product facts. The block reuses the shared-kit grid; no new styles.
+- **Plain words over internals** — "salt", "grinds", "constant-product", "hops", "escrowed", "federated
+  lock-and-mint with threshold attesters" and "one config file names the network" are rewritten in plain words
+  with the benefit first (for example "burns the LP, so nobody can pull it"). Facts and numbers are unchanged.
+- **"One wallet" instead of "one address" and "one SDK"** — for a trader the point is that every app signs in
+  with the same wallet; the SDK stays as the builders' line on /ecosystem/.
+- **Two FAQ entries** — "What makes it different?" and "When does it open?", the two questions a visitor asks
+  after "What is it?". The answer to the second names nodes and validators, not the testnet (03 §11.4).
+
+## waitlist · The glass look printed in halftone — 2026-12-21
+
+- **Glass heroes, bands and the share card are halftone fluted glass** — the owner asked for the glass look in
+  the style of a reference banner: solid cyan on the left fading into white halftone dots on the right, with
+  vertical rib bands. The halftone renderer of the ink look gains a `flutes` picture (ribs four dots wide, each
+  mirroring the light behind it, lit on one edge) and a square screen, so both looks share one canvas, one
+  shader pair and one WebGL context per hero; a look switch swaps the picture and colours in place.
+- **The light stops at 0.78 of full** — at full light the white dots merge into a flat white block; capped,
+  the brightest dots touch and leave small cyan stars between them, as in the reference.
+- **On glass the clearing behind text is padded and softer** — the ink look's tight clearing showed as a cyan
+  rectangle on the smooth glass gradient; reaching past the words and fading over 1.8× the edge keeps one
+  gradient while small type stays on clean cyan.
+- **The smooth CSS glass leaves the site's heroes** — before the first frame and without WebGL a still CSS dot
+  screen stands in for both looks, so the page never morphs from smooth glass into dots. The share card keeps
+  the smooth glass as its no-WebGL stand-in. `GlassBackdrop` stays in `@degen/ui` for the apps; the OG images
+  are unchanged.
+- **The page emblem hides once the print is live** — its white rings disappear in white dots; the print is the
+  page hero's picture, as in the ink look.

@@ -232,7 +232,15 @@ export interface Faq {
 export const FAQ: Faq[] = [
   {
     q: `What is ${BRAND.name}?`,
-    a: `A layer-1 chain built for fast markets: one-second blocks, its own ${PREFIX}… addresses and a full set of apps on one design and one SDK.`,
+    a: `A layer-1 blockchain for launching and trading coins. Coins, pools and names are built into the chain, trades are final in about a second, and every app runs on one wallet with a ${PREFIX}… address.`,
+  },
+  {
+    q: 'What makes it different?',
+    a: 'Markets are part of the chain, not contracts. A launched coin has no mint key, the creator can buy at most 10% of the curve, and the liquidity is burned when the coin graduates.',
+  },
+  {
+    q: 'When does it open?',
+    a: 'In waves, once nodes and validators run the network. The roadmap shows every step and the test that ends it.',
   },
   {
     q: 'Is this a token sale or an airdrop?',

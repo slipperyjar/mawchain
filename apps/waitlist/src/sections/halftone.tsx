@@ -1,28 +1,35 @@
 /**
- * The halftone backdrops of the ink look (03 §11.5) and the `Backdrop` every hero and band uses:
- * it carries both looks, the fluted glass and the halftone field, and CSS shows the one that
- * `<html data-look>` names, so a switch is instant and the prerendered page is right before React
- * runs. The field only draws while it is on screen, in the ink look and in a visible tab.
+ * The halftone backdrops of the site (03 §11.5) and the `Backdrop` every hero and band uses. One
+ * canvas prints the picture of the active look: the fluted glass as white dots on cyan (glass) or
+ * the ink reel's picture as cyan dots on sky paper (ink). A look switch reprints the same canvas.
+ * The field only draws while it is on screen and in a visible tab; until its first frame, and
+ * where WebGL is missing, a still dot screen in CSS stands in (site.css).
  */
-import { GlassBackdrop, cn, type GlassBackdropVariant } from '@degen/ui';
+import { cn, type GlassBackdropVariant } from '@degen/ui';
 import { useEffect, useRef, type RefObject } from 'react';
 import {
   HalftoneRenderer,
   paletteOf,
+  printOf,
   textBox,
   type HalftoneOptions,
   type HalftoneRing,
 } from '../lib/halftone.ts';
-import { LOOK_EVENT, currentLook } from '../lib/look.ts';
+import { LOOK_EVENT, currentLook, type Look } from '../lib/look.ts';
 
 const FRAME_MS = 33; // 30 fps is plenty for a drifting print
 const BLOCK_MS = 1000; // one ring a second, the way a block lands every second
 const RING_LIFE_MS = 5200;
 const RING_SPEED = 0.11; // px per ms
 const MAX_LIVE_RINGS = 8;
+/**
+ * On glass the clearing behind text reaches past the text and fades over a wider edge, so the
+ * print still reads as one gradient (soft and pad are multiples of the ink look's edge).
+ */
+const GLASS_KEEP = { strength: 0.95, soft: 1.8, pad: 0.6 };
 
 export interface HalftoneFieldProps extends HalftoneOptions {
-  /** its centre is the whirlpool's throat and where the rings start */
+  /** its centre is the whirlpool's throat (ink) and where the rings start */
   originRef?: RefObject<HTMLElement | null>;
   /** the dots shrink behind the text and buttons of this element, so they read */
   keepRef?: RefObject<HTMLElement | null>;
@@ -63,21 +70,32 @@ export function HalftoneField({
     const rings: LiveRing[] = [];
     let gl: HalftoneRenderer | null = null;
     let failed = false;
+    let printed: Look | null = null;
     let w = 0;
     let h = 0;
     let center: [number, number] = [0, 0];
     let keep: [number, number, number, number] | null = null;
     const light = { x: 0, y: 0, s: 0, target: 0, tx: 0, ty: 0, last: 0 };
 
+    /** The renderer, set up for the look on the page now (a switch swaps picture and colours). */
     const ensure = (): HalftoneRenderer | null => {
-      if (gl || failed) return gl;
-      gl = HalftoneRenderer.create(cv, { scene, seed, horizon, fade });
+      if (failed) return null;
+      const look = currentLook();
+      const print = printOf(look, { scene, seed, horizon, fade });
+      const fresh = !gl;
       if (!gl) {
-        failed = true;
-        return null;
+        gl = HalftoneRenderer.create(cv, print);
+        if (!gl) {
+          failed = true;
+          return null;
+        }
       }
-      const pal = paletteOf(cv);
-      if (pal) gl.setPalette(pal);
+      if (fresh || printed !== look) {
+        if (!fresh) gl.setOptions(print);
+        printed = look;
+        const pal = paletteOf(cv);
+        if (pal) gl.setPalette(pal);
+      }
       return gl;
     };
 
@@ -112,12 +130,15 @@ export function HalftoneField({
       light.x += (light.tx - light.x) * 0.18;
       light.y += (light.ty - light.y) * 0.18;
       if (now - light.last > 1400) light.target = 0;
+      const soft = Math.min(140, Math.max(48, w * 0.08));
+      const glass = printed === 'glass';
+      const pad = glass ? soft * GLASS_KEEP.pad : 0;
       gl.draw({
         time: reduce ? 0 : (now - t0) / 1000,
         center,
-        keep,
-        keepStrength,
-        keepSoft: Math.min(140, Math.max(48, w * 0.08)),
+        keep: keep && [keep[0], keep[1], keep[2] + pad, keep[3] + pad],
+        keepStrength: glass ? keepStrength * GLASS_KEEP.strength : keepStrength,
+        keepSoft: glass ? soft * GLASS_KEEP.soft : soft,
         light: [light.x, light.y, light.s],
         rings: live,
       });
@@ -156,10 +177,7 @@ export function HalftoneField({
       render(performance.now());
     };
 
-    const ro = new ResizeObserver(() => {
-      if (currentLook() !== 'ink') return;
-      paintNow();
-    });
+    const ro = new ResizeObserver(paintNow);
     ro.observe(cv);
     if (keepRef?.current) ro.observe(keepRef.current);
 
@@ -177,18 +195,14 @@ export function HalftoneField({
     if (io) io.observe(cv);
     else {
       visible = true;
-      if (currentLook() === 'ink') {
-        paintNow();
-        start();
-      }
+      paintNow();
+      start();
     }
 
     const onLook = () => {
-      if (currentLook() === 'ink') {
-        // a switch shows the print at once; only the first load fades it in
-        cv.setAttribute('data-instant', '');
-        paintNow();
-      } else stop();
+      // a switch shows the new print at once; only the first load fades it in
+      cv.setAttribute('data-instant', '');
+      paintNow();
     };
     const onVisibility = () => (document.hidden ? stop() : start());
 
@@ -237,9 +251,7 @@ export function HalftoneField({
       host.addEventListener('pointerdown', onDown, { passive: true });
     }
     // web fonts and the rising title move the text the dots shrink behind
-    const refit = () => {
-      if (currentLook() === 'ink') paintNow();
-    };
+    const refit = paintNow;
     void document.fonts?.ready.then(refit);
     const settle = window.setTimeout(refit, 1400);
 
@@ -354,8 +366,8 @@ export function PageField() {
 }
 
 /**
- * The backdrop of a hero or band in both looks: fluted glass (glass) and a halftone field (ink).
- * The parent needs `position: relative; isolation: isolate`, as for `GlassBackdrop`.
+ * The backdrop of a hero or band: one halftone field that prints the active look. The parent needs
+ * `position: relative; isolation: isolate`.
  */
 const FADES: Record<GlassBackdropVariant, readonly [number, number]> = {
   hero: [0, 0.3],
@@ -368,13 +380,10 @@ export function Backdrop({
   ...halftone
 }: HalftoneFieldProps & { variant?: GlassBackdropVariant }) {
   return (
-    <>
-      <GlassBackdrop variant={variant} />
-      <HalftoneField
-        fade={FADES[variant]}
-        {...halftone}
-        className={cn(`wl-ht--${variant}`, halftone.className)}
-      />
-    </>
+    <HalftoneField
+      fade={FADES[variant]}
+      {...halftone}
+      className={cn(`wl-ht--${variant}`, halftone.className)}
+    />
   );
 }

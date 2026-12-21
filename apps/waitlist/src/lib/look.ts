@@ -1,11 +1,13 @@
 /**
  * The two looks of the site, switched live from the top bar (SiteShell):
  *
- * - **glass** (default): cyan fluted glass, ink type, white light (03 §2.2);
+ * - **glass** (default): the cyan page, frosted cards, ink type, and heroes printed as fluted glass in
+ *   white halftone dots (03 §2.2, §11.5);
  * - **ink**: the ink reel inverted, a cyan halftone printed on pale sky paper, ink type (03 §11.5).
  *
  * The look lives on `<html data-look>`. Both looks use the light `@degen/ui` tokens
- * (`data-theme="maw"`); the ink look only swaps the page and card fills (site.css).
+ * (`data-theme="maw"`); the ink look swaps the page and card fills (site.css), and the halftone
+ * of every hero prints the picture and colours of the active look.
  * `public/look.js` sets the look before the first paint from `?look=` or the saved choice, so a
  * prerendered page never flashes the other look; this module switches it afterwards and lets React
  * and canvas code follow.
