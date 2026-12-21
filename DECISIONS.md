@@ -2114,3 +2114,31 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   `@handle` on the left, the spot and "of N in line" on the right, in the site's sans and display type; the
   uppercase mono labels and the mono number read as a different component. The picture is fetched once and
   shared by the row (as a data: URL) and the card.
+
+## waitlist · The ink look and the Glass / Ink switch — 2026-12-21
+
+- **A second look for the site, switched live from the top bar** — the owner asked for a version of the site in
+  the style of the ink promo reel (black, cyan halftone, the white mark) and a switch to compare it live. Both
+  looks are on every page; Glass stays the default until the owner picks. No new dependencies.
+- **The look lives on `<html>` and is set before the first paint by `public/look.js`** — the pages are
+  prerendered and the CSP allows no inline scripts, so a tiny same-origin classic script at the top of
+  `<head>` reads `?look=` or the saved choice and sets `data-look` and `data-theme`. The alternatives were a
+  CSP hash (one more thing to keep in sync with every page) or a Worker rewrite of the HTML (the asset server
+  serves pages without the Worker). Glass costs nothing extra; ink costs one small cached request.
+- **`?look=ink` in a link opens and remembers the look** — so the ink version can be sent to someone without
+  telling them where the switch is.
+- **Both backdrops are in the markup and CSS picks one** — the switch is instant, the prerendered page is right
+  before React runs, and the halftone canvas only gets a WebGL context once it is shown.
+- **The halftone is live WebGL, not images** — the reel's look is a dot screen over moving pictures; baked images
+  would be megabytes per page and still. Two passes keep phones cool: the noise at a quarter of the CSS size,
+  the dot screen at up to 2× within 2.6 megapixels, 30 fps at most, only while on screen. A CSS dot screen
+  stands in without WebGL, a still frame under reduced motion.
+- **Dots shrink behind text instead of a dark scrim** — text reads, and the picture stays a halftone (a scrim
+  greys the dots). The box is measured from the visible words with a Range, so a full-width heading block
+  does not black out the whole hero.
+- **`--maw-black` (`#03080B`) is a brand constant** — the reel prints on near-black, not the deep teal ink of
+  the app variant; the site maps `--mud-950` to it under the ink look and keeps every other ink token.
+- **Accents that are ink on glass use `--chem`** — on glass `--chem` is the same ink, so nothing changes there;
+  on ink they turn cyan instead of disappearing on black.
+- **The share card follows the look** — in ink the picture sits in the throat of a still whirlpool, printed by
+  the same renderer; without WebGL the card is plain black with the same type.

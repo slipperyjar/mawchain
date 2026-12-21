@@ -10,6 +10,13 @@ The look is the MAW theme (03-design-system.md §11): every page sets `<html dat
 `PageHero`, `SectionHead`, `JoinBand`) are in `src/sections/common.tsx`, the home sections in
 `src/sections/home.tsx`.
 
+The site has a second look, **Ink** (03 §11.5): the black field and the cyan halftone of the ink promo reel,
+ice type, the white mark in the throat of a whirlpool. A **Glass / Ink** switch in the top bar of every page
+flips the whole site live, so the two can be compared on the real pages; the choice is remembered on the
+device, and `?look=ink` or `?look=glass` in any link opens that look (and remembers it). Glass stays the
+default. The halftone is drawn live with WebGL (`src/lib/halftone.ts`, `src/sections/halftone.tsx`); the share
+card follows the look.
+
 Port: `APP_PORTS.waitlist` (3013) from `@degen/config`. Public URL: the Worker's `SITE_URL` in
 `wrangler.jsonc`, now the apex `https://mawchain.com` (until the hub takes it over at launch); without it,
 `APP_URLS[env].waitlist` (`https://waitlist.{DOMAIN}`). The site has exactly one public host: the session and
@@ -33,6 +40,7 @@ redeploy.
 | `/roadmap/`                                           | Twelve phases in four stages (Build, Network, Testnet, Mainnet) with their exit tests and the apps that go live in each; node runners and a validator testnet come before the public testnet                                                                                   |
 | `/privacy/`                                           | What is stored and why, cookies, self-service deletion (`#delete`)                                                                                                                                                                                                             |
 | `404.html`                                            | Served by the asset server for unknown paths                                                                                                                                                                                                                                   |
+| `?look=ink`, `?look=glass` (any page)                 | Opens the page in that look and remembers it on the device (`public/look.js`)                                                                                                                                                                                                  |
 | `/api/*`                                              | The Worker: `state`, `health`, `auth/x/start` (`GET` direct, `POST` with Turnstile), `auth/x/callback`, `auth/logout`, `me/avatar`, `me/email`, `me/delete` (02 §3.3)                                                                                                          |
 | `/og.png`, `/robots.txt`, `/sitemap.xml`, `/_headers` | Written by `scripts/prerender.ts` (`_headers` carries the CSP and asset caching)                                                                                                                                                                                               |
 
@@ -87,6 +95,22 @@ bundled into the pages.
   Turnstile on, the panel solves the captcha and uses `POST /api/auth/x/start` instead. The access token reads
   `users/me` (with `profile_image_url`) once, is revoked at once and is never stored. Sessions are HMAC-signed
   HttpOnly cookies.
+- **The looks.** `<html data-look>` is `glass` or `ink`; `data-theme` follows (`maw` or `ink`) so every
+  `@degen/ui` component switches with it, and the `theme-color` meta takes its `data-glass` / `data-ink`
+  colour. `public/look.js` is a classic same-origin script at the top of `<head>` (the CSP has no inline
+  scripts): it reads `?look=` or `localStorage["maw.look"]` and sets the look before the first paint, so a
+  prerendered page never flashes the other one. `src/lib/look.ts` switches it later (`setLook`, `useLook`).
+  Every hero and band renders both backdrops (`Backdrop`: `GlassBackdrop` and a halftone canvas) and CSS shows
+  the one the look names; a switch opens the new look as a circle from the switch where the browser has view
+  transitions.
+- **The halftone.** Two WebGL 1 passes per frame: a grayscale picture (a whirlpool on the home page and 404,
+  marbled smoke, rising cumulus; each page has its own seed) drawn at a quarter of the CSS size, then a 45° dot
+  screen at up to 2× device pixels within a 2.6-megapixel budget: dots grow with the light and the brightest
+  light merges them into ice. Behind text the dots shrink (the box of the visible words, measured with a
+  Range), edges fade out, and on the home page a ring of light leaves the mark every second, a tap adds one and
+  the mouse carries a light. 30 fps at most, only on screen, in a visible tab and in the ink look; one still
+  frame under reduced motion; a CSS dot screen stands in without WebGL. Colours come from the `--ht-*`
+  properties (`--maw-black`, `--maw-cyan-hi`, `--maw-ice`).
 - **Abuse.** Origin + JSON content-type checks on every write (CSRF), per-IP (hashed) and per-entrant rate
   limits in D1, optional Turnstile before X sign-in, manual review and bans (SETUP.md §6).
 
@@ -113,6 +137,10 @@ pnpm --filter @degen/waitlist build:local && pnpm --filter @degen/waitlist test:
   `?ref` links stripped, pause, spot and card, Post on X intent, review, email, escaping, retry), every prerendered page (footer disclaimer, no TESTNET strip and
   no testnet mention outside the roadmap, no points, tasks or leaderboard, no third-party brands or banned
   words, no dead links), meta, CSP, robots and sitemap, the roadmap order and the card text helpers.
+  `look.test.tsx`: `public/look.js` (nothing saved, a saved look, `?look=` wins, junk ignored) and its place
+  in every page's `<head>`, the look store and the switch (ink and back, storage, chrome colour), both
+  backdrops in every prerendered hero, the halftone pixel budget and the text box behind which the dots
+  shrink.
 
 ## What to check by hand
 
@@ -120,13 +148,17 @@ pnpm --filter @degen/waitlist build:local && pnpm --filter @degen/waitlist test:
    a tap adds one, no jank while scrolling, it stops when scrolled away), the manifesto lighting up, the app
    marquee, the waitlist panel on `/waitlist/` at 390 px.
 2. Glass readability on a real phone in sunlight and in dark mode of the OS (the site stays light on purpose).
-3. A real X sign-in on `https://mawchain.com/waitlist/` with your X app (callback
+3. The Ink look (top bar → Ink, or `https://mawchain.com/?look=ink`): the whirlpool turns smoothly and the
+   phone stays cool in the X in-app browser on an iPhone and a mid-range Android, the text over the halftone
+   reads, the switch opens the new look as a circle (Chrome, Safari 18+) and snaps elsewhere, the look holds
+   across pages and after a reload, and the share card comes out in ink (UNVERIFIED on real devices).
+4. A real X sign-in on `https://mawchain.com/waitlist/` with your X app (callback
    `https://mawchain.com/api/auth/x/callback`, X's consent screen right after the tap, the `?x=linked` toast),
    then the card shows your real X picture (UNVERIFIED against live X). Once in Safari or Chrome, once in the X
    in-app browser.
-4. The card buttons on an iPhone and an Android phone: Share opens the share sheet with the picture, Copy image
+5. The card buttons on an iPhone and an Android phone: Share opens the share sheet with the picture, Copy image
    pastes into an X post, Save image downloads a PNG, Post on X opens the composer with the text.
-5. Turnstile on the production domain (site key bound to the hostname).
-6. `db:migrate:remote` (applies `0002_queue.sql` and `0003_session_epoch.sql`), then `wrangler deploy` with the D1 id and secrets from SETUP.md, then `GET /api/health` → `{ ok: true }`.
-7. `https://mawchain.com/api/health` → `{"ok":true,"missingEnv":[]}`; the old workers.dev address no longer
+6. Turnstile on the production domain (site key bound to the hostname).
+7. `db:migrate:remote` (applies `0002_queue.sql` and `0003_session_epoch.sql`), then `wrangler deploy` with the D1 id and secrets from SETUP.md, then `GET /api/health` → `{ ok: true }`.
+8. `https://mawchain.com/api/health` → `{"ok":true,"missingEnv":[]}`; the old workers.dev address no longer
    answers; `https://www.mawchain.com/waitlist/` redirects to `https://mawchain.com/waitlist/` (SETUP.md §5).
