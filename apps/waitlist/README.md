@@ -44,7 +44,7 @@ pnpm --filter @degen/waitlist build        # testnet build + prerender into dist
 pnpm --filter @degen/waitlist build:local  # production bundle with local URLs
 pnpm --filter @degen/waitlist preview      # the built site in workerd (wrangler dev) on :3013, assets + Worker + local D1
 pnpm --filter @degen/waitlist db:migrate   # apply migrations/ to the local D1 (dev applies them on first request too)
-pnpm --filter @degen/waitlist deploy       # build + wrangler deploy (SETUP.md first)
+pnpm --filter @degen/waitlist run deploy   # build + wrangler deploy (SETUP.md first; `run` is needed, `pnpm deploy` is built in)
 ```
 
 Local secrets go in `.dev.vars` (copy `.dev.vars.example`). With `SESSION_SECRET` and `X_CLIENT_ID` set the

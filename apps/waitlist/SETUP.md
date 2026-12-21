@@ -85,8 +85,10 @@ workers.dev off (`workers_dev: false`) and leaves `www` to a redirect rule.
 2. **Deploy.**
    ```bash
    pnpm --filter @degen/waitlist db:migrate:remote
-   pnpm --filter @degen/waitlist deploy
+   pnpm --filter @degen/waitlist run deploy
    ```
+   `run` is required: `pnpm deploy` is a built-in pnpm command, and without `run` pnpm answers
+   `ERR_PNPM_INVALID_DEPLOY_TARGET` instead of running the script.
    The build prints `_headers, robots.txt and sitemap.xml for https://mawchain.com`; `wrangler deploy` creates
    the Custom Domain from `routes` and switches the workers.dev address off. Attaching it by hand instead
    (Workers & Pages → `degen-waitlist` → Settings → Domains & Routes → Add → Custom domain, subdomain empty)
