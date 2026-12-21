@@ -2183,3 +2183,22 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   with the same wallet; the SDK stays as the builders' line on /ecosystem/.
 - **Two FAQ entries** — "What makes it different?" and "When does it open?", the two questions a visitor asks
   after "What is it?". The answer to the second names nodes and validators, not the testnet (03 §11.4).
+
+## waitlist · The glass look printed in halftone — 2026-12-21
+
+- **Glass heroes, bands and the share card are halftone fluted glass** — the owner asked for the glass look in
+  the style of a reference banner: solid cyan on the left fading into white halftone dots on the right, with
+  vertical rib bands. The halftone renderer of the ink look gains a `flutes` picture (ribs four dots wide, each
+  mirroring the light behind it, lit on one edge) and a square screen, so both looks share one canvas, one
+  shader pair and one WebGL context per hero; a look switch swaps the picture and colours in place.
+- **The light stops at 0.78 of full** — at full light the white dots merge into a flat white block; capped,
+  the brightest dots touch and leave small cyan stars between them, as in the reference.
+- **On glass the clearing behind text is padded and softer** — the ink look's tight clearing showed as a cyan
+  rectangle on the smooth glass gradient; reaching past the words and fading over 1.8× the edge keeps one
+  gradient while small type stays on clean cyan.
+- **The smooth CSS glass leaves the site's heroes** — before the first frame and without WebGL a still CSS dot
+  screen stands in for both looks, so the page never morphs from smooth glass into dots. The share card keeps
+  the smooth glass as its no-WebGL stand-in. `GlassBackdrop` stays in `@degen/ui` for the apps; the OG images
+  are unchanged.
+- **The page emblem hides once the print is live** — its white rings disappear in white dots; the print is the
+  page hero's picture, as in the ink look.

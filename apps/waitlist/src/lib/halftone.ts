@@ -1,23 +1,27 @@
 /**
- * The halftone of the ink look (03 §11.5), the same screen as the ink reel: a procedural grayscale
- * "photograph" (a whirlpool, marbled smoke or cumulus) printed through a 45° dot screen on black.
- * Dots grow with the light; the brightest light merges them and turns them ice.
+ * The halftone prints of the site (03 §11.5). The ink look uses the screen of the ink reel: a
+ * procedural grayscale "photograph" (a whirlpool, marbled smoke or cumulus) printed through a 45°
+ * dot screen; dots grow with the light and the brightest light merges them into the highlight
+ * colour. The glass look prints the fluted glass itself (`flutes`): white dots on the cyan field
+ * through a square screen, growing with the light from left to right, one band per rib.
  *
  * WebGL 1 in two passes, so phones keep up: the field (the costly noise) is drawn at a quarter of
  * the CSS size into a texture, then the dot screen samples it at full device resolution. Colours
  * come from the caller (CSS tokens), never from literals here.
  */
 
-export type HalftoneScene = 'vortex' | 'smoke' | 'clouds';
+import type { Look } from './look.ts';
+
+export type HalftoneScene = 'vortex' | 'smoke' | 'clouds' | 'flutes';
 
 export type Rgb = readonly [number, number, number];
 
 export interface HalftonePalette {
-  /** the paper: the black field */
+  /** the paper under the dots */
   dark: Rgb;
-  /** the ink of the dots: the cyan highlight */
+  /** the ink of the dots */
   dot: Rgb;
-  /** the brightest light: ice */
+  /** the colour where the brightest dots merge */
   hi: Rgb;
 }
 
@@ -25,13 +29,20 @@ export interface HalftoneOptions {
   scene: HalftoneScene;
   /** shifts the noise, so every page prints a different picture */
   seed?: number;
-  /** clouds: where the cloud tops sit, 0 = top edge, 1 = bottom edge */
+  /**
+   * clouds: where the cloud tops sit, 0 = top edge, 1 = bottom edge (default 0.52);
+   * flutes: how far from the left edge the light starts, 0…1 of the width (default 0)
+   */
   horizon?: number;
   /** fractions of the height over which the print fades out at the top and the bottom edge */
   fade?: readonly [top: number, bottom: number];
-  /** dot cell in CSS px (default: `cellSize` of the width) */
+  /** dot cell in CSS px (default: `cellSize` of the width, times `cellScale`) */
   cell?: number;
-  /** CSS px per unit of the picture (default: from the size and the scene) */
+  /** multiplies the default cell: larger dots (default 1) */
+  cellScale?: number;
+  /** angle of the dot screen in degrees: 45 (default) as on the ink reel, 0 for a square grid */
+  screenAngle?: number;
+  /** CSS px per unit of the picture (default: from the size and the scene; flutes: the rib) */
   unit?: number;
   /** multiplies the default unit: larger, softer forms */
   unitScale?: number;
@@ -62,7 +73,16 @@ export interface HalftoneFrame {
 
 export const MAX_RINGS = 8;
 
-const SCENES: Record<HalftoneScene, number> = { vortex: 0, smoke: 1, clouds: 2 };
+/**
+ * The print of each look. Glass prints the fluted glass on a square screen with larger dots, the
+ * brand banner in halftone; ink prints the hero's own picture on the reel's 45° screen.
+ */
+export function printOf(look: Look, ink: HalftoneOptions): HalftoneOptions {
+  if (look === 'ink') return ink;
+  return { scene: 'flutes', seed: ink.seed, fade: ink.fade, cellScale: 1.25, screenAngle: 0 };
+}
+
+const SCENES: Record<HalftoneScene, number> = { vortex: 0, smoke: 1, clouds: 2, flutes: 3 };
 
 const VERTEX = `
 attribute vec2 aPos;
@@ -175,12 +195,33 @@ float clouds(vec2 p) {
   return mask * clamp(lum, 0.06, 1.0);
 }
 
+// fluted glass over a soft light, the brand banner printed: vertical ribs of uUnit px, each a lens
+// that mirrors the light behind it, lit on its left edge and a little brighter or dimmer than the
+// next; the light rises from the left edge to the right and drifts slowly
+float flutes(vec2 p) {
+  float w = uUnit;
+  float x = p.x + w * 0.125;
+  float k = floor(x / w);
+  float u = x / w - k;
+  float xs = (k + 0.5) * w - (u - 0.5) * w * 1.3;
+  vec2 q = vec2(xs, p.y) / uCss;
+  float drift = 0.05 * sin(uTime * 0.16 + uSeed * 1.7);
+  float d = q.x + (1.0 - q.y) * 0.14 + drift;
+  // at most 0.78: the brightest dots touch but leave small cyan stars between them
+  float L = 0.78 * smoothstep(0.04 + uHorizon, 1.02, d);
+  L *= 0.9 + 0.2 * hash(vec2(k, uSeed));
+  float edge = 1.0 - smoothstep(0.0, 0.2, u);
+  float shade = smoothstep(0.72, 1.0, u);
+  return clamp(L + 0.1 * edge * (0.4 + L) - 0.07 * shade * L, 0.0, 0.84);
+}
+
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uField.y - gl_FragCoord.y) / uField * uCss;
   float L;
   if (uScene == 0) L = vortex(p);
   else if (uScene == 1) L = smoke(p);
-  else L = clouds(p);
+  else if (uScene == 2) L = clouds(p);
+  else L = flutes(p);
   L *= uGain;
   for (int i = 0; i < ${MAX_RINGS}; i++) {
     vec4 g = uRings[i];
@@ -212,11 +253,12 @@ uniform float uCell;
 uniform vec3 uDark;
 uniform vec3 uDot;
 uniform vec3 uHi;
+uniform vec2 uRot;
 void main() {
   vec2 fc = gl_FragCoord.xy;
   float l = texture2D(uTex, fc / uSize).r;
   l = clamp((l - 0.5) * 1.2 + 0.5, 0.0, 1.0);
-  vec2 uv = vec2(fc.x + fc.y, fc.y - fc.x) * 0.70710678 / uCell;
+  vec2 uv = vec2(uRot.x * fc.x + uRot.y * fc.y, uRot.x * fc.y - uRot.y * fc.x) / uCell;
   vec2 f = uv - floor(uv + 0.5);
   float cov = clamp(uCell * 0.74 * sqrt(l) - length(f) * uCell + 0.5, 0.0, 1.0);
   cov *= smoothstep(0.0, 0.03, l);
@@ -245,7 +287,7 @@ const FIELD_UNIFORMS = [
   'uLight',
   'uRings',
 ] as const;
-const SCREEN_UNIFORMS = ['uTex', 'uSize', 'uCell', 'uDark', 'uDot', 'uHi'] as const;
+const SCREEN_UNIFORMS = ['uTex', 'uSize', 'uCell', 'uDark', 'uDot', 'uHi', 'uRot'] as const;
 
 function compile(gl: WebGLRenderingContext, vs: string, fs: string): WebGLProgram | null {
   const program = gl.createProgram();
@@ -335,7 +377,7 @@ export class HalftoneRenderer {
 
   private constructor(
     gl: WebGLRenderingContext,
-    private readonly opts: HalftoneOptions,
+    private opts: HalftoneOptions,
   ) {
     this.gl = gl;
     const field = compile(gl, VERTEX, FIELD);
@@ -411,6 +453,11 @@ export class HalftoneRenderer {
     this.palette = palette;
   }
 
+  /** Prints another picture on the same canvas (a look switch): the shaders stay, no new context. */
+  setOptions(opts: HalftoneOptions): void {
+    this.opts = opts;
+  }
+
   draw(frame: HalftoneFrame): void {
     const { gl, fu, su, cssW, cssH } = this;
     if (gl.isContextLost()) return;
@@ -426,7 +473,7 @@ export class HalftoneRenderer {
     gl.uniform1f(fu.uSeed, this.opts.seed ?? 0);
     gl.uniform1f(fu.uUnit, this.opts.unit ?? this.unit() * (this.opts.unitScale ?? 1));
     gl.uniform1f(fu.uSquash, this.opts.squash ?? (portrait ? 0.92 : 1.32));
-    gl.uniform1f(fu.uHorizon, this.opts.horizon ?? 0.52);
+    gl.uniform1f(fu.uHorizon, this.opts.horizon ?? (this.opts.scene === 'flutes' ? 0 : 0.52));
     gl.uniform1f(fu.uGain, this.opts.gain ?? 1);
     gl.uniform1i(fu.uScene, SCENES[this.opts.scene]);
     gl.uniform2f(fu.uCenter, frame.center[0], frame.center[1]);
@@ -450,17 +497,26 @@ export class HalftoneRenderer {
     gl.bindTexture(gl.TEXTURE_2D, this.tex);
     gl.uniform1i(su.uTex, 0);
     gl.uniform2f(su.uSize, gl.drawingBufferWidth, gl.drawingBufferHeight);
-    gl.uniform1f(su.uCell, (this.opts.cell ?? cellSize(cssW)) * this.dpr);
+    gl.uniform1f(su.uCell, this.cell() * this.dpr);
     gl.uniform3fv(su.uDark, this.palette.dark);
     gl.uniform3fv(su.uDot, this.palette.dot);
     gl.uniform3fv(su.uHi, this.palette.hi);
+    const angle = ((this.opts.screenAngle ?? 45) * Math.PI) / 180;
+    gl.uniform2f(su.uRot, Math.cos(angle), Math.sin(angle));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
-  /** CSS px per unit of the picture: the whirlpool's radius, the size of a smoke fold. */
+  /** The dot cell in CSS px. */
+  private cell(): number {
+    return this.opts.cell ?? cellSize(this.cssW) * (this.opts.cellScale ?? 1);
+  }
+
+  /** CSS px per unit of the picture: the whirlpool's radius, a smoke fold, a rib of four dots. */
   private unit(): number {
     const { cssW, cssH } = this;
     switch (this.opts.scene) {
+      case 'flutes':
+        return this.cell() * 4;
       case 'vortex':
         return cssH > cssW ? Math.max(cssW * 1.25, cssH * 0.62) : Math.max(cssW * 0.62, cssH * 1.1);
       case 'smoke':

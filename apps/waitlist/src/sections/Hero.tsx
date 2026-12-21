@@ -1,5 +1,5 @@
 /**
- * Waitlist page hero: fluted glass over cyan (glass) or halftone clouds on black (ink), a short
+ * Waitlist page hero: the glass print (glass) or halftone clouds on sky paper (ink), a short
  * title and the waitlist panel beside it (below it on phones, right after the title, so the form
  * is one thumb away).
  */

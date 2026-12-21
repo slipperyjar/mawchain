@@ -5,8 +5,10 @@ get your spot, post your card) and animated pages about the chain and its produc
 Assets serve the prerendered pages, the Worker answers `/api/*` (02 §3.3) and keeps the waitlist in D1.
 
 The look is the MAW theme (03-design-system.md §11): every page sets `<html data-theme="maw">`, so the
-`@degen/ui` tokens turn into cyan fluted glass, ink Geist type and the ripple mark. Site blocks live in
-`src/styles/site.css` on those tokens only; the shared pieces (`GlassBackdrop`, `Title`, `Emblem`,
+`@degen/ui` tokens turn into the cyan page, frosted cards, ink Geist type and the ripple mark. Heroes and
+bands are printed: the fluted glass as white halftone dots on cyan, growing with the light from left to right,
+one band of dots per rib. Site blocks live in
+`src/styles/site.css` on those tokens only; the shared pieces (`Backdrop`, `Title`, `Emblem`,
 `PageHero`, `SectionHead`, `JoinBand`) are in `src/sections/common.tsx`, the home sections in
 `src/sections/home.tsx`.
 
@@ -83,7 +85,7 @@ bundled into the pages.
 - **The line.** One spot per X account, in sign-up order: spot = the number of entrants in good standing who
   signed up before you, plus one. There are no tasks, points, invites or leaderboard. Accounts held for review
   have no spot and do not count; deleting an account moves everyone behind it up by one.
-- **The card.** The browser draws it on a 1200 × 675 canvas (`src/lib/card.ts`): the fluted glass, ripple rings
+- **The card.** The browser draws it on a 1200 × 675 canvas (`src/lib/card.ts`): the glass print, ripple rings
   around the X picture, the spot number, the handle and the site address. The picture comes from
   `GET /api/me/avatar`, a same-origin proxy of the caller's own X picture (only `pbs.twimg.com/profile_images/…`,
   images up to 1 MB), so the canvas is never tainted and the CSP stays `img-src 'self' data:`. X does not attach
@@ -101,17 +103,26 @@ bundled into the pages.
   colour. `public/look.js` is a classic same-origin script at the top of `<head>` (the CSP has no inline
   scripts): it reads `?look=` or `localStorage["maw.look"]` and sets the look before the first paint, so a
   prerendered page never flashes the other one. `src/lib/look.ts` switches it later (`setLook`, `useLook`).
-  Every hero and band renders both backdrops (`Backdrop`: `GlassBackdrop` and a halftone canvas) and CSS shows
-  the one the look names; a switch opens the new look as a circle from the switch where the browser has view
+  Every hero and band has one halftone canvas (`Backdrop`) that prints the active look; a switch reprints
+  it on the same canvas and opens the new look as a circle from the switch where the browser has view
   transitions.
-- **The halftone.** Two WebGL 1 passes per frame: a grayscale picture (a whirlpool on the home page and 404,
-  marbled smoke, rising cumulus; each page has its own seed) drawn at a quarter of the CSS size, then a 45° dot
-  screen at up to 2× device pixels within a 2.6-megapixel budget: dots grow with the light and the brightest
-  light merges them into solid ink. Behind text the dots shrink (the box of the visible words, measured with a
-  Range), edges fade out, and on the home page a ring of light leaves the mark every second, a tap adds one and
-  the mouse carries a light. 30 fps at most, only on screen, in a visible tab and in the ink look; one still
-  frame under reduced motion; a CSS dot screen stands in without WebGL. Colours come from the `--ht-*`
-  properties: sky paper, cyan dots, ink (`--maw-sky`, `--maw-cyan`, `--maw-ink`).
+- **The halftone.** Two WebGL 1 passes per frame: a grayscale picture drawn at a quarter of the CSS size, then
+  a dot screen at up to 2× device pixels within a 2.6-megapixel budget, where dots grow with the light.
+  - Glass prints `flutes`: fluted glass over a light that rises from left to right, ribs four dots wide, each
+    mirroring the light behind it and lit on its left edge, on a square screen of 10 px cells (7.5 px on phones).
+    The light stops short of full, so the brightest dots touch and leave small cyan stars between them. White
+    dots on the page cyan (`--mud-950`, `--maw-white`).
+  - Ink prints the reel's picture (a whirlpool on the home page and 404, marbled smoke, rising cumulus; each
+    page has its own seed) on a 45° screen, and the brightest light merges the dots into solid ink: sky paper,
+    cyan dots, ink (`--maw-sky`, `--maw-cyan`, `--maw-ink`).
+
+  Behind text the dots shrink (the box of the visible words, measured with a Range; on glass the clearing
+  reaches past the words and fades over a wider edge), edges fade out, and on the home page a ring of light
+  leaves the mark every second, a tap adds one and the mouse carries a light. 30 fps at most, only on screen and
+  in a visible tab; one still frame under reduced motion; a CSS dot screen stands in until the first frame and
+  without WebGL (and on the home page the line rings of `RippleField` then carry the ring a second). Colours come
+  from the `--ht-*` properties of the canvas.
+
 - **The page print.** Between the heroes the ink look is not bare paper: one faint halftone fixed to the
   screen (`PageField` in `src/sections/halftone.tsx`: smoke at twice the scale, pale cyan dots at 70% opacity,
   calmer behind the reading column) sits behind every page, and heroes and bands fade their print into it, so
@@ -144,9 +155,9 @@ pnpm --filter @degen/waitlist build:local && pnpm --filter @degen/waitlist test:
   no testnet mention outside the roadmap, no points, tasks or leaderboard, no third-party brands or banned
   words, no dead links), meta, CSP, robots and sitemap, the roadmap order and the card text helpers.
   `look.test.tsx`: `public/look.js` (nothing saved, a saved look, `?look=` wins, junk ignored) and its place
-  in every page's `<head>`, the look store and the switch (ink and back, storage, chrome colour), both
-  backdrops in every prerendered hero, the halftone pixel budget and the text box behind which the dots
-  shrink.
+  in every page's `<head>`, the look store and the switch (ink and back, storage, chrome colour), one
+  halftone canvas in every prerendered hero and band, the print of each look, the halftone pixel budget and the
+  text box behind which the dots shrink.
 
 ## What to check by hand
 

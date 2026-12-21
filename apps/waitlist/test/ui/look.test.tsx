@@ -1,6 +1,6 @@
 /**
  * The two looks of the site (03 §11.5): the pre-paint script, the look store, the switch in the top
- * bar, and both backdrops in every prerendered hero.
+ * bar, the halftone backdrop in every prerendered hero and the print of each look.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +8,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MAW_COLORS } from '@degen/ui/tokens';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cellSize, hexToRgb, pixelRatio, textBox } from '../../src/lib/halftone.ts';
+import { cellSize, hexToRgb, pixelRatio, printOf, textBox } from '../../src/lib/halftone.ts';
 import {
   LOOK_EVENT,
   LOOK_KEY,
@@ -154,21 +154,36 @@ describe('look switch', () => {
   });
 });
 
-describe('prerendered heroes carry both looks', () => {
+describe('prerendered heroes print both looks', () => {
   const paths = Object.keys(PAGES) as Array<keyof typeof PAGES>;
 
-  it.each(paths)(
-    '%s has the glass and the halftone backdrop, the page print and the switch',
-    (p) => {
-      const html = renderPage(p);
-      const glass = html.match(/class="dg-glass /g)?.length ?? 0;
-      const ink = html.match(/<canvas[^>]*class="wl-ht /g)?.length ?? 0;
-      expect(glass).toBeGreaterThan(0);
-      expect(ink).toBe(glass);
-      expect(html.match(/<canvas[^>]*class="wl-field"/g)?.length ?? 0).toBe(1);
-      expect(html).toContain('aria-label="Site look"');
-    },
-  );
+  it.each(paths)('%s has a halftone backdrop, the page print and the switch', (p) => {
+    const html = renderPage(p);
+    // one canvas per hero and band prints the active look; the smooth CSS glass is gone
+    expect(html.match(/<canvas[^>]*class="wl-ht /g)?.length ?? 0).toBeGreaterThan(0);
+    expect(html).not.toContain('class="dg-glass');
+    expect(html.match(/<canvas[^>]*class="wl-field"/g)?.length ?? 0).toBe(1);
+    expect(html).toContain('aria-label="Site look"');
+  });
+});
+
+describe('the print of each look', () => {
+  const ink = { scene: 'clouds', seed: 2, horizon: 0.66, fade: [0, 0.3] } as const;
+
+  it('glass prints the fluted glass on a square screen, keeping the seed and the fades', () => {
+    const glass = printOf('glass', ink);
+    expect(glass.scene).toBe('flutes');
+    expect(glass.screenAngle).toBe(0);
+    expect(glass.seed).toBe(2);
+    expect(glass.fade).toEqual([0, 0.3]);
+    // larger dots than the ink screen, and the clouds' horizon does not move the light
+    expect(glass.cellScale).toBeGreaterThan(1);
+    expect(glass.horizon).toBeUndefined();
+  });
+
+  it('ink prints the picture of the hero on the reel screen', () => {
+    expect(printOf('ink', ink)).toBe(ink);
+  });
 });
 
 describe('halftone helpers', () => {

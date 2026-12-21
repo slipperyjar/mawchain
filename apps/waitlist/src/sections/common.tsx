@@ -1,7 +1,8 @@
 /**
  * Building blocks shared by every page of the MAW site (03 §4, §11): the display title, the page
  * hero, the section head and the closing call to the waitlist. Heroes and bands sit on a
- * `Backdrop`: fluted glass in the glass look, a halftone field in the ink look (03 §11.5).
+ * `Backdrop`: a halftone field that prints the active look, the fluted glass as white dots on cyan
+ * (glass) or the ink reel's picture on sky paper (ink) (03 §11.5).
  */
 import { Eyebrow, MawRipple } from '@degen/ui';
 import { ArrowRight } from 'lucide-react';
@@ -74,7 +75,7 @@ export function PageHero({
   title: string;
   lead: string;
   art?: ReactNode;
-  /** the picture of the halftone in the ink look */
+  /** the picture of the halftone in the ink look (glass always prints the fluted glass) */
   scene?: HalftoneScene;
   seed?: number;
 }) {

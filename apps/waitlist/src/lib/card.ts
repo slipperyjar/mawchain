@@ -5,8 +5,10 @@
  * the picture is the caller's own, served same-origin by the Worker (`GET /api/me/avatar`) so the
  * canvas stays exportable.
  *
- * It follows the look of the site (03 §11.5): fluted glass in the glass look; in the ink look, the
- * picture sits in the throat of a halftone whirlpool on black, as on the ink reel.
+ * It follows the look of the site (03 §11.5): in the glass look, the fluted glass printed as white
+ * dots on cyan; in the ink look, the picture sits in the throat of a halftone whirlpool on sky
+ * paper. Without WebGL the glass card falls back to the smooth fluted glass and the ink card to
+ * plain paper.
  *
  * Colours come from `MAW_COLORS` (the TS mirror of theme-maw.css that the OG cards use), shapes
  * from the brand kit (`MAW_MARK_PATH`), type from the self-hosted Geist faces.
@@ -30,7 +32,10 @@ export interface CardInput {
   host: string;
   /** the look of the card; glass when left out */
   look?: Look;
-  /** ink look: the halftone print behind everything (`inkPrint`); plain paper when null */
+  /**
+   * the halftone print behind everything (`glassPrint` or `inkPrint`); null for the stand-in
+   * (smooth fluted glass, or plain paper in the ink look)
+   */
   print?: CanvasImageSource | null;
 }
 
@@ -80,6 +85,35 @@ function paintOf(look: Look): CardPaint {
 
 /** Where the picture sits on the card (both looks). */
 const PIC = { cx: 905, cy: 300, r: 138 } as const;
+
+/**
+ * The glass card's backdrop: the fluted glass printed as white dots on the cyan page, as on the
+ * site's heroes. The light starts past the spot and rises towards the picture on the right; the
+ * dots clear under the name and handle, so they read.
+ */
+export function glassPrint(): HTMLCanvasElement | null {
+  const { width: W, height: H } = CARD;
+  const frame: HalftoneFrame = {
+    time: 0,
+    center: [PIC.cx, PIC.cy],
+    keep: [PIC.cx, PIC.cy + PIC.r + 92, 230, 52],
+    keepStrength: 0.9,
+    keepSoft: 110,
+    light: [0, 0, 0],
+    rings: [],
+  };
+  return printHalftone(
+    W,
+    H,
+    { scene: 'flutes', seed: 3, cell: 10, screenAngle: 0, horizon: 0.3, fade: [0, 0] },
+    frame,
+    {
+      dark: hexToRgb(MAW_COLORS.page),
+      dot: hexToRgb(MAW_COLORS.white),
+      hi: hexToRgb(MAW_COLORS.white),
+    },
+  );
+}
 
 /**
  * The ink card's backdrop: a still halftone whirlpool printed on sky paper. The picture sinks into the
@@ -177,8 +211,9 @@ export function withAlpha(hex: string, a: number): string {
 }
 
 /**
- * Fluted glass, as `flutedGlassSvg` of the OG cards draws it: a cyan gradient, a soft white light
- * and vertical ribs, each lit on one edge and shaded on the other.
+ * Smooth fluted glass, as `flutedGlassSvg` of the OG cards draws it: a cyan gradient, a soft white
+ * light and vertical ribs, each lit on one edge and shaded on the other. The glass card's stand-in
+ * where WebGL is missing.
  */
 function glass(ctx: CanvasRenderingContext2D): void {
   const { width: W, height: H } = CARD;
@@ -314,14 +349,15 @@ export function drawCard(ctx: CanvasRenderingContext2D, input: CardInput): void 
   const p = paintOf(look);
   ctx.clearRect(0, 0, W, H);
 
-  // the picture, right half: in its ripple (glass) or in the throat of the whirlpool (ink)
+  // the picture, right half: in its ripple on the glass print, or in the throat of the whirlpool
   const { cx, cy, r } = PIC;
   if (look === 'ink') {
     ctx.fillStyle = MAW_COLORS.sky;
     ctx.fillRect(0, 0, W, H);
     if (input.print) ctx.drawImage(input.print, 0, 0, W, H);
   } else {
-    glass(ctx);
+    if (input.print) ctx.drawImage(input.print, 0, 0, W, H);
+    else glass(ctx);
     ripple(ctx, cx, cy, r);
   }
   picture(ctx, input, p, cx, cy, r);
@@ -406,7 +442,8 @@ export async function renderCard(input: CardInput): Promise<RenderedCard | null>
   }
   if (!ctx || typeof ctx.roundRect !== 'function') return null;
   await loadCardFonts();
-  const print = input.look === 'ink' && input.print === undefined ? inkPrint() : input.print;
+  const print =
+    input.print !== undefined ? input.print : input.look === 'ink' ? inkPrint() : glassPrint();
   drawCard(ctx, { ...input, print });
   const blob = await new Promise<Blob | null>((res) => cv.toBlob(res, 'image/png'));
   if (!blob) return null;
