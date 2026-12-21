@@ -1,13 +1,14 @@
 /**
- * The two looks of the site, switched live from the dock in the corner (SiteShell):
+ * The two looks of the site, switched live from the top bar (SiteShell):
  *
  * - **glass** (default): cyan fluted glass, ink type, white light (03 §2.2);
- * - **ink**: the black field and the cyan halftone of the ink reel, ice type (03 §11.5).
+ * - **ink**: the ink reel inverted, a cyan halftone printed on ice paper, ink type (03 §11.5).
  *
- * The look lives on `<html>`: `data-look` for the site's own blocks and `data-theme` for the
- * `@degen/ui` tokens (`maw` = glass, `ink` = the ink variant). `public/look.js` sets both before
- * the first paint from `?look=` or the saved choice, so a prerendered page never flashes the other
- * look; this module switches them afterwards and lets React and canvas code follow.
+ * The look lives on `<html data-look>`. Both looks use the light `@degen/ui` tokens
+ * (`data-theme="maw"`); the ink look only swaps the page and card fills (site.css).
+ * `public/look.js` sets the look before the first paint from `?look=` or the saved choice, so a
+ * prerendered page never flashes the other look; this module switches it afterwards and lets React
+ * and canvas code follow.
  */
 import { useSyncExternalStore } from 'react';
 
@@ -38,7 +39,6 @@ export function currentLook(): Look {
 export function applyLook(look: Look, doc: Document = document): void {
   const root = doc.documentElement;
   root.dataset.look = look;
-  root.dataset.theme = look === 'ink' ? 'ink' : 'maw';
   const meta = doc.querySelector('meta[name="theme-color"]');
   const color = meta?.getAttribute(look === 'ink' ? 'data-ink' : 'data-glass');
   if (meta && color) meta.setAttribute('content', color);

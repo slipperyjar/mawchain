@@ -81,7 +81,7 @@ export const MAW_COLORS = {
   'cyan-deep': '#0493C7',
   // ink type and the white light
   ink: '#04161F',
-  // the halftone field of the ink reel and the site's ink look
+  // the halftone field of the ink promo reel
   black: '#03080B',
   'ink-dim': '#06384D',
   'ink-faint': '#08405A',

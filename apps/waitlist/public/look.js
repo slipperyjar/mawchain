@@ -20,7 +20,6 @@
   if (look !== 'ink') look = 'glass';
   root.setAttribute('data-look', look);
   if (look === 'ink') {
-    root.setAttribute('data-theme', 'ink');
     const meta = document.querySelector('meta[name="theme-color"]');
     const ink = meta && meta.getAttribute('data-ink');
     if (ink) meta.setAttribute('content', ink);

@@ -41,9 +41,6 @@ export interface HalftoneOptions {
   gain?: number;
 }
 
-/** A box in CSS px: centre and half sizes. */
-export type HalftoneBox = readonly [cx: number, cy: number, halfWidth: number, halfHeight: number];
-
 /** One ring of light: centre and radius in CSS px, strength 0…1. */
 export type HalftoneRing = readonly [x: number, y: number, radius: number, strength: number];
 
@@ -52,13 +49,11 @@ export interface HalftoneFrame {
   time: number;
   /** CSS px: the whirlpool's throat */
   center: readonly [number, number];
-  /** CSS px box where the dots shrink so text reads */
-  keep: HalftoneBox | null;
-  /** more keep boxes, treated like `keep` (the first MAX_KEEPS count) */
-  boxes?: readonly HalftoneBox[];
-  /** how much the keep boxes darken, 0…1 */
+  /** CSS px box (cx, cy, half width, half height) where the dots shrink so text reads */
+  keep: readonly [number, number, number, number] | null;
+  /** how much the keep box darkens, 0…1 */
   keepStrength: number;
-  /** CSS px over which the keep boxes fade out */
+  /** CSS px over which the keep box fades out */
   keepSoft: number;
   /** pointer light: CSS px and strength 0…1 */
   light: readonly [number, number, number];
@@ -66,7 +61,6 @@ export interface HalftoneFrame {
 }
 
 export const MAX_RINGS = 8;
-export const MAX_KEEPS = 12;
 
 const SCENES: Record<HalftoneScene, number> = { vortex: 0, smoke: 1, clouds: 2 };
 
@@ -89,7 +83,6 @@ uniform float uGain;
 uniform int uScene;
 uniform vec2 uCenter;
 uniform vec4 uKeep;
-uniform vec4 uBoxes[${MAX_KEEPS}];
 uniform float uKeepK;
 uniform float uKeepSoft;
 uniform vec2 uFade;
@@ -182,12 +175,6 @@ float clouds(vec2 p) {
   return mask * clamp(lum, 0.06, 1.0);
 }
 
-// signed distance to a box (centre, half sizes), negative inside
-float boxDistance(vec2 p, vec4 box) {
-  vec2 q = abs(p - box.xy) - box.zw;
-  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
-}
-
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uField.y - gl_FragCoord.y) / uField * uCss;
   float L;
@@ -205,12 +192,9 @@ void main() {
     vec2 dl = (p - uLight.xy) / 190.0;
     L += uLight.z * 0.34 * exp(-dot(dl, dl));
   }
-  if (uKeepK > 0.0) {
-    float d = 1e5;
-    if (uKeep.z > 0.0) d = boxDistance(p, uKeep);
-    for (int i = 0; i < ${MAX_KEEPS}; i++) {
-      if (uBoxes[i].z > 0.0) d = min(d, boxDistance(p, uBoxes[i]));
-    }
+  if (uKeep.z > 0.0) {
+    vec2 q = abs(p - uKeep.xy) - uKeep.zw;
+    float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
     L *= 1.0 - uKeepK * (1.0 - smoothstep(-0.3 * uKeepSoft, uKeepSoft, d));
   }
   float y = p.y / uCss.y;
@@ -255,7 +239,6 @@ const FIELD_UNIFORMS = [
   'uScene',
   'uCenter',
   'uKeep',
-  'uBoxes',
   'uKeepK',
   'uKeepSoft',
   'uFade',
@@ -315,7 +298,6 @@ export class HalftoneRenderer {
   private readonly tex: WebGLTexture;
   private readonly fbo: WebGLFramebuffer;
   private readonly rings = new Float32Array(MAX_RINGS * 4);
-  private readonly boxes = new Float32Array(MAX_KEEPS * 4);
   private cssW = 1;
   private cssH = 1;
   private fieldW = 1;
@@ -450,11 +432,7 @@ export class HalftoneRenderer {
     gl.uniform2f(fu.uCenter, frame.center[0], frame.center[1]);
     const k = frame.keep;
     gl.uniform4f(fu.uKeep, k?.[0] ?? 0, k?.[1] ?? 0, k?.[2] ?? 0, k?.[3] ?? 0);
-    this.boxes.fill(0);
-    const boxes = (frame.boxes ?? []).slice(0, MAX_KEEPS);
-    boxes.forEach((b, i) => this.boxes.set(b, i * 4));
-    gl.uniform4fv(fu.uBoxes, this.boxes);
-    gl.uniform1f(fu.uKeepK, k || boxes.length > 0 ? frame.keepStrength : 0);
+    gl.uniform1f(fu.uKeepK, k ? frame.keepStrength : 0);
     gl.uniform1f(fu.uKeepSoft, Math.max(1, frame.keepSoft));
     const fade = this.opts.fade ?? [0, 0];
     gl.uniform2f(fu.uFade, fade[0], fade[1]);
@@ -576,7 +554,7 @@ export function paletteOf(el: Element): HalftonePalette | null {
  * nodes measured with a Range, so a block that spans the page counts only as wide as its words.
  * Screen-reader-only copies are skipped. Null when nothing is laid out.
  */
-export function textBox(el: Element, frame: DOMRect): HalftoneBox | null {
+export function textBox(el: Element, frame: DOMRect): [number, number, number, number] | null {
   let l = Infinity;
   let t = Infinity;
   let r = -Infinity;
@@ -599,136 +577,4 @@ export function textBox(el: Element, frame: DOMRect): HalftoneBox | null {
   for (const btn of el.querySelectorAll('.dg-btn')) add(btn.getBoundingClientRect());
   if (!Number.isFinite(l)) return null;
   return [(l + r) / 2 - frame.left, (t + b) / 2 - frame.top, (r - l) / 2, (b - t) / 2];
-}
-
-/** A rectangle in page px: left, top, right, bottom. */
-export type PageRect = [left: number, top: number, right: number, bottom: number];
-
-/** Alpha of a computed CSS colour (`rgb()`, `rgba()`, `color(… / a)`, `transparent`). */
-export function colorAlpha(value: string): number {
-  const v = value.trim();
-  if (v === '' || v === 'transparent') return 0;
-  const slash = /\/\s*([\d.]+)(%?)\s*\)$/.exec(v);
-  if (slash) return Number(slash[1]) / (slash[2] ? 100 : 1);
-  const rgba = /^rgba\((?:[^,]+,){3}\s*([\d.]+)\s*\)$/.exec(v);
-  if (rgba) return Number(rgba[1]);
-  return 1;
-}
-
-/**
- * The words that sit right on the page print, as page-px boxes: one box per block of text, blocks that
- * nearly touch merged into one. Text inside `skip`, screen-reader copy and text on a surface of its own
- * (an ancestor up to the root with a background at least half opaque: a card, a chip) is left out, since
- * it already reads.
- */
-export function textBlocks(
-  roots: readonly Element[],
-  skip: string,
-  gap: readonly [x: number, y: number],
-): PageRect[] {
-  const blocks = new Map<Element, PageRect>();
-  const surface = new Map<Element, boolean>();
-  const blockOf = new Map<Element, Element>();
-  for (const root of roots) {
-    const doc = root.ownerDocument;
-    const view = doc.defaultView;
-    if (!view) continue;
-    const sx = view.scrollX;
-    const sy = view.scrollY;
-    const onSurface = (el: Element): boolean => {
-      const known = surface.get(el);
-      if (known !== undefined) return known;
-      const own = colorAlpha(view.getComputedStyle(el).backgroundColor) >= 0.5;
-      const up = el.parentElement;
-      const res = own || (el !== root && up !== null && onSurface(up));
-      surface.set(el, res);
-      return res;
-    };
-    const block = (el: Element): Element => {
-      const known = blockOf.get(el);
-      if (known) return known;
-      const inline = view.getComputedStyle(el).display.startsWith('inline');
-      const up = el.parentElement;
-      const res = inline && el !== root && up ? block(up) : el;
-      blockOf.set(el, res);
-      return res;
-    };
-    const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    const range = doc.createRange();
-    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const el = n.parentElement;
-      if (!el || !n.textContent?.trim()) continue;
-      if (el.closest(`${skip}, .dg-sr-only`) || onSurface(el)) continue;
-      range.selectNodeContents(n);
-      const r = range.getBoundingClientRect();
-      if (r.width < 1 || r.height < 1) continue;
-      const b = block(el);
-      const box = blocks.get(b);
-      const next: PageRect = [r.left + sx, r.top + sy, r.right + sx, r.bottom + sy];
-      blocks.set(b, box ? union(box, next) : next);
-    }
-  }
-  return mergeRects([...blocks.values()], gap);
-}
-
-function union(a: PageRect, b: PageRect): PageRect {
-  return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
-}
-
-/** Merges rects that overlap once grown by `gap`, until none do; sorted by top. */
-export function mergeRects(rects: readonly PageRect[], gap: readonly [number, number]): PageRect[] {
-  const near = (a: PageRect, b: PageRect) =>
-    a[0] - gap[0] < b[2] && b[0] - gap[0] < a[2] && a[1] - gap[1] < b[3] && b[1] - gap[1] < a[3];
-  let out = rects.map((r) => [...r] as PageRect);
-  for (let merged = true; merged;) {
-    merged = false;
-    const next: PageRect[] = [];
-    for (const r of out) {
-      const at = next.findIndex((n) => near(n, r));
-      const hit = at < 0 ? undefined : next[at];
-      if (hit) {
-        next[at] = union(hit, r);
-        merged = true;
-      } else next.push(r);
-    }
-    out = next;
-  }
-  return out.sort((a, b) => a[1] - b[1]);
-}
-
-/**
- * The keep boxes for one screen: the rects within `margin` of the view (top `scrollY`, `height` tall),
- * in view px; past `max`, the two closest neighbours (by top) are joined until it fits.
- */
-export function boxesInView(
-  rects: readonly PageRect[],
-  scrollY: number,
-  height: number,
-  margin: number,
-  max: number,
-): HalftoneBox[] {
-  const seen = rects
-    .filter((r) => r[3] > scrollY - margin && r[1] < scrollY + height + margin)
-    .map((r) => [...r] as PageRect)
-    .sort((a, b) => a[1] - b[1]);
-  while (seen.length > Math.max(1, max)) {
-    let at = 0;
-    let best = Infinity;
-    seen.forEach((r, i) => {
-      const below = seen[i + 1];
-      if (below && below[1] - r[3] < best) {
-        best = below[1] - r[3];
-        at = i;
-      }
-    });
-    const [a, b] = seen.slice(at, at + 2);
-    if (!a || !b) break;
-    seen.splice(at, 2, union(a, b));
-  }
-  return seen.map((r) => [
-    (r[0] + r[2]) / 2,
-    (r[1] + r[3]) / 2 - scrollY,
-    (r[2] - r[0]) / 2,
-    (r[3] - r[1]) / 2,
-  ]);
 }

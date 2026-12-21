@@ -10,8 +10,8 @@ The look is the MAW theme (03-design-system.md §11): every page sets `<html dat
 `PageHero`, `SectionHead`, `JoinBand`) are in `src/sections/common.tsx`, the home sections in
 `src/sections/home.tsx`.
 
-The site has a second look, **Ink** (03 §11.5): the black field and the cyan halftone of the ink promo reel,
-ice type, the white mark in the throat of a whirlpool. A **Glass / Ink** switch in the top bar of every page
+The site has a second look, **Ink** (03 §11.5): the ink promo reel inverted, a cyan halftone printed on ice
+paper with ink where the dots merge, ink type, the mark in the throat of a whirlpool. A **Glass / Ink** switch in the top bar of every page
 flips the whole site live, so the two can be compared on the real pages; the choice is remembered on the
 device, and `?look=ink` or `?look=glass` in any link opens that look (and remembers it). Glass stays the
 default. The halftone is drawn live with WebGL (`src/lib/halftone.ts`, `src/sections/halftone.tsx`); the share
@@ -95,8 +95,9 @@ bundled into the pages.
   Turnstile on, the panel solves the captcha and uses `POST /api/auth/x/start` instead. The access token reads
   `users/me` (with `profile_image_url`) once, is revoked at once and is never stored. Sessions are HMAC-signed
   HttpOnly cookies.
-- **The looks.** `<html data-look>` is `glass` or `ink`; `data-theme` follows (`maw` or `ink`) so every
-  `@degen/ui` component switches with it, and the `theme-color` meta takes its `data-glass` / `data-ink`
+- **The looks.** `<html data-look>` is `glass` or `ink`. Both keep the light `@degen/ui` tokens
+  (`data-theme="maw"`): the ink look only swaps the page fill to ice paper and the cards to white paper
+  (unlayered tokens at the end of `site.css`), and the `theme-color` meta takes its `data-glass` / `data-ink`
   colour. `public/look.js` is a classic same-origin script at the top of `<head>` (the CSP has no inline
   scripts): it reads `?look=` or `localStorage["maw.look"]` and sets the look before the first paint, so a
   prerendered page never flashes the other one. `src/lib/look.ts` switches it later (`setLook`, `useLook`).
@@ -106,19 +107,16 @@ bundled into the pages.
 - **The halftone.** Two WebGL 1 passes per frame: a grayscale picture (a whirlpool on the home page and 404,
   marbled smoke, rising cumulus; each page has its own seed) drawn at a quarter of the CSS size, then a 45° dot
   screen at up to 2× device pixels within a 2.6-megapixel budget: dots grow with the light and the brightest
-  light merges them into ice. Behind text the dots shrink (the box of the visible words, measured with a
+  light merges them into solid ink. Behind text the dots shrink (the box of the visible words, measured with a
   Range), edges fade out, and on the home page a ring of light leaves the mark every second, a tap adds one and
   the mouse carries a light. 30 fps at most, only on screen, in a visible tab and in the ink look; one still
   frame under reduced motion; a CSS dot screen stands in without WebGL. Colours come from the `--ht-*`
-  properties (`--maw-black`, `--maw-cyan-hi`, `--maw-ice`).
-- **The page print.** Between the heroes the ink look is not plain black: one halftone fixed to the screen
-  (`PageField` in `src/sections/halftone.tsx`: smoke in the heroes' cyan and ice, finer on a phone) sits behind
-  every page, as light as the heroes, and heroes and bands fade their own print into it, so a page reads as one
-  sheet. The words that sit right on it keep their contrast the way the hero copy does: the dots shrink in a
-  soft box around each block of text (`textBlocks`, measured from the words with a Range and merged where
-  blocks nearly touch; text on a card or chip is left out, the card has its own surface). It never moves on
-  its own: the smoke folds with the scroll position and is redrawn only on scroll, resize, a look switch or a
-  return to the tab; the words are measured again when scrolling stops or the layout changes.
+  properties: ice paper, cyan dots, ink (`--maw-ice`, `--maw-cyan`, `--maw-ink`).
+- **The page print.** Between the heroes the ink look is not bare paper: one faint halftone fixed to the
+  screen (`PageField` in `src/sections/halftone.tsx`: smoke at twice the scale, pale cyan dots at 45% opacity,
+  calmer behind the reading column) sits behind every page, and heroes and bands fade their print into it, so
+  a page reads as one sheet. It never moves on its own: the smoke folds with the scroll position and is
+  redrawn only on scroll, resize, a look switch or a return to the tab.
 - **Abuse.** Origin + JSON content-type checks on every write (CSRF), per-IP (hashed) and per-entrant rate
   limits in D1, optional Turnstile before X sign-in, manual review and bans (SETUP.md §6).
 
@@ -158,10 +156,10 @@ pnpm --filter @degen/waitlist build:local && pnpm --filter @degen/waitlist test:
 2. Glass readability on a real phone in sunlight and in dark mode of the OS (the site stays light on purpose).
 3. The Ink look (top bar → Ink, or `https://mawchain.com/?look=ink`): the whirlpool turns smoothly and the
    phone stays cool in the X in-app browser on an iPhone and a mid-range Android, the text over the halftone
-   reads, the page print under the sections is light but every heading and paragraph on it reads, and it scrolls
-   without jank, the switch
+   reads, the page print under the sections stays calm while reading and scrolls without jank, the switch
    opens the new look as a circle (Chrome, Safari 18+) and snaps elsewhere, the look holds across pages and
-   after a reload, and the share card comes out in ink (UNVERIFIED on real devices).
+   after a reload, the ink look stays easy on the eyes in sunlight, and the share card comes out on paper
+   (UNVERIFIED on real devices).
 4. A real X sign-in on `https://mawchain.com/waitlist/` with your X app (callback
    `https://mawchain.com/api/auth/x/callback`, X's consent screen right after the tap, the `?x=linked` toast),
    then the card shows your real X picture (UNVERIFIED against live X). Once in Safari or Chrome, once in the X

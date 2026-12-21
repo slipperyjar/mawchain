@@ -8,16 +8,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MAW_COLORS } from '@degen/ui/tokens';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  boxesInView,
-  cellSize,
-  colorAlpha,
-  hexToRgb,
-  mergeRects,
-  pixelRatio,
-  textBlocks,
-  textBox,
-} from '../../src/lib/halftone.ts';
+import { cellSize, hexToRgb, pixelRatio, textBox } from '../../src/lib/halftone.ts';
 import {
   LOOK_EVENT,
   LOOK_KEY,
@@ -71,7 +62,8 @@ describe('public/look.js (first paint)', () => {
     localStorage.setItem(LOOK_KEY, 'ink');
     boot();
     expect(document.documentElement.dataset.look).toBe('ink');
-    expect(document.documentElement.dataset.theme).toBe('ink');
+    // the ink look prints on paper: the light @degen/ui tokens stay
+    expect(document.documentElement.dataset.theme).toBe('maw');
     expect(meta()).toBe('ink-colour');
   });
 
@@ -111,10 +103,10 @@ describe('look store', () => {
     expect(parseLook(undefined)).toBeNull();
   });
 
-  it('applyLook sets the look, the @degen/ui theme and the chrome colour', () => {
+  it('applyLook sets the look and the chrome colour, and keeps the light theme', () => {
     applyLook('ink');
     expect(currentLook()).toBe('ink');
-    expect(document.documentElement.dataset.theme).toBe('ink');
+    expect(document.documentElement.dataset.theme).toBe('maw');
     expect(meta()).toBe('ink-colour');
     applyLook('glass');
     expect(currentLook()).toBe('glass');
@@ -152,7 +144,7 @@ describe('look switch', () => {
 
     await user.click(screen.getByRole('radio', { name: 'Ink' }));
     expect(document.documentElement.dataset.look).toBe('ink');
-    expect(document.documentElement.dataset.theme).toBe('ink');
+    expect(document.documentElement.dataset.theme).toBe('maw');
     expect(localStorage.getItem(LOOK_KEY)).toBe('ink');
     expect(screen.getByRole('radio', { name: 'Ink' })).toHaveAttribute('aria-checked', 'true');
 
@@ -217,89 +209,5 @@ describe('halftone helpers', () => {
     host.remove();
     // Seen + Lead: x 100…410, y 50…160
     expect(box).toEqual([255, 105, 155, 55]);
-  });
-});
-
-describe('page print keep boxes', () => {
-  // a colour as getComputedStyle reports it, from a brand constant
-  const computed = (fn: 'rgb' | 'rgba', hex: string, alpha?: number) =>
-    `${fn}(${hexToRgb(hex)
-      .map((c) => Math.round(c * 255))
-      .concat(alpha === undefined ? [] : [alpha])
-      .join(', ')})`;
-
-  it('reads the alpha of computed colours', () => {
-    expect(colorAlpha('transparent')).toBe(0);
-    expect(colorAlpha(computed('rgba', MAW_COLORS.black, 0))).toBe(0);
-    expect(colorAlpha(computed('rgba', MAW_COLORS.black, 0.4))).toBe(0.4);
-    expect(colorAlpha(computed('rgb', MAW_COLORS.black))).toBe(1);
-    expect(colorAlpha('color(srgb 0.03 0.12 0.16 / 0.88)')).toBe(0.88);
-    expect(colorAlpha('color(srgb 0.03 0.12 0.16 / 55%)')).toBe(0.55);
-  });
-
-  it('merges blocks that nearly touch and keeps apart the ones that do not', () => {
-    const merged = mergeRects(
-      [
-        [0, 500, 100, 540],
-        [0, 0, 300, 40],
-        [0, 60, 200, 100],
-      ],
-      [40, 28],
-    );
-    expect(merged).toEqual([
-      [0, 0, 300, 100],
-      [0, 500, 100, 540],
-    ]);
-  });
-
-  it('keeps the boxes near the view, in view px, and joins the closest past the cap', () => {
-    const rects: Array<[number, number, number, number]> = [
-      [0, 0, 100, 50],
-      [0, 1000, 200, 1040],
-      [0, 1100, 200, 1140],
-      [0, 1400, 200, 1440],
-      [0, 5000, 100, 5050],
-    ];
-    expect(boxesInView(rects, 1000, 800, 40, 8)).toEqual([
-      [100, 20, 100, 20],
-      [100, 120, 100, 20],
-      [100, 420, 100, 20],
-    ]);
-    // capped at two: the two closest (1000…1040 and 1100…1140) become one
-    expect(boxesInView(rects, 1000, 800, 40, 2)).toEqual([
-      [100, 70, 100, 70],
-      [100, 420, 100, 20],
-    ]);
-  });
-
-  it('measures the words on the page, not those in a hero or on a card', () => {
-    const host = document.createElement('main');
-    host.innerHTML = [
-      '<section class="wl-hero"><h1>Hero words</h1></section>',
-      '<h2>Section <span>title</span></h2>',
-      `<div style="background-color: ${computed('rgb', MAW_COLORS.black)}"><p>Card words</p></div>`,
-      '<p>Far below</p>',
-    ].join('');
-    document.body.append(host);
-    const rects = new Map<string, DOMRect>([
-      ['Hero words', new DOMRect(0, 0, 900, 80)],
-      ['Section ', new DOMRect(100, 900, 200, 50)],
-      ['title', new DOMRect(300, 900, 120, 50)],
-      ['Card words', new DOMRect(100, 1000, 400, 20)],
-      ['Far below', new DOMRect(100, 1600, 300, 20)],
-    ]);
-    const proto = Range.prototype as { getBoundingClientRect?: () => DOMRect };
-    const had = Object.getOwnPropertyDescriptor(proto, 'getBoundingClientRect');
-    proto.getBoundingClientRect = function (this: Range) {
-      return rects.get(this.startContainer.textContent ?? '') ?? new DOMRect();
-    };
-    const blocks = textBlocks([host], '.wl-hero', [40, 28]);
-    if (had) Object.defineProperty(proto, 'getBoundingClientRect', had);
-    else delete proto.getBoundingClientRect;
-    host.remove();
-    expect(blocks).toEqual([
-      [100, 900, 420, 950],
-      [100, 1600, 400, 1620],
-    ]);
   });
 });

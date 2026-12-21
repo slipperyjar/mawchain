@@ -2142,16 +2142,21 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   on ink they turn cyan instead of disappearing on black.
 - **The share card follows the look** — in ink the picture sits in the throat of a still whirlpool, printed by
   the same renderer; without WebGL the card is plain black with the same type.
-- **One light page print under the sections, with the dots shrinking around the words** — the owner found
-  the plain black under the heroes flat, then found a dim print too dark, and wants the whole page as light as
-  the heroes. A single fixed canvas per page prints the same cyan smoke as the heroes; readability comes the way
-  it does in the heroes, not from dimming: the dots shrink in a soft box around each block of words that sits
-  right on the print (up to 12 boxes per screen, measured from the text with a Range), and cards keep their
-  own surfaces (the translucent ink roadmap cards go nearly opaque, so the print does not haze their text). It is
-  still while the reader reads: the picture follows the scroll position and is drawn only on scroll, resize and
-  a look switch.
-- **The big figures (`≈ 1 s`, `maw1`) are plain ice with a cyan glow, not screened** — the owner found the
-  dot-screened gradient type ugly; on a light print the figures need clean edges.
+- **One dim page print under the sections, not plain black and not more heroes** — the owner found the plain
+  black under the heroes flat and asked for one whole page that does not tire the eyes. A single fixed canvas
+  per page prints a large, dim smoke (deep-cyan dots at 45% opacity, calmer behind the reading column) and
+  heroes and bands fade into it. It is still while the reader reads: the picture follows the scroll position
+  and is drawn only on scroll, resize and a look switch, so it costs nothing on a still page.
 - **The chain page leads with markets, not speed** — the owner wants the emphasis off speed. The title is
   "Markets, built in" and the lead names the native markets first; one-second finality stays a fact in the
   lead and in the consensus section.
+- **Ink prints on paper: the reel inverted** — the owner found the black site heavy and asked for the same
+  look in light colours, as an inversion. The page is ice paper, cards are white paper, the dots stay cyan and
+  merge into ink where the reel had ice, type and the mark are ink. The ink look now keeps the light
+  `@degen/ui` theme (`data-theme="maw"`) and only swaps the page and card fills, so no component needs a third
+  palette; the black-field version, its ink theme and its cyan accents are dropped. `--maw-black` stays as
+  the reel's field. The faint page print and the heroes' fades carry over unchanged.
+- **The big figures (`≈ 1 s`, `maw1`) are plain type in both looks** — the owner found the dot-screened
+  figures ugly.
+- **A brighter page print was tried and dropped** — a full-strength print under every section, with the dots
+  shrinking around each block of words, made the page loud; the owner asked to go back.

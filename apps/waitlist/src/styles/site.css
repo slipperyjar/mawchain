@@ -2217,12 +2217,13 @@
 
   /* ------------------------------------------------------ ink: halftone */
   /* The halftone field (src/lib/halftone.ts) takes the place of the fluted glass and the ripple
-     canvas. It fades in on its first frame; until then, and where WebGL is missing, a still dot
-     screen in CSS stands in. */
+     canvas: the ink reel inverted, cyan dots printed on ice paper, ink where they merge. It fades
+     in on its first frame; until then, and where WebGL is missing, a still dot screen in CSS
+     stands in. */
   .wl-ht {
-    --ht-dark: var(--maw-black);
-    --ht-dot: var(--maw-cyan-hi);
-    --ht-hi: var(--maw-ice);
+    --ht-dark: var(--maw-ice);
+    --ht-dot: var(--maw-cyan);
+    --ht-hi: var(--maw-ink);
     position: absolute;
     inset: 0;
     z-index: -1;
@@ -2252,7 +2253,7 @@
     background: transparent;
     box-shadow: none;
     backdrop-filter: none;
-    color: var(--maw-ice);
+    color: var(--maw-ink);
   }
   :root[data-look='ink'] .wl-home__lens svg {
     width: 58px;
@@ -2280,7 +2281,7 @@
     z-index: -2;
     background: radial-gradient(
         circle at center,
-        color-mix(in srgb, var(--maw-cyan-hi) 70%, transparent) 0 1.6px,
+        color-mix(in srgb, var(--maw-cyan) 60%, transparent) 0 1.6px,
         transparent 2.2px
       )
       0 0 / 8px 8px;
@@ -2288,12 +2289,11 @@
     opacity: 0.45;
   }
 
-  /* the page print (PageField): one halftone behind the whole page, fixed to the screen, as light as
-     the heroes; the dots shrink around the words that sit on it */
+  /* the page print (PageField): one faint halftone behind the whole page, fixed to the screen */
   .wl-field {
-    --ht-dark: var(--maw-black);
+    --ht-dark: var(--maw-ice);
     --ht-dot: var(--maw-cyan-hi);
-    --ht-hi: var(--maw-ice);
+    --ht-hi: var(--maw-cyan);
     position: fixed;
     inset: 0;
     z-index: -1;
@@ -2308,22 +2308,18 @@
     display: block;
   }
   .wl-field[data-live] {
-    opacity: 1;
+    opacity: 0.45;
   }
 
-  /* print details: sections part on a row of halftone dots, the big figures glow ice */
+  /* print details: sections part on a row of halftone dots */
   :root[data-look='ink'] .wl-section + .wl-section {
     border-top-color: transparent;
     background: radial-gradient(
         circle at center,
-        color-mix(in srgb, var(--maw-cyan-hi) 55%, transparent) 0 1.2px,
+        color-mix(in srgb, var(--maw-cyan) 60%, transparent) 0 1.2px,
         transparent 1.7px
       )
       top center / 8px 4px repeat-x;
-  }
-  :root[data-look='ink'] .wl-pillar__big {
-    color: var(--maw-ice);
-    text-shadow: 0 0 36px color-mix(in srgb, var(--maw-cyan-hi) 45%, transparent);
   }
   @media (max-width: 380px) {
     .wl-top__name {
@@ -2331,13 +2327,10 @@
     }
   }
 
-  /* glass tints that read as grey on black: the ink look uses its own surfaces */
-  :root[data-look='ink'] :is(.wl-phase--later, .wl-phase--next) .wl-phase__card,
+  /* on paper a white glass edge disappears: the quiet cards (no shadow) take an ink hairline */
+  :root[data-look='ink'] :is(.wl-phase--later, .wl-phase--next, .wl-phase--done) .wl-phase__card,
   :root[data-look='ink'] :is(.wl-track__step--later, .wl-track__step--next) {
-    background: color-mix(in srgb, var(--mud-900) 88%, transparent);
-  }
-  :root[data-look='ink'] .wl-phase--done .wl-phase__card {
-    background: color-mix(in srgb, var(--mud-900) 92%, transparent);
+    border-color: var(--line);
   }
   :root[data-look='ink'] .wl-phero__emblem {
     display: none;
@@ -2345,8 +2338,8 @@
   /* small labels of hero art (the app wall) over the print */
   :root[data-look='ink'] .wl-phero__art {
     text-shadow:
-      0 0 2px var(--maw-black),
-      0 0 10px var(--maw-black);
+      0 0 2px var(--maw-ice),
+      0 0 10px var(--maw-ice);
   }
   :root[data-look='ink'] :is(.wl-enlist__logo, .wl-me__pic) {
     box-shadow: inset 0 0 0 1px var(--line-strong);
@@ -2377,12 +2370,15 @@
 }
 
 /* ------------------------------------------------------------------ ink look tokens */
-/* Unlayered and after the @degen/ui import, so they win over theme-ink.css: the site's ink look
-   prints on the halftone black of the reel (--maw-black) instead of the deep ink field. */
+/* Unlayered and after the @degen/ui import, so they win over the glass tokens: the ink look keeps
+   the light theme (ink type, ink accent) and prints on ice paper instead of the cyan field; cards
+   are white paper over it. */
 :root[data-look='ink'] {
-  --mud-950: var(--maw-black);
-  --page-light: color-mix(in srgb, var(--maw-cyan-deep) 16%, transparent);
-  --page-pool: color-mix(in srgb, var(--maw-cyan) 6%, transparent);
+  --mud-950: var(--maw-ice);
+  --mud-900: color-mix(in srgb, var(--maw-white) 82%, transparent);
+  --mud-850: color-mix(in srgb, var(--maw-white) 90%, transparent);
+  --page-light: color-mix(in srgb, var(--maw-cyan-hi) 14%, transparent);
+  --page-pool: color-mix(in srgb, var(--maw-cyan) 5%, transparent);
 }
 
 /* the look switch: the new look opens as a circle from the switch (src/shell/LookSwitch.tsx) */

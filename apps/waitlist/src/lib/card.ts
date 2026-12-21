@@ -14,7 +14,7 @@
 import { BRAND } from '@degen/config';
 import { MAW_MARK_PATH } from '@degen/ui/brand';
 import { formatCount } from '@degen/ui/format';
-import { MAW_COLORS, themeColors } from '@degen/ui/tokens';
+import { MAW_COLORS } from '@degen/ui/tokens';
 import { PREFIX } from '../content/chain.ts';
 import { hexToRgb, printHalftone, type HalftoneFrame } from './halftone.ts';
 import type { Look } from './look.ts';
@@ -30,7 +30,7 @@ export interface CardInput {
   host: string;
   /** the look of the card; glass when left out */
   look?: Look;
-  /** ink look: the halftone print behind everything (`inkPrint`); plain black when null */
+  /** ink look: the halftone print behind everything (`inkPrint`); plain paper when null */
   print?: CanvasImageSource | null;
 }
 
@@ -51,18 +51,17 @@ interface CardPaint {
 function paintOf(look: Look): CardPaint {
   const c = MAW_COLORS;
   if (look === 'ink') {
-    const ink = themeColors('ink');
     return {
-      text: c.ice,
-      dim: ink['bone-dim'],
-      label: c['cyan-hi'],
-      mark: c.ice,
-      frame: c['cyan-hi'],
+      text: c.ink,
+      dim: c['ink-dim'],
+      label: c['cyan-deep'],
+      mark: c.ink,
+      frame: c['cyan-deep'],
       frameAlpha: 0.5,
-      ring: c.ice,
-      disc: c.ink,
-      discText: c['cyan-hi'],
-      glow: c['cyan-hi'],
+      ring: c.white,
+      disc: c.ice,
+      discText: c.ink,
+      glow: c['cyan-deep'],
     };
   }
   return {
@@ -83,8 +82,8 @@ function paintOf(look: Look): CardPaint {
 const PIC = { cx: 905, cy: 300, r: 138 } as const;
 
 /**
- * The ink card's backdrop: a still halftone whirlpool on black. The picture sinks into the top of its
- * dark throat, so the name and handle under it sit on black; two rings of light leave the picture,
+ * The ink card's backdrop: a still halftone whirlpool printed on ice paper. The picture sinks into the
+ * top of its empty throat, so the name and handle under it sit on paper; two rings leave the picture,
  * and the dots shrink behind the spot on the left.
  */
 export function inkPrint(): HTMLCanvasElement | null {
@@ -107,9 +106,9 @@ export function inkPrint(): HTMLCanvasElement | null {
     { scene: 'vortex', cell: 9, unit: 720, squash: 1, fade: [0, 0] },
     frame,
     {
-      dark: hexToRgb(MAW_COLORS.black),
-      dot: hexToRgb(MAW_COLORS['cyan-hi']),
-      hi: hexToRgb(MAW_COLORS.ice),
+      dark: hexToRgb(MAW_COLORS.ice),
+      dot: hexToRgb(MAW_COLORS.cyan),
+      hi: hexToRgb(MAW_COLORS.ink),
     },
   );
 }
@@ -318,7 +317,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, input: CardInput): void 
   // the picture, right half: in its ripple (glass) or in the throat of the whirlpool (ink)
   const { cx, cy, r } = PIC;
   if (look === 'ink') {
-    ctx.fillStyle = MAW_COLORS.black;
+    ctx.fillStyle = MAW_COLORS.ice;
     ctx.fillRect(0, 0, W, H);
     if (input.print) ctx.drawImage(input.print, 0, 0, W, H);
   } else {
