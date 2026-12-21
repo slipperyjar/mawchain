@@ -2250,3 +2250,13 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   Reading the DOM keeps the page's scene in one place (its hero) instead of a second map in `SiteShell`.
 - **Glass page print unchanged** — white marbled smoke in fine dots at 70%; the owner's notes were about the
   heroes there.
+
+## waitlist · Clouds on the ink home page — 2026-12-22
+
+- **The ink home hero prints cumulus, not the whirlpool** — the owner wanted the home page to match the
+  other pages. Clouds rise from a low horizon (0.3, seed 7) so they reach around the title on a tall hero;
+  the page print follows the hero, so the clouds run on down the page.
+- **The mark is cleared like text** — the whirlpool left an empty throat for the mark; clouds do not, and on
+  phones a dark cloud sat behind it. `textBox` now also counts elements flagged `[data-keep]`, and the lens
+  carries the flag, so the print clears around the mark as it does around the words.
+- **The 404 and the ink share card keep the whirlpool** — the ask was the home page.

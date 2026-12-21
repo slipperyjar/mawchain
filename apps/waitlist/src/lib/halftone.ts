@@ -633,9 +633,9 @@ export function paletteOf(el: Element): HalftonePalette | null {
 }
 
 /**
- * The box (CSS px, relative to `frame`) around the visible text and buttons inside `el`: text
- * nodes measured with a Range, so a block that spans the page counts only as wide as its words.
- * Screen-reader-only copies are skipped. Null when nothing is laid out.
+ * The box (CSS px, relative to `frame`) around the visible text, buttons and `[data-keep]` marks
+ * inside `el`: text nodes measured with a Range, so a block that spans the page counts only as wide
+ * as its words. Screen-reader-only copies are skipped. Null when nothing is laid out.
  */
 export function textBox(el: Element, frame: DOMRect): [number, number, number, number] | null {
   let l = Infinity;
@@ -657,7 +657,7 @@ export function textBox(el: Element, frame: DOMRect): [number, number, number, n
     range.selectNodeContents(n);
     add(range.getBoundingClientRect());
   }
-  for (const btn of el.querySelectorAll('.dg-btn')) add(btn.getBoundingClientRect());
+  for (const box of el.querySelectorAll('.dg-btn, [data-keep]')) add(box.getBoundingClientRect());
   if (!Number.isFinite(l)) return null;
   return [(l + r) / 2 - frame.left, (t + b) / 2 - frame.top, (r - l) / 2, (b - t) / 2];
 }
