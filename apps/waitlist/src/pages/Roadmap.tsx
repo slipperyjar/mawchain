@@ -95,6 +95,8 @@ export function Roadmap() {
   return (
     <SiteShell page="roadmap">
       <PageHero
+        scene="clouds"
+        seed={5}
         eyebrow={`${PHASES.length} phases · ${STAGES.length} stages`}
         title="Roadmap"
         lead="From the first line of code to mainnet. Each phase ends when its test passes, not on a date."
@@ -109,7 +111,7 @@ export function Roadmap() {
         />
         <Timeline />
       </section>
-      <JoinBand line="The waitlist is open. Claim your spot." />
+      <JoinBand line="The waitlist is open. Claim your spot." seed={10} />
     </SiteShell>
   );
 }

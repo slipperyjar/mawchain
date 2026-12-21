@@ -1,6 +1,7 @@
 /**
  * The share card on /waitlist/ (lib/card.ts): the picture itself, then Post on X, Copy image, Save
- * image and, where the device can share files, Share. Shown once signed in. Without a 2D canvas
+ * image and, where the device can share files, Share. Shown once signed in; it is redrawn in the
+ * look of the site when the look switches. Without a 2D canvas
  * (old browsers, tests) it falls back to the same facts as text.
  */
 import { BRAND } from '@degen/config';
@@ -16,6 +17,7 @@ import {
   spotLabel,
   type RenderedCard,
 } from '../lib/card.ts';
+import { useLook } from '../lib/look.ts';
 
 export interface ShareCardProps {
   handle: string;
@@ -44,6 +46,7 @@ function shareableFile(card: RenderedCard, spot: number | null): File | null {
 
 export function ShareCard({ handle, name, spot, picture }: ShareCardProps) {
   const [view, setView] = useState<View>({ kind: 'loading' });
+  const look = useLook();
 
   useEffect(() => {
     if (picture === undefined) {
@@ -58,13 +61,14 @@ export function ShareCard({ handle, name, spot, picture }: ShareCardProps) {
         spot,
         avatar: picture,
         host: window.location.host,
+        look,
       }).catch(() => null);
       if (live) setView(card ? { kind: 'ready', card } : { kind: 'text' });
     })();
     return () => {
       live = false;
     };
-  }, [handle, name, spot, picture]);
+  }, [handle, name, spot, picture, look]);
 
   const alt = `${BRAND.name} waitlist card: @${handle}, ${spotLabel(spot)} in line`;
   const waitlistUrl = `${window.location.origin}/waitlist/`;

@@ -13,7 +13,7 @@ import { PRODUCTS } from '../content/products.ts';
 import { useScrollProgress } from '../lib/reveal.ts';
 import { TAGLINE } from '../meta.ts';
 import { AddressAnatomy, BlockConveyor } from './chain.tsx';
-import { GlassBackdrop, JoinButton, SectionHead, Title } from './common.tsx';
+import { Backdrop, JoinButton, SectionHead, Title } from './common.tsx';
 
 // ---------------------------------------------------------------------------------------------
 // Ripple field: one ring leaves the mark every second, the way a block lands every second.
@@ -184,11 +184,12 @@ export function RippleField({ originRef }: { originRef: RefObject<HTMLElement | 
 
 export function HomeHero() {
   const origin = useRef<HTMLSpanElement>(null);
+  const keep = useRef<HTMLDivElement>(null);
   return (
     <section className="wl-home" aria-labelledby="hero-title">
-      <GlassBackdrop />
+      <Backdrop scene="vortex" originRef={origin} keepRef={keep} pulse />
       <RippleField originRef={origin} />
-      <div className="wl-home__inner">
+      <div ref={keep} className="wl-home__inner">
         <span ref={origin} className="wl-home__lens" aria-hidden>
           <Mark size={46} title={null} />
         </span>

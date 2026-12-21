@@ -84,6 +84,8 @@ export function Privacy() {
   return (
     <SiteShell page="privacy">
       <PageHero
+        scene="smoke"
+        seed={4}
         eyebrow="Privacy"
         title="Your data"
         lead="The waitlist keeps the least it can to run fairly. Here is all of it."

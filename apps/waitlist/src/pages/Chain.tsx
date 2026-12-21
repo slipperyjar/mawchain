@@ -32,6 +32,8 @@ export function Chain() {
   return (
     <SiteShell page="chain">
       <PageHero
+        scene="smoke"
+        seed={1}
         eyebrow="The chain"
         title="Built for speed"
         lead={`${BRAND.name} is a layer-1 chain tuned for fast trading: one-second final blocks, its own ${PREFIX}… addresses and markets built into the chain itself.`}
@@ -135,7 +137,7 @@ export function Chain() {
         </div>
       </section>
 
-      <JoinBand line="Access opens in waves. Your spot on the waitlist sets the order." />
+      <JoinBand line="Access opens in waves. Your spot on the waitlist sets the order." seed={8} />
     </SiteShell>
   );
 }

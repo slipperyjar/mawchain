@@ -31,6 +31,7 @@ The same in every theme. Mirrored in `MAW_COLORS` (`src/tokens.ts`).
 | Cyan / highlight / deep | `--maw-cyan`, `--maw-cyan-hi`, `--maw-cyan-deep` | `#0AAFE0`, `#3ED4FB`, `#0493C7` |
 | Ink (the mark, type, the testnet strip, the footer) | `--maw-ink` | `#04161F` |
 | Ice and white (the light) | `--maw-ice`, `--maw-white` | `#F2FDFF`, `#FFFFFF` |
+| Black (the halftone field of the site's ink look, §11.5) | `--maw-black` | `#03080B` |
 
 ### §2.2 Glass (the default theme)
 
@@ -307,6 +308,17 @@ Glass is the default; nothing needs to be set. `data-theme="ink"` on `<html>` sw
 - The honesty lines stay word for word in the apps: the TESTNET strip, "Testnet. Not financial advice.", "Points have no promised value."
 - **Exception: the pre-launch site (`apps/waitlist`).** Until the testnet is announced it is a landing about the chain: no TESTNET strip, no chain id, and the word "testnet" appears only in the roadmap (the /roadmap/ page and the roadmap teaser on the home page). Its honesty lines are the footer "Not financial advice." and "Nothing is for sale", "Your spot only sets the order of early access" and "There is nothing to buy". The waitlist has no points (owner decision 2026-12-20, block `waitlist queue`), so the points line is not used there. The apps keep the strip and the full footer.
 
+### §11.5 The ink look of the pre-launch site
+
+The pre-launch site (`apps/waitlist`) has two looks and a **Glass / Ink** switch in its top bar, to compare them live on the real pages. Glass is the default and is the MAW glass above. **Ink** is the look of the ink promo reel:
+
+- **Field:** `--maw-black` (`#03080B`), not the deep ink of the app variant: the site sets `--mud-950` to it under `<html data-look="ink">` and otherwise uses the ink variant (§2.3) for every component.
+- **Picture:** a live halftone instead of the fluted glass: a 45° dot screen of `--maw-cyan-hi` on black whose dots grow with the light and merge into `--maw-ice` at the brightest. The picture is procedural (a whirlpool on the home page, marbled smoke, rising cumulus), drifts slowly, and is printed again for each page with its own seed. Behind text the dots shrink instead of a scrim; edges fade by shrinking dots too.
+- **The mark** sits bare and ice-white in the dark throat of the whirlpool, where the glass look has the lens; the ring a second is a ring of larger dots.
+- **Details:** sections part on a row of cyan dots; the big figures (`≈ 1 s`, `maw1`) are screened; accents that are ink on glass (`--chem`) are cyan.
+- **Share card:** the picture sits in the throat of a still whirlpool on black, ice type, a cyan hairline frame.
+- The switch sets `data-look` and `data-theme` on `<html>`, before the first paint from `?look=` or the saved choice. Glass and ink are never mixed on one page.
+
 ---
 
 ## Changelog
@@ -315,3 +327,4 @@ Glass is the default; nothing needs to be set. `data-theme="ink"` on `<html>` sw
 |---|---|---|
 | 2026-12-20 | MAW becomes the design of every app and replaces «Trench Ops». Glass tokens move to `:root`; the ink variant is added; Geist replaces Saira Stencil One, Barlow Semi Condensed and Chivo Mono; fill tokens `--up-fill`, `--down-fill`, `--wait-fill` are added; labels lose their brackets; the copy loses the trench vocabulary. Token names and component APIs are unchanged. | P07, P08–P18, waitlist |
 | 2026-12-20 | The MAW theme for the pre-launch site (scoped to `data-theme="maw"`). | P07, waitlist |
+| 2026-12-21 | Brand constant `--maw-black` (`#03080B`, `MAW_COLORS.black`): the halftone field. §11.5: the ink look of the pre-launch site (halftone on black) and its Glass / Ink switch. No token of §2.2–§2.4 changes. | waitlist, P07 |

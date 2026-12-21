@@ -1,13 +1,15 @@
 /**
  * Building blocks shared by every page of the MAW site (03 §4, §11): the display title, the page
- * hero, the section head and the closing call to the waitlist. The fluted-glass backdrop comes from
- * @degen/ui and is re-exported here for the sections.
+ * hero, the section head and the closing call to the waitlist. Heroes and bands sit on a
+ * `Backdrop`: fluted glass in the glass look, a halftone field in the ink look (03 §11.5).
  */
-import { Eyebrow, GlassBackdrop, MawRipple } from '@degen/ui';
+import { Eyebrow, MawRipple } from '@degen/ui';
 import { ArrowRight } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
+import type { HalftoneScene } from '../lib/halftone.ts';
+import { Backdrop } from './halftone.tsx';
 
-export { GlassBackdrop };
+export { Backdrop };
 
 /**
  * Display title. The visible copy is split into words that rise in one after another; screen
@@ -17,13 +19,15 @@ export function Title({
   text,
   id,
   size = 'hero',
+  ref,
 }: {
   text: string;
   id: string;
   size?: 'hero' | 'page';
+  ref?: Ref<HTMLHeadingElement>;
 }) {
   return (
-    <h1 id={id} className={`wl-title wl-title--${size}`}>
+    <h1 ref={ref} id={id} className={`wl-title wl-title--${size}`}>
       <span className="dg-sr-only">{text}</span>
       <span aria-hidden className="wl-title__vis">
         {text.split(' ').map((word, i) => (
@@ -63,17 +67,23 @@ export function PageHero({
   title,
   lead,
   art,
+  scene = 'clouds',
+  seed = 0,
 }: {
   eyebrow: string;
   title: string;
   lead: string;
   art?: ReactNode;
+  /** the picture of the halftone in the ink look */
+  scene?: HalftoneScene;
+  seed?: number;
 }) {
+  const keep = useRef<HTMLDivElement>(null);
   return (
     <section className="wl-phero" aria-labelledby="page-title">
-      <GlassBackdrop variant="page" />
+      <Backdrop variant="page" scene={scene} seed={seed} horizon={0.62} keepRef={keep} />
       <Emblem className="wl-phero__emblem" />
-      <div className="wl-phero__inner">
+      <div ref={keep} className="wl-phero__inner">
         <Eyebrow>{eyebrow}</Eyebrow>
         <Title id="page-title" text={title} size="page" />
         <p className="wl-phero__lead">{lead}</p>
@@ -125,12 +135,15 @@ export function JoinButton({ size = 'lg' }: { size?: 'sm' | 'lg' }) {
 }
 
 /** Closing call to the waitlist on every long page. */
-export function JoinBand({ line }: { line: string }) {
+export function JoinBand({ line, seed = 7 }: { line: string; seed?: number }) {
+  const keep = useRef<HTMLParagraphElement>(null);
   return (
     <section className="wl-band" aria-label="Join the waitlist">
-      <GlassBackdrop variant="band" />
+      <Backdrop variant="band" scene="smoke" seed={seed} keepRef={keep} />
       <div className="wl-band__inner" data-reveal>
-        <p className="wl-band__line">{line}</p>
+        <p ref={keep} className="wl-band__line">
+          {line}
+        </p>
         <JoinButton />
       </div>
     </section>

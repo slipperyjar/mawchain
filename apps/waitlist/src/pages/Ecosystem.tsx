@@ -10,6 +10,8 @@ export function Ecosystem() {
   return (
     <SiteShell page="ecosystem">
       <PageHero
+        scene="clouds"
+        seed={3}
         eyebrow="Ecosystem"
         title="Every app, one address"
         lead={`${PRODUCTS.length} apps, one address, one design. ${alpha} ship in ${PHASE_SHORT['α'].toLowerCase()} of the roadmap, the rest in ${PHASE_SHORT['β'].toLowerCase()}.`}
@@ -47,7 +49,7 @@ export function Ecosystem() {
           ))}
         </dl>
       </section>
-      <JoinBand line="Every app opens to the waitlist first." />
+      <JoinBand line="Every app opens to the waitlist first." seed={9} />
     </SiteShell>
   );
 }

@@ -5,14 +5,19 @@
  * the picture is the caller's own, served same-origin by the Worker (`GET /api/me/avatar`) so the
  * canvas stays exportable.
  *
+ * It follows the look of the site (03 §11.5): fluted glass in the glass look; in the ink look, the
+ * picture sits in the throat of a halftone whirlpool on black, as on the ink reel.
+ *
  * Colours come from `MAW_COLORS` (the TS mirror of theme-maw.css that the OG cards use), shapes
  * from the brand kit (`MAW_MARK_PATH`), type from the self-hosted Geist faces.
  */
 import { BRAND } from '@degen/config';
 import { MAW_MARK_PATH } from '@degen/ui/brand';
 import { formatCount } from '@degen/ui/format';
-import { MAW_COLORS } from '@degen/ui/tokens';
+import { MAW_COLORS, themeColors } from '@degen/ui/tokens';
 import { PREFIX } from '../content/chain.ts';
+import { hexToRgb, printHalftone, type HalftoneFrame } from './halftone.ts';
+import type { Look } from './look.ts';
 
 export const CARD = { width: 1200, height: 675 } as const;
 
@@ -23,6 +28,90 @@ export interface CardInput {
   avatar: CanvasImageSource | null;
   /** the site's host, printed at the bottom (where to join) */
   host: string;
+  /** the look of the card; glass when left out */
+  look?: Look;
+  /** ink look: the halftone print behind everything (`inkPrint`); plain black when null */
+  print?: CanvasImageSource | null;
+}
+
+/** The colours of the card's type and lines in each look. */
+interface CardPaint {
+  text: string;
+  dim: string;
+  label: string;
+  mark: string;
+  frame: string;
+  frameAlpha: number;
+  ring: string;
+  disc: string;
+  discText: string;
+  glow: string;
+}
+
+function paintOf(look: Look): CardPaint {
+  const c = MAW_COLORS;
+  if (look === 'ink') {
+    const ink = themeColors('ink');
+    return {
+      text: c.ice,
+      dim: ink['bone-dim'],
+      label: c['cyan-hi'],
+      mark: c.ice,
+      frame: c['cyan-hi'],
+      frameAlpha: 0.5,
+      ring: c.ice,
+      disc: c.ink,
+      discText: c['cyan-hi'],
+      glow: c['cyan-hi'],
+    };
+  }
+  return {
+    text: c.ink,
+    dim: c['ink-dim'],
+    label: c['ink-dim'],
+    mark: c.ink,
+    frame: c.white,
+    frameAlpha: 0.75,
+    ring: c.white,
+    disc: c.ice,
+    discText: c.ink,
+    glow: c['cyan-deep'],
+  };
+}
+
+/** Where the picture sits on the card (both looks). */
+const PIC = { cx: 905, cy: 300, r: 138 } as const;
+
+/**
+ * The ink card's backdrop: a still halftone whirlpool on black. The picture sinks into the top of its
+ * dark throat, so the name and handle under it sit on black; two rings of light leave the picture,
+ * and the dots shrink behind the spot on the left.
+ */
+export function inkPrint(): HTMLCanvasElement | null {
+  const { width: W, height: H } = CARD;
+  const frame: HalftoneFrame = {
+    time: 4.2,
+    center: [PIC.cx, PIC.cy + 110],
+    keep: [330, 380, 270, 230],
+    keepStrength: 0.88,
+    keepSoft: 150,
+    light: [0, 0, 0],
+    rings: [
+      [PIC.cx, PIC.cy, PIC.r + 74, 0.5],
+      [PIC.cx, PIC.cy, PIC.r + 150, 0.3],
+    ],
+  };
+  return printHalftone(
+    W,
+    H,
+    { scene: 'vortex', cell: 9, unit: 720, squash: 1, fade: [0, 0] },
+    frame,
+    {
+      dark: hexToRgb(MAW_COLORS.black),
+      dot: hexToRgb(MAW_COLORS['cyan-hi']),
+      hi: hexToRgb(MAW_COLORS.ice),
+    },
+  );
 }
 
 /** "#1,234", or "#—" while the spot is unknown (held for review). */
@@ -161,17 +250,17 @@ function sizeOf(img: CanvasImageSource): { w: number; h: number } {
 function picture(
   ctx: CanvasRenderingContext2D,
   input: CardInput,
+  paint: CardPaint,
   cx: number,
   cy: number,
   r: number,
 ) {
-  const c = MAW_COLORS;
-  // soft drop shadow under the disc
+  // soft drop shadow (glass) or cyan glow (ink) under the disc
   ctx.save();
-  ctx.shadowColor = c['cyan-deep'];
+  ctx.shadowColor = paint.glow;
   ctx.shadowBlur = 40;
-  ctx.shadowOffsetY = 16;
-  ctx.fillStyle = c.ice;
+  ctx.shadowOffsetY = input.look === 'ink' ? 0 : 16;
+  ctx.fillStyle = paint.disc;
   ctx.beginPath();
   ctx.arc(cx, cy, r + 10, 0, Math.PI * 2);
   ctx.fill();
@@ -186,9 +275,9 @@ function picture(
     const scale = Math.max((2 * r) / w, (2 * r) / h);
     ctx.drawImage(input.avatar, cx - (w * scale) / 2, cy - (h * scale) / 2, w * scale, h * scale);
   } else {
-    ctx.fillStyle = c.ice;
+    ctx.fillStyle = paint.disc;
     ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
-    ctx.fillStyle = c.ink;
+    ctx.fillStyle = paint.discText;
     ctx.font = `600 ${Math.round(r * 0.95)}px ${DISPLAY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -196,19 +285,25 @@ function picture(
   }
   ctx.restore();
 
-  ctx.strokeStyle = c.white;
+  ctx.strokeStyle = paint.ring;
   ctx.lineWidth = 6;
   ctx.beginPath();
   ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
   ctx.stroke();
 }
 
-function mark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+function mark(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+): void {
   if (typeof Path2D === 'undefined') return;
   ctx.save();
   ctx.translate(x + size / 2, y + size / 2);
   ctx.scale((size / 200) * 1.08, (size / 200) * 1.08);
-  ctx.fillStyle = MAW_COLORS.ink;
+  ctx.fillStyle = color;
   ctx.fill(new Path2D(MAW_MARK_PATH));
   ctx.restore();
 }
@@ -216,32 +311,37 @@ function mark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number)
 /** Paints the whole card onto a 1200×675 context. */
 export function drawCard(ctx: CanvasRenderingContext2D, input: CardInput): void {
   const { width: W, height: H } = CARD;
-  const c = MAW_COLORS;
+  const look = input.look ?? 'glass';
+  const p = paintOf(look);
   ctx.clearRect(0, 0, W, H);
-  glass(ctx);
 
-  // the picture in its ripple, right half
-  const cx = 905;
-  const cy = 300;
-  const r = 138;
-  ripple(ctx, cx, cy, r);
-  picture(ctx, input, cx, cy, r);
+  // the picture, right half: in its ripple (glass) or in the throat of the whirlpool (ink)
+  const { cx, cy, r } = PIC;
+  if (look === 'ink') {
+    ctx.fillStyle = MAW_COLORS.black;
+    ctx.fillRect(0, 0, W, H);
+    if (input.print) ctx.drawImage(input.print, 0, 0, W, H);
+  } else {
+    glass(ctx);
+    ripple(ctx, cx, cy, r);
+  }
+  picture(ctx, input, p, cx, cy, r);
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = c.ink;
+  ctx.fillStyle = p.text;
   ctx.font = `600 36px ${DISPLAY}`;
   setSpacing(ctx, '-0.02em');
   ctx.fillText(fitText(ctx, input.name || input.handle, 420), cx, cy + r + 78);
-  ctx.fillStyle = c['ink-dim'];
+  ctx.fillStyle = p.dim;
   ctx.font = `500 24px ${MONO}`;
   setSpacing(ctx, '0px');
   ctx.fillText(fitText(ctx, `@${input.handle}`, 420), cx, cy + r + 116);
 
   // brand, top left
   ctx.textAlign = 'left';
-  mark(ctx, 64, 60, 46);
-  ctx.fillStyle = c.ink;
+  mark(ctx, 64, 60, 46, p.mark);
+  ctx.fillStyle = p.text;
   ctx.font = `600 34px ${DISPLAY}`;
   setSpacing(ctx, '-0.03em');
   ctx.fillText(BRAND.name, 124, 96);
@@ -249,12 +349,12 @@ export function drawCard(ctx: CanvasRenderingContext2D, input: CardInput): void 
   // the spot, left
   ctx.font = `500 22px ${MONO}`;
   setSpacing(ctx, '0.12em');
-  ctx.fillStyle = c['ink-dim'];
+  ctx.fillStyle = p.label;
   ctx.fillText('SPOT IN LINE', 66, 252);
 
   const label = spotLabel(input.spot);
   let size = 196;
-  ctx.fillStyle = c.ink;
+  ctx.fillStyle = p.text;
   setSpacing(ctx, '-0.05em');
   do {
     ctx.font = `600 ${size}px ${DISPLAY}`;
@@ -264,22 +364,22 @@ export function drawCard(ctx: CanvasRenderingContext2D, input: CardInput): void 
 
   ctx.font = `400 36px ${DISPLAY}`;
   setSpacing(ctx, '-0.01em');
-  ctx.fillStyle = c['ink-dim'];
+  ctx.fillStyle = p.dim;
   ctx.fillText(`in line for ${BRAND.name}`, 64, 478);
 
   // where to join, bottom left
   ctx.font = `500 22px ${MONO}`;
   setSpacing(ctx, '0.08em');
-  ctx.fillStyle = c['ink-dim'];
+  ctx.fillStyle = p.dim;
   ctx.fillText(`ONE BLOCK A SECOND · ${PREFIX}…`, 66, H - 104);
-  ctx.fillStyle = c.ink;
+  ctx.fillStyle = p.text;
   ctx.fillText(fitText(ctx, `${input.host}/waitlist`.toUpperCase(), 620), 66, H - 66);
 
   setSpacing(ctx, '0px');
 
   // a hairline frame: the card reads as a ticket
-  alpha(ctx, 0.75, () => {
-    ctx.strokeStyle = c.white;
+  alpha(ctx, p.frameAlpha, () => {
+    ctx.strokeStyle = p.frame;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(22, 22, W - 44, H - 44, 30);
@@ -307,7 +407,8 @@ export async function renderCard(input: CardInput): Promise<RenderedCard | null>
   }
   if (!ctx || typeof ctx.roundRect !== 'function') return null;
   await loadCardFonts();
-  drawCard(ctx, input);
+  const print = input.look === 'ink' && input.print === undefined ? inkPrint() : input.print;
+  drawCard(ctx, { ...input, print });
   const blob = await new Promise<Blob | null>((res) => cv.toBlob(res, 'image/png'));
   if (!blob) return null;
   return { dataUrl: cv.toDataURL('image/png'), blob };

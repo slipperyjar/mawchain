@@ -831,8 +831,8 @@
     background: color-mix(in srgb, var(--maw-ice) 30%, transparent);
   }
   .wl-track__step--done .wl-track__dot {
-    border-color: var(--maw-ink);
-    background: var(--maw-ink);
+    border-color: var(--chem);
+    background: var(--chem);
   }
   .wl-track__done {
     color: var(--bone);
@@ -848,8 +848,8 @@
     background: var(--mud-850);
   }
   .wl-track__step--now .wl-track__dot {
-    border-color: var(--maw-ink);
-    background: var(--maw-ink);
+    border-color: var(--chem);
+    background: var(--chem);
     box-shadow: 0 0 0 4px var(--chem-glow);
     animation: wl-pulse 2s var(--ease) infinite;
   }
@@ -1009,7 +1009,7 @@
     opacity: 0;
   }
   .wl-conveyor__block:nth-child(-n + 4) {
-    border-color: var(--maw-ink);
+    border-color: var(--chem);
   }
   .wl-conveyor__block:nth-child(-n + 4) .wl-conveyor__final {
     opacity: 1;
@@ -1063,7 +1063,7 @@
       padding: 14px;
     }
     .wl-conveyor__block:nth-child(-n + 6) {
-      border-color: var(--maw-ink);
+      border-color: var(--chem);
     }
     .wl-conveyor__block:nth-child(-n + 6) .wl-conveyor__final {
       opacity: 1;
@@ -1379,7 +1379,7 @@
   }
   .wl-life__curve {
     fill: none;
-    stroke: var(--maw-ink);
+    stroke: var(--chem);
     stroke-width: 3;
     stroke-linecap: round;
     stroke-dasharray: 1;
@@ -1417,7 +1417,7 @@
     border-left: 2px solid var(--line-strong);
   }
   .wl-stage.is-in {
-    border-left-color: var(--maw-ink);
+    border-left-color: var(--chem);
   }
   .wl-stage__code {
     color: var(--bone-dim);
@@ -1735,7 +1735,7 @@
     width: 6px;
     height: 6px;
     border-radius: var(--radius-pill);
-    background: var(--maw-ink);
+    background: var(--chem);
   }
   .wl-product__patchname {
     margin: auto 0 0;
@@ -1896,8 +1896,8 @@
     background: var(--mud-850);
   }
   .wl-phase--now .wl-phase__node {
-    border-color: var(--maw-ink);
-    background: var(--maw-ink);
+    border-color: var(--chem);
+    background: var(--chem);
     box-shadow: 0 0 0 4px var(--chem-glow);
     animation: wl-pulse 2s var(--ease) infinite;
   }
@@ -1931,9 +1931,9 @@
   .wl-phase--done .wl-phase__node {
     display: grid;
     place-items: center;
-    border-color: var(--maw-ink);
-    background: var(--maw-ink);
-    color: var(--maw-ice);
+    border-color: var(--chem);
+    background: var(--chem);
+    color: var(--chem-ink);
   }
   .wl-phase--done .wl-phase__card {
     background: color-mix(in srgb, var(--maw-ice) 45%, transparent);
@@ -2180,6 +2180,147 @@
     gap: 8px;
   }
 
+  /* ------------------------------------------------------ look switch */
+  /* Glass / Ink in the top bar, to compare the two looks live (03 §11.5). It fades in once React
+     knows the saved look, so it never shows the server's guess. */
+  .wl-look {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transition: opacity var(--dur-sheet) var(--ease);
+  }
+  .wl-look[data-ready] {
+    opacity: 1;
+  }
+  .wl-look__label {
+    display: none;
+    color: var(--bone-faint);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .wl-look .dg-seg__item {
+    min-width: 44px;
+    padding: 0 10px;
+  }
+  @media (min-width: 1024px) {
+    .wl-look__label {
+      display: inline;
+    }
+    .wl-look .dg-seg__item {
+      min-width: 52px;
+    }
+  }
+
+  /* ------------------------------------------------------ ink: halftone */
+  /* The halftone field (src/lib/halftone.ts) takes the place of the fluted glass and the ripple
+     canvas. It fades in on its first frame; until then, and where WebGL is missing, a still dot
+     screen in CSS stands in. */
+  .wl-ht {
+    --ht-dark: var(--maw-black);
+    --ht-dot: var(--maw-cyan-hi);
+    --ht-hi: var(--maw-ice);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: none;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 900ms var(--ease);
+  }
+  .wl-ht[data-live] {
+    opacity: 1;
+  }
+  .wl-ht[data-instant] {
+    transition: none;
+  }
+  :root[data-look='ink'] .wl-ht {
+    display: block;
+  }
+  :root[data-look='ink'] .dg-glass,
+  :root[data-look='ink'] .wl-ripples {
+    display: none;
+  }
+  /* the mark sits bare in the throat of the whirlpool, as on the ink reel */
+  :root[data-look='ink'] .wl-home__lens {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    color: var(--maw-ice);
+  }
+  :root[data-look='ink'] .wl-home__lens svg {
+    width: 58px;
+    height: 58px;
+  }
+  :root[data-look='ink'] :is(.wl-home, .wl-phero, .wl-hero, .wl-band) {
+    background-color: var(--maw-black);
+  }
+  :root[data-look='ink'] :is(.wl-home, .wl-phero, .wl-hero, .wl-band)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: radial-gradient(
+        circle at center,
+        color-mix(in srgb, var(--maw-cyan-hi) 70%, transparent) 0 1.6px,
+        transparent 2.2px
+      )
+      0 0 / 8px 8px;
+    mask-image: radial-gradient(70% 60% at 50% 45%, transparent 30%, var(--maw-black) 75%);
+    opacity: 0.45;
+  }
+
+  /* print details: sections part on a row of halftone dots, the big figures are screened */
+  :root[data-look='ink'] .wl-section + .wl-section {
+    border-top-color: transparent;
+    background: radial-gradient(
+        circle at center,
+        color-mix(in srgb, var(--maw-cyan-hi) 55%, transparent) 0 1.2px,
+        transparent 1.7px
+      )
+      top center / 8px 4px repeat-x;
+  }
+  :root[data-look='ink'] .wl-pillar__big {
+    background:
+      radial-gradient(circle at center, var(--maw-cyan-hi) 0 1.7px, transparent 2.2px) 0 0 / 6px 6px,
+      linear-gradient(var(--maw-ice) 30%, transparent 92%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (max-width: 380px) {
+    .wl-top__name {
+      display: none;
+    }
+  }
+
+  /* glass tints that read as grey on black: the ink look uses its own surfaces */
+  :root[data-look='ink'] :is(.wl-phase--later, .wl-phase--next) .wl-phase__card,
+  :root[data-look='ink'] :is(.wl-track__step--later, .wl-track__step--next) {
+    background: color-mix(in srgb, var(--mud-900) 55%, transparent);
+  }
+  :root[data-look='ink'] .wl-phase--done .wl-phase__card {
+    background: color-mix(in srgb, var(--mud-900) 80%, transparent);
+  }
+  :root[data-look='ink'] .wl-phero__emblem {
+    display: none;
+  }
+  /* small labels of hero art (the app wall) over the print */
+  :root[data-look='ink'] .wl-phero__art {
+    text-shadow:
+      0 0 2px var(--maw-black),
+      0 0 10px var(--maw-black);
+  }
+  :root[data-look='ink'] :is(.wl-enlist__logo, .wl-me__pic) {
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
   /* ---------------------------------------------------------- motion off */
   @media (prefers-reduced-motion: reduce) {
     .wl-conveyor__belt,
@@ -2202,4 +2343,20 @@
       display: none;
     }
   }
+}
+
+/* ------------------------------------------------------------------ ink look tokens */
+/* Unlayered and after the @degen/ui import, so they win over theme-ink.css: the site's ink look
+   prints on the halftone black of the reel (--maw-black) instead of the deep ink field. */
+:root[data-look='ink'] {
+  --mud-950: var(--maw-black);
+  --page-light: color-mix(in srgb, var(--maw-cyan-deep) 16%, transparent);
+  --page-pool: color-mix(in srgb, var(--maw-cyan) 6%, transparent);
+}
+
+/* the look switch: the new look opens as a circle from the switch (src/shell/LookSwitch.tsx) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
