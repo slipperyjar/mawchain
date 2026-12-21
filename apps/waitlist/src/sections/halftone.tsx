@@ -14,6 +14,7 @@ import {
   textBox,
   type HalftoneOptions,
   type HalftoneRing,
+  type HalftoneScene,
 } from '../lib/halftone.ts';
 import { LOOK_EVENT, currentLook, type Look } from '../lib/look.ts';
 
@@ -276,15 +277,22 @@ export function HalftoneField({
     };
   }, [scene, seed, horizon, fade, originRef, keepRef, keepStrength, pulse]);
 
-  return <canvas ref={ref} className={cn('wl-ht', `wl-ht--${scene}`, className)} aria-hidden />;
+  return (
+    <canvas
+      ref={ref}
+      className={cn('wl-ht', `wl-ht--${scene}`, className)}
+      data-scene={scene}
+      data-seed={seed}
+      aria-hidden
+    />
+  );
 }
 
 /**
- * The page print: large marbled smoke in fine dots on the reel's 45° screen, in both looks (pale
- * cyan on sky paper, white on the glass cyan). The ribs stay in the heroes; under the sections a
- * calm, soft picture reads better than straight lines.
+ * Glass under the sections: large marbled smoke in fine white dots on the reel's 45° screen. The
+ * ribs stay in the heroes; under the sections a calm, soft picture reads better than lines.
  */
-const PAGE_PRINT: HalftoneOptions = {
+const GLASS_PAGE_PRINT: HalftoneOptions = {
   scene: 'smoke',
   seed: 11,
   gain: 0.62,
@@ -292,11 +300,30 @@ const PAGE_PRINT: HalftoneOptions = {
   unitScale: 2,
 };
 
+const PAGE_SCENES: readonly HalftoneScene[] = ['vortex', 'smoke', 'clouds'];
+
+/**
+ * Ink under the sections: the picture of the page's own hero (its scene and seed) at the hero's dot
+ * size, so the top print runs on down the page; it is only softer (site.css: one cyan, lower
+ * opacity). Clouds sit lower in the hero; here they fill the screen. Without a hero, smoke.
+ */
+function inkPagePrint(): HalftoneOptions {
+  const top = document.querySelector<HTMLElement>('.wl-ht--hero, .wl-ht--page');
+  const scene = PAGE_SCENES.find((s) => s === top?.dataset.scene) ?? 'smoke';
+  const seed = Number(top?.dataset.seed);
+  return {
+    scene,
+    seed: Number.isFinite(seed) ? seed : 0,
+    horizon: scene === 'clouds' ? 0.2 : undefined,
+    gain: 0.8,
+  };
+}
+
 /**
  * The page print: one dim halftone behind the whole page, fixed to the screen, so the sections
  * between the heroes sit on the same print. It is calm on purpose: dim dots, calmer still behind
- * the reading column, and it never moves on its own. Scrolling slowly folds the smoke (the picture
- * follows the scroll position); a still page is a still picture. A look switch recolours it.
+ * the reading column, and it never moves on its own. Scrolling slowly moves the picture (it
+ * follows the scroll position); a still page is a still picture. A look switch reprints it.
  */
 export function PageField() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -310,17 +337,21 @@ export function PageField() {
     let printed: Look | null = null;
     let raf = 0;
 
-    /** The renderer, with the colours of the look on the page now (the picture is the same). */
+    const printFor = (look: Look) => (look === 'ink' ? inkPagePrint() : GLASS_PAGE_PRINT);
+
+    /** The renderer, with the picture and colours of the look on the page now. */
     const ensure = (): HalftoneRenderer | null => {
       if (failed) return null;
       const look = currentLook();
       const fresh = !gl;
       if (!gl) {
-        gl = HalftoneRenderer.create(cv, PAGE_PRINT);
+        gl = HalftoneRenderer.create(cv, printFor(look));
         if (!gl) {
           failed = true;
           return null;
         }
+      } else if (printed !== look) {
+        gl.setOptions(printFor(look));
       }
       if (fresh || printed !== look) {
         printed = look;

@@ -2305,8 +2305,8 @@
     opacity: 0.45;
   }
 
-  /* the page print (PageField): one faint halftone of marbled smoke behind the whole page, fixed to
-     the screen; white dots on the glass cyan, pale cyan dots on paper */
+  /* the page print (PageField): one faint halftone behind the whole page, fixed to the screen; white
+     smoke on the glass cyan, the hero's own picture in soft cyan on paper */
   .wl-field {
     --ht-dark: var(--mud-950);
     --ht-dot: var(--maw-white);
@@ -2323,9 +2323,9 @@
     transition: opacity 900ms var(--ease);
   }
   :root[data-look='ink'] .wl-field {
-    --ht-dot: var(--maw-cyan-hi);
+    --ht-dot: var(--maw-cyan);
     --ht-hi: var(--maw-cyan);
-    --field-opacity: 0.7;
+    --field-opacity: 0.45;
   }
   .wl-field[data-live] {
     opacity: var(--field-opacity);
