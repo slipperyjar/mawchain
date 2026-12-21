@@ -2213,3 +2213,11 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   in both looks: on glass the same fluted glass at half the light and 85% opacity, calmer behind the reading
   column (0.5 on desktop, 0.6 on phones, where the text spans the screen). Its ribs share the heroes' grid, so a
   hero fades into it without a seam.
+
+## waitlist · The glass page print is smoke, not ribs — 2026-12-21
+
+- **Under the sections glass prints the ink look's smoke in white dots** — the owner found the fluted glass
+  carried down the whole page too much, liked the sharper ribs in the heroes, and asked for a calm, clean
+  page print like the ink look's. `PageField` prints one picture (large marbled smoke, fine 45° dots, calmer
+  behind the reading column) in both looks and only swaps the colours: white dots on the glass cyan at 70%
+  opacity, pale cyan on sky paper as before. The ribs stay in heroes and bands.
