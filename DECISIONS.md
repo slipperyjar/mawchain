@@ -2165,3 +2165,21 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   white cards (now near-opaque) stand off it; the faint page print goes from 45% to 70%. A brand constant, not
   a `color-mix()`, because the halftone reads its paper colour through a 2D canvas, which older in-app
   browsers may not parse for `color-mix()`.
+
+## waitlist · Copy that says what the chain is for — 2026-12-21
+
+- **The tagline names the job, not the speed** — "A layer-1 for launching and trading coins. Trades settle in about
+  a second. Same rules for every coin." replaces "A layer-1 built for fast markets…". A review of 28 chain sites
+  (owner research, 2026-12-21) showed the clear ones lead with what the chain is for and back it with one or two
+  proofs; "fast markets" did not tell a visitor what they would do here.
+- **A "Rules, not promises" block on the home page** — the four rules every launched coin follows, each checked
+  against 01-chain-spec §8 and 02 §1.6: no mint key and no admin, a dev buy capped at 10% of the curve, the LP
+  burned at graduation, boosts that never touch trending. They are the reasons to trust a coin here, and before
+  this they were only on /chain/ and in product facts. The block reuses the shared-kit grid; no new styles.
+- **Plain words over internals** — "salt", "grinds", "constant-product", "hops", "escrowed", "federated
+  lock-and-mint with threshold attesters" and "one config file names the network" are rewritten in plain words
+  with the benefit first (for example "burns the LP, so nobody can pull it"). Facts and numbers are unchanged.
+- **"One wallet" instead of "one address" and "one SDK"** — for a trader the point is that every app signs in
+  with the same wallet; the SDK stays as the builders' line on /ecosystem/.
+- **Two FAQ entries** — "What makes it different?" and "When does it open?", the two questions a visitor asks
+  after "What is it?". The answer to the second names nodes and validators, not the testnet (03 §11.4).

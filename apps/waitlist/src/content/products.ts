@@ -6,7 +6,7 @@
  */
 import { APP_URLS, BRAND, type AppName } from '@degen/config';
 import { INSIGNIA } from '@degen/ui/insignia';
-import { COIN, NAME_TLD, PREFIX, TA_SUFFIX } from './chain.ts';
+import { COIN, NAME_TLD, PREFIX } from './chain.ts';
 
 export type Phase = 'α' | 'β';
 
@@ -73,7 +73,7 @@ export const PRODUCTS: Product[] = [
     'Keys are encrypted on your device and never leave it.',
     'Every signature shows exactly what you approve.',
   ]),
-  item('faucet', 'hold', 'α', `Gas money in ${COIN} to get you moving.`, [
+  item('faucet', 'hold', 'α', `Free ${COIN} for gas, once a day.`, [
     'One claim per X account and per address every 24 h.',
     'A captcha and per-IP limits keep bots out.',
     'Faucet coins have no value. Nothing to sell.',
@@ -88,13 +88,13 @@ export const PRODUCTS: Product[] = [
     'Rolling limits and a pause switch.',
     'Devnet assets only: no mainnet funds, no mainnet promises.',
   ]),
-  item('swap', 'trade', 'α', 'Pools for any pair, routed in up to three hops.', [
-    'Constant-product pools with three fee tiers.',
+  item('swap', 'trade', 'α', 'Swap any pair, routed through up to three pools.', [
+    'Pools for any pair, with three fee levels.',
     'Rounding always favors the pool.',
     'Slippage and route shown before you sign.',
   ]),
   item('trade', 'trade', 'β', 'A terminal for fast hands: Pulse, one-tap trades, PnL.', [
-    'Pulse columns: new, near graduation, graduated.',
+    'Pulse: new coins, near graduation and just graduated, live.',
     'Trading wallets held in your browser.',
     'Positions and PnL in one table.',
   ]),
@@ -104,8 +104,8 @@ export const PRODUCTS: Product[] = [
     'Embeddable charts for any coin.',
   ]),
   item('pump', 'launch', 'α', 'Launch a coin on a bonding curve in one transaction.', [
-    `A Token Address ending in …${TA_SUFFIX ?? ''}, ground in your browser.`,
-    'Sells out, then graduates into a pool in the same block.',
+    'No mint key, no admin, dev buy capped at 10%.',
+    'Sells out, then moves into a pool in the same block.',
     'Creators earn 30% of curve fees.',
   ]),
   item('nft', 'launch', 'β', 'Mint drops, list, sweep and make offers on NFTs.', [
@@ -113,8 +113,8 @@ export const PRODUCTS: Product[] = [
     'Sweep up to 20 items in one transaction.',
     'Royalties enforced by the chain.',
   ]),
-  item('scan', 'see', 'α', 'Every block, transaction, coin and name, decoded.', [
-    'Human-readable messages, not raw JSON.',
+  item('scan', 'see', 'α', 'Every block, transaction, coin and name, in plain words.', [
+    'Readable messages, not raw code.',
     'Token pages with curve progress and holders.',
     'Validator set and uptime.',
   ]),

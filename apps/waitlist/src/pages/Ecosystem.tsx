@@ -13,8 +13,8 @@ export function Ecosystem() {
         scene="clouds"
         seed={3}
         eyebrow="Ecosystem"
-        title="Every app, one address"
-        lead={`${PRODUCTS.length} apps, one address, one design. ${alpha} ship in ${PHASE_SHORT['α'].toLowerCase()} of the roadmap, the rest in ${PHASE_SHORT['β'].toLowerCase()}.`}
+        title="Every app, one wallet"
+        lead={`${PRODUCTS.length} apps that share one wallet and one look. ${alpha} open first, in ${PHASE_SHORT['α'].toLowerCase()} of the roadmap; the rest follow in ${PHASE_SHORT['β'].toLowerCase()}.`}
         art={<AppWall />}
       />
       <section className="wl-section" aria-labelledby="loop-title">
@@ -23,7 +23,7 @@ export function Ecosystem() {
           mark="The loop"
           id="loop-title"
           title="One coin, every app"
-          sub="From the faucet to a graduated coin without leaving the network."
+          sub="Get gas, launch a coin, trade it and check it, without leaving the network."
         />
         <CoinLoop />
       </section>

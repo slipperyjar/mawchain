@@ -51,19 +51,19 @@ export const MODULES: ModuleCard[] = [
     id: 'token',
     code: 'x/token',
     title: 'Token registry',
-    text: 'Every coin gets a Token Address. Metadata is validated on chain, and sends to a TA bounce.',
+    text: 'Every coin gets its own address. Its details are checked on chain, and coins sent to a coin address by mistake are refused.',
   },
   {
     id: 'launchpad',
     code: 'x/launchpad',
     title: 'Bonding curves',
-    text: 'Deploy a coin on a curve. When it sells out, it graduates into a pool in the same block.',
+    text: 'Launch a coin on a curve. When the curve sells out, the coin moves into a pool in the same block.',
   },
   {
     id: 'amm',
     code: 'x/amm',
     title: 'Pools',
-    text: 'Constant-product pools, three fee tiers, routes of up to three hops. Rounding favors the pool.',
+    text: 'Pools for any pair, three fee levels, routes through up to three pools. Rounding always favors the pool.',
   },
   {
     id: 'names',
@@ -81,13 +81,13 @@ export const MODULES: ModuleCard[] = [
     id: 'nftmarket',
     code: 'x/nftmarket',
     title: 'NFT market',
-    text: 'Escrowed listings, sweeps of up to 20 items, item and collection offers, royalties.',
+    text: 'Listings held by the chain, sweeps of up to 20 items, item and collection offers, royalties.',
   },
   {
     id: 'bridge',
     code: 'x/bridge',
     title: 'Bridge',
-    text: 'Federated lock-and-mint with threshold attesters, rolling limits and a pause switch.',
+    text: 'A fixed set of signers approves every transfer in or out, with rolling limits and a pause switch.',
   },
 ];
 
@@ -106,21 +106,21 @@ export const COIN_STAGES: CoinStage[] = [
     id: 'deploy',
     code: 'STAGE 01',
     title: 'Launch a coin',
-    text: `Pick a ticker, pay a 10 ${COIN} fee. Your browser grinds a Token Address ending in …${TA_SUFFIX ?? ''}. An optional dev buy is capped at 10% of the curve.`,
+    text: `Pick a ticker and pay a 10 ${COIN} fee. Your browser finds a Token Address ending in …${TA_SUFFIX ?? ''}. A dev buy is optional and capped at 10% of the curve.`,
     progressBps: 0,
   },
   {
     id: 'curve',
     code: 'STAGE 02',
     title: 'Trade the curve',
-    text: `79.31% of the supply sells on a bonding curve. Every trade pays 1%: 30% of it goes to the creator.`,
+    text: `The price rises with every buy. 79.31% of the supply sells on the curve. Each trade pays 1%, and 30% of that goes to the creator.`,
     progressBps: 3500,
   },
   {
     id: 'graduate',
     code: 'STAGE 03',
     title: 'Graduate',
-    text: `At about 8,500 ${COIN} collected the curve sells out. The chain opens a pool in the same transaction and burns the LP.`,
+    text: `At about 8,500 ${COIN} collected the curve sells out. The chain opens a pool in the same transaction and burns the LP, so nobody can pull it.`,
     progressBps: 10_000,
   },
   {

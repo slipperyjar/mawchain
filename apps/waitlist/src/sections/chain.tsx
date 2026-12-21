@@ -71,9 +71,19 @@ export function splitAddress(addr: string): {
 export function AddressAnatomy() {
   const a = splitAddress(EXAMPLE);
   const parts = [
-    { cls: 'hrp', text: a.hrp, label: 'Prefix', note: 'Says which network. Impossible to mix up.' },
+    {
+      cls: 'hrp',
+      text: a.hrp,
+      label: 'Prefix',
+      note: 'Names the network, so it never gets mixed up.',
+    },
     { cls: 'sep', text: a.sep, label: 'Separator', note: 'Always 1.' },
-    { cls: 'data', text: a.data, label: 'Account', note: '20 bytes of your public key hash.' },
+    {
+      cls: 'data',
+      text: a.data,
+      label: 'Account',
+      note: 'Your account, derived from your own key.',
+    },
     { cls: 'check', text: a.check, label: 'Checksum', note: 'One typo and the wallet refuses it.' },
   ];
   return (
@@ -318,7 +328,7 @@ export function CoinLife() {
           mark="Life of a coin"
           id="life-title"
           title="From launch to open market"
-          sub="One coin, four stages, all native to the chain. Numbers are starting values and can be tuned by governance."
+          sub="One coin, four stages, no migration step. Numbers are starting values that governance can tune."
         />
         <ol className="wl-stages">
           {COIN_STAGES.map((s) => (

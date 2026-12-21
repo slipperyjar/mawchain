@@ -124,8 +124,11 @@ export function CoinLoop() {
 }
 
 export const SHARED = [
-  { k: 'One address', t: 'The same wallet signs in everywhere. No per-app accounts.' },
-  { k: 'One SDK', t: 'Every app talks to the chain through the same open SDK.' },
-  { k: 'One indexer', t: 'Charts, holders and history come from one source of truth.' },
+  { k: 'One wallet', t: 'The same wallet signs in everywhere. No sign-ups, no per-app accounts.' },
+  {
+    k: 'One source',
+    t: 'Charts, holders and history come from one indexer, so the numbers match.',
+  },
   { k: 'One design', t: 'Learn one app and you know the controls of all of them.' },
+  { k: 'One SDK', t: 'Builders reach the chain through the same open SDK the apps use.' },
 ];

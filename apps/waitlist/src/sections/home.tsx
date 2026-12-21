@@ -205,7 +205,7 @@ export function HomeHero() {
           </a>
         </div>
       </div>
-      <p className="dg-mark wl-home__cap">One ring a second · one block a second</p>
+      <p className="dg-mark wl-home__cap">Each ring is a block · one a second</p>
     </section>
   );
 }
@@ -214,10 +214,10 @@ export function HomeHero() {
 // Manifesto: dim words light up one by one as the paragraph crosses the screen.
 
 const MANIFESTO = [
-  'A layer-1 for fast markets.',
-  'Blocks are final in about a second.',
-  `Every account starts with ${PREFIX}.`,
-  'Launch, trade, bridge and hold, all from one address.',
+  'Coins here are not contracts.',
+  'They live in the chain itself, under one set of rules.',
+  'Launch, trade and hold them from one wallet.',
+  'Every trade is final in about a second.',
 ].join(' ');
 
 export function Manifesto() {
@@ -245,6 +245,55 @@ export function Manifesto() {
 }
 
 // ---------------------------------------------------------------------------------------------
+// The rules every launched coin follows (01-chain-spec §8 defaults; the numbers are TUNE).
+
+const RULES = [
+  {
+    k: 'No mint key',
+    t: 'A launched coin has no mint key and no admin. Nobody can print more or rename it.',
+  },
+  {
+    k: 'Dev buy capped',
+    t: 'At launch the creator can buy at most 10% of the curve. The chain refuses more.',
+  },
+  {
+    k: 'Liquidity burned',
+    t: 'When the curve sells out, a pool opens in the same block. Its LP is burned for good.',
+  },
+  {
+    k: 'Trending is not for sale',
+    t: 'A paid boost buys a place in the boosted row, never in trending.',
+  },
+];
+
+export function Rules() {
+  return (
+    <section className="wl-section" aria-labelledby="rules-title">
+      <SectionHead
+        index="01"
+        mark="The rules"
+        id="rules-title"
+        title="Rules, not promises"
+        sub="Written into the chain, the same for every coin. Nobody can switch them off for one launch."
+      />
+      <dl className="wl-shared">
+        {RULES.map((r, i) => (
+          <div
+            key={r.k}
+            className="wl-shared__item"
+            data-reveal
+            style={{ '--d': `${i * 70}ms` } as CSSProperties}
+          >
+            <dt className="wl-h3">{r.k}</dt>
+            <dd>{r.t}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
 // The two pillars: speed and the address.
 
 function MoreLink({ href, children }: { href: string; children: string }) {
@@ -259,14 +308,14 @@ function MoreLink({ href, children }: { href: string; children: string }) {
 export function Pillars() {
   return (
     <section className="wl-section wl-pillars" aria-labelledby="pillars-title">
-      <SectionHead index="01" mark="The chain" id="pillars-title" title="Fast, final, yours" />
+      <SectionHead index="02" mark="The chain" id="pillars-title" title="Fast, final, yours" />
       <div className="wl-pillar">
         <div className="wl-pillar__copy" data-reveal>
           <span className="wl-pillar__big">≈ 1 s</span>
           <h3 className="wl-h3">Final in about a second</h3>
           <p>
-            A block lands every second and is final the moment it commits. No waiting for
-            confirmations, nothing to roll back.
+            A block lands every second and is final the moment it commits. When you see the fill, it
+            is done: no confirmations to wait for, nothing to roll back.
           </p>
         </div>
         <div className="wl-pillar__art" data-reveal style={{ '--d': '90ms' } as CSSProperties}>
@@ -276,10 +325,10 @@ export function Pillars() {
       <div className="wl-pillar wl-pillar--flip">
         <div className="wl-pillar__copy" data-reveal>
           <span className="wl-pillar__big dg-mono">{PREFIX}</span>
-          <h3 className="wl-h3">An address of its own</h3>
+          <h3 className="wl-h3">An address you can check</h3>
           <p>
-            Every account starts with {PREFIX}, so it never gets mixed up with another network. A
-            checksum catches a typo before anything is sent.
+            Every account starts with {PREFIX} and also reads as 22 emoji, easy to compare at a
+            glance. A checksum stops a typo before anything is sent.
           </p>
         </div>
         <div className="wl-pillar__art">
@@ -300,11 +349,11 @@ export function AppMarquee() {
   return (
     <section className="wl-section wl-apps" aria-labelledby="apps-title">
       <SectionHead
-        index="02"
+        index="03"
         mark="Ecosystem"
         id="apps-title"
-        title="Every app, one address"
-        sub={`${PRODUCTS.length} apps on one SDK and one design, from the faucet to the terminal.`}
+        title="Every app, one wallet"
+        sub={`${PRODUCTS.length} apps that share one wallet: launch, trade, track and bridge without a new account.`}
       />
       <ul className="dg-sr-only">
         {PRODUCTS.map((p) => (
@@ -348,7 +397,7 @@ export function AppMarquee() {
 export function RoadmapTeaser() {
   return (
     <section className="wl-section" aria-labelledby="road-title">
-      <SectionHead index="03" mark="Roadmap" id="road-title" title="Where we are" />
+      <SectionHead index="04" mark="Roadmap" id="road-title" title="Where we are" />
       <ol className="wl-track">
         {teaserPhases().map((p, i) => (
           <li

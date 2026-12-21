@@ -26,12 +26,13 @@ export function siteOrigin(env: DegenEnv, override?: string | null): string {
   return `${u.protocol}//${u.host}`;
 }
 
-/** Hero subtitle (≤ 20 words, 03 §9). */
-export const TAGLINE = `A layer-1 built for fast markets. One-second final blocks. Your own address: ${BECH32.accAddr}1…`;
+/** Hero subtitle (≤ 20 words, 03 §9): what the chain is for, then the two proofs. */
+export const TAGLINE =
+  'A layer-1 for launching and trading coins. Trades settle in about a second. Same rules for every coin.';
 
 export const PAGES = {
   '/': {
-    title: `${BRAND.name} — a layer-1 for fast markets`,
+    title: `${BRAND.name} — the layer-1 for launching and trading coins`,
     description: `${TAGLINE} The waitlist is open.`,
   },
   '/waitlist/': {
@@ -40,11 +41,11 @@ export const PAGES = {
   },
   '/chain/': {
     title: `The chain · ${BRAND.name}`,
-    description: `How it works: one-second final blocks, ${BECH32.accAddr}1 addresses, Token Addresses, native modules and the life of a coin.`,
+    description: `How it works: coins, curves and pools built into the chain, trades final in about a second, ${BECH32.accAddr}1 addresses and the life of a coin.`,
   },
   '/ecosystem/': {
     title: `Ecosystem · ${BRAND.name}`,
-    description: `Wallet, swap, bridge, terminal, screener, launchpad, NFT market, explorer, faucet, names and the campaign: one address, one design.`,
+    description: `Wallet, launchpad, swap, terminal, screener, bridge, NFT market, explorer, faucet and names: every app on one wallet.`,
   },
   '/roadmap/': {
     title: `Roadmap · ${BRAND.name}`,
