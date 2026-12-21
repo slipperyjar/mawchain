@@ -165,6 +165,15 @@ describe('prerendered heroes print both looks', () => {
     expect(html.match(/<canvas[^>]*class="wl-field"/g)?.length ?? 0).toBe(1);
     expect(html).toContain('aria-label="Site look"');
   });
+
+  it.each(paths)('%s names its top picture for the ink page print', (p) => {
+    const top = renderPage(p).match(
+      /<canvas[^>]*class="wl-ht wl-ht--(\w+) wl-ht--(?:hero|page)"[^>]*data-scene="(\w+)" data-seed="(\d+)"/,
+    );
+    expect(top).not.toBeNull();
+    expect(top?.[2]).toBe(top?.[1]);
+    expect(['vortex', 'smoke', 'clouds']).toContain(top?.[2]);
+  });
 });
 
 describe('the print of each look', () => {

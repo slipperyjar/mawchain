@@ -203,26 +203,28 @@ float clouds(vec2 p) {
   return mask * clamp(lum, 0.06, 1.0);
 }
 
-// fluted glass over a soft light, the brand banner printed: vertical ribs of uUnit px, four dot
-// columns each. A rib mirrors the light behind it, its first column is lit and its last shaded, and
-// it is a little brighter or dimmer than the next, so the ribs print as straight vertical lines.
-// The light is nearly even, rises a little to the right and drifts slowly.
+// fluted glass catching light in scattered patches, the brand banner printed: vertical ribs of
+// uUnit px, four dot columns each. Most of the glass stays clean cyan; a slow warped noise lights it
+// in loose patches, where a rib mirrors the light behind it (first column lit, last shaded), and
+// about a third of the ribs carry a broken lit line, so straight lines show here and there.
 float flutes(vec2 p) {
   float w = uUnit;
   float x = p.x + w * 0.125;
   float k = floor(x / w);
   float col = floor((x / w - k) * 4.0);
   float xs = (k + 0.5) * w - ((col + 0.5) * 0.25 - 0.5) * w * 1.6;
-  vec2 q = vec2(xs, p.y) / uCss;
-  float drift = 0.05 * sin(uTime * 0.16 + uSeed * 1.7);
-  float d = q.x + (1.0 - q.y) * 0.14 + drift;
-  // an even light: about the same dots across the width, a little larger to the right, never
-  // merging into a white block; the ribs carry the picture
-  float L = 0.2 + 0.12 * smoothstep(uHorizon, 1.0, d);
-  L *= 0.86 + 0.28 * hash(vec2(k, uSeed));
+  float t = uTime;
+  vec2 q = vec2(xs, p.y) / (w * 4.2) + vec2(uSeed * 3.1, uSeed * 1.7);
+  float warp = fbm(q * 0.6 + vec2(t * 0.012, 0.0), 3, 51.0, 0.0);
+  float n = fbm(q + 1.4 * vec2(warp, -warp) + vec2(0.0, -t * 0.008), 4, 52.0, 0.0);
+  float glow = smoothstep(0.5, 0.76, n);
+  float rib = step(0.58, hash(vec2(k, uSeed + 7.0)));
+  float run = fbm(vec2(k * 1.31 + uSeed, p.y / (w * 2.5) - t * 0.01), 3, 61.0, 0.0);
+  float line = rib * smoothstep(0.5, 0.6, run);
   float lit = 1.0 - step(0.5, col);
   float shade = step(2.5, col);
-  return clamp(L + lit * (0.12 + 0.1 * L) - shade * (0.04 + 0.15 * L), 0.0, 0.46);
+  float L = 0.36 * glow + lit * (0.24 * line + 0.1 * glow);
+  return clamp(L - shade * 0.45 * L, 0.0, 0.46);
 }
 
 void main() {

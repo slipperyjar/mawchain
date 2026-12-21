@@ -2235,3 +2235,18 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   most of all on phones where the mark sits near the top.
 - **Share card** — the same even print, a little dimmer (`gain` 0.8), cleared behind the spot and its lines
   on the left; the name and handle get a halo of the page cyan, since the print runs on behind them.
+
+## waitlist · Scattered glass, and the ink hero print down the page — 2026-12-21
+
+- **Glass lights up in scattered patches** — the owner found the even light far too white and asked for
+  chaotic placement with much less white and lines that still show somewhere. Most of the glass is now clean
+  cyan; a slow warped noise (fbm, sampled per rib column so patches keep the fluted look) lights loose patches
+  up to 0.36, and about two in five ribs carry a broken lit line in runs of varying length. The light no longer
+  rises to one side at all. The share card drops its 0.8 dimming, since the print is sparse on its own.
+- **Ink page print is the page's own hero picture** — the owner asked for the top pattern across the whole
+  site, only less contrasting. `PageField` reads the scene and seed from the first hero canvas (`data-scene`,
+  `data-seed`) and prints that picture at the hero's dot size and picture scale; cumulus get a low horizon so
+  they fill the screen. Softer than the hero: plain `--maw-cyan` dots (no ink where dots merge) at 45% opacity.
+  Reading the DOM keeps the page's scene in one place (its hero) instead of a second map in `SiteShell`.
+- **Glass page print unchanged** — white marbled smoke in fine dots at 70%; the owner's notes were about the
+  heroes there.
