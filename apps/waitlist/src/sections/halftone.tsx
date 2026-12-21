@@ -23,10 +23,13 @@ const RING_LIFE_MS = 5200;
 const RING_SPEED = 0.11; // px per ms
 const MAX_LIVE_RINGS = 8;
 /**
- * On glass the clearing behind text reaches past the text and fades over a wider edge, so the
- * print still reads as one gradient (soft and pad are multiples of the ink look's edge).
+ * On glass the clearing behind text is gentler and reaches past the text over a wider edge: the
+ * dots there shrink to specks instead of leaving a bare hole, so the print stays even (strength is
+ * a share of the ink look's; soft and pad are multiples of its edge).
  */
-const GLASS_KEEP = { strength: 0.95, soft: 1.8, pad: 0.6 };
+const GLASS_KEEP = { strength: 0.8, soft: 1.2, pad: 0.25 };
+/** On glass a ring of light grows the dots it crosses without merging them into a white band. */
+const GLASS_RING = 0.5;
 
 export interface HalftoneFieldProps extends HalftoneOptions {
   /** its centre is the whirlpool's throat (ink) and where the rings start */
@@ -124,7 +127,8 @@ export function HalftoneField({
           continue;
         }
         const k = Math.max(0, age) / RING_LIFE_MS;
-        live.push([g.x, g.y, g.r0 + Math.max(0, age) * RING_SPEED, g.s * (1 - k) ** 1.6]);
+        const s = g.s * (1 - k) ** 1.6 * (printed === 'glass' ? GLASS_RING : 1);
+        live.push([g.x, g.y, g.r0 + Math.max(0, age) * RING_SPEED, s]);
       }
       light.s += (light.target - light.s) * 0.08;
       light.x += (light.tx - light.x) * 0.18;

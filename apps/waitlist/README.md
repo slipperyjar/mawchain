@@ -108,17 +108,16 @@ bundled into the pages.
   transitions.
 - **The halftone.** Two WebGL 1 passes per frame: a grayscale picture drawn at a quarter of the CSS size, then
   a dot screen at up to 2× device pixels within a 2.6-megapixel budget, where dots grow with the light.
-  - Glass prints `flutes`: fluted glass over a light that rises from left to right, ribs four dot columns wide
-    (the first lit, the last shaded, so the ribs read as straight lines), on a square screen of 10 px cells
-    (7.5 px on phones) where every dot takes the light at its own centre.
-    The light stops short of full, so the brightest dots touch and leave small cyan stars between them. White
-    dots on the page cyan (`--mud-950`, `--maw-white`).
+  - Glass prints `flutes`: fluted glass over a nearly even light (a little brighter to the right), ribs four
+    dot columns wide (the first lit, the last shaded, so the ribs read as straight lines), on a square screen of
+    10 px cells (7.5 px on phones) where every dot takes the light at its own centre. Dots stay under about half
+    a cell, so they never merge into a white block. White dots on the page cyan (`--mud-950`, `--maw-white`).
   - Ink prints the reel's picture (a whirlpool on the home page and 404, marbled smoke, rising cumulus; each
     page has its own seed) on a 45° screen, and the brightest light merges the dots into solid ink: sky paper,
     cyan dots, ink (`--maw-sky`, `--maw-cyan`, `--maw-ink`).
 
   Behind text the dots shrink (the box of the visible words, measured with a Range; on glass the clearing
-  reaches past the words and fades over a wider edge), edges fade out, and on the home page a ring of light
+  is gentler and leaves the lit rib lines running behind the words, and a ring of light is half as strong), edges fade out, and on the home page a ring of light
   leaves the mark every second, a tap adds one and the mouse carries a light. 30 fps at most, only on screen and
   in a visible tab; one still frame under reduced motion; a CSS dot screen stands in until the first frame and
   without WebGL (and on the home page the line rings of `RippleField` then carry the ring a second). Colours come
