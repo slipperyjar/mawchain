@@ -236,4 +236,21 @@ describe('halftone helpers', () => {
     // Seen + Lead: x 100…410, y 50…160
     expect(box).toEqual([255, 105, 155, 55]);
   });
+
+  it('counts a mark flagged data-keep, so the print clears around it too', () => {
+    const host = document.createElement('div');
+    host.innerHTML = '<span data-keep></span><p>Lead</p>';
+    document.body.append(host);
+    const mark = host.querySelector('[data-keep]') as HTMLElement;
+    mark.getBoundingClientRect = () => new DOMRect(200, 10, 60, 60);
+    const proto = Range.prototype as { getBoundingClientRect?: () => DOMRect };
+    const had = Object.getOwnPropertyDescriptor(proto, 'getBoundingClientRect');
+    proto.getBoundingClientRect = () => new DOMRect(110, 140, 300, 20);
+    const box = textBox(host, new DOMRect(0, 0, 1000, 600));
+    if (had) Object.defineProperty(proto, 'getBoundingClientRect', had);
+    else delete proto.getBoundingClientRect;
+    host.remove();
+    // mark + Lead: x 110…410, y 10…160
+    expect(box).toEqual([260, 85, 150, 75]);
+  });
 });

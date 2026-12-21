@@ -13,7 +13,7 @@ rib lines on mostly clean cyan. Site blocks live in
 `src/sections/home.tsx`.
 
 The site has a second look, **Ink** (03 §11.5): the ink promo reel inverted, a cyan halftone printed on pale
-sky paper with ink where the dots merge, ink type, the mark in the throat of a whirlpool. A **Glass / Ink**
+sky paper with ink where the dots merge, ink type, the mark on open sky among clouds. A **Glass / Ink**
 switch in the top bar of every page flips the whole site live, so the two can be compared on the real pages;
 the choice is remembered on the device, and `?look=ink` or `?look=glass` in any link opens that look (and
 remembers it). Glass stays the default. The halftone is drawn live with WebGL (`src/lib/halftone.ts`, `src/sections/halftone.tsx`); the share
@@ -113,7 +113,7 @@ bundled into the pages.
     and about two in five ribs carry a broken lit line, so straight lines show here and there. A square screen
     of 10 px cells (7.5 px on phones) where every dot takes the light at its own centre; dots stay under about
     half a cell. White dots on the page cyan (`--mud-950`, `--maw-white`).
-  - Ink prints the reel's picture (a whirlpool on the home page and 404, marbled smoke, rising cumulus; each
+  - Ink prints the reel's picture (rising cumulus on the home page, a whirlpool on the 404, marbled smoke; each
     page has its own seed) on a 45° screen, and the brightest light merges the dots into solid ink: sky paper,
     cyan dots, ink (`--maw-sky`, `--maw-cyan`, `--maw-ink`).
 
@@ -168,7 +168,7 @@ pnpm --filter @degen/waitlist build:local && pnpm --filter @degen/waitlist test:
    a tap adds one, no jank while scrolling, it stops when scrolled away), the manifesto lighting up, the app
    marquee, the waitlist panel on `/waitlist/` at 390 px.
 2. Glass readability on a real phone in sunlight and in dark mode of the OS (the site stays light on purpose).
-3. The Ink look (top bar → Ink, or `https://mawchain.com/?look=ink`): the whirlpool turns smoothly and the
+3. The Ink look (top bar → Ink, or `https://mawchain.com/?look=ink`): the clouds drift smoothly and the
    phone stays cool in the X in-app browser on an iPhone and a mid-range Android, the text over the halftone
    reads, the page print under the sections stays calm while reading and scrolls without jank, the switch
    opens the new look as a circle (Chrome, Safari 18+) and snaps elsewhere, the look holds across pages and

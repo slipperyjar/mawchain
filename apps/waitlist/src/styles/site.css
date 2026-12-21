@@ -2251,7 +2251,7 @@
   .wl-home:has(.wl-ht[data-live]) .wl-ripples {
     display: none;
   }
-  /* the mark sits bare in the throat of the whirlpool, as on the ink reel */
+  /* the mark sits bare on the sky paper above the clouds, ink-dark */
   :root[data-look='ink'] .wl-home__lens {
     border-color: transparent;
     background: transparent;
