@@ -42,6 +42,11 @@ export interface HalftoneOptions {
   cellScale?: number;
   /** angle of the dot screen in degrees: 45 (default) as on the ink reel, 0 for a square grid */
   screenAngle?: number;
+  /**
+   * each dot takes the light at its own centre, so dots stay round and even and a column of the
+   * picture prints as a crisp column of dots (default: every pixel reads its own light)
+   */
+  dotCenter?: boolean;
   /** CSS px per unit of the picture (default: from the size and the scene; flutes: the rib) */
   unit?: number;
   /** multiplies the default unit: larger, softer forms */
@@ -73,13 +78,16 @@ export interface HalftoneFrame {
 
 export const MAX_RINGS = 8;
 
+/** The screen of the glass print: a square grid of larger, even dots (10 px cells, 7.5 on phones). */
+export const GLASS_SCREEN = { cellScale: 1.25, screenAngle: 0, dotCenter: true } as const;
+
 /**
- * The print of each look. Glass prints the fluted glass on a square screen with larger dots, the
- * brand banner in halftone; ink prints the hero's own picture on the reel's 45° screen.
+ * The print of each look. Glass prints the fluted glass on the glass screen, the brand banner in
+ * halftone; ink prints the hero's own picture on the reel's 45° screen.
  */
 export function printOf(look: Look, ink: HalftoneOptions): HalftoneOptions {
   if (look === 'ink') return ink;
-  return { scene: 'flutes', seed: ink.seed, fade: ink.fade, cellScale: 1.25, screenAngle: 0 };
+  return { scene: 'flutes', seed: ink.seed, fade: ink.fade, gain: ink.gain, ...GLASS_SCREEN };
 }
 
 const SCENES: Record<HalftoneScene, number> = { vortex: 0, smoke: 1, clouds: 2, flutes: 3 };
@@ -195,24 +203,25 @@ float clouds(vec2 p) {
   return mask * clamp(lum, 0.06, 1.0);
 }
 
-// fluted glass over a soft light, the brand banner printed: vertical ribs of uUnit px, each a lens
-// that mirrors the light behind it, lit on its left edge and a little brighter or dimmer than the
-// next; the light rises from the left edge to the right and drifts slowly
+// fluted glass over a soft light, the brand banner printed: vertical ribs of uUnit px, four dot
+// columns each. A rib mirrors the light behind it, its first column is lit and its last shaded, and
+// it is a little brighter or dimmer than the next, so the ribs print as straight vertical lines,
+// even on the solid cyan. The light rises from the left edge to the right and drifts slowly.
 float flutes(vec2 p) {
   float w = uUnit;
   float x = p.x + w * 0.125;
   float k = floor(x / w);
-  float u = x / w - k;
-  float xs = (k + 0.5) * w - (u - 0.5) * w * 1.3;
+  float col = floor((x / w - k) * 4.0);
+  float xs = (k + 0.5) * w - ((col + 0.5) * 0.25 - 0.5) * w * 1.6;
   vec2 q = vec2(xs, p.y) / uCss;
   float drift = 0.05 * sin(uTime * 0.16 + uSeed * 1.7);
   float d = q.x + (1.0 - q.y) * 0.14 + drift;
   // at most 0.78: the brightest dots touch but leave small cyan stars between them
   float L = 0.78 * smoothstep(0.04 + uHorizon, 1.02, d);
-  L *= 0.9 + 0.2 * hash(vec2(k, uSeed));
-  float edge = 1.0 - smoothstep(0.0, 0.2, u);
-  float shade = smoothstep(0.72, 1.0, u);
-  return clamp(L + 0.1 * edge * (0.4 + L) - 0.07 * shade * L, 0.0, 0.84);
+  L *= 0.86 + 0.28 * hash(vec2(k, uSeed));
+  float lit = 1.0 - step(0.5, col);
+  float shade = step(2.5, col);
+  return clamp(L + lit * (0.17 + 0.12 * L) - shade * (0.05 + 0.18 * L), 0.0, 0.84);
 }
 
 void main() {
@@ -254,12 +263,17 @@ uniform vec3 uDark;
 uniform vec3 uDot;
 uniform vec3 uHi;
 uniform vec2 uRot;
+uniform float uSnap;
 void main() {
   vec2 fc = gl_FragCoord.xy;
-  float l = texture2D(uTex, fc / uSize).r;
-  l = clamp((l - 0.5) * 1.2 + 0.5, 0.0, 1.0);
   vec2 uv = vec2(uRot.x * fc.x + uRot.y * fc.y, uRot.x * fc.y - uRot.y * fc.x) / uCell;
-  vec2 f = uv - floor(uv + 0.5);
+  vec2 id = floor(uv + 0.5);
+  vec2 f = uv - id;
+  // the light at this pixel, or at the centre of its dot (uSnap): the screen turned back
+  vec2 c = id * uCell;
+  vec2 at = mix(fc, vec2(uRot.x * c.x - uRot.y * c.y, uRot.y * c.x + uRot.x * c.y), uSnap);
+  float l = texture2D(uTex, at / uSize).r;
+  l = clamp((l - 0.5) * 1.2 + 0.5, 0.0, 1.0);
   float cov = clamp(uCell * 0.74 * sqrt(l) - length(f) * uCell + 0.5, 0.0, 1.0);
   cov *= smoothstep(0.0, 0.03, l);
   float hw = clamp((l - 0.74) / 0.26, 0.0, 1.0);
@@ -287,7 +301,16 @@ const FIELD_UNIFORMS = [
   'uLight',
   'uRings',
 ] as const;
-const SCREEN_UNIFORMS = ['uTex', 'uSize', 'uCell', 'uDark', 'uDot', 'uHi', 'uRot'] as const;
+const SCREEN_UNIFORMS = [
+  'uTex',
+  'uSize',
+  'uCell',
+  'uDark',
+  'uDot',
+  'uHi',
+  'uRot',
+  'uSnap',
+] as const;
 
 function compile(gl: WebGLRenderingContext, vs: string, fs: string): WebGLProgram | null {
   const program = gl.createProgram();
@@ -503,6 +526,7 @@ export class HalftoneRenderer {
     gl.uniform3fv(su.uHi, this.palette.hi);
     const angle = ((this.opts.screenAngle ?? 45) * Math.PI) / 180;
     gl.uniform2f(su.uRot, Math.cos(angle), Math.sin(angle));
+    gl.uniform1f(su.uSnap, this.opts.dotCenter ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 

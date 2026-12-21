@@ -8,6 +8,7 @@
 import { cn, type GlassBackdropVariant } from '@degen/ui';
 import { useEffect, useRef, type RefObject } from 'react';
 import {
+  GLASS_SCREEN,
   HalftoneRenderer,
   paletteOf,
   printOf,
@@ -276,10 +277,23 @@ export function HalftoneField({
 }
 
 /**
- * The page print of the ink look: one dim halftone behind the whole page, fixed to the screen, so
- * the sections between the heroes sit on the same paper. It is calm on purpose: dim deep-cyan dots,
- * calmer still behind the reading column, and it never moves on its own. Scrolling slowly folds the
- * smoke (the picture follows the scroll position); a still page is a still picture.
+ * The page print of each look. Glass: the fluted glass on the glass screen, at a lower light, so
+ * the ribs run down the whole page as straight lines of dots. Ink: large marbled smoke in fine
+ * pale dots.
+ */
+const PAGE_PRINTS: Record<Look, HalftoneOptions> = {
+  glass: { scene: 'flutes', seed: 11, gain: 0.5, ...GLASS_SCREEN },
+  ink: { scene: 'smoke', seed: 11, gain: 0.62, cell: 6, unitScale: 2 },
+};
+
+/** How far the dots shrink behind the reading column of the page print: desktop, phone. */
+const PAGE_KEEP: Record<Look, readonly [number, number]> = { glass: [0.5, 0.6], ink: [0.62, 0.4] };
+
+/**
+ * The page print: one dim halftone behind the whole page, fixed to the screen, so the sections
+ * between the heroes sit on the same print. It is calm on purpose: dim dots, calmer still behind
+ * the reading column, and it never moves on its own. Scrolling slowly moves the picture (it follows
+ * the scroll position); a still page is a still picture. A look switch reprints the same canvas.
  */
 export function PageField() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -290,29 +304,32 @@ export function PageField() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let gl: HalftoneRenderer | null = null;
     let failed = false;
+    let printed: Look | null = null;
     let raf = 0;
 
     const ensure = (): HalftoneRenderer | null => {
-      if (gl || failed) return gl;
-      gl = HalftoneRenderer.create(cv, {
-        scene: 'smoke',
-        seed: 11,
-        gain: 0.62,
-        cell: 6,
-        unitScale: 2,
-      });
+      if (failed) return null;
+      const look = currentLook();
+      const fresh = !gl;
       if (!gl) {
-        failed = true;
-        return null;
+        gl = HalftoneRenderer.create(cv, PAGE_PRINTS[look]);
+        if (!gl) {
+          failed = true;
+          return null;
+        }
       }
-      const pal = paletteOf(cv);
-      if (pal) gl.setPalette(pal);
+      if (fresh || printed !== look) {
+        if (!fresh) gl.setOptions(PAGE_PRINTS[look]);
+        printed = look;
+        const pal = paletteOf(cv);
+        if (pal) gl.setPalette(pal);
+      }
       return gl;
     };
 
     const draw = () => {
       raf = 0;
-      if (currentLook() !== 'ink' || document.hidden) return;
+      if (document.hidden) return;
       const w = cv.clientWidth || window.innerWidth;
       const h = cv.clientHeight || window.innerHeight;
       const r = ensure();
@@ -323,7 +340,7 @@ export function PageField() {
         time: reduce ? 0 : window.scrollY / 140,
         center: [w / 2, h / 2],
         keep: [w / 2, h / 2, column, h],
-        keepStrength: w < 768 ? 0.4 : 0.62,
+        keepStrength: PAGE_KEEP[printed ?? 'glass'][w < 768 ? 1 : 0],
         keepSoft: Math.max(120, w * 0.16),
         light: [0, 0, 0],
         rings: [],

@@ -174,6 +174,8 @@ describe('the print of each look', () => {
     const glass = printOf('glass', ink);
     expect(glass.scene).toBe('flutes');
     expect(glass.screenAngle).toBe(0);
+    // every dot reads the light at its own centre, so each rib column prints as a straight line
+    expect(glass.dotCenter).toBe(true);
     expect(glass.seed).toBe(2);
     expect(glass.fade).toEqual([0, 0.3]);
     // larger dots than the ink screen, and the clouds' horizon does not move the light

@@ -2202,3 +2202,14 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   are unchanged.
 - **The page emblem hides once the print is live** — its white rings disappear in white dots; the print is the
   page hero's picture, as in the ink look.
+
+## waitlist · Straight rib lines and a page print on glass — 2026-12-21
+
+- **Ribs print as dot columns** — the owner found the vertical lines of the reference banner too faint at the
+  top of the glass heroes. A rib is now four dot columns with a lit first column (a line of fine dots even on
+  solid cyan) and a shaded last one, and the glass screen samples the light at each dot's centre, so every
+  column is one even line of round dots instead of slivers cut by a soft edge.
+- **Glass gets a page print** — the owner did not like the flat cyan between the heroes. `PageField` now prints
+  in both looks: on glass the same fluted glass at half the light and 85% opacity, calmer behind the reading
+  column (0.5 on desktop, 0.6 on phones, where the text spans the screen). Its ribs share the heroes' grid, so a
+  hero fades into it without a seam.
