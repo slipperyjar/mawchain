@@ -84,7 +84,7 @@ export const MAW_COLORS = {
   // the halftone field of the ink promo reel
   black: '#03080B',
   // the paper of the site's ink look: a pale sky, so white cards stand off it
-  sky: '#C4ECFA',
+  sky: '#B0E6FB',
   'ink-dim': '#06384D',
   'ink-faint': '#08405A',
   ice: '#F2FDFF',

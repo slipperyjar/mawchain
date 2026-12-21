@@ -129,7 +129,7 @@ bundled into the pages.
   heroes and bands fade their print into it, so a page reads as one sheet. Glass prints smoke at twice the
   scale in fine white dots at 70% opacity (the ribs stay in the heroes). Ink prints the picture of the page's
   own hero (scene and seed read from its canvas, `data-scene` / `data-seed`) at the hero's dot size, so the top
-  print runs on down the page, only softer: plain cyan dots, no ink, at 45% opacity. It never moves on its own: the picture follows the scroll position and is
+  print runs on down the page, only softer: plain cyan dots, no ink, at 60% opacity. It never moves on its own: the picture follows the scroll position and is
   redrawn only on scroll, resize, a look switch or a return to the tab.
 - **Abuse.** Origin + JSON content-type checks on every write (CSRF), per-IP (hashed) and per-entrant rate
   limits in D1, optional Turnstile before X sign-in, manual review and bans (SETUP.md §6).

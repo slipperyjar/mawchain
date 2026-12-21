@@ -32,7 +32,7 @@ The same in every theme. Mirrored in `MAW_COLORS` (`src/tokens.ts`).
 | Ink (the mark, type, the testnet strip, the footer) | `--maw-ink` | `#04161F` |
 | Ice and white (the light) | `--maw-ice`, `--maw-white` | `#F2FDFF`, `#FFFFFF` |
 | Black (the halftone field of the ink promo reel) | `--maw-black` | `#03080B` |
-| Sky (the paper of the site's ink look, §11.5: white cards stand off it) | `--maw-sky` | `#C4ECFA` |
+| Sky (the paper of the site's ink look, §11.5: white cards stand off it) | `--maw-sky` | `#B0E6FB` |
 
 ### §2.2 Glass (the default theme)
 
@@ -318,7 +318,7 @@ The pre-launch site (`apps/waitlist`) has two looks and a **Glass / Ink** switch
 
 - **Paper:** the page is pale sky (`--maw-sky`), so white cards stand off it, and cards are near-opaque white paper (`--mud-950`, `--mud-900`, `--mud-850` under `<html data-look="ink">`). Everything else stays the light theme (§2.2): ink type, the ink accent, the same components.
 - **Picture:** a live halftone instead of the fluted glass: a 45° dot screen of `--maw-cyan` on sky paper whose dots grow with the light and merge into solid `--maw-ink` at the brightest, the reel's contrast turned over. The picture is procedural (rising cumulus on the home page, a whirlpool on the 404, marbled smoke), drifts slowly, and is printed again for each page with its own seed. Behind text the dots shrink instead of a scrim; edges fade by shrinking dots too.
-- **Page print:** the sections between heroes sit on one faint halftone fixed to the screen, calmer behind the reading column, still unless the page scrolls. It prints the picture of the page's own hero (its scene and seed: cumulus that fills the screen on the home page, smoke, or the 404's whirlpool) at the hero's dot size on the 45° screen, so the top print runs on down the page, only softer: plain `--maw-cyan` dots with no ink, at 45% opacity. Heroes and bands fade their print into it, so the page is one sheet.
+- **Page print:** the sections between heroes sit on one faint halftone fixed to the screen, calmer behind the reading column, still unless the page scrolls. It prints the picture of the page's own hero (its scene and seed: cumulus that fills the screen on the home page, smoke, or the 404's whirlpool) at the hero's dot size on the 45° screen, so the top print runs on down the page, only softer: plain `--maw-cyan` dots with no ink, at 60% opacity. Heroes and bands fade their print into it, so the page is one sheet.
 - **The mark** sits bare and ink-dark on open sky, where the glass look has the lens; the clouds keep clear of it as they do of text (`[data-keep]`), and the ring a second is a ring of larger dots.
 - **Details:** sections part on a row of cyan dots; quiet cards (later and next phases) take an ink hairline, since a white glass edge disappears on paper; the big figures (`≈ 1 s`, `maw1`) are plain ink type, as on glass.
 - **Share card:** the picture sits in the throat of a still whirlpool printed on sky paper, ink type, a deep-cyan hairline frame.
@@ -342,3 +342,4 @@ The pre-launch site (`apps/waitlist`) has two looks and a **Glass / Ink** switch
 | 2026-12-21 | §11.5: the glass print's light is nearly even (no white block at the right side); gentler clearing behind text, softer rings, the share card's halo text. | waitlist |
 | 2026-12-21 | §11.5: the glass print lights the glass in scattered patches with broken rib lines (much less white); the ink page print is the page's own hero picture at the hero's dot size, softer (plain cyan, 45%). | waitlist |
 | 2026-12-22 | §11.5: the ink home hero prints rising cumulus like the other pages instead of the whirlpool; the mark sits on open sky, cleared like text. The 404 and the ink share card keep the whirlpool. | waitlist |
+| 2026-12-22 | §2.1, §11.5: the ink look a little brighter: `--maw-sky` deepened from `#C4ECFA` to `#B0E6FB` (`MAW_COLORS.sky`, the browser chrome colour and the share card follow), the page print at 60% opacity. | waitlist, ui |

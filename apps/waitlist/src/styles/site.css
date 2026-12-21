@@ -2306,7 +2306,7 @@
   }
 
   /* the page print (PageField): one faint halftone behind the whole page, fixed to the screen; white
-     smoke on the glass cyan, the hero's own picture in soft cyan on paper */
+     smoke on the glass cyan, the hero's own picture in softer cyan on paper */
   .wl-field {
     --ht-dark: var(--mud-950);
     --ht-dot: var(--maw-white);
@@ -2325,7 +2325,7 @@
   :root[data-look='ink'] .wl-field {
     --ht-dot: var(--maw-cyan);
     --ht-hi: var(--maw-cyan);
-    --field-opacity: 0.45;
+    --field-opacity: 0.6;
   }
   .wl-field[data-live] {
     opacity: var(--field-opacity);

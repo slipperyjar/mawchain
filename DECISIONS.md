@@ -2260,3 +2260,14 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   phones a dark cloud sat behind it. `textBox` now also counts elements flagged `[data-keep]`, and the lens
   carries the flag, so the print clears around the mark as it does around the words.
 - **The 404 and the ink share card keep the whirlpool** — the ask was the home page.
+
+## waitlist · A brighter ink look — 2026-12-22
+
+- **Deeper sky paper** — the owner asked for the ink look a little brighter. `--maw-sky` goes from `#C4ECFA` to
+  `#B0E6FB` (and `MAW_COLORS.sky`): a more saturated sky, still pale enough for ink type (secondary text stays
+  above 9:1) and white cards still stand off it. Only the waitlist's ink look, its share card and its
+  `theme-color` use this constant. Compared side by side with `#B3E7FB` and `#A3E2FA`; the deeper one read
+  too blue under the white cards.
+- **Page print at 60%** — the hero's picture down the page reads a little stronger, still well under the hero.
+- **The dots keep `--maw-cyan`** — a brighter dot colour would need a new brand constant; the paper and the
+  page print were enough for "a little brighter".
