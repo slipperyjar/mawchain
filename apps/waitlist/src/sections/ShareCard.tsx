@@ -17,7 +17,6 @@ import {
   spotLabel,
   type RenderedCard,
 } from '../lib/card.ts';
-import { useLook } from '../lib/look.ts';
 
 export interface ShareCardProps {
   handle: string;
@@ -46,7 +45,6 @@ function shareableFile(card: RenderedCard, spot: number | null): File | null {
 
 export function ShareCard({ handle, name, spot, picture }: ShareCardProps) {
   const [view, setView] = useState<View>({ kind: 'loading' });
-  const look = useLook();
 
   useEffect(() => {
     if (picture === undefined) {
@@ -61,14 +59,13 @@ export function ShareCard({ handle, name, spot, picture }: ShareCardProps) {
         spot,
         avatar: picture,
         host: window.location.host,
-        look,
       }).catch(() => null);
       if (live) setView(card ? { kind: 'ready', card } : { kind: 'text' });
     })();
     return () => {
       live = false;
     };
-  }, [handle, name, spot, picture, look]);
+  }, [handle, name, spot, picture]);
 
   const alt = `${BRAND.name} waitlist card: @${handle}, ${spotLabel(spot)} in line`;
   const waitlistUrl = `${window.location.origin}/waitlist/`;

@@ -10,7 +10,6 @@ export function Ecosystem() {
   return (
     <SiteShell page="ecosystem">
       <PageHero
-        scene="clouds"
         seed={3}
         eyebrow="Ecosystem"
         title="Every app, one wallet"

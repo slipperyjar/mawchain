@@ -40,6 +40,13 @@
   .wl-shell .dg-tabbar.dg-tabbar {
     background: color-mix(in srgb, var(--maw-ice) 92%, transparent);
   }
+  /* both bars stand on the page grid (1200 px with 24 px gutters) */
+  @media (min-width: 768px) {
+    .wl-shell .dg-topbar.wl-top,
+    .wl-shell .dg-footer.dg-footer {
+      padding-inline: max(24px, calc(50% - 576px));
+    }
+  }
   .wl-footer-extra {
     margin: 0;
     color: color-mix(in srgb, var(--maw-ice) 62%, transparent);
@@ -93,15 +100,30 @@
     color: var(--bone-dim);
     line-height: 1.55;
   }
-  .wl-list li::marker {
+  /* Tailwind's reset takes the markers off; these lists are read item by item */
+  .wl-list,
+  .wl-honest ul,
+  .wl-phase__items {
+    list-style: disc;
+  }
+  :is(.wl-list, .wl-honest, .wl-phase__items) li::marker {
     color: var(--bone-faint);
+  }
+  :is(.wl-list, .wl-phase__items) li + li {
+    margin-top: 4px;
   }
 
   /* reveal on scroll (lib/reveal.ts): hidden only after hydration, never under reduced motion */
   html[data-motion='on'] [data-reveal] {
     transition:
-      opacity 520ms var(--ease) var(--d, 0ms),
-      transform 640ms var(--ease) var(--d, 0ms);
+      opacity 320ms var(--ease) var(--d, 0ms),
+      transform 480ms var(--ease) var(--d, 0ms);
+  }
+  /* one column on a phone: a stagger only keeps the screen empty */
+  @media (max-width: 767px) {
+    html[data-motion='on'] [data-reveal] {
+      --d: 0ms !important;
+    }
   }
   html[data-motion='on'] [data-reveal]:not(.is-in) {
     opacity: 0;
@@ -124,6 +146,21 @@
     gap: 12px;
     margin-bottom: 28px;
     max-width: 760px;
+  }
+  /* small type that stands on the page print: a glow of the page cyan melts the dots around it */
+  .wl-section__head :is(.dg-eyebrow, .wl-section__sub),
+  .wl-era__head,
+  .wl-group__side,
+  .wl-loop__step,
+  .wl-pillar__copy,
+  .wl-split__copy,
+  .wl-faq__item,
+  .wl-more {
+    text-shadow:
+      0 0 2px var(--mud-950),
+      0 0 5px var(--mud-950),
+      0 0 9px var(--mud-950),
+      0 0 14px var(--mud-950);
   }
   .wl-section__sub {
     margin: 0;
@@ -1287,8 +1324,9 @@
   .wl-anatomy__part--data {
     color: var(--bone);
   }
+  /* deep cyan alone is 3.5:1 on the white plate; a little ink takes it past 4.5:1 */
   .wl-anatomy__part--check {
-    color: var(--maw-cyan-deep);
+    color: color-mix(in srgb, var(--maw-cyan-deep) 76%, var(--maw-ink));
   }
   .wl-anatomy__legend {
     display: grid;
@@ -1488,18 +1526,25 @@
     order: -1;
     margin-bottom: 0;
   }
-  .wl-life__sticky {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .wl-life__svg {
-    width: 100%;
-    height: auto;
+  /* the chart and the stages are cards: their small type never sits on the dots */
+  .wl-life__sticky,
+  .wl-stage,
+  .wl-stack {
     border: 1px solid var(--maw-glass-edge);
     border-radius: 20px;
     background: var(--mud-900);
     box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--maw-blur));
+  }
+  .wl-life__sticky {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+  }
+  .wl-life__svg {
+    width: 100%;
+    height: auto;
   }
   .wl-life__grid line {
     stroke: var(--line);
@@ -1531,14 +1576,26 @@
     font-size: 11px;
     letter-spacing: 0.12em;
   }
+  /* the drawing shrinks to the phone, its two labels should not */
+  @media (max-width: 599px) {
+    .wl-life__grad text,
+    .wl-life__axis {
+      font-size: 19px;
+      letter-spacing: 0.06em;
+    }
+  }
   .wl-life__caption {
     margin: 0;
+    color: var(--bone);
+    font-size: var(--fs-13);
+    line-height: 1.45;
     text-transform: none;
     letter-spacing: 0.02em;
   }
   .wl-stages {
     display: flex;
     flex-direction: column;
+    gap: 12px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -1547,11 +1604,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 20px 0 20px 16px;
-    border-left: 2px solid var(--line-strong);
-  }
-  .wl-stage.is-in {
-    border-left-color: var(--chem);
+    padding: 20px;
   }
   .wl-stage__code {
     color: var(--bone-dim);
@@ -1586,10 +1639,13 @@
       position: sticky;
       top: calc(var(--testnet-bar-h) + var(--topbar-h) + 32px);
     }
+    .wl-stages {
+      gap: 16px;
+    }
     .wl-stage {
-      min-height: 44vh;
+      min-height: 30vh;
       justify-content: center;
-      padding-left: 24px;
+      padding: 24px 28px;
     }
   }
 
@@ -1599,8 +1655,11 @@
     flex-direction: column;
     max-width: 760px;
     margin: 0;
-    padding: 0;
+    padding: 24px 20px;
     list-style: none;
+  }
+  .wl-stack__item:last-child {
+    padding-bottom: 0;
   }
   .wl-stack__item {
     position: relative;
@@ -1669,9 +1728,18 @@
     gap: 24px;
     align-items: start;
   }
+  /* on a card: ten rows of small mono type do not read on the print */
   .wl-spec {
     margin: 0;
-    border-top: 1px solid var(--line);
+    padding: 4px 16px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: 20px;
+    background: var(--mud-900);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--maw-blur));
+  }
+  .wl-spec__row:last-child {
+    border-bottom: 0;
   }
   .wl-spec__row {
     display: grid;
@@ -1711,6 +1779,9 @@
     line-height: 1.5;
   }
   @media (min-width: 768px) {
+    .wl-spec {
+      padding: 8px 24px;
+    }
     .wl-spec__row {
       grid-template-columns: 200px minmax(0, 1fr) auto;
       align-items: baseline;
@@ -1732,7 +1803,12 @@
     grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
     gap: 12px;
     margin: 0;
-    padding: 0;
+    padding: 16px 8px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: 20px;
+    background: var(--mud-900);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--maw-blur));
     list-style: none;
   }
   .wl-patchwall__item {
@@ -2265,9 +2341,20 @@
   .wl-prose .wl-section__head {
     margin-bottom: 8px;
   }
+  .wl-prose__card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+  }
+  .wl-prose__card .wl-h3:not(:first-child) {
+    margin-top: 12px;
+  }
   .wl-kept {
-    margin: 0 0 16px;
-    border-top: 1px solid var(--line);
+    margin: 0;
+  }
+  .wl-kept__row:first-child {
+    padding-top: 0;
   }
   .wl-kept__row {
     display: grid;
@@ -2314,48 +2401,11 @@
     gap: 8px;
   }
 
-  /* ------------------------------------------------------ look switch */
-  /* Glass / Ink in the top bar, to compare the two looks live (03 §11.5). It fades in once React
-     knows the saved look, so it never shows the server's guess. */
-  .wl-look {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    opacity: 0;
-    transition: opacity var(--dur-sheet) var(--ease);
-  }
-  .wl-look[data-ready] {
-    opacity: 1;
-  }
-  .wl-look__label {
-    display: none;
-    color: var(--bone-faint);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-  .wl-look .dg-seg__item {
-    min-width: 44px;
-    padding: 0 10px;
-  }
-  @media (min-width: 1024px) {
-    .wl-look__label {
-      display: inline;
-    }
-    .wl-look .dg-seg__item {
-      min-width: 52px;
-    }
-  }
-
   /* ------------------------------------------------------------ halftone */
-  /* The halftone field (src/lib/halftone.ts) is the backdrop of every hero and band in both looks.
-     Glass prints the fluted glass: white dots on the cyan field, growing with the light from left
-     to right, one band per rib. Ink prints the reel inverted: cyan dots on sky paper, ink where
-     they merge. The paper is the page colour, so a hero melts into the page. The field fades in
-     on its first frame; until then, and where WebGL is missing, a still dot screen in CSS stands
-     in. */
+  /* The halftone field (src/lib/halftone.ts) is the backdrop of every hero and band: the fluted
+     glass in white dots on the cyan page, one band per rib. The paper is the page colour, so a hero
+     melts into the page. The field fades in on its first frame; until then, and where WebGL is
+     missing, a still dot screen in CSS stands in. */
   .wl-ht {
     --ht-dark: var(--mud-950);
     --ht-dot: var(--maw-white);
@@ -2370,32 +2420,16 @@
     pointer-events: none;
     transition: opacity 900ms var(--ease);
   }
-  :root[data-look='ink'] .wl-ht {
-    --ht-dot: var(--maw-cyan);
-    --ht-hi: var(--maw-ink);
-  }
   .wl-ht[data-live] {
     opacity: 1;
   }
-  .wl-ht[data-instant] {
-    transition: none;
-  }
   /* the halftone draws the ring a second itself; the line rings stay only where it cannot run */
-  :root[data-look='ink'] .wl-ripples,
   .wl-home:has(.wl-ht[data-live]) .wl-ripples {
     display: none;
   }
-  /* the mark sits bare on the sky paper above the clouds, ink-dark */
-  :root[data-look='ink'] .wl-home__lens {
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-    backdrop-filter: none;
-    color: var(--maw-ink);
-  }
-  :root[data-look='ink'] .wl-home__lens svg {
-    width: 58px;
-    height: 58px;
+  /* no ring canvas, no caption about rings */
+  .wl-home:has(.wl-ht[data-live]) .wl-home__cap {
+    display: none;
   }
   /* heroes melt into the page print: the bright print fades out over its last stretch */
   .wl-ht--hero,
@@ -2411,8 +2445,7 @@
       transparent
     );
   }
-  /* the stand-in print: a still dot screen, white dots towards the light (glass), cyan dots around
-     the edges (ink) */
+  /* the stand-in print: a still dot screen, white dots towards the light */
   :is(.wl-home, .wl-phero, .wl-hero, .wl-band):not(:has(.wl-ht[data-live]))::before {
     content: '';
     position: absolute;
@@ -2427,20 +2460,9 @@
     mask-image: linear-gradient(100deg, transparent 18%, var(--maw-black) 92%);
     opacity: 0.7;
   }
-  :root[data-look='ink']
-    :is(.wl-home, .wl-phero, .wl-hero, .wl-band):not(:has(.wl-ht[data-live]))::before {
-    background: radial-gradient(
-        circle at center,
-        color-mix(in srgb, var(--maw-cyan) 60%, transparent) 0 1.6px,
-        transparent 2.2px
-      )
-      0 0 / 8px 8px;
-    mask-image: radial-gradient(70% 60% at 50% 45%, transparent 30%, var(--maw-black) 75%);
-    opacity: 0.45;
-  }
 
-  /* the page print (PageField): one faint halftone behind the whole page, fixed to the screen; white
-     smoke on the glass cyan, the hero's own picture in softer cyan on paper */
+  /* the page print (PageField): one faint halftone behind the whole page, fixed to the screen:
+     white smoke on the cyan */
   .wl-field {
     --ht-dark: var(--mud-950);
     --ht-dot: var(--maw-white);
@@ -2456,11 +2478,6 @@
     pointer-events: none;
     transition: opacity 900ms var(--ease);
   }
-  :root[data-look='ink'] .wl-field {
-    --ht-dot: var(--maw-cyan);
-    --ht-hi: var(--maw-cyan);
-    --field-opacity: 0.6;
-  }
   .wl-field[data-live] {
     opacity: var(--field-opacity);
   }
@@ -2470,9 +2487,6 @@
   .wl-sheet {
     --sheet: var(--maw-ice);
     position: relative;
-  }
-  :root[data-look='ink'] .wl-sheet {
-    --sheet: var(--maw-cyan);
   }
   .wl-sheet__body {
     background: var(--sheet);
@@ -2502,41 +2516,17 @@
     mask-image: linear-gradient(to bottom, transparent, var(--maw-black) 45%);
   }
 
-  /* print details: sections part on a row of halftone dots, white on glass, cyan on paper */
+  /* print details: sections part on a row of white halftone dots */
   .wl-section + .wl-section {
     --part-dot: color-mix(in srgb, var(--maw-white) 75%, transparent);
     border-top-color: transparent;
     background: radial-gradient(circle at center, var(--part-dot) 0 1.4px, transparent 1.9px) top
       center / 10px 4px repeat-x;
   }
-  :root[data-look='ink'] .wl-section + .wl-section {
-    --part-dot: color-mix(in srgb, var(--maw-cyan) 60%, transparent);
-    background-size: 8px 4px;
-  }
-  @media (max-width: 380px) {
-    .wl-top__name {
-      display: none;
-    }
-  }
 
-  /* on paper a white glass edge disappears: the quiet cards (no shadow) take an ink hairline */
-  :root[data-look='ink'] :is(.wl-phase--later, .wl-phase--next, .wl-phase--done) .wl-phase__card,
-  :root[data-look='ink'] :is(.wl-track__step--later, .wl-track__step--next) {
-    border-color: var(--line);
-  }
   /* the print is the page hero's picture: the white rings of the emblem would vanish in its dots */
-  .wl-phero:has(.wl-ht[data-live]) .wl-phero__emblem,
-  :root[data-look='ink'] .wl-phero__emblem {
+  .wl-phero:has(.wl-ht[data-live]) .wl-phero__emblem {
     display: none;
-  }
-  /* small labels of hero art (the app wall) over the print */
-  :root[data-look='ink'] .wl-phero__art {
-    text-shadow:
-      0 0 2px var(--maw-sky),
-      0 0 10px var(--maw-sky);
-  }
-  :root[data-look='ink'] :is(.wl-enlist__logo, .wl-me__pic) {
-    box-shadow: inset 0 0 0 1px var(--line-strong);
   }
 
   /* ---------------------------------------------------------- motion off */
@@ -2566,23 +2556,4 @@
       display: none;
     }
   }
-}
-
-/* ------------------------------------------------------------------ ink look tokens */
-/* Unlayered and after the @degen/ui import, so they win over the glass tokens: the ink look keeps
-   the light theme (ink type, ink accent) and prints on pale sky paper instead of the cyan field;
-   cards are white paper over it. */
-:root[data-look='ink'] {
-  --mud-950: var(--maw-sky);
-  --mud-900: color-mix(in srgb, var(--maw-white) 90%, transparent);
-  --mud-850: color-mix(in srgb, var(--maw-white) 95%, transparent);
-  --page-light: color-mix(in srgb, var(--maw-cyan-hi) 14%, transparent);
-  --page-pool: color-mix(in srgb, var(--maw-cyan) 5%, transparent);
-}
-
-/* the look switch: the new look opens as a circle from the switch (src/shell/LookSwitch.tsx) */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
 }

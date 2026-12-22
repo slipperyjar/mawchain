@@ -2314,3 +2314,26 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
 - **`-webkit-backdrop-filter` goes before `backdrop-filter`** — in the reverse order Lightning CSS drops the
   standard property, so Chrome showed bars, overlays, buttons and toasts of `@degen/ui` without blur. Fixed in
   the four component files, with a test on the order.
+
+## waitlist · Fixes from the design audit — 2026-12-22
+
+- **Small type leaves the print** — measured over the real pixels, captions under the app icons fell to 1:1 on the
+  dark blots of the ink look, and the spec sheet flickered on the dots. Both now sit on a card; the picture itself is
+  unchanged, because the owner wants it bright.
+- **Reveal starts below the fold and has no stagger on phones** — a flick used to land on an empty screen for about
+  half a second.
+- **The caption about rings is tied to the ring canvas** — with the halftone running no ring is drawn, so the line
+  "Each ring is a block" described nothing.
+- **An unknown refusal of the waitlist API reads in plain words** — the SDK message ("request failed with HTTP 404")
+  is for developers.
+- **Top bar and footer align with the page grid** — on a 1920 px screen the logo stood 364 px left of the headline.
+
+## waitlist, ui · One look: glass — 2026-12-22
+
+- **The site keeps glass only** — the owner picked it after comparing both looks on the real pages. The switch,
+  `?look=`, the pre-paint script, the ink scenes of the halftone shader, the ink share card and `--maw-sky` are
+  deleted rather than hidden: a second look doubled every visual check. Git history keeps them (last in 1ad71c3).
+- **A saved ink choice is ignored** — the script that read it is gone, so everyone lands on glass.
+- **Small type gets a card or a glow, the picture stays bright** — the owner wants bright clouds, so the page print
+  is not dimmed. The bonding curve, its stages, the stack and the privacy lists moved onto cards; leads and
+  eyebrows that stand on the page have a glow of the page cyan.

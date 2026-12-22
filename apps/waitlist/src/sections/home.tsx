@@ -187,7 +187,7 @@ export function HomeHero() {
   const keep = useRef<HTMLDivElement>(null);
   return (
     <section className="wl-home" aria-labelledby="hero-title">
-      <Backdrop scene="clouds" seed={7} horizon={0.3} originRef={origin} keepRef={keep} pulse />
+      <Backdrop seed={7} originRef={origin} keepRef={keep} pulse />
       <RippleField originRef={origin} />
       <div ref={keep} className="wl-home__inner">
         <span ref={origin} className="wl-home__lens" data-keep aria-hidden>

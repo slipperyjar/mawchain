@@ -31,7 +31,8 @@ export function useReveal(): void {
           io.unobserve(e.target);
         }
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+      // a little below the fold, so a fast flick does not land on an empty screen
+      { rootMargin: '0px 0px 15% 0px', threshold: 0 },
     );
     for (const el of els) if (!el.classList.contains('is-in')) io.observe(el);
     return () => {

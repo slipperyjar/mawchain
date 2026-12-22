@@ -12,12 +12,9 @@ rib lines with clean cyan between them. Site blocks live in
 `PageHero`, `SectionHead`, `JoinBand`) are in `src/sections/common.tsx`, the home sections in
 `src/sections/home.tsx`.
 
-The site has a second look, **Ink** (03 §11.5): the ink promo reel inverted, a cyan halftone printed on pale
-sky paper with ink where the dots merge, ink type, the mark on open sky among clouds. A **Glass / Ink**
-switch in the top bar of every page flips the whole site live, so the two can be compared on the real pages;
-the choice is remembered on the device, and `?look=ink` or `?look=glass` in any link opens that look (and
-remembers it). Glass stays the default. The halftone is drawn live with WebGL (`src/lib/halftone.ts`, `src/sections/halftone.tsx`); the share
-card follows the look.
+The halftone is drawn live with WebGL (`src/lib/halftone.ts`, `src/sections/halftone.tsx`, 03 §11.5); the
+share card is printed the same way. The site has one look: the Ink look and its switch are gone (DECISIONS,
+2026-12-22), and an old `?look=` link opens the same page.
 
 Port: `APP_PORTS.waitlist` (3013) from `@degen/config`. Public URL: the Worker's `SITE_URL` in
 `wrangler.jsonc`, now the apex `https://mawchain.com` (until the hub takes it over at launch); without it,
@@ -42,7 +39,6 @@ redeploy.
 | `/roadmap/`                                           | Twelve phases in four stages (Build, Network, Testnet, Mainnet) with their exit tests and the apps that go live in each; node runners and a validator testnet come before the public testnet                                                                                   |
 | `/privacy/`                                           | What is stored and why, cookies, self-service deletion (`#delete`)                                                                                                                                                                                                             |
 | `404.html`                                            | Served by the asset server for unknown paths                                                                                                                                                                                                                                   |
-| `?look=ink`, `?look=glass` (any page)                 | Opens the page in that look and remembers it on the device (`public/look.js`)                                                                                                                                                                                                  |
 | `/api/*`                                              | The Worker: `state`, `health`, `auth/x/start` (`GET` direct, `POST` with Turnstile), `auth/x/callback`, `auth/logout`, `me/avatar`, `me/email`, `me/delete` (02 §3.3)                                                                                                          |
 | `/og.png`, `/robots.txt`, `/sitemap.xml`, `/_headers` | Written by `scripts/prerender.ts` (`_headers` carries the CSP and asset caching)                                                                                                                                                                                               |
 
@@ -97,37 +93,24 @@ bundled into the pages.
   Turnstile on, the panel solves the captcha and uses `POST /api/auth/x/start` instead. The access token reads
   `users/me` (with `profile_image_url`) once, is revoked at once and is never stored. Sessions are HMAC-signed
   HttpOnly cookies.
-- **The looks.** `<html data-look>` is `glass` or `ink`. Both keep the light `@degen/ui` tokens
-  (`data-theme="maw"`): the ink look only swaps the page fill to pale sky paper (`--maw-sky`) and the cards to white paper
-  (unlayered tokens at the end of `site.css`), and the `theme-color` meta takes its `data-glass` / `data-ink`
-  colour. `public/look.js` is a classic same-origin script at the top of `<head>` (the CSP has no inline
-  scripts): it reads `?look=` or `localStorage["maw.look"]` and sets the look before the first paint, so a
-  prerendered page never flashes the other one. `src/lib/look.ts` switches it later (`setLook`, `useLook`).
-  Every hero and band has one halftone canvas (`Backdrop`) that prints the active look; a switch reprints
-  it on the same canvas and opens the new look as a circle from the switch where the browser has view
-  transitions.
 - **The halftone.** Two WebGL 1 passes per frame: a grayscale picture drawn at a quarter of the CSS size, then
   a dot screen at up to 2× device pixels within a 2.6-megapixel budget, where dots grow with the light.
-  - Glass prints `flutes`: fluted glass that catches the light in loose, scattered patches (a slow warped
+  - Heroes and bands print `flutes`: fluted glass that catches the light in loose, scattered patches (a slow warped
     noise) with clean cyan between them, ribs four dot columns wide (inside a patch the first lit and the last shaded),
     and about half of the ribs carry a broken lit line, so straight lines show here and there. A square screen
     of 10 px cells (7.5 px on phones) where every dot takes the light at its own centre; dots stay under about
     half a cell. White dots on the page cyan (`--mud-950`, `--maw-white`).
-  - Ink prints the reel's picture (rising cumulus on the home page, a whirlpool on the 404, marbled smoke; each
-    page has its own seed) on a 45° screen, and the brightest light merges the dots into solid ink: sky paper,
-    cyan dots, ink (`--maw-sky`, `--maw-cyan`, `--maw-ink`).
+  - The page between them prints `smoke`, and the sheet grows out of `edge` (both below).
 
-  Behind text the dots shrink (the box of the visible words, measured with a Range; on glass the clearing
-  is gentler and leaves the lit rib lines running behind the words, and a ring of light is half as strong), edges fade out, and on the home page a ring of light
-  leaves the mark every second, a tap adds one and the mouse carries a light. 30 fps at most, only on screen and
+  Every page has its own seed, so its own picture. Behind text the dots shrink to specks (the box of the
+  visible words, measured with a Range), edges fade out, and on the home page a ring of light leaves the mark every second, a tap adds one and the mouse carries a light. 30 fps at most, only on screen and
   in a visible tab; one still frame under reduced motion; a CSS dot screen stands in until the first frame and
   without WebGL (and on the home page the line rings of `RippleField` then carry the ring a second). Colours come
   from the `--ht-*` properties of the canvas.
 
 - **The sheet.** Under the home hero the manifesto sits on one plain colour (`Sheet` in
-  `src/sections/halftone.tsx`; ice on glass, cyan in ink). Its two edges are halftone fields of the `edge`
-  scene, where dots grow until they merge into the sheet: in ribs on glass (`edgeRibs`), along a cloud line in
-  ink. A gradient stands in until the first frame and without WebGL.
+  `src/sections/halftone.tsx`, ice). Its two edges are halftone fields of the `edge` scene, where dots grow
+  rib by rib until they merge into the sheet. A gradient stands in until the first frame and without WebGL.
 - **The block drawing.** `BlockConveyor` (`src/sections/chain.tsx`): loose transactions slide into the open
   block one by one, and every second the belt moves one block past the commit line, where it closes and gets
   its Final footer. It names kinds of transactions only, never heights or amounts, so it does not pass for a
@@ -135,13 +118,14 @@ bundled into the pages.
 - **The two spellings.** `AddressAnatomy` shows one account as text and as emoji on two equal plates that trade
   places, once on their own and then with the button between them. No copy buttons: the example account has no
   owner. `legend` adds the parts of the text form (`/chain/`).
-- **The page print.** Between the heroes neither look is a flat fill: one faint halftone fixed to the screen
+- **The page print.** Between the heroes the page is not a flat fill: one faint halftone fixed to the screen
   (`PageField` in `src/sections/halftone.tsx`) sits behind every page, calmer behind the reading column, and
-  heroes and bands fade their print into it, so a page reads as one sheet. Glass prints smoke at twice the
-  scale in fine white dots at 95% opacity (the ribs stay in the heroes). Ink prints the picture of the page's
-  own hero (scene and seed read from its canvas, `data-scene` / `data-seed`) at the hero's dot size, so the top
-  print runs on down the page, only softer: plain cyan dots, no ink, at 60% opacity. It never moves on its own: the picture follows the scroll position and is
-  redrawn only on scroll, resize, a look switch or a return to the tab.
+  heroes and bands fade their print into it, so a page reads as one sheet. It is smoke at twice
+  the scale in fine white dots at 95% opacity (the ribs stay in the heroes). It never moves on its own: the
+  picture follows the scroll position and is redrawn only on scroll, resize or a return to the tab.
+- **Small type and the dots.** Rows of small type sit on cards (the spec sheet, the app wall, the bonding
+  curve and its stages, the stack, the lists of `/privacy/`). Small type that stands on the page itself
+  (section leads, eyebrows, stage lines, questions) has a glow of the page cyan that melts the dots around it.
 - **Abuse.** Origin + JSON content-type checks on every write (CSRF), per-IP (hashed) and per-entrant rate
   limits in D1, optional Turnstile before X sign-in, manual review and bans (SETUP.md §6).
 
@@ -168,10 +152,8 @@ pnpm --filter @degen/waitlist build:local && pnpm --filter @degen/waitlist test:
   `?ref` links stripped, pause, spot and card, Post on X intent, review, email, escaping, retry), every prerendered page (footer disclaimer, no TESTNET strip and
   no testnet mention outside the roadmap, no points, tasks or leaderboard, no third-party brands or banned
   words, no dead links), meta, CSP, robots and sitemap, the roadmap order and the card text helpers.
-  `look.test.tsx`: `public/look.js` (nothing saved, a saved look, `?look=` wins, junk ignored) and its place
-  in every page's `<head>`, the look store and the switch (ink and back, storage, chrome colour), one
-  halftone canvas in every prerendered hero and band, the print of each look, the halftone pixel budget and the
-  text box behind which the dots shrink.
+  `halftone.test.tsx`: the halftone canvas of every prerendered hero, the page print, the sheet on the home
+  page, no look switch, the halftone pixel budget and the text box behind which the dots shrink.
 
 ## What to check by hand
 
@@ -179,12 +161,9 @@ pnpm --filter @degen/waitlist build:local && pnpm --filter @degen/waitlist test:
    a tap adds one, no jank while scrolling, it stops when scrolled away), the manifesto lighting up, the app
    marquee, the waitlist panel on `/waitlist/` at 390 px.
 2. Glass readability on a real phone in sunlight and in dark mode of the OS (the site stays light on purpose).
-3. The Ink look (top bar → Ink, or `https://mawchain.com/?look=ink`): the clouds drift smoothly and the
-   phone stays cool in the X in-app browser on an iPhone and a mid-range Android, the text over the halftone
-   reads, the page print under the sections stays calm while reading and scrolls without jank, the switch
-   opens the new look as a circle (Chrome, Safari 18+) and snaps elsewhere, the look holds across pages and
-   after a reload, the ink look stays easy on the eyes in sunlight, and the share card comes out on paper
-   (UNVERIFIED on real devices).
+3. The halftone in the X in-app browser on an iPhone and a mid-range Android: the phone stays cool, the text
+   over the dots reads, the page print stays calm while reading and scrolls without jank (UNVERIFIED on real
+   devices).
 4. A real X sign-in on `https://mawchain.com/waitlist/` with your X app (callback
    `https://mawchain.com/api/auth/x/callback`, X's consent screen right after the tap, the `?x=linked` toast),
    then the card shows your real X picture (UNVERIFIED against live X). Once in Safari or Chrome, once in the X

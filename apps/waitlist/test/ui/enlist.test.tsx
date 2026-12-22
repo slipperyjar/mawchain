@@ -213,4 +213,13 @@ describe('Enlist panel', () => {
     });
     expect(await screen.findByRole('button', { name: 'Continue with X' })).toBeInTheDocument();
   });
+
+  it('an unknown refusal reads in plain words, and the header stops saying Loading', async () => {
+    installFakeApi(state(), (c) => (c.path === '/state' ? { status: 404, body: {} } : undefined));
+    const { container } = render(<Waitlist />);
+    await screen.findByRole('button', { name: /retry/i });
+    const panel = container.querySelector('#enlist');
+    expect(panel?.textContent).toContain('Try again in a minute');
+    expect(panel?.textContent).not.toMatch(/HTTP|Loading/);
+  });
 });

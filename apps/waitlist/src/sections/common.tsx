@@ -1,13 +1,11 @@
 /**
  * Building blocks shared by every page of the MAW site (03 §4, §11): the display title, the page
  * hero, the section head and the closing call to the waitlist. Heroes and bands sit on a
- * `Backdrop`: a halftone field that prints the active look, the fluted glass as white dots on cyan
- * (glass) or the ink reel's picture on sky paper (ink) (03 §11.5).
+ * `Backdrop`: a halftone field that prints the fluted glass as white dots on cyan (03 §11.5).
  */
 import { Eyebrow, MawRipple } from '@degen/ui';
 import { ArrowRight } from 'lucide-react';
 import { useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
-import type { HalftoneScene } from '../lib/halftone.ts';
 import { Backdrop } from './halftone.tsx';
 
 export { Backdrop };
@@ -68,21 +66,19 @@ export function PageHero({
   title,
   lead,
   art,
-  scene = 'clouds',
   seed = 0,
 }: {
   eyebrow: string;
   title: string;
   lead: string;
   art?: ReactNode;
-  /** the picture of the halftone in the ink look (glass always prints the fluted glass) */
-  scene?: HalftoneScene;
+  /** shifts the halftone, so every page prints a different picture */
   seed?: number;
 }) {
   const keep = useRef<HTMLDivElement>(null);
   return (
     <section className="wl-phero" aria-labelledby="page-title">
-      <Backdrop variant="page" scene={scene} seed={seed} horizon={0.62} keepRef={keep} />
+      <Backdrop variant="page" seed={seed} keepRef={keep} />
       <Emblem className="wl-phero__emblem" />
       <div ref={keep} className="wl-phero__inner">
         <Eyebrow>{eyebrow}</Eyebrow>
@@ -140,7 +136,7 @@ export function JoinBand({ line, seed = 7 }: { line: string; seed?: number }) {
   const keep = useRef<HTMLParagraphElement>(null);
   return (
     <section className="wl-band" aria-label="Join the waitlist">
-      <Backdrop variant="band" scene="smoke" seed={seed} keepRef={keep} />
+      <Backdrop variant="band" seed={seed} keepRef={keep} />
       <div className="wl-band__inner" data-reveal>
         <p ref={keep} className="wl-band__line">
           {line}
