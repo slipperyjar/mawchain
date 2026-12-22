@@ -7,7 +7,7 @@ Assets serve the prerendered pages, the Worker answers `/api/*` (02 §3.3) and k
 The look is the MAW theme (03-design-system.md §11): every page sets `<html data-theme="maw">`, so the
 `@degen/ui` tokens turn into the cyan page, frosted cards, ink Geist type and the ripple mark. Heroes and
 bands are printed: the fluted glass as white halftone dots on cyan, scattered patches of light and broken
-rib lines on mostly clean cyan. Site blocks live in
+rib lines with clean cyan between them. Site blocks live in
 `src/styles/site.css` on those tokens only; the shared pieces (`Backdrop`, `Title`, `Emblem`,
 `PageHero`, `SectionHead`, `JoinBand`) are in `src/sections/common.tsx`, the home sections in
 `src/sections/home.tsx`.
@@ -109,8 +109,8 @@ bundled into the pages.
 - **The halftone.** Two WebGL 1 passes per frame: a grayscale picture drawn at a quarter of the CSS size, then
   a dot screen at up to 2× device pixels within a 2.6-megapixel budget, where dots grow with the light.
   - Glass prints `flutes`: fluted glass that catches the light in loose, scattered patches (a slow warped
-    noise) on mostly clean cyan, ribs four dot columns wide (inside a patch the first lit and the last shaded),
-    and about two in five ribs carry a broken lit line, so straight lines show here and there. A square screen
+    noise) with clean cyan between them, ribs four dot columns wide (inside a patch the first lit and the last shaded),
+    and about half of the ribs carry a broken lit line, so straight lines show here and there. A square screen
     of 10 px cells (7.5 px on phones) where every dot takes the light at its own centre; dots stay under about
     half a cell. White dots on the page cyan (`--mud-950`, `--maw-white`).
   - Ink prints the reel's picture (rising cumulus on the home page, a whirlpool on the 404, marbled smoke; each
@@ -127,7 +127,7 @@ bundled into the pages.
 - **The page print.** Between the heroes neither look is a flat fill: one faint halftone fixed to the screen
   (`PageField` in `src/sections/halftone.tsx`) sits behind every page, calmer behind the reading column, and
   heroes and bands fade their print into it, so a page reads as one sheet. Glass prints smoke at twice the
-  scale in fine white dots at 70% opacity (the ribs stay in the heroes). Ink prints the picture of the page's
+  scale in fine white dots at 95% opacity (the ribs stay in the heroes). Ink prints the picture of the page's
   own hero (scene and seed read from its canvas, `data-scene` / `data-seed`) at the hero's dot size, so the top
   print runs on down the page, only softer: plain cyan dots, no ink, at 60% opacity. It never moves on its own: the picture follows the scroll position and is
   redrawn only on scroll, resize, a look switch or a return to the tab.

@@ -295,8 +295,8 @@ export function HalftoneField({
 const GLASS_PAGE_PRINT: HalftoneOptions = {
   scene: 'smoke',
   seed: 11,
-  gain: 0.62,
-  cell: 6,
+  gain: 0.8,
+  cell: 7,
   unitScale: 2,
 };
 
@@ -374,7 +374,8 @@ export function PageField() {
         time: reduce ? 0 : window.scrollY / 140,
         center: [w / 2, h / 2],
         keep: [w / 2, h / 2, column, h],
-        keepStrength: w < 768 ? 0.4 : 0.62,
+        // on phones text fills the width, and the bright white clouds need a stronger clearing
+        keepStrength: w >= 768 ? 0.62 : printed === 'glass' ? 0.7 : 0.4,
         keepSoft: Math.max(120, w * 0.16),
         light: [0, 0, 0],
         rings: [],

@@ -2271,3 +2271,12 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
 - **Page print at 60%** — the hero's picture down the page reads a little stronger, still well under the hero.
 - **The dots keep `--maw-cyan`** — a brighter dot colour would need a new brand constant; the paper and the
   page print were enough for "a little brighter".
+
+## waitlist · More white in the glass look — 2026-12-22
+
+- **More dots in the glass heroes** — the owner found the scattered print too empty. The patches start at a
+  lower noise level (0.39 instead of 0.5) and about half of the ribs carry a broken lit line. The cap on dot
+  size stays, so patches grow in area and never merge into the white block the owner rejected earlier.
+- **Brighter clouds behind the sections** — the glass page print goes to 95% opacity, gain 0.8 and 7 px cells
+  (from 70%, 0.62 and 6 px). A gain of 0.95 was tried and merged into solid white at the screen edges. On phones the clearing behind the
+  reading column is 0.7 on glass (0.4 on ink), since text there sits right on the clouds.

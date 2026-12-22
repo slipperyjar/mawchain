@@ -204,9 +204,9 @@ float clouds(vec2 p) {
 }
 
 // fluted glass catching light in scattered patches, the brand banner printed: vertical ribs of
-// uUnit px, four dot columns each. Most of the glass stays clean cyan; a slow warped noise lights it
+// uUnit px, four dot columns each. Clean cyan shows between the patches: a slow warped noise lights it
 // in loose patches, where a rib mirrors the light behind it (first column lit, last shaded), and
-// about a third of the ribs carry a broken lit line, so straight lines show here and there.
+// about half of the ribs carry a broken lit line, so straight lines show here and there.
 float flutes(vec2 p) {
   float w = uUnit;
   float x = p.x + w * 0.125;
@@ -217,10 +217,10 @@ float flutes(vec2 p) {
   vec2 q = vec2(xs, p.y) / (w * 4.2) + vec2(uSeed * 3.1, uSeed * 1.7);
   float warp = fbm(q * 0.6 + vec2(t * 0.012, 0.0), 3, 51.0, 0.0);
   float n = fbm(q + 1.4 * vec2(warp, -warp) + vec2(0.0, -t * 0.008), 4, 52.0, 0.0);
-  float glow = smoothstep(0.5, 0.76, n);
-  float rib = step(0.58, hash(vec2(k, uSeed + 7.0)));
+  float glow = smoothstep(0.39, 0.7, n);
+  float rib = step(0.44, hash(vec2(k, uSeed + 7.0)));
   float run = fbm(vec2(k * 1.31 + uSeed, p.y / (w * 2.5) - t * 0.01), 3, 61.0, 0.0);
-  float line = rib * smoothstep(0.5, 0.6, run);
+  float line = rib * smoothstep(0.46, 0.58, run);
   float lit = 1.0 - step(0.5, col);
   float shade = step(2.5, col);
   float L = 0.36 * glow + lit * (0.24 * line + 0.1 * glow);
