@@ -24,8 +24,8 @@
   cursor: pointer;
   user-select: none;
   box-shadow: var(--shadow-stamp);
-  backdrop-filter: blur(var(--maw-blur));
   -webkit-backdrop-filter: blur(var(--maw-blur));
+  backdrop-filter: blur(var(--maw-blur));
   transition:
     transform var(--dur-micro) var(--ease),
     box-shadow var(--dur-micro) var(--ease),
@@ -54,8 +54,8 @@
 /* Filled CTAs: an opaque pill, no glass behind it. */
 .dg-btn--filled {
   --btn-border: transparent;
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .dg-btn--primary {
   --btn-bg: var(--chem);
@@ -88,8 +88,8 @@
   --btn-border: transparent;
   --btn-fg: var(--bone-dim);
   box-shadow: none;
-  backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .dg-btn--ghost:hover:not(:disabled) {
   --btn-bg: var(--mud-850);
@@ -164,8 +164,8 @@
   border-color: var(--maw-glass-edge);
   background: var(--mud-850);
   box-shadow: var(--shadow-stamp);
-  backdrop-filter: blur(var(--maw-blur));
   -webkit-backdrop-filter: blur(var(--maw-blur));
+  backdrop-filter: blur(var(--maw-blur));
 }
 .dg-iconbtn--secondary:hover:not(:disabled) {
   background: var(--mud-800);
@@ -490,8 +490,8 @@
   border: 1px solid var(--maw-glass-edge);
   border-radius: var(--radius-pill);
   background: var(--mud-900);
-  backdrop-filter: blur(var(--maw-blur));
   -webkit-backdrop-filter: blur(var(--maw-blur));
+  backdrop-filter: blur(var(--maw-blur));
 }
 .dg-tabs--boxed .dg-tab {
   min-height: calc(var(--ctl-h) - 8px);
