@@ -6,7 +6,7 @@
  * where WebGL is missing, a still dot screen in CSS stands in (site.css).
  */
 import { cn, type GlassBackdropVariant } from '@degen/ui';
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import {
   HalftoneRenderer,
   paletteOf,
@@ -295,8 +295,8 @@ export function HalftoneField({
 const GLASS_PAGE_PRINT: HalftoneOptions = {
   scene: 'smoke',
   seed: 11,
-  gain: 0.62,
-  cell: 6,
+  gain: 0.8,
+  cell: 7,
   unitScale: 2,
 };
 
@@ -374,7 +374,8 @@ export function PageField() {
         time: reduce ? 0 : window.scrollY / 140,
         center: [w / 2, h / 2],
         keep: [w / 2, h / 2, column, h],
-        keepStrength: w < 768 ? 0.4 : 0.62,
+        // on phones text fills the width, and the bright white clouds need a stronger clearing
+        keepStrength: w >= 768 ? 0.62 : printed === 'glass' ? 0.7 : 0.4,
         keepSoft: Math.max(120, w * 0.16),
         light: [0, 0, 0],
         rings: [],
@@ -436,5 +437,26 @@ export function Backdrop({
       {...halftone}
       className={cn(`wl-ht--${variant}`, halftone.className)}
     />
+  );
+}
+
+const NO_FADE = [0, 0] as const;
+
+/**
+ * A sheet of one plain colour laid across the page (`--sheet` in site.css: white on glass, cyan in
+ * ink), so a statement stands apart from what is above and below it. Its edges are printed: the dots
+ * of the page grow until they merge into the sheet, and shrink back to the page after it.
+ */
+export function Sheet({ seed = 0, children }: { seed?: number; children: ReactNode }) {
+  return (
+    <div className="wl-sheet">
+      <div className="wl-edge" aria-hidden>
+        <HalftoneField scene="edge" seed={seed} fade={NO_FADE} />
+      </div>
+      <div className="wl-sheet__body">{children}</div>
+      <div className="wl-edge wl-edge--out" aria-hidden>
+        <HalftoneField scene="edge" seed={seed + 1} fade={NO_FADE} />
+      </div>
+    </div>
   );
 }

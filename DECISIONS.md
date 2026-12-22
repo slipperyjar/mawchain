@@ -2260,3 +2260,46 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
   phones a dark cloud sat behind it. `textBox` now also counts elements flagged `[data-keep]`, and the lens
   carries the flag, so the print clears around the mark as it does around the words.
 - **The 404 and the ink share card keep the whirlpool** — the ask was the home page.
+
+## waitlist · A brighter ink look — 2026-12-22
+
+- **Deeper sky paper** — the owner asked for the ink look a little brighter. `--maw-sky` goes from `#C4ECFA` to
+  `#B0E6FB` (and `MAW_COLORS.sky`): a more saturated sky, still pale enough for ink type (secondary text stays
+  above 9:1) and white cards still stand off it. Only the waitlist's ink look, its share card and its
+  `theme-color` use this constant. Compared side by side with `#B3E7FB` and `#A3E2FA`; the deeper one read
+  too blue under the white cards.
+- **Page print at 60%** — the hero's picture down the page reads a little stronger, still well under the hero.
+- **The dots keep `--maw-cyan`** — a brighter dot colour would need a new brand constant; the paper and the
+  page print were enough for "a little brighter".
+
+## waitlist · More white in the glass look — 2026-12-22
+
+- **More dots in the glass heroes** — the owner found the scattered print too empty. The patches start at a
+  lower noise level (0.39 instead of 0.5) and about half of the ribs carry a broken lit line. The cap on dot
+  size stays, so patches grow in area and never merge into the white block the owner rejected earlier.
+- **Brighter clouds behind the sections** — the glass page print goes to 95% opacity, gain 0.8 and 7 px cells
+  (from 70%, 0.62 and 6 px). A gain of 0.95 was tried and merged into solid white at the screen edges. On phones the clearing behind the
+  reading column is 0.7 on glass (0.4 on ink), since text there sits right on the clouds.
+
+## waitlist · A transition after the home hero — 2026-12-22
+
+- **The manifesto sits on a sheet** — the owner found no transition after the first screen, one continuous
+  page. The section under the hero is now one plain colour (ice on glass, the brand cyan in ink) and the dots
+  of the page grow into it and shrink back out, so the change is made of the site's own halftone, close to the
+  cyan-to-white banner the owner gave as the reference.
+- **Edges are WebGL fields, not SVG** — ribs at different heights need thousands of dots, too heavy for
+  prerendered markup; the renderer already prints them, drifts them slowly and stops off screen.
+- **One sheet a page** — more would turn the break into a pattern; other pages keep their heroes as they are.
+
+## waitlist · Blocks with transactions, two spellings of one address — 2026-12-22
+
+- **Blocks show what is in them** — the owner found the moving blocks unclear and the tilted FINAL under them
+  crooked. A block is now a card with four named transactions; loose ones slide into the open block, and the
+  commit line closes it with a straight Final footer inside the card. Kinds only, no heights or amounts, so the
+  drawing does not imitate a feed (03 §10).
+- **A state tick instead of a CSS loop** — a loop of one step needs identical blocks. A one-second React tick
+  gives each block its own transactions; all blocks sit on one moving belt, since separate transitions drifted
+  apart on a loaded device.
+- **Text and emoji are two equal plates that swap** — the emoji line read as decoration under the address. Now
+  both forms have the same size and weight, trade places once when they come into view, and a button between
+  them ("Same account") does it again. The legend of the text form stays on `/chain/` only.
