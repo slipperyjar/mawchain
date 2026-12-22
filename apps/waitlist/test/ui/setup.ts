@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
+
+// CI tests every package at once: a whole page and its role queries can take longer there than the
+// default second `findBy*` and `waitFor` wait
+configure({ asyncUtilTimeout: 5000 });
 
 afterEach(() => {
   cleanup();
