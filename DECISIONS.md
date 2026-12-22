@@ -2303,3 +2303,14 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
 - **Text and emoji are two equal plates that swap** — the emoji line read as decoration under the address. Now
   both forms have the same size and weight, trade places once when they come into view, and a button between
   them ("Same account") does it again. The legend of the text form stays on `/chain/` only.
+
+## waitlist, ui · One-line addresses, a readable top bar — 2026-12-22
+
+- **Both address forms sit on one line** — the owner asked for it. The type is sized by the plate (container
+  units), so 42 characters and 22 emoji both run edge to edge at any width. That needs the full card width, so
+  the plates are always stacked; the side-by-side layout of `/chain/` is gone. The emoji lose their tiles here
+  only: the wallet keeps the tiled grid, where people compare emoji one by one.
+- **The site's bars are 92% ice** — halftone dots showed through the menu and its text was hard to read.
+- **`-webkit-backdrop-filter` goes before `backdrop-filter`** — in the reverse order Lightning CSS drops the
+  standard property, so Chrome showed bars, overlays, buttons and toasts of `@degen/ui` without blur. Fixed in
+  the four component files, with a test on the order.
