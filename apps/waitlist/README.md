@@ -128,6 +128,13 @@ bundled into the pages.
   `src/sections/halftone.tsx`; ice on glass, cyan in ink). Its two edges are halftone fields of the `edge`
   scene, where dots grow until they merge into the sheet: in ribs on glass (`edgeRibs`), along a cloud line in
   ink. A gradient stands in until the first frame and without WebGL.
+- **The block drawing.** `BlockConveyor` (`src/sections/chain.tsx`): loose transactions slide into the open
+  block one by one, and every second the belt moves one block past the commit line, where it closes and gets
+  its Final footer. It names kinds of transactions only, never heights or amounts, so it does not pass for a
+  live feed. The timer runs only on screen and in a visible tab; reduced motion gets a still picture.
+- **The two spellings.** `AddressAnatomy` shows one account as text and as emoji on two equal plates that trade
+  places, once on their own and then with the button between them. No copy buttons: the example account has no
+  owner. `legend` adds the parts of the text form (`/chain/`).
 - **The page print.** Between the heroes neither look is a flat fill: one faint halftone fixed to the screen
   (`PageField` in `src/sections/halftone.tsx`) sits behind every page, calmer behind the reading column, and
   heroes and bands fade their print into it, so a page reads as one sheet. Glass prints smoke at twice the

@@ -2290,3 +2290,16 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
 - **Edges are WebGL fields, not SVG** — ribs at different heights need thousands of dots, too heavy for
   prerendered markup; the renderer already prints them, drifts them slowly and stops off screen.
 - **One sheet a page** — more would turn the break into a pattern; other pages keep their heroes as they are.
+
+## waitlist · Blocks with transactions, two spellings of one address — 2026-12-22
+
+- **Blocks show what is in them** — the owner found the moving blocks unclear and the tilted FINAL under them
+  crooked. A block is now a card with four named transactions; loose ones slide into the open block, and the
+  commit line closes it with a straight Final footer inside the card. Kinds only, no heights or amounts, so the
+  drawing does not imitate a feed (03 §10).
+- **A state tick instead of a CSS loop** — a loop of one step needs identical blocks. A one-second React tick
+  gives each block its own transactions; all blocks sit on one moving belt, since separate transitions drifted
+  apart on a loaded device.
+- **Text and emoji are two equal plates that swap** — the emoji line read as decoration under the address. Now
+  both forms have the same size and weight, trade places once when they come into view, and a button between
+  them ("Same account") does it again. The legend of the text form stays on `/chain/` only.

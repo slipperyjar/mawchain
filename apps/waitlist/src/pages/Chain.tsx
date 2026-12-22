@@ -76,7 +76,7 @@ export function Chain() {
               : `Your seed phrase derives a ${PREFIX}… address. A built-in checksum catches typos before you send.`
           }
         />
-        <AddressAnatomy />
+        <AddressAnatomy legend />
         {TA_SUFFIX && (
           <div className="wl-split">
             <div className="wl-split__copy" data-reveal>
