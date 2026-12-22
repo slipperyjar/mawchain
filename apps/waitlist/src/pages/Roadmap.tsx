@@ -95,7 +95,6 @@ export function Roadmap() {
   return (
     <SiteShell page="roadmap">
       <PageHero
-        scene="clouds"
         seed={5}
         eyebrow={`${PHASES.length} phases · ${STAGES.length} stages`}
         title="Roadmap"

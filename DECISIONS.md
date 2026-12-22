@@ -2327,3 +2327,13 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
 - **An unknown refusal of the waitlist API reads in plain words** — the SDK message ("request failed with HTTP 404")
   is for developers.
 - **Top bar and footer align with the page grid** — on a 1920 px screen the logo stood 364 px left of the headline.
+
+## waitlist, ui · One look: glass — 2026-12-22
+
+- **The site keeps glass only** — the owner picked it after comparing both looks on the real pages. The switch,
+  `?look=`, the pre-paint script, the ink scenes of the halftone shader, the ink share card and `--maw-sky` are
+  deleted rather than hidden: a second look doubled every visual check. Git history keeps them (last in 1ad71c3).
+- **A saved ink choice is ignored** — the script that read it is gone, so everyone lands on glass.
+- **Small type gets a card or a glow, the picture stays bright** — the owner wants bright clouds, so the page print
+  is not dimmed. The bonding curve, its stages, the stack and the privacy lists moved onto cards; leads and
+  eyebrows that stand on the page have a glow of the page cyan.

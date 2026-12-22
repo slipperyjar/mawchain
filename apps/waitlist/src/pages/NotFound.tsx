@@ -7,7 +7,6 @@ export function NotFound() {
   return (
     <SiteShell page="notfound">
       <PageHero
-        scene="vortex"
         seed={6}
         eyebrow="Error 404"
         title="Page not found"

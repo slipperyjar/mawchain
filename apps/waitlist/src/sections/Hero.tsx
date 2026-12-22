@@ -12,7 +12,7 @@ export function WaitlistHero({ children }: { children: ReactNode }) {
   const keep = useRef<HTMLDivElement>(null);
   return (
     <section className="wl-hero" aria-labelledby="hero-title">
-      <Backdrop scene="clouds" seed={2} horizon={0.66} keepRef={keep} />
+      <Backdrop seed={2} keepRef={keep} />
       <div className="wl-hero__inner">
         <div ref={keep} className="wl-hero__copy">
           <Eyebrow className="wl-hero__eyebrow">{BRAND.name} · Waitlist open</Eyebrow>

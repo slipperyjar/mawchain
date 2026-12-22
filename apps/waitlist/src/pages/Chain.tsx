@@ -32,7 +32,6 @@ export function Chain() {
   return (
     <SiteShell page="chain">
       <PageHero
-        scene="smoke"
         seed={1}
         eyebrow="The chain"
         title="Markets, built in"

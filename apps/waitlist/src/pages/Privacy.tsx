@@ -84,7 +84,6 @@ export function Privacy() {
   return (
     <SiteShell page="privacy">
       <PageHero
-        scene="smoke"
         seed={4}
         eyebrow="Privacy"
         title="Your data"
@@ -92,35 +91,37 @@ export function Privacy() {
       />
       <section className="wl-section wl-prose" aria-labelledby="kept-title">
         <SectionHead index="01" mark="Data" id="kept-title" title="What we keep and why" />
-        <dl className="wl-kept">
-          {KEPT.map((k) => (
-            <div key={k.what} className="wl-kept__row">
-              <dt>{k.what}</dt>
-              <dd>{k.why}</dd>
-            </div>
-          ))}
-        </dl>
-        <h3 className="wl-h3">What we never keep</h3>
-        <ul className="wl-list">
-          {NOT_KEPT.map((n) => (
-            <li key={n}>{n}</li>
-          ))}
-        </ul>
-        <h3 className="wl-h3">Cookies and services</h3>
-        <ul className="wl-list">
-          <li>
-            <span className="dg-mono">wl_session</span>: keeps you signed in for 30 days. HttpOnly,
-            first-party.
-          </li>
-          <li>
-            <span className="dg-mono">wl_x_oauth</span>: lives 10 minutes during X sign-in, then
-            removed.
-          </li>
-          <li>
-            The site runs on Cloudflare. When a captcha is on, Cloudflare Turnstile checks that you
-            are human before X sign-in.
-          </li>
-        </ul>
+        <div className="dg-card wl-prose__card">
+          <dl className="wl-kept">
+            {KEPT.map((k) => (
+              <div key={k.what} className="wl-kept__row">
+                <dt>{k.what}</dt>
+                <dd>{k.why}</dd>
+              </div>
+            ))}
+          </dl>
+          <h3 className="wl-h3">What we never keep</h3>
+          <ul className="wl-list">
+            {NOT_KEPT.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+          <h3 className="wl-h3">Cookies and services</h3>
+          <ul className="wl-list">
+            <li>
+              <span className="dg-mono">wl_session</span>: keeps you signed in for 30 days.
+              HttpOnly, first-party.
+            </li>
+            <li>
+              <span className="dg-mono">wl_x_oauth</span>: lives 10 minutes during X sign-in, then
+              removed.
+            </li>
+            <li>
+              The site runs on Cloudflare. When a captcha is on, Cloudflare Turnstile checks that
+              you are human before X sign-in.
+            </li>
+          </ul>
+        </div>
       </section>
       <section id="delete" className="wl-section wl-prose" aria-labelledby="delete-title">
         <SectionHead index="02" mark="Self-service" id="delete-title" title="Delete your entry" />

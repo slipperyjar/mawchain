@@ -1,7 +1,7 @@
 /**
  * Chrome of the pre-launch site (03 §8, adapted: there is no live chain, wallet or search yet): a
  * top bar with the brand and page nav, the footer with the honesty lines, the mobile tab bar and the
- * toast region; the top bar carries the Glass / Ink look switch (03 §11.5). No TESTNET strip: the site is a landing about the chain and the testnet is not
+ * toast region. No TESTNET strip: the site is a landing about the chain and the testnet is not
  * announced yet, so only the roadmap names it (DECISIONS, "Pre-launch site without testnet
  * mentions"). Placeholder X / Telegram URLs from chain.json are not linked (Footer filters them).
  */
@@ -11,7 +11,6 @@ import { BookOpen, Boxes, Map, Waves } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useReveal } from '../lib/reveal.ts';
 import { PageField } from '../sections/halftone.tsx';
-import { LookSwitch } from './LookSwitch.tsx';
 
 export type SitePage =
   'home' | 'waitlist' | 'chain' | 'ecosystem' | 'roadmap' | 'privacy' | 'notfound';
@@ -76,7 +75,6 @@ export function SiteShell({ page, children }: { page: SitePage; children: ReactN
           ))}
         </nav>
         <div className="dg-topbar__end">
-          <LookSwitch />
           <a
             href={page === 'waitlist' ? '#enlist' : WAITLIST}
             className={cn('dg-btn dg-btn--primary dg-btn--sm dg-btn--filled', 'wl-top__cta')}
