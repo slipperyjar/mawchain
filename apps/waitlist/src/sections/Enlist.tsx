@@ -229,7 +229,11 @@ export function Enlist({ model }: { model: WaitlistModel }) {
         </h2>
         <span className="dg-eyebrow wl-enlist__mark">
           {s?.open && <LiveDot status="live" size="sm" />}
-          <span>{s ? `${formatCount(s.total)} in line` : 'Loading'}</span>
+          {s ? (
+            <span>{formatCount(s.total)} in line</span>
+          ) : (
+            model.status === 'loading' && <span>Loading</span>
+          )}
         </span>
       </header>
       <div className="wl-enlist__body" aria-live="polite" aria-busy={model.status === 'loading'}>

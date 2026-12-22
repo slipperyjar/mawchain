@@ -49,7 +49,7 @@ export const PAGES = {
   },
   '/roadmap/': {
     title: `Roadmap · ${BRAND.name}`,
-    description: `Four phases from the waitlist to a hardened network, and which apps ship in each one.`,
+    description: `12 phases in 4 stages from the first spec to mainnet, and which apps ship in each one.`,
   },
   '/privacy/': {
     title: `Privacy · ${BRAND.name}`,

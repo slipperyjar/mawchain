@@ -2314,3 +2314,16 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
 - **`-webkit-backdrop-filter` goes before `backdrop-filter`** — in the reverse order Lightning CSS drops the
   standard property, so Chrome showed bars, overlays, buttons and toasts of `@degen/ui` without blur. Fixed in
   the four component files, with a test on the order.
+
+## waitlist · Fixes from the design audit — 2026-12-22
+
+- **Small type leaves the print** — measured over the real pixels, captions under the app icons fell to 1:1 on the
+  dark blots of the ink look, and the spec sheet flickered on the dots. Both now sit on a card; the picture itself is
+  unchanged, because the owner wants it bright.
+- **Reveal starts below the fold and has no stagger on phones** — a flick used to land on an empty screen for about
+  half a second.
+- **The caption about rings is tied to the ring canvas** — with the halftone running no ring is drawn, so the line
+  "Each ring is a block" described nothing.
+- **An unknown refusal of the waitlist API reads in plain words** — the SDK message ("request failed with HTTP 404")
+  is for developers.
+- **Top bar and footer align with the page grid** — on a 1920 px screen the logo stood 364 px left of the headline.

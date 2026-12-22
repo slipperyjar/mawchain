@@ -40,6 +40,13 @@
   .wl-shell .dg-tabbar.dg-tabbar {
     background: color-mix(in srgb, var(--maw-ice) 92%, transparent);
   }
+  /* both bars stand on the page grid (1200 px with 24 px gutters) */
+  @media (min-width: 768px) {
+    .wl-shell .dg-topbar.wl-top,
+    .wl-shell .dg-footer.dg-footer {
+      padding-inline: max(24px, calc(50% - 576px));
+    }
+  }
   .wl-footer-extra {
     margin: 0;
     color: color-mix(in srgb, var(--maw-ice) 62%, transparent);
@@ -93,15 +100,30 @@
     color: var(--bone-dim);
     line-height: 1.55;
   }
-  .wl-list li::marker {
+  /* Tailwind's reset takes the markers off; these lists are read item by item */
+  .wl-list,
+  .wl-honest ul,
+  .wl-phase__items {
+    list-style: disc;
+  }
+  :is(.wl-list, .wl-honest, .wl-phase__items) li::marker {
     color: var(--bone-faint);
+  }
+  :is(.wl-list, .wl-phase__items) li + li {
+    margin-top: 4px;
   }
 
   /* reveal on scroll (lib/reveal.ts): hidden only after hydration, never under reduced motion */
   html[data-motion='on'] [data-reveal] {
     transition:
-      opacity 520ms var(--ease) var(--d, 0ms),
-      transform 640ms var(--ease) var(--d, 0ms);
+      opacity 320ms var(--ease) var(--d, 0ms),
+      transform 480ms var(--ease) var(--d, 0ms);
+  }
+  /* one column on a phone: a stagger only keeps the screen empty */
+  @media (max-width: 767px) {
+    html[data-motion='on'] [data-reveal] {
+      --d: 0ms !important;
+    }
   }
   html[data-motion='on'] [data-reveal]:not(.is-in) {
     opacity: 0;
@@ -1287,8 +1309,9 @@
   .wl-anatomy__part--data {
     color: var(--bone);
   }
+  /* deep cyan alone is 3.5:1 on the white plate; a little ink takes it past 4.5:1 */
   .wl-anatomy__part--check {
-    color: var(--maw-cyan-deep);
+    color: color-mix(in srgb, var(--maw-cyan-deep) 76%, var(--maw-ink));
   }
   .wl-anatomy__legend {
     display: grid;
@@ -1533,6 +1556,9 @@
   }
   .wl-life__caption {
     margin: 0;
+    color: var(--bone);
+    font-size: var(--fs-13);
+    line-height: 1.45;
     text-transform: none;
     letter-spacing: 0.02em;
   }
@@ -1669,9 +1695,18 @@
     gap: 24px;
     align-items: start;
   }
+  /* on a card: ten rows of small mono type do not read on the print */
   .wl-spec {
     margin: 0;
-    border-top: 1px solid var(--line);
+    padding: 4px 16px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: 20px;
+    background: var(--mud-900);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--maw-blur));
+  }
+  .wl-spec__row:last-child {
+    border-bottom: 0;
   }
   .wl-spec__row {
     display: grid;
@@ -1711,6 +1746,9 @@
     line-height: 1.5;
   }
   @media (min-width: 768px) {
+    .wl-spec {
+      padding: 8px 24px;
+    }
     .wl-spec__row {
       grid-template-columns: 200px minmax(0, 1fr) auto;
       align-items: baseline;
@@ -1732,7 +1770,12 @@
     grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
     gap: 12px;
     margin: 0;
-    padding: 0;
+    padding: 16px 8px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: 20px;
+    background: var(--mud-900);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--maw-blur));
     list-style: none;
   }
   .wl-patchwall__item {
@@ -2383,6 +2426,11 @@
   /* the halftone draws the ring a second itself; the line rings stay only where it cannot run */
   :root[data-look='ink'] .wl-ripples,
   .wl-home:has(.wl-ht[data-live]) .wl-ripples {
+    display: none;
+  }
+  /* no ring canvas, no caption about rings */
+  :root[data-look='ink'] .wl-home__cap,
+  .wl-home:has(.wl-ht[data-live]) .wl-home__cap {
     display: none;
   }
   /* the mark sits bare on the sky paper above the clouds, ink-dark */
