@@ -2331,6 +2331,43 @@
     opacity: var(--field-opacity);
   }
 
+  /* a sheet (Sheet): one plain colour across the page with printed edges, where the dots grow until
+     they merge into it. The gradient stands in until the first frame and without WebGL. */
+  .wl-sheet {
+    --sheet: var(--maw-ice);
+    position: relative;
+  }
+  :root[data-look='ink'] .wl-sheet {
+    --sheet: var(--maw-cyan);
+  }
+  .wl-sheet__body {
+    background: var(--sheet);
+  }
+  /* the printed edges already bring air of their own */
+  .wl-sheet .wl-manifesto {
+    padding-block: clamp(32px, 5vw, 72px);
+  }
+  .wl-edge {
+    position: relative;
+    isolation: isolate;
+    height: clamp(200px, 26vw, 380px);
+    margin-bottom: -1px;
+    pointer-events: none;
+  }
+  .wl-edge--out {
+    margin: -1px 0 0;
+    transform: scaleY(-1);
+  }
+  .wl-edge:not(:has(.wl-ht[data-live])) {
+    background: linear-gradient(to bottom, transparent, var(--sheet));
+  }
+  :root .wl-edge .wl-ht--edge {
+    --ht-dot: var(--sheet);
+    --ht-hi: var(--sheet);
+    transition: none;
+    mask-image: linear-gradient(to bottom, transparent, var(--maw-black) 45%);
+  }
+
   /* print details: sections part on a row of halftone dots, white on glass, cyan on paper */
   .wl-section + .wl-section {
     --part-dot: color-mix(in srgb, var(--maw-white) 75%, transparent);

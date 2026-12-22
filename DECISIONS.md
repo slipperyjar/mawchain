@@ -2280,3 +2280,13 @@ No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the ki
 - **Brighter clouds behind the sections** — the glass page print goes to 95% opacity, gain 0.8 and 7 px cells
   (from 70%, 0.62 and 6 px). A gain of 0.95 was tried and merged into solid white at the screen edges. On phones the clearing behind the
   reading column is 0.7 on glass (0.4 on ink), since text there sits right on the clouds.
+
+## waitlist · A transition after the home hero — 2026-12-22
+
+- **The manifesto sits on a sheet** — the owner found no transition after the first screen, one continuous
+  page. The section under the hero is now one plain colour (ice on glass, the brand cyan in ink) and the dots
+  of the page grow into it and shrink back out, so the change is made of the site's own halftone, close to the
+  cyan-to-white banner the owner gave as the reference.
+- **Edges are WebGL fields, not SVG** — ribs at different heights need thousands of dots, too heavy for
+  prerendered markup; the renderer already prints them, drifts them slowly and stops off screen.
+- **One sheet a page** — more would turn the break into a pattern; other pages keep their heroes as they are.

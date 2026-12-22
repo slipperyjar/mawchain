@@ -176,7 +176,24 @@ describe('prerendered heroes print both looks', () => {
   });
 });
 
+describe('the sheet under the home hero', () => {
+  it('sets the manifesto between two printed edges', () => {
+    const html = renderPage('/');
+    expect(html.match(/<canvas[^>]*data-scene="edge"/g)?.length ?? 0).toBe(2);
+    const sheet = html.indexOf('class="wl-sheet"');
+    expect(sheet).toBeGreaterThan(html.indexOf('class="wl-home"'));
+    expect(html.indexOf('class="wl-manifesto"')).toBeGreaterThan(sheet);
+    expect(html.indexOf('id="rules-title"')).toBeGreaterThan(html.indexOf('wl-edge--out'));
+  });
+});
+
 describe('the print of each look', () => {
+  it('prints the edge of a sheet in ribs on glass and as a cloud line in ink', () => {
+    const edge = { scene: 'edge', seed: 3 } as const;
+    expect(printOf('glass', edge).scene).toBe('edgeRibs');
+    expect(printOf('ink', edge).scene).toBe('edge');
+  });
+
   const ink = { scene: 'clouds', seed: 2, horizon: 0.66, fade: [0, 0.3] } as const;
 
   it('glass prints the fluted glass on a square screen, keeping the seed and the fades', () => {

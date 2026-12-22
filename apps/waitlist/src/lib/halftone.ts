@@ -12,7 +12,7 @@
 
 import type { Look } from './look.ts';
 
-export type HalftoneScene = 'vortex' | 'smoke' | 'clouds' | 'flutes';
+export type HalftoneScene = 'vortex' | 'smoke' | 'clouds' | 'flutes' | 'edge' | 'edgeRibs';
 
 export type Rgb = readonly [number, number, number];
 
@@ -83,14 +83,23 @@ export const GLASS_SCREEN = { cellScale: 1.25, screenAngle: 0, dotCenter: true }
 
 /**
  * The print of each look. Glass prints the fluted glass on the glass screen, the brand banner in
- * halftone; ink prints the hero's own picture on the reel's 45° screen.
+ * halftone; ink prints the hero's own picture on the reel's 45° screen. The edge of a sheet grows in
+ * ribs on glass and along a cloud line in ink.
  */
 export function printOf(look: Look, ink: HalftoneOptions): HalftoneOptions {
   if (look === 'ink') return ink;
-  return { scene: 'flutes', seed: ink.seed, fade: ink.fade, gain: ink.gain, ...GLASS_SCREEN };
+  const scene = ink.scene === 'edge' ? 'edgeRibs' : 'flutes';
+  return { scene, seed: ink.seed, fade: ink.fade, gain: ink.gain, ...GLASS_SCREEN };
 }
 
-const SCENES: Record<HalftoneScene, number> = { vortex: 0, smoke: 1, clouds: 2, flutes: 3 };
+const SCENES: Record<HalftoneScene, number> = {
+  vortex: 0,
+  smoke: 1,
+  clouds: 2,
+  flutes: 3,
+  edge: 4,
+  edgeRibs: 5,
+};
 
 const VERTEX = `
 attribute vec2 aPos;
@@ -227,13 +236,41 @@ float flutes(vec2 p) {
   return clamp(L - shade * 0.45 * L, 0.0, 0.46);
 }
 
+// the edge of a sheet: dots grow from nothing at the top into a solid fill at the bottom, along a
+// slow cloud line
+float edge(vec2 p) {
+  float y = p.y / uCss.y;
+  vec2 q = p / uUnit + vec2(uSeed * 2.3 + uTime * 0.02, uSeed * 1.1);
+  float n = fbm(q + 0.8 * fbm(q * 0.7, 3, 81.0, 0.0), 4, 82.0, 0.0);
+  float d = y + 1.5 * (n - 0.5) * (1.0 - y);
+  return pow(smoothstep(0.12, 0.92, d), 1.2);
+}
+
+// the same edge in fluted glass: every rib starts to fill at its own height and ends solid
+float edgeRibs(vec2 p) {
+  float w = uUnit;
+  float x = p.x + w * 0.125;
+  float k = floor(x / w);
+  float col = floor((x / w - k) * 4.0);
+  float y = p.y / uCss.y;
+  float swell = vnoise(vec2(k * 0.16 + uSeed, uTime * 0.06), 71.0, 0.0);
+  float start = 0.02 + 0.42 * swell + 0.22 * hash(vec2(k, uSeed + 3.0));
+  float v = clamp((y - start) / (0.93 - start), 0.0, 1.0);
+  float lit = 1.0 - step(0.5, col);
+  float shade = step(2.5, col);
+  float L = pow(v, 1.5) + step(0.001, v) * lit * 0.14;
+  return clamp(L * (1.0 - 0.35 * shade * (1.0 - v)), 0.0, 1.0);
+}
+
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uField.y - gl_FragCoord.y) / uField * uCss;
   float L;
   if (uScene == 0) L = vortex(p);
   else if (uScene == 1) L = smoke(p);
   else if (uScene == 2) L = clouds(p);
-  else L = flutes(p);
+  else if (uScene == 3) L = flutes(p);
+  else if (uScene == 4) L = edge(p);
+  else L = edgeRibs(p);
   L *= uGain;
   for (int i = 0; i < ${MAX_RINGS}; i++) {
     vec4 g = uRings[i];
@@ -543,12 +580,14 @@ export class HalftoneRenderer {
     const { cssW, cssH } = this;
     switch (this.opts.scene) {
       case 'flutes':
+      case 'edgeRibs':
         return this.cell() * 4;
       case 'vortex':
         return cssH > cssW ? Math.max(cssW * 1.25, cssH * 0.62) : Math.max(cssW * 0.62, cssH * 1.1);
       case 'smoke':
         return Math.max(220, Math.min(cssW, 1600) * 0.24);
       case 'clouds':
+      case 'edge':
         return Math.max(150, Math.min(cssW, 1600) * 0.15);
     }
   }

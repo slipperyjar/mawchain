@@ -124,6 +124,10 @@ bundled into the pages.
   without WebGL (and on the home page the line rings of `RippleField` then carry the ring a second). Colours come
   from the `--ht-*` properties of the canvas.
 
+- **The sheet.** Under the home hero the manifesto sits on one plain colour (`Sheet` in
+  `src/sections/halftone.tsx`; ice on glass, cyan in ink). Its two edges are halftone fields of the `edge`
+  scene, where dots grow until they merge into the sheet: in ribs on glass (`edgeRibs`), along a cloud line in
+  ink. A gradient stands in until the first frame and without WebGL.
 - **The page print.** Between the heroes neither look is a flat fill: one faint halftone fixed to the screen
   (`PageField` in `src/sections/halftone.tsx`) sits behind every page, calmer behind the reading column, and
   heroes and bands fade their print into it, so a page reads as one sheet. Glass prints smoke at twice the
