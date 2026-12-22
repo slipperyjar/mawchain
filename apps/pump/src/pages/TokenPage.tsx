@@ -21,18 +21,19 @@ import {
   CandleChart,
   ErrorState,
   HolderBars,
-  NotchedCard,
+  GlassCard,
   RiskPanel,
   Sheet,
   Skeleton,
+  LiveDot,
   SoundToggle,
-  StencilLabel,
   Switch,
   Tabs,
   TokenHeader,
   TradeFeed,
   baseToDec,
   cleanText,
+  cn,
   formatCompact,
   playSound,
   useIsMobile,
@@ -127,9 +128,10 @@ function Chart({ token }: { token: TokenWithStats }) {
       onRetry={() => void candles.refetch()}
       toolbarEnd={
         <>
-          <StencilLabel tone={live === 'live' ? 'chem' : 'wait'} dot>
-            {live === 'live' ? 'LIVE' : 'RECONNECTING'}
-          </StencilLabel>
+          <span className="flex items-center gap-1.5 text-12 font-medium text-bone-dim">
+            <LiveDot status={live === 'live' ? 'live' : 'reconnecting'} size="sm" />
+            {live === 'live' ? 'Live' : 'Reconnecting'}
+          </span>
           <SoundToggle />
         </>
       }
@@ -194,12 +196,13 @@ function Indexing({ onRetry }: { onRetry: () => void }) {
     return () => clearInterval(id);
   }, [onRetry]);
   return (
-    <div className="mx-auto grid w-full max-w-[720px] gap-4 px-4 py-10">
-      <StencilLabel tone="wait" dot>
-        SYNCING
-      </StencilLabel>
+    <div className="pump-page max-w-[720px]">
+      <span className="flex items-center gap-2 text-14 font-medium text-bone">
+        <LiveDot status="reconnecting" size="sm" />
+        Syncing
+      </span>
       <p className="m-0 text-16 text-bone-dim">
-        The coin is on chain. The indexer is catching up, this page opens in a few seconds.
+        The coin is on chain. The indexer is catching up, so this page opens in a few seconds.
       </p>
       <Skeleton height={56} />
       <Skeleton height={320} />
@@ -241,7 +244,7 @@ function TokenView({ token, chain }: { token: TokenWithStats; chain: ChainCurve 
 
   if (token.hidden && !showHidden) {
     return (
-      <div className="mx-auto grid w-full max-w-[720px] gap-gap-lg px-4 py-10">
+      <div className="pump-page max-w-[720px]">
         <HiddenBanner onShow={() => setShowHidden(true)} />
       </div>
     );
@@ -260,7 +263,7 @@ function TokenView({ token, chain }: { token: TokenWithStats; chain: ChainCurve 
   const thread = <Thread ta={ta} creator={token.creator} holders={holders.holders} />;
 
   return (
-    <div className="mx-auto grid w-full max-w-[1320px] gap-gap-lg px-4 py-5 pb-28 md:px-6 lg:pb-5">
+    <div className={cn('pump-page max-w-[1320px]', mobile && !graduated && 'pb-40')}>
       {search.deployed === 1 && (
         <DeployedBanner
           ta={ta}
@@ -323,22 +326,22 @@ function TokenView({ token, chain }: { token: TokenWithStats; chain: ChainCurve 
 
         {!mobile && (
           <aside className="grid content-start gap-gap-lg" aria-label="Trade and details">
-            <NotchedCard strong>{trade}</NotchedCard>
-            <NotchedCard title="Progress">
+            <GlassCard strong>{trade}</GlassCard>
+            <GlassCard title="Progress">
               <CurveProgress curve={token.stats.curve} />
-            </NotchedCard>
+            </GlassCard>
             {creatorFees}
-            <NotchedCard title="Holders">
+            <GlassCard title="Holders">
               <HoldersPanel token={token} holders={holders} />
-            </NotchedCard>
-            <NotchedCard title="Info">{info}</NotchedCard>
+            </GlassCard>
+            <GlassCard title="Info">{info}</GlassCard>
           </aside>
         )}
       </div>
 
       {mobile && !graduated && (
         <>
-          <div className="pump-trade-bar fixed inset-x-0 z-30 grid grid-cols-2 gap-2 border-t border-line bg-mud-900 p-3">
+          <div className="pump-trade-bar fixed inset-x-0 z-30 grid grid-cols-2 gap-2 p-3">
             <Button variant="buy" size="lg" block onClick={() => setSheet('buy')}>
               Buy
             </Button>
@@ -350,7 +353,7 @@ function TokenView({ token, chain }: { token: TokenWithStats; chain: ChainCurve 
             open={sheet !== null}
             onClose={() => setSheet(null)}
             title={`Trade $${cleanText(token.symbol, 12)}`}
-            eyebrow="[ ON CURVE ]"
+            eyebrow="On the curve"
           >
             {sheet && <TradeBox key={sheet} token={token} chain={chain} defaultSide={sheet} />}
           </Sheet>
@@ -394,16 +397,13 @@ export function TokenPage() {
   if (missing) return <NotFoundPage what="coin" />;
   if (error) {
     return (
-      <div className="mx-auto w-full max-w-[720px] px-4 py-10">
+      <div className="pump-page max-w-[720px]">
         <ErrorState message={errorLine(error)} onRetry={() => void refetch()} />
       </div>
     );
   }
   return (
-    <div
-      className="mx-auto grid w-full max-w-[1320px] gap-gap-lg px-4 py-5 md:px-6"
-      aria-busy={isLoading}
-    >
+    <div className="pump-page max-w-[1320px]" aria-busy={isLoading}>
       <TokenHeader token={null} loading />
       <Skeleton height={400} />
     </div>

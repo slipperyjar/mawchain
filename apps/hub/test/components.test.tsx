@@ -1,8 +1,10 @@
-import { CHAIN, KEPLR_CHAIN_INFO } from '@degen/config';
+import { BRAND, CHAIN, KEPLR_CHAIN_INFO } from '@degen/config';
 import { suggestChainInfo } from '@degen/sdk/suggest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { INSIGNIA, links as uiLinks } from '@degen/ui';
 import { AddNetwork } from '../src/sections/AddNetwork.tsx';
+import { APPS, Apps } from '../src/sections/Apps.tsx';
 import { GetStarted } from '../src/sections/GetStarted.tsx';
 import { Harness, fakeWallet, type FakeChain } from './harness.tsx';
 
@@ -25,7 +27,7 @@ describe('Get started', () => {
       </Harness>,
     );
     expect(stepStates()).toEqual(['current', 'todo', 'todo', 'todo']);
-    expect(screen.getByRole('link', { name: 'Get Degen Wallet' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: `Get ${BRAND.short} Wallet` })).toBeInTheDocument();
 
     // a wallet appears in the browser: step 1 is done, the user is offered to connect
     (window as { keplr?: unknown }).keplr = {};
@@ -135,5 +137,36 @@ describe('Add network', () => {
       expect.stringMatching(/^https:/),
     );
     expect(screen.getByRole('link', { name: 'Install Leap' })).toBeInTheDocument();
+  });
+});
+
+describe('Apps', () => {
+  it('links every app once, marks testnet β apps and shows live numbers', () => {
+    render(
+      <Apps
+        live={{
+          coins24h: { value: 30, capped: false },
+          volume24h: null,
+          sales24h: null,
+          height: 4321,
+        }}
+      />,
+    );
+    const section = screen.getByRole('region', { name: 'Every app, one address' });
+    const links = within(section).getAllByRole('link');
+    expect(links).toHaveLength(APPS.length);
+    for (const it of APPS) {
+      const label = INSIGNIA[it.app].label;
+      const link = within(section).getByRole('link', {
+        name: `${BRAND.short} ${label}${it.phase === 'β' ? ', beta' : ''}`,
+      });
+      expect(link).toHaveAttribute('href', uiLinks().app(it.app));
+      if (it.phase === 'β') expect(within(link).getByText('Beta')).toBeInTheDocument();
+      else expect(within(link).queryByText('Beta')).not.toBeInTheDocument();
+    }
+    const pump = within(section).getByRole('link', { name: `${BRAND.short} Pump` });
+    expect(pump).toHaveAccessibleDescription(/30 coins 24h/);
+    const scan = within(section).getByRole('link', { name: `${BRAND.short} Scan` });
+    expect(scan).toHaveAccessibleDescription(/4,321 block/);
   });
 });

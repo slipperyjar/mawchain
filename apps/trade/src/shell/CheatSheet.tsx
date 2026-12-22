@@ -12,7 +12,7 @@ export function CheatSheet() {
     <Dialog
       open={open}
       onClose={() => set({ cheatSheet: false })}
-      eyebrow="[ HOTKEYS ]"
+      eyebrow="Hotkeys"
       title="Keyboard"
       size="sm"
     >

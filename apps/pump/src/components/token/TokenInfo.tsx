@@ -33,7 +33,7 @@ export function TokenInfo({ token, onReport }: { token: TokenWithStats; onReport
       {about ? (
         <p className="m-0 whitespace-pre-line break-words text-14 text-bone-dim">{about}</p>
       ) : (
-        <p className="mark m-0">No description.</p>
+        <p className="m-0 text-14 text-bone-faint">No description.</p>
       )}
       {socials.length > 0 && (
         <ul className="m-0 grid list-none gap-2 p-0">

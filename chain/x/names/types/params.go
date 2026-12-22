@@ -39,7 +39,11 @@ func DefaultParams() Params {
 
 // Validate checks the parameters.
 func (p Params) Validate() error {
-	for name, price := range map[string]sdkmath.Int{"price_len3": p.PriceLen3, "price_len4": p.PriceLen4, "price_len5_plus": p.PriceLen5Plus} {
+	for _, f := range []struct {
+		name  string
+		value sdkmath.Int
+	}{{"price_len3", p.PriceLen3}, {"price_len4", p.PriceLen4}, {"price_len5_plus", p.PriceLen5Plus}} {
+		name, price := f.name, f.value
 		if price.IsNil() || price.IsNegative() || price.GT(tokentypes.MaxSupply) {
 			return ErrInvalidParams.Wrapf("%s: must be an integer in 0..%s", name, tokentypes.MaxSupply)
 		}

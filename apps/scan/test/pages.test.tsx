@@ -8,6 +8,7 @@ import { createMemoryHistory } from '@tanstack/react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatHeight, formatPct } from '@degen/ui';
 import { toBech32, toEmojiAddress } from '@degen/sdk';
+import { BRAND } from '@degen/config';
 import { ScanApp } from '../src/App';
 import { COLLECTION, FUNDER, WALLET, createFakeNet, fakeClients, type FakeNet } from './fake-net';
 import { media } from './setup';
@@ -18,6 +19,7 @@ function renderAt(path: string, net: FakeNet = createFakeNet()) {
   return { ...utils, history, net };
 }
 
+const HOME_TITLE = `${BRAND.short} Scan`;
 const short = (a: string) => `${a.slice(0, a.indexOf('1') + 5)}…${a.slice(-4)}`;
 
 beforeEach(() => {
@@ -31,7 +33,7 @@ afterEach(() => {
 describe('home', () => {
   it('shows network stats, latest blocks and latest txs', async () => {
     const { net } = renderAt('/');
-    expect(await screen.findByRole('heading', { name: 'Scan the trench' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: HOME_TITLE })).toBeInTheDocument();
     const stats = await screen.findByRole('region', { name: 'Network status' });
     // the height rolls; its screen-reader copy carries the plain value
     expect(await within(stats).findByText(formatHeight(net.latestHeight))).toBeInTheDocument();
@@ -44,7 +46,7 @@ describe('home', () => {
 
   it('carries the testnet honesty strip and footer', async () => {
     renderAt('/');
-    await screen.findByRole('heading', { name: 'Scan the trench' });
+    await screen.findByRole('heading', { name: HOME_TITLE });
     expect(document.body).toHaveTextContent(/Tokens have no value/i);
     expect(document.body).toHaveTextContent(/Testnet\. Not financial advice\./);
   });
@@ -52,7 +54,7 @@ describe('home', () => {
   it('switches tables to cards on mobile', async () => {
     media.mobile = true;
     renderAt('/');
-    await screen.findByRole('heading', { name: 'Scan the trench' });
+    await screen.findByRole('heading', { name: HOME_TITLE });
     await waitFor(() => expect(screen.getAllByTestId('cards').length).toBeGreaterThanOrEqual(2));
     expect(screen.queryByRole('grid', { name: 'Latest blocks' })).not.toBeInTheDocument();
   });
@@ -76,6 +78,32 @@ describe('search', () => {
     expect(cards[0]).toHaveAttribute('data-type-url', tx.view.messages[0]?.typeUrl);
     expect(screen.getByText('APP PUMP')).toBeInTheDocument();
     expect(net.calls).toContain(`/cosmos/base/tendermint/v1beta1/blocks/${tx.height}`);
+  });
+
+  it('shows what a pasted emoji address resolves to and opens that address', async () => {
+    const { history } = renderAt('/');
+    const user = userEvent.setup();
+    const box = await screen.findByRole('textbox', { name: /Search by tx hash/ });
+    await user.click(box);
+    await user.paste(toEmojiAddress(WALLET));
+    expect(await screen.findByTestId('emoji-resolved')).toHaveTextContent(WALLET);
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(history.location.pathname).toBe(`/address/${WALLET}`));
+  });
+
+  it('flags an emoji address with a typo before searching', async () => {
+    renderAt('/');
+    const user = userEvent.setup();
+    const box = await screen.findByRole('textbox', { name: /Search by tx hash/ });
+    const emoji = [...toEmojiAddress(WALLET)];
+    const swapped = emoji.findIndex((e, i) => i > 0 && e !== emoji[0]);
+    const typo = [...emoji];
+    [typo[0], typo[swapped]] = [emoji[swapped] ?? '', emoji[0] ?? ''];
+    await user.click(box);
+    await user.paste(typo.join(''));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /typo or belongs to another network/,
+    );
   });
 
   it('opens a block page from a height', async () => {
@@ -190,7 +218,7 @@ describe('token page', () => {
 describe('navigation', () => {
   it('turns in-app links into router navigation', async () => {
     const { history } = renderAt('/');
-    await screen.findByRole('heading', { name: 'Scan the trench' });
+    await screen.findByRole('heading', { name: HOME_TITLE });
     const link = await screen.findByRole('link', { name: 'All blocks' });
     await act(async () => {
       link.click();

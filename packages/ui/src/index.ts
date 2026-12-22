@@ -1,11 +1,12 @@
 /**
- * @degen/ui — «Trench Ops» design system (03-design-system.md), block P07.
+ * @degen/ui — the MAW design system (03-design-system.md): cyan fluted glass, ink type, Geist.
  * Import styles once per app: `import '@degen/ui/styles.css'`.
  */
 
 // tokens + helpers
 export * from './tokens';
 export { cn } from './lib/cn';
+export { unbracket } from './lib/label';
 export * from './lib/format';
 export {
   parseDec,
@@ -46,6 +47,7 @@ export { useNow } from './hooks/useNow';
 export { useFlashKeys } from './hooks/useFlashKeys';
 export { useSound } from './hooks/useSound';
 export { useHotkey } from './hooks/useHotkey';
+export { useTheme } from './hooks/useTheme';
 
 // brand + insignia
 export * from './brand/index';
@@ -54,6 +56,7 @@ export * from './insignia/index';
 // components
 export * from './components/Button';
 export * from './components/fields';
+export * from './components/AddressInput';
 export * from './components/Tabs';
 export * from './components/overlay';
 export * from './components/toast';
@@ -67,6 +70,8 @@ export {
   toBars,
   toVolume,
   snapMarkers,
+  stackMarkers,
+  MAX_MARKERS_PER_BAR,
   diffCandles,
   priceLineValue,
 } from './components/chart-data';

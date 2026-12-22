@@ -5,7 +5,7 @@
  */
 import type { NftTrait } from '@degen/sdk';
 import { Checkbox, cleanText, formatCount, Input } from '@degen/ui';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { useState } from 'react';
 import { toggleTrait, type TraitSelection } from '../../lib/filters';
 import { fmtDegen } from '../../lib/money';
@@ -81,7 +81,7 @@ export function TraitFilters({
   selection: TraitSelection;
   onChange: (next: TraitSelection) => void;
 }) {
-  if (traits.length === 0) return <p className="mark m-0 py-2">[ NO TRAITS ]</p>;
+  if (traits.length === 0) return <p className="m-0 py-2 text-13 text-bone-faint">No traits.</p>;
   return (
     <div className="grid">
       {traits.map((t) => (
@@ -115,11 +115,11 @@ export function TraitChips({
           key={`${p.type}:${p.value}`}
           type="button"
           onClick={() => onChange(toggleTrait(selection, p.type, p.value))}
-          className="border border-chem px-2 py-0.5 text-13 text-bone hover:bg-chem-soft"
+          className="nft-chip"
           aria-label={`Remove filter ${p.type}: ${p.value}`}
         >
-          <span className="text-bone-faint">{cleanText(p.type, 32)}:</span> {cleanText(p.value, 32)}{' '}
-          ×
+          <span className="text-bone-faint">{cleanText(p.type, 32)}:</span> {cleanText(p.value, 32)}
+          <X size={12} strokeWidth={2} aria-hidden />
         </button>
       ))}
       <button type="button" className="text-13 text-chem" onClick={() => onChange({})}>

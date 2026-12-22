@@ -6,7 +6,7 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { useRouter } from '@tanstack/react-router';
-import { DENOM } from '@degen/config';
+import { BRAND, DENOM } from '@degen/config';
 import { useDegen } from '@degen/react';
 import { formatCompact, formatPrice } from '@degen/sdk/amount';
 import type { TokenAddress } from '@degen/types';
@@ -123,10 +123,10 @@ export function AlertWatcher() {
         store.replace(list);
         for (const a of fired) {
           const body = alertText(a);
-          toast.info(body, { mark: '[ ALERT ]' });
+          toast.info(body, { mark: 'Alert' });
           if (notificationPermission() !== 'granted') continue;
           try {
-            const n = new Notification('Degen Screener alert', { body, tag: a.id });
+            const n = new Notification(`${BRAND.short} Screener alert`, { body, tag: a.id });
             n.onclick = () => {
               window.focus();
               void router.navigate({ href: tokenPath(a.ta) });

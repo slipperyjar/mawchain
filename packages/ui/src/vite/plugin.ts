@@ -1,23 +1,27 @@
 /**
  * `degenUi()` — Vite plugin for apps using @degen/ui:
- * - preloads the two main faces (Barlow Semi Condensed 400, Chivo Mono 400) — P07 §1;
- * - sets `<html data-density>` for the first paint (03 §7) so there is no density flash.
+ * - preloads the two main faces (Geist 400, Geist Mono 400) — 03 §3;
+ * - sets `<html data-density>` (03 §7) and, for the ink variant, `<html data-theme="ink">` (03 §2.3)
+ *   for the first paint, so there is no density or theme flash.
  *
- * Usage: `plugins: [react(), tailwindcss(), degenUi({ density: 'dense' })]`.
+ * Usage: `plugins: [react(), tailwindcss(), degenUi({ density: 'dense', theme: 'ink' })]`.
  */
 import type { Plugin } from 'vite';
 
 export const PRELOAD_FONTS = [
-  'barlow-semi-condensed-latin-400-normal',
-  'chivo-mono-latin-400-normal',
+  'geist-sans-latin-400-normal',
+  'geist-mono-latin-400-normal',
 ] as const;
 
 export interface DegenUiOptions {
   density?: 'dense' | 'comfort';
+  /** `glass` (default, the cyan field) or `ink` (the dark variant) */
+  theme?: 'glass' | 'ink';
 }
 
 export function degenUi(opts: DegenUiOptions = {}): Plugin {
   const density = opts.density ?? 'comfort';
+  const theme = opts.theme ?? 'glass';
   let devBase = '/';
   return {
     name: 'degen-ui',
@@ -54,7 +58,11 @@ export function degenUi(opts: DegenUiOptions = {}): Plugin {
         const withDensity = /<html[^>]*data-density=/.test(html)
           ? html
           : html.replace(/<html(\s|>)/, `<html data-density="${density}"$1`);
-        return { html: withDensity, tags };
+        const withTheme =
+          theme === 'ink' && !/<html[^>]*data-theme=/.test(withDensity)
+            ? withDensity.replace(/<html(\s|>)/, '<html data-theme="ink"$1')
+            : withDensity;
+        return { html: withTheme, tags };
       },
     },
   };

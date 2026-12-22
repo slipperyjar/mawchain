@@ -1,6 +1,6 @@
-# @degen/trade — Degen Terminal
+# @degen/trade — MAW Terminal
 
-Trading terminal for the trenches (block **P13**): Pulse with three live columns, one-click trades
+Trading terminal for memecoins (block **P13**): Pulse with three live columns, one-click trades
 from trading wallets that live in this browser, positions and PnL in real time, a portfolio with a
 value chart, wallet tracking, alerts and hotkeys.
 
@@ -26,7 +26,7 @@ settings. Trading itself needs no sign-in. No manual server setup is needed (no 
 ## Tests
 
 ```bash
-pnpm --filter @degen/trade test         # vitest, 64 tests
+pnpm --filter @degen/trade test         # vitest, 69 tests
 pnpm --filter @degen/trade typecheck
 # E2E on a running localnet (pnpm dev:stack); the dev server is started if it is not running
 PW_CHROMIUM_PATH=/path/to/chromium pnpm --filter @degen/trade e2e
@@ -46,7 +46,9 @@ PW_CHROMIUM_PATH=/path/to/chromium pnpm --filter @degen/trade perf:pulse
   latency marks per stage.
 - `test/fast-source.test.ts`: a live token quotes with no network call, warm-up runs once, stale
   snapshots are re-read unless their channel is live, params refresh in the background, graduated
-  tokens route through their pool.
+  tokens route through their pool, a curve or pool is re-read once after our own fill.
+- `test/engine.test.ts` also covers sizing a sell on the chain balance when the cached balance
+  predates our last fill, and not vetoing a buy on such a cache.
 - `test/pulse-filters.test.ts`, `test/hotkeys-presets.test.ts`, `test/tracker-alerts.test.ts`,
   `test/latency-pending.test.ts`, `test/history-settings.test.ts`: filters and column order, hotkeys
   (never from a text field, no key repeat), presets and amount splits in BigInt, tracker import and
@@ -81,6 +83,15 @@ The app has no secrets and no app variables: the network follows the Vite mode (
 | `/portfolio` | Per trading wallet and total: value, cash, PnL, value chart 24 h / 7 d, positions, history   |
 | `/tracker`   | Tracked wallets (labels, colours, JSON import/export) and their live trades with Copy buy    |
 | `?debug=1`   | Latency overlay (kept for the tab session; `?debug=0` turns it off)                          |
+
+## Look
+
+MAW design from `@degen/ui` (03): glass panels on the **ink** theme by default, because the terminal is
+read for hours; Settings → General → Theme switches to the light **glass** look. The choice lives in
+`localStorage` (`degen:trade:prefs`) and an inline script in `index.html` applies it before first
+paint, together with the browser theme colour. Addresses show the `maw1…` form with the 22-emoji
+spelling next to it (02 §8.1): the tracker accepts either spelling or a name and shows the resolved
+`maw1…` under an emoji input; the trading wallet list shows each wallet's emoji spelling.
 
 ## How it works
 
@@ -170,6 +181,8 @@ SDK mock indexer (**MOCK**); 60 fps on a real phone in the X in-app browser is *
 ## Not verified here
 
 - Devnet/testnet latency and the X in-app browser on a real phone (no devices): **UNVERIFIED**.
+- Emoji glyphs of tracked and trading wallet addresses on real iOS, Android and Windows devices
+  (checked in headless Chromium only): **UNVERIFIED**.
 - The main wallet with the real Degen Wallet extension, Keplr and Leap (the E2E uses a Keplr
   stand-in): **UNVERIFIED**.
 - Browser notifications in the X in-app browser: **UNVERIFIED**.

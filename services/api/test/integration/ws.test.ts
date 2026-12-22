@@ -168,3 +168,38 @@ describe.skipIf(!hasIntegrationEnv)('WS hub', () => {
     expect([4000, 1006]).toContain(code);
   });
 });
+
+describe.skipIf(!hasIntegrationEnv)('WS replica (API_ROLE=ws)', () => {
+  let c: Ctx;
+  let hub: WsHub;
+  let base: string;
+
+  beforeAll(async () => {
+    c = await setup({ API_ROLE: 'ws' });
+    await c.app.listen({ port: 0, host: '127.0.0.1' });
+    hub = attachWsHub(c.app.server, c.deps);
+    const addr = c.app.server.address() as { port: number };
+    base = `127.0.0.1:${addr.port}`;
+  });
+  afterAll(async () => {
+    await hub?.close();
+    await teardown(c);
+  });
+
+  it('serves the hub and its probe, and no REST route', async () => {
+    expect((await fetch(`http://${base}/healthz`)).status).toBe(200);
+    for (const path of ['/v1/status', '/v1/tokens', '/v1/openapi.json', '/v1/auth/me']) {
+      const res = await fetch(`http://${base}${path}`);
+      expect(res.status, path).toBe(404);
+      expect(((await res.json()) as { error: { code: string } }).error.code).toBe('NOT_FOUND');
+    }
+    const ws = new WebSocket(`ws://${base}/v1/ws`);
+    const first = await new Promise<Record<string, unknown>>((resolve, reject) => {
+      ws.on('open', () => ws.send(JSON.stringify({ op: 'ping' })));
+      ws.on('message', (raw) => resolve(JSON.parse(String(raw)) as Record<string, unknown>));
+      ws.on('error', reject);
+    });
+    expect(first).toEqual({ op: 'pong' });
+    ws.close();
+  });
+});

@@ -1,6 +1,6 @@
 /**
  * "Add network" (P16 §1.2): Keplr / Leap get `experimentalSuggestChain` with the chain info of
- * 01 §16; Degen Wallet has the network built in, so it gets a link to the wallet instead.
+ * 01 §16; the network's own wallet has it built in, so it gets a link to the wallet instead.
  */
 import { suggestChain, type SuggestableWallet } from '@degen/sdk/suggest';
 import { WalletError } from '@degen/sdk/core';
@@ -63,14 +63,14 @@ export function AddNetwork({ suggest = suggestChain }: AddNetworkProps) {
     >
       {() => (
         <div className="hub-addnet" role="group" aria-label="Add the network to a wallet">
-          <span className="dg-mark">[ ADD NETWORK ]</span>
+          <p className="hub-addnet__title">Add {BRAND.name} to a wallet</p>
           <ul className="hub-addnet__list">
             <li className="hub-addnet__row">
               <span className="hub-addnet__icon" aria-hidden>
                 <Insignia app="wallet" size={20} title={null} />
               </span>
               <span className="hub-addnet__text">
-                <span className="hub-addnet__name">Degen Wallet</span>
+                <span className="hub-addnet__name">{BRAND.short} Wallet</span>
                 <span className="hub-addnet__note">
                   {avail.degen ? 'Detected: the network is built in' : 'Network built in'}
                 </span>

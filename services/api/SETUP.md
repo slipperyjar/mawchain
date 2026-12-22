@@ -23,8 +23,7 @@ changed.
 | An app in the X Developer Portal            | linking X to an address        | §4                                                                        |
 
 `{DOMAIN}`, the chain ID and the default endpoints come from `packages/config/chain.json` (`pnpm codegen`). For
-devnet these are `devnet.degen.example` and `api.devnet.degen.example`: placeholders until the freeze list
-(04-roadmap §4).
+devnet these are `devnet.mawchain.com` and `api.devnet.mawchain.com`.
 
 ---
 
@@ -105,7 +104,7 @@ PKCE).
      ```
      https://api.{DOMAIN}/v1/auth/x/callback
      ```
-     For devnet: `https://api.devnet.degen.example/v1/auth/x/callback`. The rule is `{API_PUBLIC_URL}/v1/auth/x/callback`:
+     For devnet: `https://api.devnet.mawchain.com/v1/auth/x/callback`. The rule is `{API_PUBLIC_URL}/v1/auth/x/callback`:
      `https`, no trailing slash, no port, no query. If `API_PUBLIC_URL` is overridden in env, the portal callback must
      match it.
    - **Website URL**: `https://{DOMAIN}`.

@@ -1,7 +1,8 @@
 /**
- * A coin on the board (P11 §1): image, name, ticker, creator, age, mcap (digits roll), progress to
- * graduation, reply count, and a 600 ms flash in the side colour on a new trade (03 §5). The whole
- * card is one link (stretched over the name); the creator link sits above it.
+ * A coin on the board (P11 §1) as a frosted glass card (03 §11.3): picture, name, ticker pill,
+ * creator, age, market cap (digits roll), progress to graduation, reply count, and a 600 ms flash
+ * in the side colour on a new trade (03 §5). The whole card is one link (stretched over the name);
+ * the creator link sits above it.
  * Names, tickers and descriptions are untrusted: cleaned, rendered as text only.
  */
 import { DENOM } from '@degen/config';
@@ -89,19 +90,17 @@ export function TokenCardView({
   const avatar = lg ? 96 : 64;
   const title = (
     <span
-      className={cn('block truncate font-ui font-semibold text-bone', lg ? 'text-22' : 'text-16')}
+      className={cn(
+        'block truncate font-ui font-semibold tracking-tight text-bone',
+        lg ? 'text-22' : 'text-18',
+      )}
     >
       {name}
     </span>
   );
   return (
     <article
-      className={cn(
-        'notch relative isolate grid gap-3 border border-line bg-mud-850 p-card transition-colors',
-        href && 'hover:border-line-strong focus-within:border-chem',
-        fresh && 'pump-slide-in',
-        className,
-      )}
+      className={cn('pump-card', href && 'pump-card--link', fresh && 'pump-slide-in', className)}
       aria-label={`${name} (${symbol})`}
     >
       {flash && (
@@ -116,7 +115,9 @@ export function TokenCardView({
         />
       )}
       <div className="flex min-w-0 gap-3">
-        <TokenAvatar src={data.image} seed={data.ta ?? data.symbol} alt={symbol} size={avatar} />
+        <span className="pump-card__avatar">
+          <TokenAvatar src={data.image} seed={data.ta ?? data.symbol} alt={symbol} size={avatar} />
+        </span>
         <div className="grid min-w-0 flex-1 content-start gap-1">
           <div className="flex min-w-0 items-center gap-2">
             {href ? (
@@ -132,12 +133,9 @@ export function TokenCardView({
             {marking ?? (data.status !== 'curve' ? <Badge kind="GRADUATED" /> : null)}
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-13">
-            <span className="font-mono text-chem">${symbol}</span>
-            <span className="text-bone-faint" aria-hidden>
-              ·
-            </span>
+            <span className="pump-ticker">${symbol}</span>
             {data.creator ? (
-              <span className="flex items-center gap-1 text-bone-faint">
+              <span className="flex min-w-0 items-center gap-1 text-bone-faint">
                 by <ProfileLink address={data.creator} name={data.creatorName} />
               </span>
             ) : (
@@ -149,19 +147,21 @@ export function TokenCardView({
             <TimeAgo ts={data.createdAt} className="text-bone-faint" />
           </div>
           {about && (
-            <p className={cn('m-0 text-13 text-bone-dim', lg ? 'line-clamp-3' : 'line-clamp-2')}>
+            <p className={cn('m-0 text-14 text-bone-dim', lg ? 'line-clamp-3' : 'line-clamp-2')}>
               {about}
             </p>
           )}
         </div>
       </div>
-      <div className="flex items-center justify-between gap-3">
-        <span className="flex items-baseline gap-1">
-          <span className="mark">MCAP</span>
-          <MonoValue roll className={lg ? 'text-18' : 'text-14'}>
-            {formatCompact(data.mcapQuote)}
-          </MonoValue>
-          <span className="text-12 text-bone-faint">{DENOM.display}</span>
+      <div className="flex items-end justify-between gap-3">
+        <span className="grid gap-0.5">
+          <span className="pump-label">Market cap</span>
+          <span className="flex items-baseline gap-1">
+            <MonoValue roll className={cn('text-bone', lg ? 'text-22' : 'text-18')}>
+              {formatCompact(data.mcapQuote)}
+            </MonoValue>
+            <span className="text-12 text-bone-dim">{DENOM.display}</span>
+          </span>
         </span>
         <span
           className="flex items-center gap-1 text-13 text-bone-faint"
@@ -172,7 +172,11 @@ export function TokenCardView({
           <span className="sr-only">replies</span>
         </span>
       </div>
-      <ProgressBar valueBps={data.progressBps} complete={data.complete} />
+      <ProgressBar
+        valueBps={data.progressBps}
+        complete={data.complete}
+        label="{pct} to graduation"
+      />
     </article>
   );
 }

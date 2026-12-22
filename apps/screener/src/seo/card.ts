@@ -10,7 +10,7 @@ import { cleanText } from '@degen/sdk/core';
 import type { Candle, TokenAddress, TokenWithStats } from '@degen/types';
 import type { OgInput } from '@degen/ui/og';
 
-const APP = 'Degen Screener';
+const APP = `${BRAND.short} Screener`;
 
 /** `/og/:ta` (the PNG is served at that path, with or without `.png`). */
 export function parseOgPath(pathname: string): TokenAddress | null {

@@ -16,8 +16,8 @@ const TEXT: Record<WaitlistDenyReason, string> = {
 export function errorText(e: unknown): string {
   if (e instanceof WaitlistError) {
     if (e.reason) return TEXT[e.reason];
-    if (e.status >= 500) return 'The server hit a snag. Try again in a minute.';
-    return e.message;
+    // an unknown refusal: its message is written for developers, the visitor gets plain words
+    return 'The server hit a snag. Try again in a minute.';
   }
   if (e instanceof Error && e.name === 'AbortError') return 'Request cancelled.';
   return 'No connection. Check your network and try again.';

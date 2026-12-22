@@ -111,6 +111,41 @@ export function snapMarkers(
   return out.sort((a, b) => a.time - b.time);
 }
 
+/** Most markers drawn on one side of one candle; more would push the price scale off the candles. */
+export const MAX_MARKERS_PER_BAR = 3;
+
+/**
+ * Merges snapped markers that land on the same candle with the same side and tag into one marker
+ * (the latest label with "×n"), then keeps at most `MAX_MARKERS_PER_BAR` per candle side: own
+ * trades first, then tracked wallets. Lightweight Charts makes room for every stacked marker, so a
+ * burst of trades in one candle would otherwise squash the candles into a thin band.
+ */
+export function stackMarkers<M extends ChartMarker & { time: number }>(snapped: M[]): M[] {
+  const groups = new Map<string, { m: M; n: number }>();
+  for (const m of snapped) {
+    const key = `${m.time}|${m.side}|${m.tag ?? 0}`;
+    const g = groups.get(key);
+    if (g) {
+      g.n += 1;
+      if (m.t >= g.m.t) g.m = m;
+    } else groups.set(key, { m, n: 1 });
+  }
+  const perSide = new Map<string, M[]>();
+  for (const { m, n } of groups.values()) {
+    const merged = n > 1 ? { ...m, label: `${m.label ? `${m.label} ` : ''}×${n}` } : m;
+    const key = `${m.time}|${m.side}`;
+    const list = perSide.get(key) ?? [];
+    list.push(merged);
+    perSide.set(key, list);
+  }
+  const out: M[] = [];
+  for (const list of perSide.values()) {
+    list.sort((a, b) => (a.tag ? 1 : 0) - (b.tag ? 1 : 0) || b.t - a.t);
+    out.push(...list.slice(0, MAX_MARKERS_PER_BAR));
+  }
+  return out.sort((a, b) => a.time - b.time || a.t - b.t);
+}
+
 export type UpdateKind = 'none' | 'update-last' | 'append' | 'prepend' | 'reset';
 
 /** Decides how to push new candles into the chart without a full redraw (P07 §3). */

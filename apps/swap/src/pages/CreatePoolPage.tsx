@@ -7,13 +7,13 @@
 import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useBalance, useDegen, useWalletState } from '@degen/react';
 import { links, math, msgs } from '@degen/sdk';
 import {
   Amount,
-  AmountInput,
   Button,
+  ErrorState,
   MonoValue,
   NotchedCard,
   SegmentedControl,
@@ -22,9 +22,10 @@ import {
   formatPrice,
   parseAmountInput,
 } from '@degen/ui';
-import { DENOM } from '@degen/config';
+import { BRAND, DENOM } from '@degen/config';
 import { RouteButton } from '../components/LinkButton.tsx';
-import { TokenChip } from '../components/TokenChip.tsx';
+import { PageHead } from '../components/PageHead.tsx';
+import { SwapField } from '../components/SwapField.tsx';
 import { TokenPicker } from '../components/TokenPicker.tsx';
 import { useAmmParams } from '../hooks/chain.ts';
 import { useTokenMeta } from '../hooks/useTokenMeta.ts';
@@ -182,9 +183,14 @@ export function CreatePoolPage() {
       : balance;
 
   return (
-    <div className="mx-auto grid w-full max-w-[560px] gap-gap-lg px-3 py-4 md:py-6">
-      <NotchedCard title="Create pool" marking="UNIT-02 / NEW" strong data-testid="create-card">
-        <div className="grid gap-gap">
+    <div className="swap-page swap-page--narrow">
+      <PageHead
+        eyebrow={`${BRAND.short} Swap · new pool`}
+        title="Create a pool"
+        lead="Pick two tokens and a fee tier. Your first deposit sets the starting price."
+      />
+      <NotchedCard title="New pool" strong className="swap-card" data-testid="create-card">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
           <TokenSide
             label="Token A"
             token={tA}
@@ -197,8 +203,10 @@ export function CreatePoolPage() {
             disabled={tx.busy}
             testId="create-a"
           />
-          <div className="flex justify-center text-bone-faint" aria-hidden>
-            <Plus size={16} />
+          <div className="swap-flip" aria-hidden>
+            <span className="swap-flip__plus">
+              <Plus size={18} strokeWidth={1.75} />
+            </span>
           </div>
           <TokenSide
             label="Token B"
@@ -217,6 +225,14 @@ export function CreatePoolPage() {
             <span className="dg-field__label">Fee tier</span>
             {ammParams.isLoading ? (
               <Skeleton height={36} />
+            ) : ammParams.isError || tiers.length === 0 ? (
+              <ErrorState
+                compact
+                title="Fee tiers unavailable"
+                message="The chain did not answer. Pools cannot be created until it does."
+                onRetry={() => void ammParams.refetch()}
+                retrying={ammParams.isFetching}
+              />
             ) : (
               <SegmentedControl
                 label="Fee tier"
@@ -246,7 +262,9 @@ export function CreatePoolPage() {
                 {displaySymbol(curveToken)} is still on its bonding curve. Its pool opens when the
                 curve sells out.
               </span>
-              {curveToken.ta && <a href={links().pump.token(curveToken.ta)}>Trade it on Pump</a>}
+              {curveToken.ta && (
+                <a href={links().pump.token(curveToken.ta)}>Trade it on {BRAND.short} Pump</a>
+              )}
             </div>
           )}
 
@@ -310,7 +328,7 @@ export function CreatePoolPage() {
             </div>
           </dl>
 
-          <p className="swap-warn m-0" data-testid="first-provider-note">
+          <p className="swap-warn swap-warn--info" data-testid="first-provider-note">
             You are the first provider: your two amounts set the starting price. If it is off the
             market, arbitrage trades it back at your expense.{' '}
             {math.amm.MINIMUM_LIQUIDITY.toString()} base units of LP are burned so the pool can
@@ -370,37 +388,19 @@ function TokenSide({
   testId: string;
 }) {
   return (
-    <div className="grid gap-2" data-testid={testId}>
-      <button
-        type="button"
-        className={
-          token
-            ? 'swap-tokenbtn justify-self-start'
-            : 'swap-tokenbtn swap-tokenbtn--empty justify-self-start'
-        }
-        onClick={onPick}
-        aria-label={token ? `${label}: change token` : `${label}: select token`}
-        data-testid={`${testId}-token`}
-      >
-        {token ? (
-          <TokenChip token={token} size="sm" />
-        ) : (
-          <span>{loading ? 'Loading…' : 'Select token'}</span>
-        )}
-        <ChevronDown size={14} strokeWidth={1.5} aria-hidden />
-      </button>
-      {token && (
-        <AmountInput
-          label={label}
-          value={typed}
-          onChange={setTyped}
-          decimals={token.decimals}
-          symbol={displaySymbol(token)}
-          balance={balance === null ? null : balance.toString()}
-          max={max.toString()}
-          disabled={disabled}
-        />
-      )}
-    </div>
+    <SwapField
+      label={label}
+      token={token}
+      tokenLoading={loading}
+      value={typed}
+      editable={!!token}
+      onChange={setTyped}
+      onPickToken={onPick}
+      balance={balance}
+      max={max}
+      onMax={setTyped}
+      disabled={disabled}
+      testId={testId}
+    />
   );
 }

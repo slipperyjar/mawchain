@@ -104,7 +104,7 @@ export function ProfileEditor({
       open={open}
       onClose={onClose}
       size="lg"
-      eyebrow="[ PROFILE ]"
+      eyebrow="Profile"
       title={`Edit ${symbol} profile`}
       description="Banner and links show on the token page here and in other apps."
       dismissible={!busy}

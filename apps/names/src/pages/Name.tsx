@@ -3,14 +3,18 @@
  * Set primary and Edit records. The avatar NFT shows only while the owner still holds it.
  */
 import { useName, useWallet } from '@degen/react';
-import { formatName } from '@degen/sdk/core';
+import { formatName, toEmojiAddress } from '@degen/sdk/core';
 import {
   AddressLabel,
   Badge,
+  EmojiAddress,
   EmptyState,
   ErrorState,
-  NotchedCard,
+  Eyebrow,
+  GlassBackdrop,
+  GlassCard,
   Skeleton,
+  links,
   useNow,
 } from '@degen/ui';
 import { Link, useParams } from '@tanstack/react-router';
@@ -26,7 +30,7 @@ export function NamePage() {
   const check = checkName(param);
   if (!check.valid) {
     return (
-      <main className="nm-page">
+      <div className="nm-page">
         <ErrorState
           title="Not a valid name"
           message={`Names are 3–20 characters of a–z, 0–9 and inner hyphens. Unicode and punycode are refused.`}
@@ -34,7 +38,7 @@ export function NamePage() {
         <Link to="/" className="nm-link">
           Back to search
         </Link>
-      </main>
+      </div>
     );
   }
   return <NameView name={check.name} />;
@@ -50,25 +54,25 @@ function NameView({ name }: { name: string }) {
 
   if (record.isLoading) {
     return (
-      <main className="nm-page">
+      <div className="nm-page">
         <Skeleton height={180} />
-      </main>
+      </div>
     );
   }
   if (record.isError) {
     return (
-      <main className="nm-page">
+      <div className="nm-page">
         <ErrorState
           message="The chain did not answer. Try again."
           onRetry={() => void record.refetch()}
         />
-      </main>
+      </div>
     );
   }
   const v = record.data;
   if (!v) {
     return (
-      <main className="nm-page">
+      <div className="nm-page">
         {lookalike && <LookalikeNotice name={name} of={lookalike} />}
         <EmptyState
           phrase={`Nobody holds ${formatName(name)} yet.`}
@@ -84,7 +88,7 @@ function NameView({ name }: { name: string }) {
             </Link>
           }
         />
-      </main>
+      </div>
     );
   }
 
@@ -94,11 +98,13 @@ function NameView({ name }: { name: string }) {
   const graceEnd = v.expiresAt + (params.data?.gracePeriodMs ?? 0);
 
   return (
-    <main className="nm-page">
+    <div className="nm-page">
       {lookalike && <LookalikeNotice name={name} of={lookalike} />}
       <header className="nm-name">
+        <GlassBackdrop variant="band" />
         <NameAvatar name={v.name} avatar={v.records.avatar} verified={v.avatarVerified} size={88} />
         <div className="nm-name__text">
+          <Eyebrow>{grace ? 'Name · in grace' : 'Name'}</Eyebrow>
           <h1 className="nm-name__title">{formatName(v.name)}</h1>
           <div className="nm-name__badges">
             {v.primary && <Badge tone="chem">Primary</Badge>}
@@ -110,16 +116,24 @@ function NameView({ name }: { name: string }) {
       </header>
 
       <div className="nm-grid">
-        <NotchedCard title="Ownership" marking="TAG">
+        <GlassCard title="Ownership">
           <dl className="nm-kv">
             <div>
-              <dt className="dg-mark">Owner</dt>
-              <dd>
-                <AddressLabel address={v.owner} name={owner.name} />
+              <dt>Owner</dt>
+              <dd className="nm-kv__owner">
+                <AddressLabel address={v.owner} name={owner.name} copy />
+                <a
+                  href={links().scan.address(v.owner)}
+                  className="nm-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Explorer
+                </a>
               </dd>
             </div>
             <div>
-              <dt className="dg-mark">{grace ? 'Expired' : 'Expires'}</dt>
+              <dt>{grace ? 'Expired' : 'Expires'}</dt>
               <dd className={soon || grace ? 'nm-wait' : undefined}>
                 {dateText(v.expiresAt)}{' '}
                 {!grace && <span className="nm-muted">({untilText(v.expiresAt, now)})</span>}
@@ -127,7 +141,7 @@ function NameView({ name }: { name: string }) {
             </div>
             {grace && (
               <div>
-                <dt className="dg-mark">Grace ends</dt>
+                <dt>Grace ends</dt>
                 <dd className="nm-wait">
                   {dateText(graceEnd)}{' '}
                   <span className="nm-muted">({untilText(graceEnd, now)})</span>
@@ -135,22 +149,29 @@ function NameView({ name }: { name: string }) {
               </div>
             )}
             <div>
-              <dt className="dg-mark">Resolves to</dt>
-              <dd className="dg-mono nm-break">{v.address ?? 'Nothing while in grace'}</dd>
+              <dt>Resolves to</dt>
+              {v.address ? (
+                <dd className="nm-resolves">
+                  <span className="dg-mono nm-break">{v.address}</span>
+                  <EmojiAddress emoji={toEmojiAddress(v.address)} data-testid="resolves-emoji" />
+                </dd>
+              ) : (
+                <dd className="nm-muted">Nothing while in grace</dd>
+              )}
             </div>
           </dl>
-        </NotchedCard>
-        <NotchedCard title="Records" marking="REC">
+        </GlassCard>
+        <GlassCard title="Records">
           <RecordsView records={v.records} />
           {v.records.avatar && !v.avatarVerified && (
             <p className="nm-fine">
               The avatar NFT is no longer held by the owner, so it is not shown.
             </p>
           )}
-        </NotchedCard>
+        </GlassCard>
       </div>
 
       {isOwner && <OwnerActions view={v} />}
-    </main>
+    </div>
   );
 }

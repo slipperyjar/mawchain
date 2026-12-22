@@ -31,7 +31,7 @@ import { ConnectWalletModal, WalletButton, type WalletId } from '../src/componen
 import { compareDec, fromScaled, mulDec } from '../src/lib/decimal';
 import { mulberry32 } from '../src/lib/hash';
 import { cleanMultiline } from '../src/lib/sanitize';
-import type { Density } from '../src/tokens';
+import type { Density, Theme } from '../src/tokens';
 
 // The chart (lightweight-charts) is the heaviest dependency: load it after first paint.
 const CandleChart = lazy(() =>
@@ -81,6 +81,9 @@ type Panel = 'trades' | 'holders';
 
 export function DemoPage() {
   const [density, setDensity] = useState<Density>('comfort');
+  const [theme, setTheme] = useState<Theme>(() =>
+    new URLSearchParams(window.location.search).get('theme') === 'ink' ? 'ink' : 'glass',
+  );
   const [account, setAccount] = useState<{ address: string; name: string | null } | null>(null);
   const [walletOpen, setWalletOpen] = useState(false);
   const [connecting, setConnecting] = useState<WalletId | null>(null);
@@ -174,6 +177,7 @@ export function DemoPage() {
     <AppShell
       app="pump"
       density={density}
+      theme={theme}
       network={{ chainId: CHAIN.chainIds.testnet, height, status: 'live' }}
       search={demoSearch}
       tabs={tabs}
@@ -184,7 +188,7 @@ export function DemoPage() {
           </a>
           <a href="#create">
             <Rocket size={14} strokeWidth={1.5} className="mr-1 inline" aria-hidden />
-            Deploy coin
+            Launch coin
           </a>
         </>
       }
@@ -201,7 +205,17 @@ export function DemoPage() {
       <div id="token" className="mx-auto grid w-full max-w-[1320px] gap-gap-lg px-4 py-5 md:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <StencilLabel tone="faint">UI kit demo · fake token page</StencilLabel>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <SegmentedControl
+              label="Theme"
+              size="sm"
+              value={theme}
+              onChange={setTheme}
+              options={[
+                { value: 'glass', label: 'Glass' },
+                { value: 'ink', label: 'Ink' },
+              ]}
+            />
             <SegmentedControl
               label="Density"
               size="sm"

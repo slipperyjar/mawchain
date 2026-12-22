@@ -100,5 +100,4 @@ export default defineConfig({
     },
   },
   ssr: { noExternal: true },
-  worker: { format: 'es' },
 });

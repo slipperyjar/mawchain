@@ -78,10 +78,30 @@ export function useWaitlist(): WaitlistModel {
     [reload],
   );
 
+  // Back from X with the back button: the page comes out of the back-forward cache as it was left,
+  // spinner included.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      setBusy(null);
+      void reload();
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, [reload]);
+
+  /**
+   * Without Turnstile the top window goes straight to `GET /auth/x/start`, which answers with X's
+   * consent screen. With Turnstile the token goes to `POST /auth/x/start` first.
+   */
   const signIn = useCallback(
     async (turnstileToken: string | null) => {
       setBusy('signin');
       try {
+        if (turnstileToken === null) {
+          window.location.assign(waitlistApi().xSignInUrl());
+          return true;
+        }
         const { url } = await waitlistApi().startXSignIn({ turnstileToken });
         const target = new URL(url);
         if (target.protocol !== 'https:') throw new Error('bad authorize URL');

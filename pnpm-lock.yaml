@@ -1271,6 +1271,9 @@ importers:
       jsdom:
         specifier: 31.0.1
         version: 31.0.1(@noble/hashes@2.5.0)
+      jsonc-parser:
+        specifier: 3.3.1
+        version: 3.3.1
       lighthouse:
         specifier: 13.7.0
         version: 13.7.0(supports-color@10.2.2)
@@ -1760,19 +1763,10 @@ importers:
       '@axe-core/playwright':
         specifier: 4.14.1
         version: 4.14.1(playwright-core@1.65.2)
-      '@fontsource/barlow-semi-condensed':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@fontsource/chivo-mono':
-        specifier: 5.3.1
-        version: 5.3.1
       '@fontsource/geist-mono':
         specifier: 5.3.1
         version: 5.3.1
       '@fontsource/geist-sans':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@fontsource/saira-stencil-one':
         specifier: 5.3.1
         version: 5.3.1
       '@playwright/test':
@@ -3108,20 +3102,11 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource/barlow-semi-condensed@5.3.1':
-    resolution: {integrity: sha512-Yhp9eZeIW1jqcDDjxipJgK6PoVu0yk80TJbQQR45NEdJny9A9EanULALvAQoh3IKKk/67HTUDkFVl63QHZh89A==}
-
-  '@fontsource/chivo-mono@5.3.1':
-    resolution: {integrity: sha512-1sOJSSYGP4VVWlR79vDszvS60kZNtjR3l4ATuYSEgnVF2Sfb10sVn7TN8awM9/cHB17oHzyYBEczZ0g99OMqeQ==}
-
   '@fontsource/geist-mono@5.3.1':
     resolution: {integrity: sha512-Zln23k+Zpo++dJfjTYZ0rJ9fBmWoNBP2b2F60kkeViwTzx1J0EmpEvSMpP4IBrpxJvNTnp3AVCCjgZA4hffS5g==}
 
   '@fontsource/geist-sans@5.3.1':
     resolution: {integrity: sha512-uSKsOZOxmOnGwLeliFyzojmLwTrVoi45AzY2bOPUOwQP7dBl14y8ck0TpwX9filu59SjdLUOZMItNxBL1xzRRA==}
-
-  '@fontsource/saira-stencil-one@5.3.1':
-    resolution: {integrity: sha512-c+a5Adhm7nF53xCwBpSFqM29vZstgoWdQC8cK4m9g2ISXsZ0j4IWpyjRPa8e7QcwgNCktkCaHomijqbQ+J9+Cg==}
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -9063,15 +9048,9 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource/barlow-semi-condensed@5.3.1': {}
-
-  '@fontsource/chivo-mono@5.3.1': {}
-
   '@fontsource/geist-mono@5.3.1': {}
 
   '@fontsource/geist-sans@5.3.1': {}
-
-  '@fontsource/saira-stencil-one@5.3.1': {}
 
   '@formatjs/fast-memoize@3.1.8': {}
 

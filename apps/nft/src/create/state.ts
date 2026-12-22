@@ -1,6 +1,6 @@
 /** Launchpad wizard state (P15 §4) and the checks of each step before the creator moves on. */
-import { addressKind } from '@degen/sdk';
 import { cleanText } from '@degen/ui';
+import { accountOf } from '../lib/accounts';
 import type { ArtFile } from '../lib/assets';
 import { baseUriIssue } from '../lib/reveal';
 import type { Attribute, TraitsCsv } from '../lib/traits';
@@ -25,6 +25,7 @@ export interface WizardState {
   avatar: File | null;
   /** percent as typed, 0–10 with up to 2 decimals */
   royalty: string;
+  /** as typed: `maw1…` or an emoji address (02 §8.1); empty = the creator */
   royaltyRecipient: string;
   transferable: boolean;
   adminMint: boolean;
@@ -38,7 +39,7 @@ export interface WizardState {
   placeholder: File | null;
 }
 
-export const STEPS = ['Collection', 'Assets', 'Phases', 'Reveal', 'Deploy'] as const;
+export const STEPS = ['Collection', 'Assets', 'Phases', 'Reveal', 'Launch'] as const;
 
 /** "2.5" → 250 bps; null when not a number in 0–10 with ≤ 2 decimals. */
 export function royaltyBps(v: string): number | null {
@@ -56,7 +57,7 @@ export function collectionIssues(s: WizardState): string[] {
   if (!/^[A-Z0-9]{1,10}$/.test(s.symbol)) out.push('Symbol: 1–10 capital letters or digits');
   if (s.description.length > 1000) out.push('Description: at most 1000 characters');
   if (royaltyBps(s.royalty) === null) out.push('Royalty must be 0–10%');
-  if (s.royaltyRecipient && addressKind(s.royaltyRecipient) !== 'account')
+  if (s.royaltyRecipient.trim() && !accountOf(s.royaltyRecipient))
     out.push('Royalty recipient must be a wallet address');
   if (s.avatar && s.avatar.size > 2 * 1024 * 1024) out.push('Avatar: at most 2 MB');
   return out;
@@ -90,4 +91,9 @@ export function revealIssues(s: WizardState): string[] {
     return ['Add a placeholder image for the unrevealed items'];
   if (s.placeholder && s.placeholder.size > 2 * 1024 * 1024) return ['Placeholder: at most 2 MB'];
   return [];
+}
+
+/** The royalty recipient the chain gets: canonical `maw1…`, or undefined for the creator. */
+export function royaltyRecipientOf(s: Pick<WizardState, 'royaltyRecipient'>): string | undefined {
+  return s.royaltyRecipient.trim() ? (accountOf(s.royaltyRecipient) ?? undefined) : undefined;
 }

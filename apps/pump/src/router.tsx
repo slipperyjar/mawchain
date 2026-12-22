@@ -19,7 +19,7 @@ export interface BoardSearch {
 }
 
 export interface TokenSearch {
-  /** set right after a deploy: shows the DEPLOYED stamp and Share on X */
+  /** set right after a deploy: shows the Deployed seal and Share on X */
   deployed?: 1;
 }
 
@@ -34,7 +34,7 @@ export function parseTokenSearch(s: Record<string, unknown>): TokenSearch {
 
 function PagePending() {
   return (
-    <div className="mx-auto grid w-full max-w-[1320px] gap-gap-lg px-4 py-5 md:px-6">
+    <div className="pump-page max-w-[1320px]">
       <Skeleton height={56} />
       <Skeleton height={320} />
     </div>

@@ -4,21 +4,24 @@
  * apps. Every refusal is shown in plain words; the cooldown has a live timer.
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Check, ExternalLink } from 'lucide-react';
+import { Check, ExternalLink, Lock } from 'lucide-react';
 import { BECH32, DENOM } from '@degen/config';
 import { useDegen, useSession, useWallet } from '@degen/react';
 import { cleanText, links, looksLikeEmojiAddress, parseAccountInput } from '@degen/sdk';
 import type { FaucetClaim, FaucetDenyReason, FaucetEligibility, FaucetStatus } from '@degen/types';
 import {
+  AddressInput,
   AddressLabel,
   Amount,
   Badge,
   Button,
-  Input,
+  Eyebrow,
+  GlassBackdrop,
+  GlassCard,
+  MawRipple,
   MonoValue,
-  NotchedCard,
   Skeleton,
-  StencilLabel,
+  cn,
   formatCount,
 } from '@degen/ui';
 import { useOpenConnect } from './App';
@@ -32,11 +35,25 @@ import { STEP_REASONS, formatCountdown, reasonText, xResultText } from './lib/wo
 type StepState = 'done' | 'now' | 'locked' | 'blocked';
 
 const STATE_BADGE: Record<StepState, { tone: 'up' | 'chem' | 'olive' | 'down'; text: string }> = {
-  done: { tone: 'up', text: 'DONE' },
-  now: { tone: 'chem', text: 'NOW' },
-  locked: { tone: 'olive', text: 'LOCKED' },
-  blocked: { tone: 'down', text: 'BLOCKED' },
+  done: { tone: 'up', text: 'Done' },
+  now: { tone: 'chem', text: 'Now' },
+  locked: { tone: 'olive', text: 'Locked' },
+  blocked: { tone: 'down', text: 'Blocked' },
 };
+
+function StepMarker({ n, state }: { n: number; state: StepState }) {
+  return (
+    <span className="fc-step__marker" aria-hidden>
+      {state === 'done' ? (
+        <Check size={16} strokeWidth={2.25} />
+      ) : state === 'locked' ? (
+        <Lock size={14} strokeWidth={2} />
+      ) : (
+        n
+      )}
+    </span>
+  );
+}
 
 function Step({
   n,
@@ -51,18 +68,20 @@ function Step({
 }) {
   const badge = STATE_BADGE[state];
   return (
-    <li data-testid={`step-${n}`} data-state={state}>
-      <NotchedCard
-        strong={state === 'now'}
-        className={state === 'locked' ? 'opacity-70' : undefined}
-      >
-        <header className="flex items-center gap-3 pb-3">
-          <span className="dg-mono text-14 text-bone-faint">0{n}</span>
-          <h2 className="flex-1 text-18 font-semibold text-bone">{title}</h2>
+    <li
+      data-testid={`step-${n}`}
+      data-state={state}
+      className={cn('fc-step', `fc-step--${state}`)}
+      aria-current={state === 'now' ? 'step' : undefined}
+    >
+      <StepMarker n={n} state={state} />
+      <GlassCard strong={state === 'now'} className="fc-step__card">
+        <header className="fc-step__head">
+          <h2 className="fc-step__title">{title}</h2>
           <Badge tone={badge.tone}>{badge.text}</Badge>
         </header>
-        <div className="flex flex-col gap-3 text-14 text-bone-dim">{children}</div>
-      </NotchedCard>
+        <div className="fc-step__body">{children}</div>
+      </GlassCard>
     </li>
   );
 }
@@ -88,22 +107,19 @@ function Countdown({ until, prefix }: { until: number; prefix: string }) {
 }
 
 function StatusStrip({ status }: { status: FaucetStatus | undefined }) {
-  if (!status) return <Skeleton height={64} />;
+  if (!status) return <Skeleton height={132} className="fc-stats__skeleton" />;
   const items: Array<[string, ReactNode]> = [
-    ['Faucet balance', <Amount key="b" value={status.balance} decimals={DENOM.exponent} coin />],
     ['Per claim', <Amount key="a" value={status.amount} decimals={DENOM.exponent} coin />],
+    ['Faucet balance', <Amount key="b" value={status.balance} decimals={DENOM.exponent} coin />],
     ['Bonus', `×${status.bonusMultiplier} with a primary name or activity`],
     ['Queue', formatCount(status.queue)],
   ];
   return (
-    <dl
-      aria-label="Faucet status"
-      className="grid grid-cols-2 gap-gap border border-line bg-mud-900 p-card md:grid-cols-4"
-    >
+    <dl aria-label="Faucet status" className="fc-stats">
       {items.map(([label, value]) => (
-        <div key={label} className="min-w-0">
-          <dt className="text-12 uppercase tracking-wide text-bone-faint">{label}</dt>
-          <dd className="pt-1 text-14 text-bone">{value}</dd>
+        <div key={label} className="fc-stat">
+          <dt className="fc-stat__label">{label}</dt>
+          <dd className="fc-stat__value">{value}</dd>
         </div>
       ))}
     </dl>
@@ -114,12 +130,12 @@ function Banner({ status }: { status: FaucetStatus | undefined }) {
   if (!status || status.enabled) return null;
   const reason: FaucetDenyReason = status.paused ? 'PAUSED' : status.dry ? 'DRY' : 'NOT_CONFIGURED';
   return (
-    <NotchedCard strong role="alert" className="border-down">
+    <GlassCard strong role="alert" className="fc-banner">
       <p className="text-16 font-semibold text-down">{reasonText(reason, status)}</p>
       <p className="pt-1 text-14 text-bone-dim">
         Claims are off for now. The page checks again on its own.
       </p>
-    </NotchedCard>
+    </GlassCard>
   );
 }
 
@@ -129,17 +145,21 @@ function ClaimProgress({ claim }: { claim: FaucetClaim }) {
   const at = claim.status === 'failed' ? -1 : STAGES.indexOf(claim.status);
   return (
     <div className="flex flex-col gap-3">
-      <ol aria-label="Claim progress" className="flex flex-wrap items-center gap-2">
+      <ol aria-label="Claim progress" className="fc-progress">
         {STAGES.map((s, i) => (
           <li
             key={s}
             data-stage={s}
             data-reached={i <= at ? 'true' : 'false'}
-            className={`flex items-center gap-1 dg-mono text-12 uppercase ${i <= at ? 'text-chem' : 'text-bone-faint'}`}
+            className={cn('fc-progress__stage', i <= at && 'fc-progress__stage--reached')}
           >
             {i <= at ? <Check size={14} strokeWidth={2} aria-hidden /> : <span aria-hidden>·</span>}
             {s}
-            {i < STAGES.length - 1 && <span className="px-1 text-bone-faint">→</span>}
+            {i < STAGES.length - 1 && (
+              <span className="fc-progress__sep" aria-hidden>
+                →
+              </span>
+            )}
           </li>
         ))}
       </ol>
@@ -165,7 +185,7 @@ function ClaimProgress({ claim }: { claim: FaucetClaim }) {
 function NextSteps({ claim }: { claim: FaucetClaim }) {
   const l = links();
   return (
-    <NotchedCard strong data-testid="claim-success">
+    <div className="fc-success" data-testid="claim-success">
       <p className="text-16 font-semibold text-up">
         <Amount value={claim.amount} decimals={DENOM.exponent} coin /> landed
         {claim.bonus ? ' (bonus included)' : ''}.
@@ -180,7 +200,7 @@ function NextSteps({ claim }: { claim: FaucetClaim }) {
         <LinkButton href={l.swap.home()}>Swap</LinkButton>
         <LinkButton href={l.screener.home()}>Explore</LinkButton>
       </div>
-    </NotchedCard>
+    </div>
   );
 }
 
@@ -341,154 +361,168 @@ export function FaucetPage({ search }: { search: string }) {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-[720px] flex-col gap-gap pb-gap-lg">
-      <section className="pt-2">
-        <StencilLabel tone="chem">CANTEEN</StencilLabel>
-        <h1 className="pt-2 font-display text-36 leading-none text-bone">Get test DEGEN</h1>
-        <p className="pt-2 text-14 text-bone-dim">
-          Test DEGEN has no value. It pays gas and lets you try every app on the testnet.
-        </p>
+    <div className="fc-page">
+      <section className="fc-hero" aria-labelledby="faucet-title">
+        <GlassBackdrop variant="hero" />
+        <div className="fc-hero__inner">
+          <div className="fc-hero__copy">
+            <Eyebrow>Faucet · testnet</Eyebrow>
+            <h1 id="faucet-title" className="fc-hero__title">
+              Get test {DENOM.display}
+            </h1>
+            <p className="fc-hero__lede">
+              Test {DENOM.display} has no value. It pays gas and lets you try every app on the
+              testnet.
+            </p>
+          </div>
+          <span className="fc-hero__emblem" aria-hidden>
+            <MawRipple rings={12} start={12} step={20} width={2} from={0.85} to={0.1} box={340} />
+          </span>
+        </div>
       </section>
 
-      <StatusStrip status={status} />
-      <Banner status={status} />
-      {statusQ.error && <Note tone="down">{errorText(statusQ.error)}</Note>}
+      <div className="fc-body">
+        <aside className="fc-side">
+          <StatusStrip status={status} />
+          <Banner status={status} />
+          {statusQ.error && <Note tone="down">{errorText(statusQ.error)}</Note>}
+          <p className="fc-side__note">
+            One claim per X account and per address every {status?.cooldownHours ?? 24} hours. The
+            server decides the amount; the page only asks.
+          </p>
+        </aside>
 
-      <ol className="flex flex-col gap-gap" aria-label="Steps">
-        <Step n={1} title="Wallet" state={s1}>
-          {wallet.address && !pasteOpen ? (
-            <p>
-              Claiming to <AddressLabel address={wallet.address} name={wallet.name} />
-            </p>
-          ) : (
-            !wallet.address && (
-              <p>Connect a wallet, or paste the address that should get the DEGEN.</p>
-            )
-          )}
-          <div className="flex flex-wrap gap-2">
-            {!wallet.address && (
-              <Button
-                variant="primary"
-                onClick={openConnect}
-                loading={wallet.status === 'connecting'}
-              >
-                Connect wallet
-              </Button>
-            )}
-            <Button variant="ghost" onClick={() => setPasteOpen((v) => !v)}>
-              {pasteOpen ? 'Use the connected wallet' : 'Paste an address'}
-            </Button>
-          </div>
-          {pasteOpen && (
-            <div className="flex flex-col gap-1">
-              <Input
-                aria-label="Address to fund"
-                placeholder={`${BECH32.accAddr}1… or an emoji address`}
-                value={pasted}
-                onChange={(e) => setPasted(e.target.value)}
-                spellCheck={false}
-                autoCapitalize="none"
-                autoComplete="off"
-              />
-              {pastedClean !== '' && !pastedValid && (
-                <Note tone="down">
-                  {pastedEmoji
-                    ? 'That emoji address has a typo or belongs to another network.'
-                    : 'That is not a valid address.'}
-                </Note>
-              )}
-              {pastedAddress && pastedEmoji && (
-                <p className="text-14 text-bone-dim" data-testid="emoji-resolved">
-                  Emoji address → <span className="dg-mono break-all">{pastedAddress}</span>
-                </p>
-              )}
-              {pastedValid && (
-                <Note>
-                  A claim still needs a session for this address: sign in with its wallet.
-                </Note>
-              )}
-            </div>
-          )}
-        </Step>
-
-        <Step n={2} title="Sign in" state={s2}>
-          {signedInHere && session.session ? (
-            <p>
-              Signed in as{' '}
-              <AddressLabel address={session.session.address} name={session.session.name} />
-            </p>
-          ) : walletIsTarget ? (
-            <>
+        <ol className="fc-steps" aria-label="Steps">
+          <Step n={1} title="Wallet" state={s1}>
+            {wallet.address && !pasteOpen ? (
               <p>
-                Your wallet signs a message to prove the address is yours. No transaction, no fee.
+                Claiming to <AddressLabel address={wallet.address} name={wallet.name} />
               </p>
-              <div>
+            ) : (
+              !wallet.address && (
+                <p>Connect a wallet, or paste the address that should get the DEGEN.</p>
+              )
+            )}
+            <div className="flex flex-wrap gap-2">
+              {!wallet.address && (
                 <Button
                   variant="primary"
-                  onClick={() => void signIn()}
-                  loading={session.isSigningIn}
+                  onClick={openConnect}
+                  loading={wallet.status === 'connecting'}
                 >
-                  Sign in
+                  Connect wallet
                 </Button>
-              </div>
-            </>
-          ) : target ? (
-            <>
-              <p>Connect the wallet that holds this address to sign in.</p>
-              {session.session && (
-                <Note>
-                  You are signed in with another address (
-                  <AddressLabel address={session.session.address} href={null} />
-                  ).
-                </Note>
               )}
-              <div>
-                <Button variant="secondary" onClick={openConnect}>
-                  {wallet.address ? 'Switch wallet' : 'Connect wallet'}
-                </Button>
+              <Button variant="ghost" onClick={() => setPasteOpen((v) => !v)}>
+                {pasteOpen ? 'Use the connected wallet' : 'Paste an address'}
+              </Button>
+            </div>
+            {pasteOpen && (
+              <div className="flex flex-col gap-1">
+                <AddressInput
+                  label="Address to fund"
+                  hideLabel
+                  value={pasted}
+                  onValueChange={setPasted}
+                  parse={parseAccountInput}
+                  placeholder={`${BECH32.accAddr}1… or an emoji address`}
+                  hint="A wallet address or an emoji address"
+                  error={
+                    pastedClean !== '' && !pastedValid
+                      ? pastedEmoji
+                        ? 'That emoji address has a typo or belongs to another network.'
+                        : 'That is not a valid address.'
+                      : undefined
+                  }
+                />
+                {pastedValid && (
+                  <Note>
+                    A claim still needs a session for this address: sign in with its wallet.
+                  </Note>
+                )}
               </div>
-            </>
-          ) : (
-            <p>Pick the address first.</p>
-          )}
-          {signInError && <Note tone="down">{signInError}</Note>}
-        </Step>
+            )}
+          </Step>
 
-        <Step n={3} title="Link X" state={s3}>
-          {!requireX ? (
-            <p>Not required on this network.</p>
-          ) : x ? (
-            <>
+          <Step n={2} title="Sign in" state={s2}>
+            {signedInHere && session.session ? (
               <p>
-                Linked <span className="text-bone">@{cleanText(x.handle, 30)}</span>
-                {status?.mockX ? ' (simulated on localnet)' : ''}.
+                Signed in as{' '}
+                <AddressLabel address={session.session.address} name={session.session.name} />
               </p>
-              {!x.ageOk && status && <Note tone="down">{reasonText('X_TOO_NEW', status)}</Note>}
-            </>
-          ) : (
-            <>
-              <p>
-                One X account claims once per {status?.cooldownHours ?? 24} hours. X accounts must
-                be at least {status?.minXAgeDays ?? 30} days old.
-              </p>
-              <div>
-                <Button variant="primary" onClick={linkX} disabled={s3 !== 'now'}>
-                  Link X
-                </Button>
-              </div>
-            </>
-          )}
-          {xResult && <Note tone={xResult.ok ? 'up' : 'down'}>{xResult.text}</Note>}
-        </Step>
+            ) : walletIsTarget ? (
+              <>
+                <p>
+                  Your wallet signs a message to prove the address is yours. No transaction, no fee.
+                </p>
+                <div>
+                  <Button
+                    variant="primary"
+                    onClick={() => void signIn()}
+                    loading={session.isSigningIn}
+                  >
+                    Sign in
+                  </Button>
+                </div>
+              </>
+            ) : target ? (
+              <>
+                <p>Connect the wallet that holds this address to sign in.</p>
+                {session.session && (
+                  <Note>
+                    You are signed in with another address (
+                    <AddressLabel address={session.session.address} href={null} />
+                    ).
+                  </Note>
+                )}
+                <div>
+                  <Button variant="secondary" onClick={openConnect}>
+                    {wallet.address ? 'Switch wallet' : 'Connect wallet'}
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <p>Pick the address first.</p>
+            )}
+            {signInError && <Note tone="down">{signInError}</Note>}
+          </Step>
 
-        <ClaimStep
-          state={s4}
-          status={status}
-          me={signedInHere ? me : undefined}
-          target={target}
-          flow={flow}
-        />
-      </ol>
+          <Step n={3} title="Link X" state={s3}>
+            {!requireX ? (
+              <p>Not required on this network.</p>
+            ) : x ? (
+              <>
+                <p>
+                  Linked <span className="text-bone">@{cleanText(x.handle, 30)}</span>
+                  {status?.mockX ? ' (simulated on localnet)' : ''}.
+                </p>
+                {!x.ageOk && status && <Note tone="down">{reasonText('X_TOO_NEW', status)}</Note>}
+              </>
+            ) : (
+              <>
+                <p>
+                  One X account claims once per {status?.cooldownHours ?? 24} hours. X accounts must
+                  be at least {status?.minXAgeDays ?? 30} days old.
+                </p>
+                <div>
+                  <Button variant="primary" onClick={linkX} disabled={s3 !== 'now'}>
+                    Link X
+                  </Button>
+                </div>
+              </>
+            )}
+            {xResult && <Note tone={xResult.ok ? 'up' : 'down'}>{xResult.text}</Note>}
+          </Step>
+
+          <ClaimStep
+            state={s4}
+            status={status}
+            me={signedInHere ? me : undefined}
+            target={target}
+            flow={flow}
+          />
+        </ol>
+      </div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 /**
- * A pool pair in the order people read it: the token first, DEGEN second (`PEPE / DEGEN`). Each
- * side is resolved like everywhere else in Swap (`useTokenMeta`), so symbols are cleaned and a
- * hidden or unknown token never shows raw text.
+ * A pool pair in the order people read it: the token first, the native coin second
+ * (`PEPE / DEGEN`). Each side is resolved like everywhere else in Swap (`useTokenMeta`), so symbols
+ * are cleaned and a hidden or unknown token never shows raw text.
  */
 import { CoinIcon, TokenAvatar, cn } from '@degen/ui';
 import { useTokenMeta } from '../hooks/useTokenMeta.ts';
@@ -32,6 +32,14 @@ export function orderedPair(denom0: string, denom1: string): [string, string] {
   return isNative(denom0) ? [denom1, denom0] : [denom0, denom1];
 }
 
+const AVATAR_PX = { sm: 22, md: 32, lg: 40 } as const;
+const TEXT_CLASS = {
+  sm: 'text-14 font-semibold',
+  md: 'text-22 font-semibold tracking-tight',
+  // lg sits inside a page title and takes its size from it
+  lg: '',
+} as const;
+
 export function PairLabel({
   denom0,
   denom1,
@@ -41,28 +49,23 @@ export function PairLabel({
 }: {
   denom0: string;
   denom1: string;
-  size?: 'sm' | 'md';
+  size?: 'sm' | 'md' | 'lg';
   live?: boolean;
   className?: string;
 }) {
   const [a, b] = orderedPair(denom0, denom1);
   const ta = useTokenMeta(a, { live });
   const tb = useTokenMeta(b, { live });
-  const px = size === 'md' ? 32 : 22;
+  const px = AVATAR_PX[size];
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-2', className)}>
       <span className="inline-flex shrink-0 items-center">
         <Avatar token={ta.token} size={px} />
-        <span className="-ml-2 inline-flex rounded-full ring-2 ring-mud-900">
+        <span className="-ml-2 inline-flex rounded-full ring-2 ring-mud-850">
           <Avatar token={tb.token} size={px} />
         </span>
       </span>
-      <span
-        className={cn(
-          'truncate font-display uppercase tracking-wide text-bone',
-          size === 'md' ? 'text-22' : 'text-14',
-        )}
-      >
+      <span className={cn('truncate text-bone', TEXT_CLASS[size])}>
         {ta.token ? displaySymbol(ta.token) : '…'}
         <span className="text-bone-faint"> / </span>
         {tb.token ? displaySymbol(tb.token) : '…'}

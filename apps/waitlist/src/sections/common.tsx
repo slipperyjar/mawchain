@@ -1,23 +1,14 @@
 /**
- * Building blocks shared by every page of the MAW site (03 §11): the fluted-glass backdrop, the
- * display title, the page hero, the section head and the closing call to the waitlist.
+ * Building blocks shared by every page of the MAW site (03 §4, §11): the display title, the page
+ * hero, the section head and the closing call to the waitlist. Heroes and bands sit on a
+ * `Backdrop`: a halftone field that prints the fluted glass as white dots on cyan (03 §11.5).
  */
 import { Eyebrow, MawRipple } from '@degen/ui';
 import { ArrowRight } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { Backdrop } from './halftone.tsx';
 
-/**
- * Fluted glass over cyan, as on the brand headers: vertical ribs, a soft diagonal light and a
- * slow drift. CSS gradients only, so it costs a few bytes of prerendered HTML and no script.
- */
-export function GlassBackdrop({ variant = 'hero' }: { variant?: 'hero' | 'page' | 'band' }) {
-  return (
-    <div className={`wl-glass wl-glass--${variant}`} aria-hidden>
-      <span className="wl-glass__light" />
-      <span className="wl-glass__ribs" />
-    </div>
-  );
-}
+export { Backdrop };
 
 /**
  * Display title. The visible copy is split into words that rise in one after another; screen
@@ -27,13 +18,15 @@ export function Title({
   text,
   id,
   size = 'hero',
+  ref,
 }: {
   text: string;
   id: string;
   size?: 'hero' | 'page';
+  ref?: Ref<HTMLHeadingElement>;
 }) {
   return (
-    <h1 id={id} className={`wl-title wl-title--${size}`}>
+    <h1 ref={ref} id={id} className={`wl-title wl-title--${size}`}>
       <span className="dg-sr-only">{text}</span>
       <span aria-hidden className="wl-title__vis">
         {text.split(' ').map((word, i) => (
@@ -73,17 +66,21 @@ export function PageHero({
   title,
   lead,
   art,
+  seed = 0,
 }: {
   eyebrow: string;
   title: string;
   lead: string;
   art?: ReactNode;
+  /** shifts the halftone, so every page prints a different picture */
+  seed?: number;
 }) {
+  const keep = useRef<HTMLDivElement>(null);
   return (
     <section className="wl-phero" aria-labelledby="page-title">
-      <GlassBackdrop variant="page" />
+      <Backdrop variant="page" seed={seed} keepRef={keep} />
       <Emblem className="wl-phero__emblem" />
-      <div className="wl-phero__inner">
+      <div ref={keep} className="wl-phero__inner">
         <Eyebrow>{eyebrow}</Eyebrow>
         <Title id="page-title" text={title} size="page" />
         <p className="wl-phero__lead">{lead}</p>
@@ -135,12 +132,15 @@ export function JoinButton({ size = 'lg' }: { size?: 'sm' | 'lg' }) {
 }
 
 /** Closing call to the waitlist on every long page. */
-export function JoinBand({ line }: { line: string }) {
+export function JoinBand({ line, seed = 7 }: { line: string; seed?: number }) {
+  const keep = useRef<HTMLParagraphElement>(null);
   return (
     <section className="wl-band" aria-label="Join the waitlist">
-      <GlassBackdrop variant="band" />
+      <Backdrop variant="band" seed={seed} keepRef={keep} />
       <div className="wl-band__inner" data-reveal>
-        <p className="wl-band__line">{line}</p>
+        <p ref={keep} className="wl-band__line">
+          {line}
+        </p>
         <JoinButton />
       </div>
     </section>

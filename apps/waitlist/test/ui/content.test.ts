@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fromBech32 } from '@degen/sdk/address';
 import { BECH32, BRAND } from '@degen/config';
 import { PHASES, STAGES, teaserPhases } from '../../src/content/plan.ts';
+import { PAGES as META } from '../../src/meta.ts';
 import { PHASE_LABEL, PHASE_SHORT, PRODUCTS } from '../../src/content/products.ts';
 import { cardFileName, postIntent, postText, spotLabel, withAlpha } from '../../src/lib/card.ts';
 import { EXAMPLE, curvePath, splitAddress } from '../../src/sections/chain.tsx';
@@ -45,6 +46,10 @@ describe('content helpers', () => {
       expect(p?.code.replace('PHASE', 'Phase')).toBe(PHASE_SHORT[ph]);
     }
     expect(teaserPhases().map((p) => p.state)).toEqual(['done', 'now', 'next', 'later']);
+    // the search and social description counts them too
+    expect(META['/roadmap/'].description).toContain(
+      `${PHASES.length} phases in ${STAGES.length} stages`,
+    );
   });
 
   it('the anatomy example is a valid account address and splits into its parts', () => {

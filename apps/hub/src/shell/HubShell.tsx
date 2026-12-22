@@ -129,8 +129,8 @@ export function HubShell({ page, children, wallet: injected }: HubShellProps) {
         density="comfort"
         nav={
           <>
-            <a href="/#arsenal" className="hub-nav__link">
-              Arsenal
+            <a href="/#apps" className="hub-nav__link">
+              Apps
             </a>
             <a href="/#network" className="hub-nav__link">
               Network

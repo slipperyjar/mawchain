@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Candle } from '@degen/types';
 import {
+  MAX_MARKERS_PER_BAR,
   diffCandles,
   priceLineValue,
   snapMarkers,
+  stackMarkers,
   toBars,
   toVolume,
 } from '../src/components/chart-data';
@@ -53,6 +55,35 @@ describe('chart data', () => {
   it('keeps the tracker tag of a marker when snapping (P13)', () => {
     const snapped = snapMarkers([{ t: 130_000, side: 'sell', tag: 3 }], toBars(candles));
     expect(snapped[0]).toMatchObject({ time: 120, side: 'sell', tag: 3 });
+  });
+
+  it('merges a burst of trades on one candle into one marker per side and tag', () => {
+    const bars = toBars(candles);
+    const burst = [1, 2, 3, 4, 5].map((i) => ({
+      t: 120_000 + i * 1000,
+      side: 'buy' as const,
+      label: `B${i}`,
+    }));
+    const out = stackMarkers(snapMarkers([...burst, { t: 125_500, side: 'sell' }], bars));
+    expect(out).toHaveLength(2);
+    expect(out.find((m) => m.side === 'buy')).toMatchObject({ time: 120, label: 'B5 ×5' });
+    const sell = out.find((m) => m.side === 'sell');
+    expect(sell?.time).toBe(120);
+    expect(sell?.label).toBeUndefined();
+  });
+
+  it('keeps own trades and caps the markers on one side of one candle', () => {
+    const bars = toBars(candles);
+    const tagged = [1, 2, 3, 4, 5, 6].map((tag) => ({
+      t: 121_000 + tag,
+      side: 'buy' as const,
+      tag,
+    }));
+    const out = stackMarkers(
+      snapMarkers([...tagged, { t: 121_500, side: 'buy', label: 'Me' }], bars),
+    );
+    expect(out).toHaveLength(MAX_MARKERS_PER_BAR);
+    expect(out.some((m) => m.label === 'Me' && m.tag === undefined)).toBe(true);
   });
 
   it('puts a price line on the same scale as the candles (P13 average entry)', () => {

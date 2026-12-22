@@ -1,7 +1,9 @@
 /**
  * Token picker (P10 §2): a modal on desktop, a bottom sheet on mobile. Search by symbol, name or
  * TA through `/v1/search`; a pasted TA shows the token at once (hidden tokens too, with a
- * warning). Without a query: "Your tokens" (by balance), "Verified", "Trending".
+ * warning). A pasted wallet address (`maw1…` or its emoji spelling, 02 §8.1) is answered as a
+ * wallet, not searched as a token. Without a query: "Your tokens" (by balance), "Verified",
+ * "Trending".
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
@@ -14,16 +16,24 @@ import {
   useWallet,
 } from '@degen/react';
 import { DENOM } from '@degen/config';
-import { shorten, taFromDenom } from '@degen/sdk';
+import {
+  addressKind,
+  fromEmojiAddress,
+  looksLikeEmojiAddress,
+  shorten,
+  taFromDenom,
+} from '@degen/sdk';
 import type { TokenWithStats } from '@degen/types';
 import {
+  AddressLabel,
+  EmojiAddress,
   EmptyState,
   ErrorState,
+  Eyebrow,
   Input,
   Modal,
   Sheet,
   Skeleton,
-  StencilLabel,
   cn,
   formatAmount,
   useIsMobile,
@@ -102,7 +112,7 @@ export function TokenPicker({
   };
   const Frame = isMobile ? Sheet : Modal;
   return (
-    <Frame open={open} onClose={close} title={title} eyebrow="[ SELECT ]" size="md">
+    <Frame open={open} onClose={close} title={title} size="md">
       <div className="grid gap-3">
         <Input
           label="Search tokens"
@@ -133,6 +143,8 @@ function PickerBody({
   other: string | null;
 }) {
   const trimmed = query.trim();
+  const wallet = walletInput(trimmed);
+  if (wallet) return <WalletNotToken input={wallet} />;
   const direct = parseDenomInput(trimmed);
   if (direct && direct !== DENOM.base) {
     return <DirectResult denom={direct} onPick={onPick} selected={selected} other={other} />;
@@ -140,6 +152,43 @@ function PickerBody({
   if (trimmed)
     return <SearchResults q={trimmed} onPick={onPick} selected={selected} other={other} />;
   return <Sections onPick={onPick} selected={selected} other={other} />;
+}
+
+/** What a pasted wallet address resolves to, or null when the query is not a wallet. */
+type WalletQuery =
+  { kind: 'account'; address: string; emoji: string | null } | { kind: 'bad-emoji' };
+
+function walletInput(q: string): WalletQuery | null {
+  if (!q) return null;
+  if (looksLikeEmojiAddress(q)) {
+    try {
+      return { kind: 'account', address: fromEmojiAddress(q), emoji: q };
+    } catch {
+      return { kind: 'bad-emoji' };
+    }
+  }
+  return addressKind(q) === 'account' ? { kind: 'account', address: q, emoji: null } : null;
+}
+
+/** A wallet address in the token search: say so, and show which account it is. */
+function WalletNotToken({ input }: { input: WalletQuery }) {
+  if (input.kind === 'bad-emoji')
+    return (
+      <EmptyState
+        compact
+        phrase="That emoji address does not check out."
+        hint="It has a typo or belongs to another network. Search tokens by symbol or address."
+      />
+    );
+  return (
+    <div className="swap-warn swap-warn--info grid gap-2" role="status" data-testid="wallet-query">
+      <span>That is a wallet address, not a token. Search by symbol, name or token address.</span>
+      <span className="flex flex-wrap items-center gap-2">
+        <AddressLabel address={input.address} />
+        {input.emoji && <EmojiAddress emoji={input.emoji} display="short" copy={false} />}
+      </span>
+    </div>
+  );
 }
 
 function DirectResult({
@@ -227,8 +276,8 @@ function SearchResults({
     return (
       <EmptyState
         compact
-        phrase="No movement in the trench."
-        hint="No token matches. Paste a token address."
+        phrase="No token matches."
+        hint="Check the spelling or paste the token address."
       />
     );
   return (
@@ -312,7 +361,7 @@ function Sections({
           />
         )}
         {!trending.isLoading && !trending.isError && trending.tokens.length === 0 && (
-          <EmptyState compact phrase="Radio silent. Waiting for the first trade." />
+          <EmptyState compact phrase="Nothing is trending yet." />
         )}
         {trending.tokens.map((t) => (
           <TokenRow key={t.denom} token={toSwapToken(t)} {...rowProps} />
@@ -325,7 +374,7 @@ function Sections({
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="grid gap-1" aria-label={title}>
-      <StencilLabel tone="faint">{title}</StencilLabel>
+      <Eyebrow className="px-3 pb-1">{title}</Eyebrow>
       <ul className="grid gap-1">{children}</ul>
     </section>
   );
@@ -369,7 +418,7 @@ function TokenRow({
               </span>
             )}
             {token.ta && <span className="font-mono">{shorten(token.ta)}</span>}
-            {token.denom === other && <span className="mark">Other side</span>}
+            {token.denom === other && <span className="font-mono uppercase">Other side</span>}
           </span>
         </span>
         {notice}

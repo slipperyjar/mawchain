@@ -1,7 +1,7 @@
 /**
  * Build step after `vite build` + the SSR build (package.json `build`):
  * 1. renders `/`, `/status/`, `/brand/` to static HTML (LCP = DOM text, P16 §1);
- * 2. writes the OG card `og.png` (1200×630, `renderOg` from @degen/ui);
+ * 2. writes the OG card `og.png` (1200×630, `renderMawOg` from @degen/ui: fluted glass, the ripple mark);
  * 3. writes `brand-kit.zip` (the repo `brand/` folder + font licenses);
  * 4. writes Netlify `_redirects` and `_headers` (peers.json proxy, caching, security headers);
  * 5. writes `robots.txt` and `sitemap.xml` with absolute URLs of the target network.
@@ -15,7 +15,7 @@ import { parseArgs } from 'node:util';
 import { zipSync } from 'fflate';
 import { BRAND } from '@degen/config';
 import { blockedInlineCode, inlineScriptHashes } from '@degen/config/headers';
-import { renderOg } from '@degen/ui/og';
+import { renderMawOg } from '@degen/ui/og';
 import { envForMode, TAGLINE } from '../src/meta.ts';
 import { netlifyHeaders, netlifyRedirects } from './netlify.ts';
 import { robotsTxt, sitemapXml } from './seo.ts';
@@ -52,11 +52,10 @@ for (const page of Object.keys(PAGES)) {
 }
 rmSync(ssrDir, { recursive: true, force: true });
 
-const og = await renderOg({
+const og = await renderMawOg({
   title: BRAND.name,
   subtitle: TAGLINE,
-  insignia: 'hub',
-  tag: 'TESTNET',
+  eyebrow: 'Testnet hub',
 });
 writeFileSync(join(dist, 'og.png'), og);
 console.log(`og.png ${og.byteLength} bytes`);

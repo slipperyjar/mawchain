@@ -1,19 +1,20 @@
-/* Badges, markings, live dot, cards, skeletons, empty/error, toasts. */
+/* Badges, labels, live dot, glass cards, skeletons, empty/error, toasts (03 §4, §8.6). */
 
 .dg-badge {
   --badge-tone: var(--bone-dim);
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  height: 18px;
-  padding: 0 6px;
-  border: 1px solid color-mix(in srgb, var(--badge-tone) 55%, transparent);
-  background: color-mix(in srgb, var(--badge-tone) 10%, transparent);
+  gap: 4px;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--badge-tone) 40%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--badge-tone) 8%, var(--mud-850));
   color: var(--badge-tone);
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
   vertical-align: middle;
@@ -32,7 +33,7 @@
 }
 .dg-badge--olive {
   --badge-tone: var(--khaki);
-  border-color: var(--olive);
+  border-color: var(--line-strong);
   background: transparent;
 }
 .dg-badge--up {
@@ -48,6 +49,7 @@
   gap: 6px;
   font-family: var(--font-mono);
   font-size: 11px;
+  font-weight: 500;
   letter-spacing: var(--tracking-mark);
   text-transform: uppercase;
   color: var(--bone-faint);
@@ -77,16 +79,19 @@
   width: 6px;
   height: 6px;
 }
+.dg-livedot--live {
+  --dot: var(--up-fill);
+}
 .dg-livedot--live::after {
   content: '';
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  background: var(--chem-glow);
+  background: color-mix(in srgb, var(--up-fill) 45%, transparent);
   animation: dg-pulse 2s var(--ease) infinite;
 }
 .dg-livedot--reconnecting {
-  --dot: var(--wait);
+  --dot: var(--wait-fill);
 }
 .dg-livedot--offline {
   --dot: var(--bone-faint);
@@ -103,40 +108,19 @@
   }
 }
 
-/* Card with crate corners: border layer + inset surface, both clipped. */
+/* Card: frosted glass, a white 1px edge, an inner top highlight and a soft deep shadow. */
 .dg-card {
-  --card-border: var(--line);
   position: relative;
-  isolation: isolate;
   min-width: 0;
-  padding: 1px;
-  background: var(--card-border);
-  clip-path: polygon(
-    0 0,
-    calc(100% - var(--notch)) 0,
-    100% var(--notch),
-    100% 100%,
-    var(--notch) 100%,
-    0 calc(100% - var(--notch))
-  );
-}
-.dg-card::before {
-  content: '';
-  position: absolute;
-  inset: 1px;
-  z-index: -1;
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: var(--radius-card);
   background: var(--mud-900);
-  clip-path: polygon(
-    0 0,
-    calc(100% - var(--notch) + 0.6px) 0,
-    100% calc(var(--notch) - 0.6px),
-    100% 100%,
-    calc(var(--notch) - 0.6px) 100%,
-    0 calc(100% - var(--notch) + 0.6px)
-  );
+  box-shadow: var(--shadow-glass);
+  -webkit-backdrop-filter: blur(var(--maw-blur)) saturate(1.2);
+  backdrop-filter: blur(var(--maw-blur)) saturate(1.2);
 }
 .dg-card--strong {
-  --card-border: var(--line-strong);
+  background: var(--mud-850);
 }
 .dg-card__head {
   display: flex;
@@ -149,7 +133,8 @@
 .dg-card__title {
   margin: 0;
   font-size: var(--fs-16);
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .dg-card__actions {
   display: flex;
@@ -165,7 +150,8 @@
 
 .dg-skeleton {
   display: block;
-  background: linear-gradient(90deg, var(--mud-850) 0%, var(--mud-800) 50%, var(--mud-850) 100%);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--mud-900) 0%, var(--mud-800) 50%, var(--mud-900) 100%);
   background-size: 200% 100%;
   animation: dg-shimmer 1.4s linear infinite;
 }
@@ -200,7 +186,8 @@
   margin: 0;
   font-size: var(--fs-18);
   font-weight: 600;
-  color: var(--bone-dim);
+  letter-spacing: -0.01em;
+  color: var(--bone);
 }
 .dg-empty__hint {
   margin: 0;
@@ -211,13 +198,21 @@
 .dg-empty__action {
   margin-top: 6px;
 }
-.dg-error-state__mark {
+.dg-error-state__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--down-soft);
   color: var(--down);
 }
 .dg-error-state__title {
   margin: 0;
   font-size: var(--fs-18);
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 /* Toasts */
@@ -239,33 +234,46 @@
 }
 .dg-toast {
   --toast-tone: var(--bone-dim);
+  --toast-fill: var(--bone-dim);
   position: relative;
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: start;
   gap: 10px;
   padding: 12px 12px 12px 14px;
-  border: 1px solid var(--line-strong);
-  border-left: 3px solid var(--toast-tone);
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: 16px;
   background: var(--mud-850);
-  box-shadow: var(--shadow-stamp);
+  box-shadow: var(--shadow-pop);
+  -webkit-backdrop-filter: blur(var(--maw-blur)) saturate(1.3);
+  backdrop-filter: blur(var(--maw-blur)) saturate(1.3);
   pointer-events: auto;
 }
 .dg-toast--success {
   --toast-tone: var(--up);
+  --toast-fill: var(--up-fill);
 }
 .dg-toast--error {
   --toast-tone: var(--down);
+  --toast-fill: var(--down-fill);
 }
 .dg-toast--pending {
   --toast-tone: var(--wait);
+  --toast-fill: var(--wait-fill);
 }
 .dg-toast--info {
   --toast-tone: var(--chem);
+  --toast-fill: var(--chem);
 }
+/* the icon sits in a small round chip of its tone */
 .dg-toast__icon {
   display: inline-flex;
-  padding-top: 1px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--toast-fill) 22%, transparent);
   color: var(--toast-tone);
 }
 .dg-toast__body {
@@ -306,6 +314,7 @@
   height: 24px;
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: transparent;
   color: var(--bone-faint);
   cursor: pointer;
@@ -322,4 +331,35 @@
     bottom: auto;
     width: auto;
   }
+}
+
+/* Section head: eyebrow, display title, lead (03 §3) */
+.dg-sectionhead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 760px;
+}
+.dg-sectionhead--center {
+  align-items: center;
+  margin-inline: auto;
+  text-align: center;
+}
+.dg-sectionhead__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(30px, 5.6vw, 56px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--bone);
+  text-wrap: balance;
+}
+.dg-sectionhead__sub {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--bone-dim);
+  font-size: var(--fs-16);
+  line-height: 1.5;
 }

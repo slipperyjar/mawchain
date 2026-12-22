@@ -32,9 +32,10 @@ export function Chain() {
   return (
     <SiteShell page="chain">
       <PageHero
+        seed={1}
         eyebrow="The chain"
-        title="Built for speed"
-        lead={`${BRAND.name} is a layer-1 chain tuned for fast trading: one-second final blocks, its own ${PREFIX}… addresses and markets built into the chain itself.`}
+        title="Markets, built in"
+        lead={`On ${BRAND.name}, coins, bonding curves, pools, NFTs and names are part of the chain, not contracts on top. One set of rules for everything, final in about a second.`}
         art={<BlockConveyor />}
       />
 
@@ -44,7 +45,7 @@ export function Chain() {
           mark="Consensus"
           id="clock-title"
           title="One second. Final."
-          sub="CometBFT consensus: a block is final the moment it commits."
+          sub="A block is final the moment it commits. No confirmations to count, no reorgs."
         />
         <dl className="wl-gauges">
           {CLOCK.map((c, i) => (
@@ -74,19 +75,19 @@ export function Chain() {
               : `Your seed phrase derives a ${PREFIX}… address. A built-in checksum catches typos before you send.`
           }
         />
-        <AddressAnatomy />
+        <AddressAnatomy legend />
         {TA_SUFFIX && (
           <div className="wl-split">
             <div className="wl-split__copy" data-reveal>
               <h3 className="wl-h3">Coins get addresses too</h3>
               <p>
-                Every coin on the chain has a Token Address: 32 bytes, derived from the creator and
-                a salt. Launchpad coins end in <span className="dg-mono wl-chem">…{TA_SUFFIX}</span>
-                , so you can tell them apart at a glance.
+                Every coin has its own Token Address. Coins from the launchpad end in{' '}
+                <span className="dg-mono wl-chem">…{TA_SUFFIX}</span>, so you can tell them apart at
+                a glance.
               </p>
               <p>
-                Finding that salt takes thousands of tries. The browser does it before you launch.
-                Try it: this runs the real SDK code on your device.
+                An address with that ending takes thousands of tries to find. Your browser finds it
+                before you launch. Try it here: the same code runs on your device.
               </p>
             </div>
             <TaGrinder />
@@ -100,7 +101,7 @@ export function Chain() {
           mark="Modules"
           id="mods-title"
           title="Native, not contracts"
-          sub="Markets are part of the chain, written in Go. No VM and no custom contracts: one set of rules for every coin."
+          sub="Markets are part of the chain itself. No VM and no contracts to audit coin by coin: one set of rules for every coin."
         />
         <ModuleList />
       </section>
@@ -113,7 +114,7 @@ export function Chain() {
           mark="Stack"
           id="stack-title"
           title="One stack, end to end"
-          sub="One config file names the network, its prefix and its coin. Everything downstream reads it."
+          sub="Chain, indexer, SDK and apps are built together, so a number reads the same in every app."
         />
         <StackDiagram />
       </section>
@@ -135,7 +136,7 @@ export function Chain() {
         </div>
       </section>
 
-      <JoinBand line="Access opens in waves. Your spot on the waitlist sets the order." />
+      <JoinBand line="Access opens in waves. Your spot on the waitlist sets the order." seed={8} />
     </SiteShell>
   );
 }

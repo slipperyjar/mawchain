@@ -1,9 +1,12 @@
 /**
  * In-app link to a Market profile: the `.degen` name when there is one, else the short address;
- * the full address in the tooltip (03 §6). Names are untrusted and cleaned by `displayName`.
+ * the full address and its emoji form (02 §8.1) in the tooltip (03 §6). Names are untrusted and
+ * cleaned by `displayName`.
  */
 import type { Address } from '@degen/types';
 import { Tooltip, cn, displayName, shortAddress } from '@degen/ui';
+import { useMemo } from 'react';
+import { emojiOf } from '../lib/accounts';
 
 export function ProfileLink({
   address,
@@ -14,8 +17,16 @@ export function ProfileLink({
   name?: string | null;
   className?: string;
 }) {
+  const emoji = useMemo(() => emojiOf(address), [address]);
   return (
-    <Tooltip content={<span className="dg-mono">{address}</span>}>
+    <Tooltip
+      content={
+        <span className="grid gap-1">
+          <span className="dg-mono">{address}</span>
+          {emoji && <span>{emoji}</span>}
+        </span>
+      }
+    >
       <a
         href={`/u/${address}`}
         className={cn(

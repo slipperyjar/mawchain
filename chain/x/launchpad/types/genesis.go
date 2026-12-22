@@ -44,11 +44,11 @@ func (c Curve) Validate() error {
 	if _, err := sdk.AccAddressFromBech32(c.Creator); err != nil {
 		return ErrInvalidAddress.Wrapf("curve %s creator: %v", c.Ta, err)
 	}
-	for name, v := range map[string]sdkmath.Int{
-		"v_quote": c.VQuote, "v_token": c.VToken, "r_quote": c.RQuote, "r_token": c.RToken,
-		"reserved_token": c.ReservedToken, "creator_fees_accrued": c.CreatorFeesAccrued,
-		"initial_real_token": c.InitialRealToken,
-	} {
+	for _, f := range []struct {
+		name  string
+		value sdkmath.Int
+	}{{"v_quote", c.VQuote}, {"v_token", c.VToken}, {"r_quote", c.RQuote}, {"r_token", c.RToken}, {"reserved_token", c.ReservedToken}, {"creator_fees_accrued", c.CreatorFeesAccrued}, {"initial_real_token", c.InitialRealToken}} {
+		name, v := f.name, f.value
 		if v.IsNil() || v.IsNegative() {
 			return ErrInvalidAmount.Wrapf("curve %s: %s must be non-negative", c.Ta, name)
 		}

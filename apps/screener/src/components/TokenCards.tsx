@@ -8,7 +8,8 @@ import type { TokenWithStats, Window } from '@degen/types';
 import { Change, Compact, DataTable, Price, TimeAgo, TokenLabel, type Column } from '@degen/ui';
 import { StatusCell, WatchStar, WINDOW_LABEL, rowKey, tokenPath } from './TokenTable';
 
-export const CARD_ROW_PX = 84;
+// three lines (name and price, five stats, status) at Geist sizes; 84 px cut the status badge
+export const CARD_ROW_PX = 104;
 
 function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (

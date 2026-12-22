@@ -23,7 +23,7 @@ import { errorLine } from '../../lib/errors';
 import { offerEscrow } from '../../lib/fees';
 import { fmtDegen, parseDegen } from '../../lib/money';
 import { useUi } from '../../state/ui';
-import { lotLabel } from '../NftImage';
+import { itemLabel } from '../NftImage';
 
 export type OfferTarget =
   | { kind: 'item'; collection: string; collectionName: string; id: string; name: string }
@@ -64,7 +64,7 @@ export function OfferDialog({
   const short = escrow !== null && balance !== null && escrow > balance;
   const label =
     target.kind === 'item'
-      ? cleanText(target.name, 48) || lotLabel(target.id)
+      ? cleanText(target.name, 48) || itemLabel(target.id)
       : cleanText(target.collectionName, 48);
 
   const submit = async () => {
@@ -112,7 +112,7 @@ export function OfferDialog({
       onClose={onClose}
       dismissible={!busy}
       title={target.kind === 'item' ? 'Make offer' : 'Make collection offer'}
-      eyebrow={`[ OFFER · ${label.toUpperCase()} ]`}
+      eyebrow={`Offer · ${label}`}
       size="sm"
       footer={
         <Button
@@ -167,7 +167,7 @@ export function OfferDialog({
           value={duration}
           onChange={(e) => setDuration(e.target.value as DurationValue)}
         />
-        <p className="m-0 border border-line bg-mud-900 p-3 text-13 text-bone-dim">
+        <p className="nft-line m-0 p-3 text-13 text-bone-dim">
           <MonoValue className="text-16 text-bone">
             {escrow !== null ? fmtDegen(escrow) : '—'}
           </MonoValue>{' '}

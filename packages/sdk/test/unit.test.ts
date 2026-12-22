@@ -22,6 +22,9 @@ import {
   humanize,
   isValidName,
   looksLikeName,
+  MODULE_ACCOUNT_NAMES,
+  moduleAccountName,
+  moduleAddress,
   normalizeName,
   NameService,
   parseChainError,
@@ -69,6 +72,32 @@ describe('addresses', () => {
     expect(addressKind(ALICE)).toBe('account');
     expect(addressKind('maw1xyz')).toBeNull();
     expect(() => assertAddress('cosmos1cz5y326xrw6d4r4vuyduf47ujvccv92xkjl0vu')).toThrow();
+  });
+});
+
+describe('module accounts (01 §2.5)', () => {
+  it('derives the addresses x/auth uses (sha256(name)[:20])', () => {
+    // Values from authtypes.NewModuleAddress with the maw prefix.
+    expect(moduleAddress('bridge')).toBe('maw1zlefkpe3g0vvm9a4h0jf9000lmqutlh9ntkm6v');
+    expect(moduleAddress('treasury')).toBe('maw1vmafl8f3s6uuzwnxkqz0eza47v6ecn0tpuf54f');
+    expect(moduleAddress('fee_collector')).toBe('maw17xpfvakm2amg962yls6f84z3kell8c5lc9fvp2');
+    expect(moduleAccountName('maw1sk06e3dyexuq4shw77y3dsv480xv42mqsfdlwt')).toBe('burn');
+    expect(moduleAccountName('MAW1SK06E3DYEXUQ4SHW77Y3DSV480XV42MQSFDLWT')).toBe('burn');
+    expect(moduleAccountName(ALICE)).toBeNull();
+    expect(moduleAccountName('not an address')).toBeNull();
+  });
+
+  it('covers every protocol account of the spec table', () => {
+    const spec = readFileSync(join(repo, 'docs/knowledge/01-chain-spec.md'), 'utf8');
+    const section = spec.slice(spec.indexOf('### §2.5'));
+    const table = section.slice(0, section.indexOf('\n#', 5));
+    const names = table
+      .split('\n')
+      .filter((l) => l.startsWith('| `'))
+      .flatMap((l) => [...(l.split('|')[1] ?? '').matchAll(/`([a-z_]+)`/g)].map((m) => m[1]));
+    expect(names).toContain('nftmarket');
+    expect(names.length).toBeGreaterThan(8);
+    for (const n of names) expect(MODULE_ACCOUNT_NAMES).toContain(n);
   });
 });
 

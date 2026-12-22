@@ -3,6 +3,7 @@
  * max, snipers max, socials, include/exclude keywords, image only. Mcap/holders/creator/socials go
  * to the API query; the rest is applied to the column live.
  */
+import { DENOM } from '@degen/config';
 import { useEffect, useState } from 'react';
 import type { PulseColumn } from '@degen/types';
 import { Button, Checkbox, Input, Select } from '@degen/ui';
@@ -117,7 +118,7 @@ export function PulseFilterSheet({ col, value, onApply, onClose }: PulseFilterSh
     <Dialog
       open={col !== null}
       onClose={onClose}
-      eyebrow="[ FILTERS ]"
+      eyebrow="Filters"
       title={col ? COLUMN_TITLE[col] : 'Filters'}
       size="md"
       footer={
@@ -148,10 +149,10 @@ export function PulseFilterSheet({ col, value, onApply, onClose }: PulseFilterSh
       <div className="grid grid-cols-2 gap-gap">
         {field('minAgeMin', 'Age from', 'min')}
         {field('maxAgeMin', 'Age to', 'min')}
-        {field('minMcap', 'Mcap from', 'DEGEN')}
-        {field('maxMcap', 'Mcap to', 'DEGEN')}
-        {field('minVolume', 'Volume 24h from', 'DEGEN')}
-        {field('maxVolume', 'Volume 24h to', 'DEGEN')}
+        {field('minMcap', 'Mcap from', DENOM.display)}
+        {field('maxMcap', 'Mcap to', DENOM.display)}
+        {field('minVolume', 'Volume 24h from', DENOM.display)}
+        {field('maxVolume', 'Volume 24h to', DENOM.display)}
         {field('minHolders', 'Holders from')}
         {field('maxSnipers', 'Snipers at most')}
         {field('maxTop10Pct', 'Top 10 at most', '%')}

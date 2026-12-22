@@ -1,5 +1,5 @@
 /**
- * Terminal chrome (03 §8, P13 §6): TESTNET strip, top bar with the crosshair patch, ⌘K search,
+ * Terminal chrome (03 §8, P13 §6): TESTNET strip, top bar with the MAW mark, ⌘K search,
  * network status, trading wallet chip, settings, sound, main wallet; dense density; desktop nav and
  * a 4-item mobile tab bar. Mounts the app-wide runtimes: account sync, balances and trades of the
  * trading wallets, tracked feed, alerts, hotkeys, auto-lock activity and the latency overlay.
@@ -11,13 +11,22 @@ import { CHAIN, getEnv } from '@degen/config';
 import { useNetworkStatus } from '@degen/react';
 import { links } from '@degen/sdk/links';
 import type { SearchResult } from '@degen/types';
-import { AppShell, IconButton, SoundToggle, type MobileTab } from '@degen/ui';
+import {
+  AppShell,
+  COLORS,
+  INK_COLORS,
+  IconButton,
+  SoundToggle,
+  type MobileTab,
+  type Theme,
+} from '@degen/ui';
 import { AlertsRuntime } from '../data/alerts';
 import { useBalanceInvalidation } from '../data/balances';
 import { useSocketLive } from '../data/live';
 import { useMyTradeFeed } from '../data/my-trades';
 import { useAccountSync } from '../data/sync';
 import { useTrackedFeedRuntime } from '../data/tracked-feed';
+import { useSettings } from '../state/settings';
 import { useUi } from '../state/ui';
 import { useTerminal, useTradingAddresses } from '../terminal/context';
 import { CheatSheet } from './CheatSheet';
@@ -75,6 +84,14 @@ function useInternalLinks() {
   }, [router]);
 }
 
+/** The browser chrome (mobile address bar) takes the page colour of the active theme. */
+function useThemeColorMeta(theme: Theme) {
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    meta?.setAttribute('content', theme === 'ink' ? INK_COLORS['mud-950'] : COLORS['mud-950']);
+  }, [theme]);
+}
+
 function Runtimes() {
   const addresses = useTradingAddresses();
   useAccountSync();
@@ -98,8 +115,10 @@ export function TerminalShell({ children }: { children: ReactNode }) {
   const set = useUi((s) => s.set);
   const openWallet = useUi((s) => s.openWallet);
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const theme = useSettings((s) => s.prefs.theme);
   const debug = useMemo(() => debugEnabled(), []);
   useInternalLinks();
+  useThemeColorMeta(theme);
 
   useEffect(() => {
     void wallets.init();
@@ -127,6 +146,7 @@ export function TerminalShell({ children }: { children: ReactNode }) {
     <AppShell
       app="trade"
       density="dense"
+      theme={theme}
       network={{
         chainId: status?.chainId ?? CHAIN.chainIds[getEnv()],
         height: status?.height ?? null,

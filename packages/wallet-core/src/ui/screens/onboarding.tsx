@@ -2,18 +2,17 @@
  * Onboarding (P08 §2.1): create (phrase → check 3 words → password) or import (phrase or key),
  * then "Your address" with the faucet link. Also the Unlock screen.
  */
-import { useMemo, useState } from 'react';
-import { Copy, KeyRound, Lock, Plus } from 'lucide-react';
-import { BECH32 } from '@degen/config';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Check, Copy, Eye, KeyRound, Lock, Plus, ShieldCheck, SmilePlus } from 'lucide-react';
+import { BECH32, BRAND, DENOM } from '@degen/config';
 import {
   Button,
-  CopyButton,
+  Eyebrow,
   Input,
-  Insignia,
+  MawRipple,
   Modal,
   NotchedCard,
   SegmentedControl,
-  StencilLabel,
   Textarea,
   createLinks,
 } from '@degen/ui';
@@ -31,7 +30,8 @@ import {
   type WordCount,
 } from '../../mnemonic.ts';
 import { passwordStrength } from '../../password.ts';
-import { Notice, PasswordField, QrCode, ScreenHeader } from '../components.tsx';
+import { AddressSpellings } from '../address.tsx';
+import { Notice, PasswordField, QrCode } from '../components.tsx';
 import { errorText, useAccount, useBackend, usePlatform, useView } from '../context.tsx';
 
 type Step =
@@ -59,7 +59,7 @@ export function PhraseGrid({ phrase, testId }: { phrase: string; testId?: string
       {words.map((w, i) => (
         <li key={i} className="wl-phrase__word">
           <span className="wl-phrase__n dg-mono">{String(i + 1).padStart(2, '0')}</span>
-          <span className="dg-mono wl-phrase__w">{w}</span>
+          <span className="wl-phrase__w">{w}</span>
         </li>
       ))}
     </ol>
@@ -94,9 +94,70 @@ export function CopySecretButton({
   );
 }
 
+/** The brand emblem of the welcome screens: the ink mark inside white ripples (03 §11.3). */
+function Emblem({ size = 168 }: { size?: number }) {
+  return (
+    <span className="wl-emblem" style={{ width: size, height: size }} aria-hidden>
+      <MawRipple rings={11} start={12} step={17} width={2.4} from={0.9} to={0.08} box={220} />
+    </span>
+  );
+}
+
+/** Progress of a multi-step flow: one segment per step, the current one filled. */
+function StepHeader({
+  step,
+  of,
+  title,
+  lead,
+}: {
+  step: number;
+  of: number;
+  title: string;
+  lead?: ReactNode;
+}) {
+  return (
+    <header className="wl-step">
+      <div
+        className="wl-step__bar"
+        role="progressbar"
+        aria-label="Setup progress"
+        aria-valuemin={1}
+        aria-valuemax={of}
+        aria-valuenow={step}
+      >
+        {Array.from({ length: of }, (_, i) => (
+          <span key={i} className={i < step ? 'wl-step__seg wl-step__seg--on' : 'wl-step__seg'} />
+        ))}
+      </div>
+      <Eyebrow>{`Step ${step} of ${of}`}</Eyebrow>
+      <h1 className="wl-head__title">{title}</h1>
+      {lead && <p className="wl-lead">{lead}</p>}
+    </header>
+  );
+}
+
+const FEATURES: Array<{ icon: ReactNode; title: string; text: string }> = [
+  {
+    icon: <KeyRound size={18} strokeWidth={1.5} />,
+    title: 'Keys stay on this device',
+    text: 'Encrypted with your password. Nobody can recover them for you.',
+  },
+  {
+    icon: <SmilePlus size={18} strokeWidth={1.5} />,
+    title: 'An address you can read',
+    text: `Every ${BECH32.accAddr}1 address also has a 22-emoji spelling. Paste either one.`,
+  },
+  {
+    icon: <ShieldCheck size={18} strokeWidth={1.5} />,
+    title: 'Nothing signs on its own',
+    text: 'Each request shows the site, the balance change and the risk first.',
+  },
+];
+
 export function Onboarding({ onCreated }: { onCreated: (created: boolean) => void }) {
   const backend = useBackend();
   const [step, setStep] = useState<Step>({ id: 'start' });
+  const [revealed, setRevealed] = useState(false);
   const [verify, setVerify] = useState<Record<number, string>>({});
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [importKind, setImportKind] = useState<'phrase' | 'key'>('phrase');
@@ -175,35 +236,51 @@ export function Onboarding({ onCreated }: { onCreated: (created: boolean) => voi
 
   if (step.id === 'start') {
     return (
-      <div className="wl-onboard wl-stack" data-testid="onboarding">
-        <div className="wl-onboard__hero">
-          <span className="dg-patch">
-            <Insignia app="wallet" size={48} title={null} live />
-          </span>
-          <StencilLabel>UNIT-01 · SETUP</StencilLabel>
-          <h1 className="wl-hero">Set up your wallet</h1>
-          <p className="wl-muted">
-            Your keys stay on this device, encrypted with your password. Nobody can recover them for
-            you.
+      <div className="wl-onboard wl-onboard--welcome wl-stack" data-testid="onboarding">
+        <div className="wl-welcome">
+          <Emblem />
+          <Eyebrow>{`${BRAND.short} Wallet`}</Eyebrow>
+          <h1 className="wl-hero">Your keys stay with you</h1>
+          <p className="wl-lead">
+            A wallet for {BRAND.name}: send, swap, stake and sign in to apps, with keys that never
+            leave this device.
           </p>
         </div>
         <BrowserWalletWarning />
-        <Button
-          variant="primary"
-          block
-          icon={<Plus size={16} strokeWidth={1.5} />}
-          onClick={() => startCreate(12)}
-        >
-          Create new wallet
-        </Button>
-        <Button
-          variant="secondary"
-          block
-          icon={<KeyRound size={16} strokeWidth={1.5} />}
-          onClick={() => setStep({ id: 'import' })}
-        >
-          Import phrase or key
-        </Button>
+        <div className="wl-stack wl-stack--tight">
+          <Button
+            variant="primary"
+            block
+            icon={<Plus size={16} strokeWidth={1.5} />}
+            onClick={() => {
+              setRevealed(false);
+              startCreate(12);
+            }}
+          >
+            Create a new wallet
+          </Button>
+          <Button
+            variant="secondary"
+            block
+            icon={<KeyRound size={16} strokeWidth={1.5} />}
+            onClick={() => setStep({ id: 'import' })}
+          >
+            I already have a wallet
+          </Button>
+        </div>
+        <ul className="wl-features">
+          {FEATURES.map((f) => (
+            <li key={f.title} className="wl-features__item">
+              <span className="wl-features__icon" aria-hidden>
+                {f.icon}
+              </span>
+              <span>
+                <span className="wl-features__title">{f.title}</span>
+                <span className="wl-features__text">{f.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     );
   }
@@ -211,7 +288,12 @@ export function Onboarding({ onCreated }: { onCreated: (created: boolean) => voi
   if (step.id === 'show') {
     return (
       <div className="wl-onboard wl-stack">
-        <ScreenHeader mark="STEP 1 / 3" title="Your secret phrase" />
+        <StepHeader
+          step={1}
+          of={3}
+          title="Save your secret phrase"
+          lead={`These ${step.words} words are the only way to restore this wallet. Write them down in order and keep them offline.`}
+        />
         <SegmentedControl
           label="Phrase length"
           value={String(step.words) as '12' | '24'}
@@ -222,17 +304,37 @@ export function Onboarding({ onCreated }: { onCreated: (created: boolean) => voi
           ]}
           size="sm"
         />
-        <Notice tone="danger" title="Write these words down, in order">
-          Anyone with this phrase controls the wallet. Never type it into a site or share it.
+        <div className={revealed ? 'wl-vault wl-vault--open' : 'wl-vault'}>
+          <div aria-hidden={revealed ? undefined : true}>
+            <PhraseGrid phrase={step.phrase} testId="new-phrase" />
+          </div>
+          {!revealed && (
+            <button
+              type="button"
+              className="wl-vault__cover"
+              onClick={() => setRevealed(true)}
+              data-testid="reveal-phrase"
+            >
+              <span className="wl-vault__icon" aria-hidden>
+                <Eye size={20} strokeWidth={1.5} />
+              </span>
+              <span className="wl-vault__title">Reveal phrase</span>
+              <span className="wl-vault__hint">Make sure nobody can see your screen</span>
+            </button>
+          )}
+        </div>
+        {revealed && <CopySecretButton secret={step.phrase} />}
+        <Notice tone="danger" title="Never share these words">
+          Anyone with this phrase controls the wallet. No site, app or person from {BRAND.short}{' '}
+          will ever ask for it.
         </Notice>
-        <PhraseGrid phrase={step.phrase} testId="new-phrase" />
-        <CopySecretButton secret={step.phrase} />
         <div className="wl-actions">
           <Button variant="ghost" onClick={() => setStep({ id: 'start' })}>
             Back
           </Button>
           <Button
             variant="primary"
+            disabled={!revealed}
             onClick={() => {
               setVerify({});
               setVerifyError(null);
@@ -259,8 +361,12 @@ export function Onboarding({ onCreated }: { onCreated: (created: boolean) => voi
           submitVerify();
         }}
       >
-        <ScreenHeader mark="STEP 2 / 3" title="Check your copy" />
-        <p className="wl-muted">Enter these words from your phrase.</p>
+        <StepHeader
+          step={2}
+          of={3}
+          title="Check your copy"
+          lead="Enter these words from your phrase to make sure it was written down right."
+        />
         {step.positions.map((pos, i) => (
           <Input
             key={pos}
@@ -307,7 +413,12 @@ export function Onboarding({ onCreated }: { onCreated: (created: boolean) => voi
           submitImport();
         }}
       >
-        <ScreenHeader mark="IMPORT" title="Import a wallet" />
+        <StepHeader
+          step={1}
+          of={2}
+          title="Import a wallet"
+          lead="Restore a wallet from its secret phrase or a private key. It stays on this device."
+        />
         <SegmentedControl
           label="What to import"
           value={importKind}
@@ -373,13 +484,12 @@ export function Onboarding({ onCreated }: { onCreated: (created: boolean) => voi
         void submitPassword();
       }}
     >
-      <ScreenHeader
-        mark={step.from === 'create' ? 'STEP 3 / 3' : 'IMPORT · PASSWORD'}
+      <StepHeader
+        step={step.from === 'create' ? 3 : 2}
+        of={step.from === 'create' ? 3 : 2}
         title="Set a password"
+        lead={`It unlocks the wallet on this device. At least ${MIN_PASSWORD_LENGTH} characters.`}
       />
-      <p className="wl-muted">
-        It unlocks the wallet on this device. At least {MIN_PASSWORD_LENGTH} characters.
-      </p>
       <PasswordField
         label="Password"
         value={password}
@@ -420,7 +530,7 @@ export function Onboarding({ onCreated }: { onCreated: (created: boolean) => voi
   );
 }
 
-/** "Your address" (P08 §2.1): the address format and the faucet link. */
+/** "Your address" (P08 §2.1): both spellings of the new address and the faucet link. */
 export function YourAddress({ onDone }: { onDone: () => void }) {
   const account = useAccount();
   const view = useView();
@@ -429,27 +539,33 @@ export function YourAddress({ onDone }: { onDone: () => void }) {
   if (!account) return null;
   return (
     <div className="wl-onboard wl-stack" data-testid="your-address">
-      <ScreenHeader mark="READY" title="Your address" />
-      <NotchedCard strong>
+      <header className="wl-done">
+        <span className="wl-done__badge" aria-hidden>
+          <Check size={22} strokeWidth={2} />
+        </span>
+        <Eyebrow>Wallet ready</Eyebrow>
+        <h1 className="wl-head__title">Meet your address</h1>
+        <p className="wl-lead">
+          It has two spellings that lead to the same wallet: the {BECH32.accAddr}1 address and 22
+          emoji. Share either one to get paid.
+        </p>
+      </header>
+      <NotchedCard strong className="wl-receive-card">
         <div className="wl-receive">
-          <QrCode text={account.address} size={168} label="QR code of your address" />
-          <p className="wl-address dg-mono" data-testid="account-address">
-            {account.address}
-          </p>
-          <CopyButton value={account.address} label="Copy address" size="md" />
+          <QrCode text={account.address} size={144} label="QR code of your address" />
+          <AddressSpellings address={account.address} />
         </div>
       </NotchedCard>
       <p className="wl-muted">
-        Wallet addresses on this network start with{' '}
-        <span className="dg-mono">{BECH32.accAddr}1</span>. Tokens have longer addresses of their
-        own: never send coins to a token address.
+        Wallet addresses start with <span className="dg-mono">{BECH32.accAddr}1</span>. Tokens have
+        longer addresses of their own: never send coins to a token address.
       </p>
       <Button
         variant="primary"
         block
         onClick={() => platform.openUrl(links.faucet(account.address))}
       >
-        Get test DEGEN
+        Get test {DENOM.display}
       </Button>
       <Button variant="secondary" block onClick={onDone} data-testid="open-wallet">
         Open wallet
@@ -488,12 +604,11 @@ export function Unlock() {
       }}
       data-testid="unlock"
     >
-      <div className="wl-onboard__hero">
-        <span className="dg-patch">
-          <Insignia app="wallet" size={48} title={null} />
-        </span>
-        <StencilLabel>LOCKED</StencilLabel>
-        <h1 className="wl-hero">Unlock wallet</h1>
+      <div className="wl-welcome wl-welcome--compact">
+        <Emblem size={132} />
+        <Eyebrow>{`${BRAND.short} Wallet · Locked`}</Eyebrow>
+        <h1 className="wl-hero">Welcome back</h1>
+        <p className="wl-lead">Enter your password to unlock the wallet.</p>
       </div>
       <BrowserWalletWarning />
       <PasswordField
@@ -520,7 +635,7 @@ export function Unlock() {
       <Modal
         open={resetOpen}
         onClose={() => setResetOpen(false)}
-        eyebrow="[ RESET ]"
+        eyebrow="Reset"
         title="Reset this wallet"
         description="The password cannot be recovered. Reset deletes the encrypted wallet from this device; import your phrase again afterwards."
         footer={

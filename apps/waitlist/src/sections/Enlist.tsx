@@ -1,7 +1,7 @@
 /**
- * The waitlist panel (/waitlist/, `#enlist`): Continue with X, then your spot in line and your
- * share card, an optional launch-day email and sign-out. The spot and the line size come from the
- * Worker; the panel only reads them.
+ * The waitlist panel (/waitlist/, `#enlist`): signed out, one line and Continue with X; signed in,
+ * who you are and your spot, your share card, an optional launch-day email and sign-out. The spot
+ * and the line size come from the Worker; the panel only reads them.
  */
 import {
   Badge,
@@ -10,13 +10,14 @@ import {
   Input,
   LiveDot,
   Mark,
-  MonoValue,
   SkeletonText,
+  cleanText,
   formatCount,
 } from '@degen/ui';
 import { LogIn, LogOut } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Turnstile, type TurnstileHandle } from '../lib/Turnstile.tsx';
+import { usePicture, type Picture } from '../lib/usePicture.ts';
 import type { WaitlistModel } from '../lib/useWaitlist.ts';
 import { ShareCard } from './ShareCard.tsx';
 
@@ -33,9 +34,7 @@ function SignedOut({ model }: { model: WaitlistModel }) {
   };
   return (
     <div className="wl-enlist__out">
-      <p className="wl-enlist__lead">
-        Sign in with X to take the next spot in line. Then post your card.
-      </p>
+      <p className="wl-enlist__lead">Sign in with X to take the next spot in line.</p>
       {needsCaptcha && s.turnstileSiteKey && (
         <Turnstile
           ref={ts}
@@ -60,11 +59,6 @@ function SignedOut({ model }: { model: WaitlistModel }) {
           The captcha did not load. Turn off blockers for this page or open it in your browser.
         </p>
       )}
-      <p className="wl-note">
-        We read your public X profile once: handle, name, picture, account age and follower count.
-        No posting, no DMs, and no X tokens are kept.
-      </p>
-      <ShareCard handle="you" name="Your name" spot={s.total + 1} avatar={false} sample />
     </div>
   );
 }
@@ -146,32 +140,58 @@ function EmailForm({ model }: { model: WaitlistModel }) {
   );
 }
 
+/** Who is signed in and their place in line: the X picture, name and handle, then the spot. */
+function Me({
+  handle,
+  name,
+  spot,
+  total,
+  picture,
+}: {
+  handle: string;
+  name: string;
+  spot: number | null;
+  total: number;
+  picture: Picture | null | undefined;
+}) {
+  const shown = cleanText(name, 50);
+  return (
+    <div className="wl-me" role="group" aria-label="Your spot on the waitlist">
+      <span className="wl-me__pic" aria-hidden>
+        {picture ? <img src={picture.src} alt="" draggable={false} /> : handle[0]?.toUpperCase()}
+      </span>
+      <span className="wl-me__who">
+        {shown && <span className="wl-me__name">{shown}</span>}
+        <span className={shown ? 'wl-me__handle' : 'wl-me__name'}>@{handle}</span>
+      </span>
+      <span className="wl-me__spot">
+        <span className="wl-me__num">{spot === null ? '—' : `#${formatCount(spot)}`}</span>
+        <span className="wl-me__of">of {formatCount(total)} in line</span>
+      </span>
+    </div>
+  );
+}
+
 function SignedIn({ model }: { model: WaitlistModel }) {
   const s = model.state;
   const me = s?.me;
+  const picture = usePicture(Boolean(me?.avatar), me?.xHandle ?? '');
   if (!s || !me) return null;
   return (
     <div className="wl-enlist__in">
-      <div className="wl-spot" aria-label="Your spot on the waitlist">
-        <div className="wl-spot__who">
-          <span className="dg-mark">Signed in as</span>
-          <span className="wl-spot__handle">@{me.xHandle}</span>
-        </div>
-        <div className="wl-spot__cell">
-          <span className="dg-mark">Your spot</span>
-          <MonoValue roll className="wl-spot__big">
-            {me.spot === null ? '—' : `#${formatCount(me.spot)}`}
-          </MonoValue>
-          <span className="wl-spot__of dg-mono">of {formatCount(s.total)} in line</span>
-        </div>
-      </div>
+      <Me handle={me.xHandle} name={me.xName} spot={me.spot} total={s.total} picture={picture} />
       {me.status === 'review' ? (
         <p className="wl-note wl-note--wait" role="status">
           <Badge tone="wait">REVIEW</Badge> Your entry is held for a manual check, so it has no spot
           for now. Your card comes back when the check clears.
         </p>
       ) : (
-        <ShareCard handle={me.xHandle} name={me.xName} spot={me.spot} avatar={me.avatar} />
+        <ShareCard
+          handle={me.xHandle}
+          name={me.xName}
+          spot={me.spot}
+          picture={picture === null ? null : picture?.image}
+        />
       )}
       <EmailForm model={model} />
       <div className="wl-enlist__foot">
@@ -209,12 +229,16 @@ export function Enlist({ model }: { model: WaitlistModel }) {
         </h2>
         <span className="dg-eyebrow wl-enlist__mark">
           {s?.open && <LiveDot status="live" size="sm" />}
-          <span>{s ? `${formatCount(s.total)} in line` : 'Loading'}</span>
+          {s ? (
+            <span>{formatCount(s.total)} in line</span>
+          ) : (
+            model.status === 'loading' && <span>Loading</span>
+          )}
         </span>
       </header>
       <div className="wl-enlist__body" aria-live="polite" aria-busy={model.status === 'loading'}>
         {model.status === 'loading' ? (
-          <SkeletonText lines={5} />
+          <SkeletonText lines={2} />
         ) : model.status === 'error' || !s ? (
           <ErrorState
             compact

@@ -23,16 +23,24 @@
       "migrations_dir": "migrations",
     },
   ],
+  // The site lives on the apex before launch (SETUP.md §5). One host only: the session and OAuth
+  // cookies, the CSRF check and the X callback all belong to SITE_URL, so workers.dev is off and
+  // www is a redirect rule on the zone, not a second host of this Worker.
+  "routes": [{ "pattern": "mawchain.com", "custom_domain": true }],
+  "workers_dev": false,
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true },
   // Plain settings. Secrets (X_CLIENT_SECRET, SESSION_SECRET, TURNSTILE_SECRET) are
   // set with `wrangler secret put`, never here.
   "vars": {
     "DEGEN_ENV": "testnet",
-    // The first deploy runs on workers.dev; switch to the custom domain once it is attached (SETUP.md §5).
-    "SITE_URL": "https://degen-waitlist.mawchain.workers.dev",
+    // The public origin, the same as `routes` above. The build reads it too (scripts/site-url.ts),
+    // so canonical and OG URLs, robots.txt and sitemap.xml always name the host that signs people in.
+    "SITE_URL": "https://mawchain.com",
     "WAITLIST_OPEN": "1",
-    "X_CLIENT_ID": "",
+    // OAuth 2.0 Client ID of the @mawchain X app: public (it is in every authorize URL). The client
+    // secret is the X_CLIENT_SECRET Worker secret.
+    "X_CLIENT_ID": "U0psZUhSWnpOU3FFemRwVml1eUc6MTpjaQ",
     "TURNSTILE_SITE_KEY": "",
   },
 }

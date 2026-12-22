@@ -6,12 +6,13 @@
 import { isAddress as isSolanaAddress } from '@solana/kit';
 import { getAddress, isAddress as isHexAddress } from 'viem';
 import type { BridgeChain, BridgeChainKind } from '@degen/config';
-import { BECH32 } from '@degen/config';
+import { BECH32, BRAND } from '@degen/config';
 import {
   addressKind,
   formatAmount,
   fromEmojiAddress,
   looksLikeEmojiAddress,
+  moduleAccountName,
   parseAmountInput,
 } from '@degen/sdk/core';
 import type { AssetInfo, Direction } from './networks.ts';
@@ -28,8 +29,11 @@ export function addressFamily(s: string): AddressFamily | null {
   return null;
 }
 
+/** The chain's own account prefix as people type it: `maw1…`. */
+const ACC = `${BECH32.accAddr}1…`;
+
 const FAMILY_NAME: Record<AddressFamily, string> = {
-  degen: 'a Degen address',
+  degen: `a ${BRAND.short} address`,
   evm: 'an EVM address',
   solana: 'a Solana address',
 };
@@ -37,15 +41,18 @@ const FAMILY_NAME: Record<AddressFamily, string> = {
 export type RecipientCheck =
   { ok: true; address: string; note: string | null } | { ok: false; error: string };
 
+const MODULE_ACCOUNT_ERROR = `This is a protocol account of the chain, not a wallet. Enter your ${ACC} wallet`;
+
 /** Sentinels that would burn funds: the zero address and the native-asset key. */
 const EVM_ZERO = '0x0000000000000000000000000000000000000000';
 const SOLANA_SYSTEM = '11111111111111111111111111111111';
 
 /**
- * The destination address of a transfer. Deposits need a Degen account (`maw1…`, 20 bytes, or its
- * emoji address, 02 §8.1; a name is resolved before this check). Withdrawals need an address of the target network: EVM
- * addresses are normalized to EIP-55 (x/bridge refuses all-lower hex), a wrong mixed-case
- * checksum is refused; Solana addresses must decode to 32 bytes.
+ * The destination address of a transfer. Deposits need an account on this chain (`maw1…`, 20
+ * bytes, or its emoji address, 02 §8.1; a name is resolved before this check). Withdrawals need an
+ * address of the target network: EVM addresses are normalized to EIP-55 (x/bridge refuses
+ * all-lower hex), a wrong mixed-case checksum is refused; Solana addresses must decode to 32 bytes.
+ * An emoji address typed for a withdrawal is named as what it is, not as a malformed EVM address.
  */
 export function checkRecipient(dir: Direction, chain: BridgeChain, raw: string): RecipientCheck {
   const v = raw.trim();
@@ -53,21 +60,35 @@ export function checkRecipient(dir: Direction, chain: BridgeChain, raw: string):
   const family = addressFamily(v);
   if (dir === 'in') {
     if (looksLikeEmojiAddress(v)) {
+      let address: string;
       try {
-        const address = fromEmojiAddress(v);
-        return { ok: true, address, note: `Emoji address → ${address}` };
+        address = fromEmojiAddress(v);
       } catch {
         return { ok: false, error: 'That emoji address has a typo or belongs to another network' };
       }
+      if (moduleAccountName(address)) return { ok: false, error: MODULE_ACCOUNT_ERROR };
+      return { ok: true, address, note: `Emoji address → ${address}` };
     }
-    if (family === 'degen' && addressKind(v) === 'account')
+    if (family === 'degen' && addressKind(v) === 'account') {
+      // A module account is a 20-byte address without a key: the chain cannot mint to it, and the
+      // deposit would stay locked on the other network.
+      if (moduleAccountName(v)) return { ok: false, error: MODULE_ACCOUNT_ERROR };
       return { ok: true, address: v, note: null };
+    }
     if (family === 'degen')
-      return { ok: false, error: 'This is a token address, not a wallet. Enter a maw1… wallet' };
+      return { ok: false, error: `This is a token address, not a wallet. Enter a ${ACC} wallet` };
     if (family)
-      return { ok: false, error: `This is ${FAMILY_NAME[family]}. Enter a Degen wallet (maw1…)` };
-    return { ok: false, error: 'Not a Degen address (maw1…)' };
+      return {
+        ok: false,
+        error: `This is ${FAMILY_NAME[family]}. Enter a ${BRAND.short} wallet (${ACC})`,
+      };
+    return { ok: false, error: `Not a ${BRAND.short} address (${ACC})` };
   }
+  if (looksLikeEmojiAddress(v))
+    return {
+      ok: false,
+      error: `This is a ${BRAND.short} emoji address; the destination is ${chain.name}`,
+    };
   const want: BridgeChainKind = chain.kind;
   if (family && family !== want)
     return {

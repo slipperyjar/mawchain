@@ -1,17 +1,23 @@
-/* Base layer: the page is flat --mud-950 (03 §4), text in bone, UI font Barlow Semi Condensed. */
+/* Base layer (03 §4): the cyan field with its light, ink text, Geist. */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+/* The light falls from the top right and settles into the flat field. It scrolls with the page:
+   fixed backgrounds are dropped or repainted on every scroll in mobile in-app browsers. */
 html {
-  background: var(--mud-950);
+  background-color: var(--mud-950);
+  background-image:
+    radial-gradient(90% 1100px at 85% 0, var(--page-light), transparent 72%),
+    radial-gradient(70% 900px at 0 40%, var(--page-pool), transparent 70%);
+  background-repeat: no-repeat;
   color: var(--bone);
   font-family: var(--font-ui);
   font-size: var(--text-base);
-  line-height: 1.4;
-  color-scheme: dark;
+  line-height: 1.45;
+  font-feature-settings: 'ss01', 'cv11';
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
@@ -48,7 +54,7 @@ svg {
   color: var(--chem-ink);
 }
 
-/* Chem focus ring, 2px with offset (P07 §4). */
+/* Accent focus ring, 2px with offset: ink on glass, cyan on the ink theme. */
 :focus-visible {
   outline: 2px solid var(--chem);
   outline-offset: 2px;
@@ -70,14 +76,16 @@ svg {
 
 .dg-display {
   font-family: var(--font-display);
-  text-transform: uppercase;
-  font-weight: 400;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
 }
 
 .dg-mark {
   font-family: var(--font-mono);
   font-size: 11px;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: var(--tracking-mark);
   color: var(--bone-faint);
@@ -95,11 +103,9 @@ svg {
   border: 0;
 }
 
-/* Empty-state background: «+» crosses every 24px at 4% (03 §4). */
+/* Empty-state background: fluted glass ribs every 24px (03 §4). The class name is historic. */
 .dg-crosses {
   background-image: var(--cross-pattern);
-  background-size: 24px 24px;
-  background-position: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

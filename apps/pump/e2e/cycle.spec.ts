@@ -98,13 +98,13 @@ test.afterAll(async () => {
 
 test('deploys a coin with a first buy and the vanity address', async ({ browser }) => {
   alice = await openAs(browser, 'ALICE', '/create');
-  await expect(alice.getByText('ADDRESS FORGED')).toBeVisible({ timeout: 30_000 });
+  await expect(alice.getByText('Address ready')).toBeVisible({ timeout: 30_000 });
 
   await alice.locator('input[type="file"]').setInputFiles(await pngFile(alice, COLORS['mud-800']));
   await alice.getByRole('button', { name: 'Use image' }).click();
   await expect(alice.getByText('Image uploaded.')).toBeVisible();
 
-  await alice.getByRole('textbox', { name: 'Name', exact: true }).fill('E2E Trench Coin');
+  await alice.getByRole('textbox', { name: 'Name', exact: true }).fill('E2E Glass Coin');
   await alice.getByRole('textbox', { name: 'Ticker', exact: true }).fill(SYMBOL.toLowerCase());
   await expect(alice.getByRole('textbox', { name: 'Ticker', exact: true })).toHaveValue(SYMBOL);
   await alice
@@ -113,11 +113,11 @@ test('deploys a coin with a first buy and the vanity address', async ({ browser 
   await alice.getByRole('textbox', { name: 'Amount', exact: true }).fill('100');
   await expect(alice.getByText(/You get/)).toBeVisible();
 
-  await txConfirmed(alice, () => alice.getByRole('button', { name: 'Deploy coin' }).click());
+  await txConfirmed(alice, () => alice.getByRole('button', { name: 'Launch coin' }).click());
   await alice.waitForURL(/\/t\/maw1[0-9a-z]+\?deployed=1/, { timeout: 60_000 });
   ta = new URL(alice.url()).pathname.split('/').pop() ?? '';
   expect(ta).toMatch(/dgn$/);
-  await expect(alice.getByText('DEPLOYED', { exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(alice.getByText('Deployed', { exact: true })).toBeVisible({ timeout: 60_000 });
   await expect(alice.getByRole('link', { name: 'Share on X' })).toHaveAttribute(
     'href',
     /^https:\/\/x\.com\/intent\/post\?/,

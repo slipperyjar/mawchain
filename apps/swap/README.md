@@ -1,10 +1,20 @@
-# @degen/swap — Degen Swap
+# @degen/swap — MAW Swap
 
-Swap any token on the network and manage liquidity (block **P10**). The SDK router picks the venue
+Swap any token on the network and manage liquidity (block **P10**). The internal code name stays
+`degen`; the public name comes from `brand` in `chain.json`. The SDK router picks the venue
 itself: the bonding curve while a coin is on it, otherwise the best x/amm route (up to 3 hops,
 through DEGEN). Pools, positions and pool creation live here too.
 
 Local port: `APP_PORTS.swap` = **3002** (`docs/knowledge/00-overview.md` §6).
+
+## Look
+
+MAW design system (03): every page opens with a mono eyebrow, a display title and one lead line
+over the cyan field. The swap card is a glass card with two white wells (You pay / You receive):
+a pill token button (ink "Select token" when empty), a large Geist Mono amount, an ink flip button
+on the seam. Pools keep the dense table; the pool page puts the reserves first, then the
+liquidity forms (they stick on the right from 1024 px), then the chart and trades. Create pool
+uses the same wells as the swap card. Mobile first: one column at 390 px, the chart behind a tab.
 
 ## Run
 
@@ -47,7 +57,14 @@ are no secrets. `.env.example` lists the variables of the e2e run only.
   directly (hidden tokens only this way, with a warning), sections Your tokens / Verified /
   Trending. **Spoof check**: an unverified token whose symbol folds (case, separators, Cyrillic and
   Greek look-alikes, zero for O, invisible characters) to a verified token's symbol shows
-  "Not the verified {SYMBOL}".
+  "Not the verified {SYMBOL}". A pasted wallet address (`maw1…` or its emoji spelling, 02 §8.1)
+  is answered as a wallet ("That is a wallet address, not a token") with both spellings shown; a
+  mistyped emoji address says so instead of searching.
+- **Emoji addresses**: Positions shows the connected wallet as its name or `maw1…` next to the
+  short emoji spelling with its own copy button. Links and transactions keep `maw1…`.
+- **Amounts follow the token**: when a flip, a new token or a link leaves more fraction digits than
+  the typed side's token has, the amount is cut to fit (toward zero) instead of showing a number
+  the form cannot use.
 - **Liquidity**: typing one side fills the other at the pool price (rounded up so the typed side
   binds), the share preview is `math.amm.addLiquidityShares`, `min_shares` / `min_a` / `min_b` carry
   the slippage; a warning when the pool price is more than 3 % off the indexer's market price.
@@ -85,3 +102,9 @@ the base unit. If the installed Playwright browser does not match `@playwright/t
 7. Paste a TA whose symbol imitates a verified token (for example with a Cyrillic letter): the
    red "Not the verified …" warning shows.
 8. Pool page: Scan link opens `scan/pool/{id}`; Positions shows the LP after an add.
+9. At 390 px: no horizontal scroll on any page; the pool page shows Reserves, then Liquidity, then
+   the chart; the Liquidity inputs stay inside their card at every width.
+10. Positions with a connected wallet: the emoji spelling under the title copies the same address
+    the wallet's Receive screen shows (UNVERIFIED on real iOS, Android and Windows devices).
+11. Paste a `maw1…` or emoji address into the token search: the "wallet address, not a token"
+    note shows instead of a search.

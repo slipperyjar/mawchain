@@ -226,7 +226,11 @@ function HoldersTab({ token }: { token: TokenWithStats }) {
           const v = pnl.get(h.address);
           if (!v) return <span className="text-bone-faint">—</span>;
           return (
-            <Compact value={v} suffix="DEGEN" tone={compareDec(v, '0') >= 0 ? 'up' : 'down'} />
+            <Compact
+              value={v}
+              suffix={DENOM.display}
+              tone={compareDec(v, '0') >= 0 ? 'up' : 'down'}
+            />
           );
         },
       },
@@ -270,14 +274,14 @@ function TopTradersTab({ token }: { token: TokenWithStats }) {
         header: 'Bought',
         align: 'right',
         hideOnMobile: true,
-        cell: (t) => <Compact value={t.boughtQuote} suffix="DEGEN" />,
+        cell: (t) => <Compact value={t.boughtQuote} suffix={DENOM.display} />,
       },
       {
         id: 'sold',
         header: 'Sold',
         align: 'right',
         hideOnMobile: true,
-        cell: (t) => <Compact value={t.soldQuote} suffix="DEGEN" />,
+        cell: (t) => <Compact value={t.soldQuote} suffix={DENOM.display} />,
       },
       {
         id: 'pnl',
@@ -288,7 +292,7 @@ function TopTradersTab({ token }: { token: TokenWithStats }) {
         cell: (t) => (
           <Compact
             value={t.pnlQuote}
-            suffix="DEGEN"
+            suffix={DENOM.display}
             tone={compareDec(t.pnlQuote, '0') >= 0 ? 'up' : 'down'}
           />
         ),
@@ -377,14 +381,14 @@ function DevTab({ token }: { token: TokenWithStats }) {
         align: 'right',
         sort: (a, b) => compareDec(maxMcap(a), maxMcap(b)),
         sortDescFirst: true,
-        cell: (t) => <Compact value={maxMcap(t)} suffix="DEGEN" />,
+        cell: (t) => <Compact value={maxMcap(t)} suffix={DENOM.display} />,
       },
       {
         id: 'mcap',
         header: 'Mcap now',
         align: 'right',
         hideOnMobile: true,
-        cell: (t) => <Compact value={t.stats.mcapQuote} suffix="DEGEN" />,
+        cell: (t) => <Compact value={t.stats.mcapQuote} suffix={DENOM.display} />,
       },
       {
         id: 'age',
@@ -498,7 +502,7 @@ export function PositionsTable({
         align: 'right',
         sort: (a, b) => compareDec(a.p.valueQuote, b.p.valueQuote),
         sortDescFirst: true,
-        cell: (r) => <Compact value={r.p.valueQuote} suffix="DEGEN" />,
+        cell: (r) => <Compact value={r.p.valueQuote} suffix={DENOM.display} />,
       },
       {
         id: 'upnl',
@@ -507,7 +511,7 @@ export function PositionsTable({
         cell: (r) => (
           <Compact
             value={r.p.unrealizedPnlQuote}
-            suffix="DEGEN"
+            suffix={DENOM.display}
             tone={compareDec(r.p.unrealizedPnlQuote, '0') >= 0 ? 'up' : 'down'}
           />
         ),
@@ -520,7 +524,7 @@ export function PositionsTable({
         cell: (r) => (
           <Compact
             value={r.p.realizedPnlQuote}
-            suffix="DEGEN"
+            suffix={DENOM.display}
             tone={compareDec(r.p.realizedPnlQuote, '0') >= 0 ? 'up' : 'down'}
           />
         ),

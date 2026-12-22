@@ -232,7 +232,9 @@ contract DegenBridge is Ownable2Step, Pausable, ReentrancyGuard {
     // ------------------------------------------------------------------ recipients
 
     /// @notice True for a lowercase bech32 (BIP-173) address with `recipientPrefix` and a 20-byte payload: a Degen
-    /// account. Token and module addresses (32 bytes) and other prefixes are refused, like x/bridge does.
+    /// account. Token addresses (32 bytes) and other prefixes are refused, like x/bridge does. Module accounts are
+    /// 20 bytes too and pass here; x/bridge refuses them when the deposit is voted, so apps refuse them before the
+    /// deposit is sent (SDK `moduleAccountName`).
     function isValidRecipient(string calldata recipient) public view returns (bool) {
         bytes calldata r = bytes(recipient);
         bytes memory hrp = bytes(recipientPrefix);

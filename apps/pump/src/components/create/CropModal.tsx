@@ -2,7 +2,7 @@
  * 1:1 crop before upload (P11 §2): drag to pan, slider / wheel / +- keys to zoom, arrow keys to
  * pan. At zoom 1 the shorter side fills the square; the result is drawn into a canvas (≤1024 px).
  */
-import { Button, Modal, StencilLabel } from '@degen/ui';
+import { Button, Modal } from '@degen/ui';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { MAX_ZOOM, clampOffset, cropRect, cropToBlob } from '../../lib/crop';
 import { errorLine } from '../../lib/errors';
@@ -108,7 +108,7 @@ export function CropModal({
     <Modal
       open={file !== null}
       onClose={onCancel}
-      eyebrow="[ CROP 1:1 ]"
+      eyebrow="Crop 1:1"
       title="Frame your coin"
       description="Drag to move, zoom with the slider. The square is what the board shows."
       size="sm"
@@ -159,7 +159,7 @@ export function CropModal({
           )}
           {!loaded && !error && (
             <span className="absolute inset-0 grid place-items-center">
-              <StencilLabel tone="faint">LOADING…</StencilLabel>
+              <span className="text-13 text-bone-dim">Loading…</span>
             </span>
           )}
         </div>

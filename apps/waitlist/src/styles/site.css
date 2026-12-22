@@ -1,7 +1,7 @@
 /*
  * Pre-launch site styles: Tailwind v4 + the @degen/ui preset, plus site blocks in plain CSS on the
- * MAW theme tokens (03-design-system.md §11: cyan glass, ink type, white light; the pages set
- * <html data-theme="maw">). No raw colours (ESLint `degen/css-no-raw-color`). Mobile first: most
+ * MAW tokens (03-design-system.md: cyan glass, ink type, white light; the default look of
+ * @degen/ui). No raw colours (ESLint `degen/css-no-raw-color`). Mobile first: most
  * visitors arrive from X's in-app browser (00 §9.8). Motion is CSS-only and switches off under
  * prefers-reduced-motion (base.css shortens every animation; reveal never hides).
  */
@@ -34,6 +34,18 @@
   }
   .wl-top__cta {
     white-space: nowrap;
+  }
+  /* the print runs under both bars: nearly solid, so their text always reads */
+  .wl-shell .dg-topbar.wl-top,
+  .wl-shell .dg-tabbar.dg-tabbar {
+    background: color-mix(in srgb, var(--maw-ice) 92%, transparent);
+  }
+  /* both bars stand on the page grid (1200 px with 24 px gutters) */
+  @media (min-width: 768px) {
+    .wl-shell .dg-topbar.wl-top,
+    .wl-shell .dg-footer.dg-footer {
+      padding-inline: max(24px, calc(50% - 576px));
+    }
   }
   .wl-footer-extra {
     margin: 0;
@@ -88,15 +100,30 @@
     color: var(--bone-dim);
     line-height: 1.55;
   }
-  .wl-list li::marker {
+  /* Tailwind's reset takes the markers off; these lists are read item by item */
+  .wl-list,
+  .wl-honest ul,
+  .wl-phase__items {
+    list-style: disc;
+  }
+  :is(.wl-list, .wl-honest, .wl-phase__items) li::marker {
     color: var(--bone-faint);
+  }
+  :is(.wl-list, .wl-phase__items) li + li {
+    margin-top: 4px;
   }
 
   /* reveal on scroll (lib/reveal.ts): hidden only after hydration, never under reduced motion */
   html[data-motion='on'] [data-reveal] {
     transition:
-      opacity 520ms var(--ease) var(--d, 0ms),
-      transform 640ms var(--ease) var(--d, 0ms);
+      opacity 320ms var(--ease) var(--d, 0ms),
+      transform 480ms var(--ease) var(--d, 0ms);
+  }
+  /* one column on a phone: a stagger only keeps the screen empty */
+  @media (max-width: 767px) {
+    html[data-motion='on'] [data-reveal] {
+      --d: 0ms !important;
+    }
   }
   html[data-motion='on'] [data-reveal]:not(.is-in) {
     opacity: 0;
@@ -120,6 +147,21 @@
     margin-bottom: 28px;
     max-width: 760px;
   }
+  /* small type that stands on the page print: a glow of the page cyan melts the dots around it */
+  .wl-section__head :is(.dg-eyebrow, .wl-section__sub),
+  .wl-era__head,
+  .wl-group__side,
+  .wl-loop__step,
+  .wl-pillar__copy,
+  .wl-split__copy,
+  .wl-faq__item,
+  .wl-more {
+    text-shadow:
+      0 0 2px var(--mud-950),
+      0 0 5px var(--mud-950),
+      0 0 9px var(--mud-950),
+      0 0 14px var(--mud-950);
+  }
   .wl-section__sub {
     margin: 0;
     color: var(--bone-dim);
@@ -142,81 +184,6 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-  }
-
-  /* fluted glass over cyan (common.tsx GlassBackdrop): a moving white light seen through ribs */
-  .wl-glass {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-    mask-image: linear-gradient(180deg, var(--maw-ink) 62%, transparent);
-  }
-  .wl-glass--band {
-    mask-image: none;
-  }
-  .wl-glass__light {
-    position: absolute;
-    inset: -30% -20%;
-    background:
-      radial-gradient(
-        32% 48% at 70% 22%,
-        color-mix(in srgb, var(--maw-white) 78%, transparent),
-        transparent 72%
-      ),
-      linear-gradient(
-        112deg,
-        transparent 34%,
-        color-mix(in srgb, var(--maw-white) 42%, transparent) 46%,
-        transparent 58%
-      ),
-      radial-gradient(60% 50% at 10% 90%, var(--maw-cyan-deep), transparent 70%);
-    animation: wl-drift 22s ease-in-out infinite alternate;
-  }
-  .wl-glass--page .wl-glass__light {
-    background:
-      radial-gradient(
-        30% 60% at 82% 30%,
-        color-mix(in srgb, var(--maw-white) 70%, transparent),
-        transparent 72%
-      ),
-      linear-gradient(
-        112deg,
-        transparent 40%,
-        color-mix(in srgb, var(--maw-white) 34%, transparent) 52%,
-        transparent 64%
-      );
-  }
-  .wl-glass--band .wl-glass__light {
-    background:
-      radial-gradient(
-        28% 90% at 78% 50%,
-        color-mix(in srgb, var(--maw-white) 62%, transparent),
-        transparent 72%
-      ),
-      linear-gradient(90deg, var(--maw-cyan-deep), var(--maw-cyan) 55%, var(--maw-cyan-hi));
-    animation: none;
-  }
-  .wl-glass__ribs {
-    position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(
-      90deg,
-      var(--maw-rib-light) 0,
-      transparent 7px,
-      transparent 17px,
-      var(--maw-rib-shade) 25px,
-      transparent 28px
-    );
-  }
-  @keyframes wl-drift {
-    from {
-      transform: translate3d(-4%, -2%, 0);
-    }
-    to {
-      transform: translate3d(5%, 3%, 0);
-    }
   }
 
   /* the ripple emblem: the ink mark in white rings (common.tsx Emblem) */
@@ -430,7 +397,7 @@
   }
   /* hold roughly the signed-out height while the state loads, so the page below does not jump */
   .wl-enlist__body[aria-busy='true'] {
-    min-height: 420px;
+    min-height: 116px;
   }
   /* cards built from .dg-card without the head/body wrappers get the card padding themselves */
   .wl-grinder,
@@ -462,45 +429,80 @@
     display: none;
   }
 
-  /* your spot: handle on top, the number large */
-  .wl-spot {
+  /* who is signed in and their spot: picture, name and handle on the left, the spot on the right */
+  .wl-me {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px 16px;
-    padding: 16px;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
     border: 1px solid var(--maw-glass-edge);
     border-radius: 16px;
     background: var(--mud-800);
   }
-  .wl-spot__who,
-  .wl-spot__cell {
+  .wl-me__pic {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--maw-ink);
+    color: var(--maw-cyan-hi);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-22);
+  }
+  .wl-me__pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .wl-me__who {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: 2px;
     min-width: 0;
   }
-  .wl-spot__cell {
-    align-items: flex-end;
-    text-align: right;
-  }
-  .wl-spot__handle {
+  .wl-me__name,
+  .wl-me__handle {
     overflow: hidden;
-    color: var(--bone);
-    font-weight: 600;
-    font-size: var(--fs-18);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .wl-spot__big {
-    font-size: var(--fs-36);
-    line-height: 1.05;
+  .wl-me__name {
+    color: var(--bone);
+    font-weight: 600;
+    font-size: var(--fs-16);
+    line-height: 1.3;
+  }
+  .wl-me__handle {
+    color: var(--bone-dim);
+    font-size: var(--fs-14);
+    line-height: 1.3;
+  }
+  .wl-me__spot {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .wl-me__num {
+    color: var(--bone);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-28);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
     letter-spacing: -0.03em;
   }
-  .wl-spot__of {
+  .wl-me__of {
     color: var(--bone-faint);
-    font-size: var(--fs-12);
+    font-size: var(--fs-13);
+    line-height: 1.3;
+    white-space: nowrap;
   }
 
   /* the share card (sections/ShareCard.tsx): the 16:9 picture, then its actions */
@@ -518,9 +520,6 @@
     border-radius: 16px;
     background: var(--mud-850);
     box-shadow: var(--shadow-glass);
-  }
-  .wl-card--sample .wl-card__frame {
-    box-shadow: none;
   }
   .wl-card__img,
   .wl-card__skeleton {
@@ -874,8 +873,8 @@
     background: color-mix(in srgb, var(--maw-ice) 30%, transparent);
   }
   .wl-track__step--done .wl-track__dot {
-    border-color: var(--maw-ink);
-    background: var(--maw-ink);
+    border-color: var(--chem);
+    background: var(--chem);
   }
   .wl-track__done {
     color: var(--bone);
@@ -891,8 +890,8 @@
     background: var(--mud-850);
   }
   .wl-track__step--now .wl-track__dot {
-    border-color: var(--maw-ink);
-    background: var(--maw-ink);
+    border-color: var(--chem);
+    background: var(--chem);
     box-shadow: 0 0 0 4px var(--chem-glow);
     animation: wl-pulse 2s var(--ease) infinite;
   }
@@ -976,146 +975,212 @@
     }
   }
 
-  /* ---------------------------------------------------------- chain: belt */
+  /* -------------------------------------------------------- chain: blocks */
+  /* closed blocks | commit line | the open block, with loose transactions sliding into its rows */
   .wl-conveyor {
-    --slot: 64px;
-    --gap: 8px;
-    --k: 4;
+    --slot: 124px;
+    --gap: 14px;
+    --pool: 92px;
+    --top: 30px;
+    --row: 24px;
+    --head: 32px;
+    --line-x: calc(100% - var(--pool) - var(--slot));
     position: relative;
-    height: 112px;
+    height: calc(var(--top) + var(--head) + 4 * var(--row) + 58px);
     overflow: hidden;
     border: 1px solid var(--maw-glass-edge);
     border-radius: 20px;
     background: var(--mud-900);
     backdrop-filter: blur(var(--maw-blur));
-    mask-image: linear-gradient(
-      90deg,
-      transparent,
-      var(--maw-ink) 8%,
-      var(--maw-ink) 92%,
-      transparent
-    );
   }
-  .wl-conveyor__belt {
+  .wl-belt {
     position: absolute;
-    top: 20px;
-    left: 12px;
-    display: flex;
-    gap: var(--gap);
-    animation: wl-belt 1s var(--ease) infinite;
+    top: var(--top);
+    left: calc(var(--line-x) + var(--gap) / 2);
+    transform: translateX(calc(var(--open) * -1 * var(--slot)));
+    transition: transform 420ms var(--ease);
   }
-  @keyframes wl-belt {
-    0%,
-    20% {
-      transform: translateX(0);
-    }
-    75%,
-    100% {
-      transform: translateX(calc(-1 * var(--slot)));
-    }
-  }
-  .wl-conveyor__block {
-    position: relative;
+  .wl-block {
+    position: absolute;
+    top: 0;
+    left: calc(var(--n) * var(--slot));
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 6px;
-    flex: none;
     width: calc(var(--slot) - var(--gap));
-    height: 64px;
-    padding: 10px;
-    border: 1px solid var(--line-strong);
-    border-radius: 12px;
-    background: var(--mud-800);
+    padding: 0 8px;
+    border: 1.5px solid var(--chem);
+    border-radius: 14px;
+    background: var(--maw-white);
   }
-  .wl-conveyor__tx {
-    display: block;
-    height: 4px;
-    border-radius: var(--radius-pill);
-    background: var(--maw-cyan-deep);
-  }
-  .wl-conveyor__tx:nth-child(2) {
-    width: 70%;
-  }
-  .wl-conveyor__tx:nth-child(3) {
-    width: 45%;
-  }
-  .wl-conveyor__final {
+  /* the link to the next block: they form a chain */
+  .wl-block--final::after {
+    content: '';
     position: absolute;
-    left: 50%;
-    bottom: -16px;
-    transform: translateX(-50%) rotate(-6deg);
-    color: var(--chem);
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: var(--tracking-mark);
-    opacity: 0;
+    top: 50%;
+    left: 100%;
+    width: var(--gap);
+    height: 3px;
+    background: var(--chem);
   }
-  .wl-conveyor__block:nth-child(-n + 4) {
-    border-color: var(--maw-ink);
+  .wl-block--open {
+    border-style: dashed;
+    border-color: var(--maw-cyan-deep);
+    background: color-mix(in srgb, var(--maw-white) 70%, transparent);
+    animation: wl-block-in 360ms var(--ease) backwards;
   }
-  .wl-conveyor__block:nth-child(-n + 4) .wl-conveyor__final {
-    opacity: 1;
-  }
-  .wl-conveyor__block:nth-child(5) .wl-conveyor__final {
-    animation: wl-final 1s steps(1) infinite;
-  }
-  .wl-conveyor__block:nth-last-child(-n + 6) .wl-conveyor__tx {
-    animation: wl-fill 1s var(--ease) infinite;
-  }
-  @keyframes wl-final {
-    0% {
+  @keyframes wl-block-in {
+    from {
       opacity: 0;
     }
-    70% {
-      opacity: 1;
+  }
+  .wl-block__head,
+  .wl-block__foot,
+  .wl-tx {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .wl-block__head {
+    height: var(--head);
+    color: var(--bone-dim);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: var(--tracking-mark);
+    text-transform: uppercase;
+  }
+  .wl-tx {
+    height: calc(var(--row) - 4px);
+    margin-bottom: 4px;
+    padding: 0 7px;
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--maw-cyan) 22%, var(--maw-white));
+    color: var(--maw-ink);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .wl-tx svg {
+    flex: none;
+    color: var(--maw-cyan-deep);
+  }
+  .wl-block--open .wl-tx {
+    animation: wl-tx-in 220ms var(--ease) backwards;
+    animation-delay: calc(300ms + var(--i) * 110ms);
+  }
+  @keyframes wl-tx-in {
+    from {
+      opacity: 0;
+      transform: translateX(10px);
     }
   }
+  .wl-block__foot {
+    justify-content: center;
+    height: 26px;
+    margin: 2px -8px 0;
+    border-radius: 0 0 12px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .wl-block--final .wl-block__foot {
+    background: var(--chem);
+    color: var(--maw-white);
+    animation: wl-final 260ms 260ms var(--ease) backwards;
+  }
+  @keyframes wl-final {
+    from {
+      opacity: 0;
+    }
+  }
+  /* the open block fills for a second */
+  .wl-block__bar {
+    width: calc(100% - 20px);
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(var(--maw-cyan-deep), var(--maw-cyan-deep)) left / 100% 100%
+      no-repeat color-mix(in srgb, var(--maw-cyan) 25%, transparent);
+    animation: wl-fill 1s linear backwards;
+  }
   @keyframes wl-fill {
-    0% {
-      opacity: 0.35;
+    from {
+      background-size: 0% 100%;
+    }
+  }
+  .wl-conveyor__pool {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: var(--pool);
+  }
+  .wl-tx--loose {
+    position: absolute;
+    top: calc(var(--top) + var(--head) + var(--i) * var(--row) + 1px);
+    left: calc(6px + var(--x) * 5px);
+    margin: 0;
+    background: color-mix(in srgb, var(--maw-white) 75%, transparent);
+    /* a row waits until the one before it in the same place has left */
+    animation: wl-loose 220ms calc(360ms + var(--i) * 110ms) var(--ease) backwards;
+  }
+  @keyframes wl-loose {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+  }
+  .wl-tx--go {
+    opacity: 0;
+    animation: wl-go 240ms ease-in backwards;
+    animation-delay: calc(120ms + var(--i) * 110ms);
+  }
+  @keyframes wl-go {
+    from {
+      opacity: 1;
+      transform: none;
     }
     60% {
       opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translateX(-64px);
     }
   }
   .wl-conveyor__line {
     position: absolute;
     top: 8px;
     bottom: 8px;
-    left: calc(12px + var(--slot) * var(--k) - var(--gap) / 2);
+    left: var(--line-x);
     width: 0;
-    border-left: 1px dashed var(--chem);
+    border-left: 2px dashed var(--chem);
   }
   .wl-conveyor__line .dg-mark {
     position: absolute;
     top: -2px;
-    left: 6px;
+    left: 8px;
     color: var(--chem);
     font-size: 10px;
   }
   @media (min-width: 768px) {
     .wl-conveyor {
-      --slot: 96px;
-      --gap: 12px;
-      --k: 6;
-      height: 136px;
+      --slot: 142px;
+      --gap: 16px;
+      --pool: 124px;
+      --top: 34px;
+      --row: 27px;
     }
-    .wl-conveyor__block {
-      height: 80px;
-      padding: 14px;
+    .wl-block {
+      padding: 0 10px;
     }
-    .wl-conveyor__block:nth-child(-n + 6) {
-      border-color: var(--maw-ink);
+    .wl-block__foot {
+      margin-inline: -10px;
     }
-    .wl-conveyor__block:nth-child(-n + 6) .wl-conveyor__final {
-      opacity: 1;
+    .wl-tx {
+      font-size: 13px;
     }
-    .wl-conveyor__block:nth-child(5) .wl-conveyor__final {
-      animation: none;
-    }
-    .wl-conveyor__block:nth-child(7) .wl-conveyor__final {
-      animation: wl-final 1s steps(1) infinite;
+    .wl-tx--loose {
+      left: calc(8px + var(--x) * 9px);
     }
   }
 
@@ -1162,8 +1227,9 @@
 
   /* ------------------------------------------------------- chain: identity */
   .wl-anatomy {
+    container-type: inline-size;
     margin: 0 0 40px;
-    padding: 20px 16px;
+    padding: 14px 12px 18px;
     border: 1px solid var(--maw-glass-edge);
     border-radius: 20px;
     background: var(--mud-900);
@@ -1171,24 +1237,83 @@
     backdrop-filter: blur(var(--maw-blur));
   }
   .wl-anatomy__addr {
-    margin: 0 0 20px;
-    font-size: clamp(15px, 3.7vw, 28px);
-    line-height: 1.35;
-    word-break: break-all;
+    margin: 0;
+    /* one line, plate edge to plate edge: 42 mono characters of 0.6em are 25.2em */
+    font-size: 3.95cqi;
+    line-height: 1.3;
+    white-space: nowrap;
   }
-  .wl-anatomy__emoji {
+  /* two equal plates, so one can take the other's place exactly */
+  .wl-twin {
+    --mid: 60px;
     display: grid;
-    gap: 6px;
-    margin: 0 0 24px;
-    padding: 12px 0 0;
-    border-top: 1px solid var(--line);
+    grid-template-rows: 1fr var(--mid) 1fr;
   }
-  .wl-anatomy__emoji .dg-emoji-addr__glyphs {
-    font-size: clamp(18px, 4.2vw, 26px);
+  .wl-twin__plate {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 16px;
+    background: var(--maw-white);
+    transition: transform 700ms var(--ease);
   }
-  .wl-anatomy__emoji-note {
+  .wl-twin__plate--text {
+    z-index: 1;
+  }
+  .wl-twin--swapped .wl-twin__plate--text {
+    transform: translateY(calc(100% + var(--mid)));
+  }
+  .wl-twin--swapped .wl-twin__plate--emoji {
+    transform: translateY(calc(-100% - var(--mid)));
+  }
+  .wl-twin__mid {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .wl-twin__swap {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--maw-ink);
+    color: var(--maw-white);
+    cursor: pointer;
+  }
+  .wl-twin__swap svg {
+    transition: transform 700ms var(--ease);
+  }
+  .wl-twin--swapped .wl-twin__swap svg {
+    transform: rotate(180deg);
+  }
+  .wl-twin__same {
+    color: var(--bone);
+    font-size: var(--fs-16);
+    font-weight: 600;
+  }
+  /* 22 bare emoji on one line, as wide as the text form; Apple's glyphs run up to 1.25em wide */
+  .wl-twin .dg-emoji-addr__grid {
+    grid-template-columns: repeat(22, minmax(0, 1fr));
+    gap: 0;
+  }
+  .wl-twin .dg-emoji-addr__tile {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 3.6cqi;
+  }
+  .wl-twin__note {
+    margin: 16px 0 0;
     color: var(--bone-dim);
-    font-size: var(--fs-14);
+    line-height: 1.45;
   }
   .wl-anatomy__part--hrp {
     color: var(--chem);
@@ -1199,13 +1324,14 @@
   .wl-anatomy__part--data {
     color: var(--bone);
   }
+  /* deep cyan alone is 3.5:1 on the white plate; a little ink takes it past 4.5:1 */
   .wl-anatomy__part--check {
-    color: var(--maw-cyan-deep);
+    color: color-mix(in srgb, var(--maw-cyan-deep) 76%, var(--maw-ink));
   }
   .wl-anatomy__legend {
     display: grid;
     gap: 12px;
-    margin: 0;
+    margin: 24px 0 0;
     padding: 0;
     list-style: none;
   }
@@ -1230,6 +1356,9 @@
   @media (min-width: 768px) {
     .wl-anatomy {
       padding: 32px;
+    }
+    .wl-twin__plate {
+      padding: 16px 20px 18px;
     }
     .wl-anatomy__legend {
       grid-template-columns: repeat(4, 1fr);
@@ -1397,18 +1526,25 @@
     order: -1;
     margin-bottom: 0;
   }
-  .wl-life__sticky {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .wl-life__svg {
-    width: 100%;
-    height: auto;
+  /* the chart and the stages are cards: their small type never sits on the dots */
+  .wl-life__sticky,
+  .wl-stage,
+  .wl-stack {
     border: 1px solid var(--maw-glass-edge);
     border-radius: 20px;
     background: var(--mud-900);
     box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--maw-blur));
+  }
+  .wl-life__sticky {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+  }
+  .wl-life__svg {
+    width: 100%;
+    height: auto;
   }
   .wl-life__grid line {
     stroke: var(--line);
@@ -1422,7 +1558,7 @@
   }
   .wl-life__curve {
     fill: none;
-    stroke: var(--maw-ink);
+    stroke: var(--chem);
     stroke-width: 3;
     stroke-linecap: round;
     stroke-dasharray: 1;
@@ -1440,14 +1576,26 @@
     font-size: 11px;
     letter-spacing: 0.12em;
   }
+  /* the drawing shrinks to the phone, its two labels should not */
+  @media (max-width: 599px) {
+    .wl-life__grad text,
+    .wl-life__axis {
+      font-size: 19px;
+      letter-spacing: 0.06em;
+    }
+  }
   .wl-life__caption {
     margin: 0;
+    color: var(--bone);
+    font-size: var(--fs-13);
+    line-height: 1.45;
     text-transform: none;
     letter-spacing: 0.02em;
   }
   .wl-stages {
     display: flex;
     flex-direction: column;
+    gap: 12px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -1456,11 +1604,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 20px 0 20px 16px;
-    border-left: 2px solid var(--line-strong);
-  }
-  .wl-stage.is-in {
-    border-left-color: var(--maw-ink);
+    padding: 20px;
   }
   .wl-stage__code {
     color: var(--bone-dim);
@@ -1495,10 +1639,13 @@
       position: sticky;
       top: calc(var(--testnet-bar-h) + var(--topbar-h) + 32px);
     }
+    .wl-stages {
+      gap: 16px;
+    }
     .wl-stage {
-      min-height: 44vh;
+      min-height: 30vh;
       justify-content: center;
-      padding-left: 24px;
+      padding: 24px 28px;
     }
   }
 
@@ -1508,8 +1655,11 @@
     flex-direction: column;
     max-width: 760px;
     margin: 0;
-    padding: 0;
+    padding: 24px 20px;
     list-style: none;
+  }
+  .wl-stack__item:last-child {
+    padding-bottom: 0;
   }
   .wl-stack__item {
     position: relative;
@@ -1578,9 +1728,18 @@
     gap: 24px;
     align-items: start;
   }
+  /* on a card: ten rows of small mono type do not read on the print */
   .wl-spec {
     margin: 0;
-    border-top: 1px solid var(--line);
+    padding: 4px 16px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: 20px;
+    background: var(--mud-900);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--maw-blur));
+  }
+  .wl-spec__row:last-child {
+    border-bottom: 0;
   }
   .wl-spec__row {
     display: grid;
@@ -1620,6 +1779,9 @@
     line-height: 1.5;
   }
   @media (min-width: 768px) {
+    .wl-spec {
+      padding: 8px 24px;
+    }
     .wl-spec__row {
       grid-template-columns: 200px minmax(0, 1fr) auto;
       align-items: baseline;
@@ -1641,7 +1803,12 @@
     grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
     gap: 12px;
     margin: 0;
-    padding: 0;
+    padding: 16px 8px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: 20px;
+    background: var(--mud-900);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--maw-blur));
     list-style: none;
   }
   .wl-patchwall__item {
@@ -1778,7 +1945,7 @@
     width: 6px;
     height: 6px;
     border-radius: var(--radius-pill);
-    background: var(--maw-ink);
+    background: var(--chem);
   }
   .wl-product__patchname {
     margin: auto 0 0;
@@ -1939,8 +2106,8 @@
     background: var(--mud-850);
   }
   .wl-phase--now .wl-phase__node {
-    border-color: var(--maw-ink);
-    background: var(--maw-ink);
+    border-color: var(--chem);
+    background: var(--chem);
     box-shadow: 0 0 0 4px var(--chem-glow);
     animation: wl-pulse 2s var(--ease) infinite;
   }
@@ -1974,9 +2141,9 @@
   .wl-phase--done .wl-phase__node {
     display: grid;
     place-items: center;
-    border-color: var(--maw-ink);
-    background: var(--maw-ink);
-    color: var(--maw-ice);
+    border-color: var(--chem);
+    background: var(--chem);
+    color: var(--chem-ink);
   }
   .wl-phase--done .wl-phase__card {
     background: color-mix(in srgb, var(--maw-ice) 45%, transparent);
@@ -2174,9 +2341,20 @@
   .wl-prose .wl-section__head {
     margin-bottom: 8px;
   }
+  .wl-prose__card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+  }
+  .wl-prose__card .wl-h3:not(:first-child) {
+    margin-top: 12px;
+  }
   .wl-kept {
-    margin: 0 0 16px;
-    border-top: 1px solid var(--line);
+    margin: 0;
+  }
+  .wl-kept__row:first-child {
+    padding-top: 0;
   }
   .wl-kept__row {
     display: grid;
@@ -2223,17 +2401,150 @@
     gap: 8px;
   }
 
+  /* ------------------------------------------------------------ halftone */
+  /* The halftone field (src/lib/halftone.ts) is the backdrop of every hero and band: the fluted
+     glass in white dots on the cyan page, one band per rib. The paper is the page colour, so a hero
+     melts into the page. The field fades in on its first frame; until then, and where WebGL is
+     missing, a still dot screen in CSS stands in. */
+  .wl-ht {
+    --ht-dark: var(--mud-950);
+    --ht-dot: var(--maw-white);
+    --ht-hi: var(--maw-white);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 900ms var(--ease);
+  }
+  .wl-ht[data-live] {
+    opacity: 1;
+  }
+  /* the halftone draws the ring a second itself; the line rings stay only where it cannot run */
+  .wl-home:has(.wl-ht[data-live]) .wl-ripples {
+    display: none;
+  }
+  /* no ring canvas, no caption about rings */
+  .wl-home:has(.wl-ht[data-live]) .wl-home__cap {
+    display: none;
+  }
+  /* heroes melt into the page print: the bright print fades out over its last stretch */
+  .wl-ht--hero,
+  .wl-ht--page {
+    mask-image: linear-gradient(to bottom, var(--maw-black) 66%, transparent);
+  }
+  .wl-ht--band {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      var(--maw-black) 22%,
+      var(--maw-black) 78%,
+      transparent
+    );
+  }
+  /* the stand-in print: a still dot screen, white dots towards the light */
+  :is(.wl-home, .wl-phero, .wl-hero, .wl-band):not(:has(.wl-ht[data-live]))::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: radial-gradient(
+        circle at center,
+        color-mix(in srgb, var(--maw-white) 80%, transparent) 0 2.4px,
+        transparent 3px
+      )
+      0 0 / 10px 10px;
+    mask-image: linear-gradient(100deg, transparent 18%, var(--maw-black) 92%);
+    opacity: 0.7;
+  }
+
+  /* the page print (PageField): one faint halftone behind the whole page, fixed to the screen:
+     white smoke on the cyan */
+  .wl-field {
+    --ht-dark: var(--mud-950);
+    --ht-dot: var(--maw-white);
+    --ht-hi: var(--maw-white);
+    --field-opacity: 0.95;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 900ms var(--ease);
+  }
+  .wl-field[data-live] {
+    opacity: var(--field-opacity);
+  }
+
+  /* a sheet (Sheet): one plain colour across the page with printed edges, where the dots grow until
+     they merge into it. The gradient stands in until the first frame and without WebGL. */
+  .wl-sheet {
+    --sheet: var(--maw-ice);
+    position: relative;
+  }
+  .wl-sheet__body {
+    background: var(--sheet);
+  }
+  /* the printed edges already bring air of their own */
+  .wl-sheet .wl-manifesto {
+    padding-block: clamp(32px, 5vw, 72px);
+  }
+  .wl-edge {
+    position: relative;
+    isolation: isolate;
+    height: clamp(200px, 26vw, 380px);
+    margin-bottom: -1px;
+    pointer-events: none;
+  }
+  .wl-edge--out {
+    margin: -1px 0 0;
+    transform: scaleY(-1);
+  }
+  .wl-edge:not(:has(.wl-ht[data-live])) {
+    background: linear-gradient(to bottom, transparent, var(--sheet));
+  }
+  :root .wl-edge .wl-ht--edge {
+    --ht-dot: var(--sheet);
+    --ht-hi: var(--sheet);
+    transition: none;
+    mask-image: linear-gradient(to bottom, transparent, var(--maw-black) 45%);
+  }
+
+  /* print details: sections part on a row of white halftone dots */
+  .wl-section + .wl-section {
+    --part-dot: color-mix(in srgb, var(--maw-white) 75%, transparent);
+    border-top-color: transparent;
+    background: radial-gradient(circle at center, var(--part-dot) 0 1.4px, transparent 1.9px) top
+      center / 10px 4px repeat-x;
+  }
+
+  /* the print is the page hero's picture: the white rings of the emblem would vanish in its dots */
+  .wl-phero:has(.wl-ht[data-live]) .wl-phero__emblem {
+    display: none;
+  }
+
   /* ---------------------------------------------------------- motion off */
   @media (prefers-reduced-motion: reduce) {
-    .wl-conveyor__belt,
-    .wl-conveyor__block .wl-conveyor__final,
+    .wl-block,
+    .wl-block *,
+    .wl-tx--loose,
     .wl-home__lens,
     .wl-marquee__track,
-    .wl-conveyor__tx,
     .wl-stack__wire::after,
     .wl-loop__packet,
     .wl-grinder--hot::after {
       animation: none !important;
+    }
+    .wl-belt,
+    .wl-twin__plate,
+    .wl-twin__swap svg {
+      transition: none;
     }
     .wl-marquee__track {
       flex-wrap: wrap;

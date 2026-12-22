@@ -1,6 +1,7 @@
 /**
- * Explore (P15 §1): trending collections over 1h / 24h / 7d (floor, change, volume, sales,
- * owners, listings), live drops, upcoming drops with chain-synced timers, new collections.
+ * Explore (P15 §1) in the MAW look (03 §11): a fluted-glass hero with the featured drop in its
+ * ripple, then trending collections over 1h / 24h / 7d (floor, change, volume, sales, owners,
+ * listings), live drops, upcoming drops with chain-synced timers and new collections.
  */
 import { useDegen } from '@degen/react';
 import type { NftCollection } from '@degen/types';
@@ -10,20 +11,34 @@ import {
   DataTable,
   EmptyState,
   ErrorState,
+  Eyebrow,
+  GlassBackdrop,
+  MawRipple,
+  MonoValue,
+  SectionHead,
   SegmentedControl,
   Skeleton,
   cleanText,
+  formatBps,
   formatCount,
   type Column,
 } from '@degen/ui';
+import { DENOM } from '@degen/config';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { ArrowRight } from 'lucide-react';
+import type { CSSProperties, ReactNode } from 'react';
 import { CollectionTile } from '../components/CollectionTile';
 import { Degen } from '../components/Degen';
 import { LinkButton } from '../components/LinkButton';
+import { MintProgress } from '../components/MintProgress';
 import { NftImage } from '../components/NftImage';
+import { Timer } from '../components/Timer';
 import { nftKeys } from '../hooks/keys';
+import { useChainClock } from '../hooks/useChainClock';
+import { useMarketFeeBps, useMintFeeBps } from '../hooks/useChainParams';
+import { fmtDegen } from '../lib/money';
+import { activePhaseIndex, nextPhase } from '../lib/phases';
 import type { HomeWindow } from '../router';
 
 const WINDOWS: Array<{ value: HomeWindow; label: string }> = [
@@ -32,24 +47,39 @@ const WINDOWS: Array<{ value: HomeWindow; label: string }> = [
   { value: 'd7', label: '7d' },
 ];
 
+/** Rings around the featured art: k steps out, fading (the MAW ripple, 03 §11.3). */
+const RINGS = [
+  { k: 1, o: 0.9 },
+  { k: 2, o: 0.6 },
+  { k: 3, o: 0.36 },
+  { k: 4, o: 0.18 },
+] as const;
+
 function Section({
+  id,
+  index,
   title,
   marking,
   children,
   aside,
 }: {
+  id: string;
+  index: string;
   title: string;
   marking: string;
   children: ReactNode;
   aside?: ReactNode;
 }) {
   return (
-    <section className="grid gap-3">
+    <section className="grid gap-gap scroll-mt-24" id={id} aria-labelledby={`${id}-title`}>
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <span className="mark">{marking}</span>
-          <h2 className="m-0 text-22 font-semibold text-bone">{title}</h2>
-        </div>
+        <SectionHead
+          id={`${id}-title`}
+          index={index}
+          mark={marking}
+          title={title}
+          className="nft-sh--md"
+        />
         {aside}
       </header>
       {children}
@@ -67,9 +97,9 @@ function TileGrid({
   if (q.isError) return <ErrorState compact onRetry={() => void q.refetch()} />;
   if (q.isLoading)
     return (
-      <div className="grid grid-cols-2 gap-gap md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-gap md:grid-cols-3 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} height={260} />
+          <Skeleton key={i} height={280} />
         ))}
       </div>
     );
@@ -80,6 +110,110 @@ function TileGrid({
         <CollectionTile key={c.address} c={c} />
       ))}
     </div>
+  );
+}
+
+/** The drop minting now (or the next one) inside the ripple; the bare ripple when there is none. */
+function FeaturedDrop({ c }: { c: NftCollection | null }) {
+  const { now } = useChainClock();
+  if (!c) {
+    return (
+      <div className="hidden justify-items-center lg:grid" aria-hidden>
+        <MawRipple rings={9} className="w-[280px] text-bone" />
+      </div>
+    );
+  }
+  const live = activePhaseIndex(c.phases, now);
+  const phase = live !== null ? c.phases[live] : nextPhase(c.phases, now);
+  const name = cleanText(c.name, 48) || c.symbol;
+  return (
+    <section aria-label="Featured drop" className="nft-feature">
+      <div className="nft-rings" aria-hidden>
+        {RINGS.map((ring) => (
+          <span key={ring.k} style={{ '--k': ring.k, '--o': ring.o } as CSSProperties} />
+        ))}
+        <span className="nft-rings__art">
+          <NftImage src={c.image} alt="" loading="eager" />
+        </span>
+      </div>
+      <div className="nft-feature__info">
+        <Eyebrow>{live !== null ? 'Minting now' : 'Next drop'}</Eyebrow>
+        <a
+          href={`/drops/${c.address}`}
+          className="flex min-w-0 max-w-full items-center gap-2 text-18 font-semibold tracking-tight text-bone no-underline hover:underline lg:text-22"
+        >
+          <span className="min-w-0 truncate">{name}</span>
+          {c.verified && <Badge kind="VERIFIED" />}
+        </a>
+        {phase && (
+          <span className="flex flex-wrap items-baseline gap-x-2 text-14 text-bone-dim">
+            {cleanText(phase.name, 32)}
+            <MonoValue className="text-16 text-bone">
+              {BigInt(phase.price) === 0n ? 'Free' : fmtDegen(phase.price)}
+            </MonoValue>
+            {BigInt(phase.price) === 0n ? null : DENOM.display}
+            {live === null && (
+              <span>
+                · starts <Timer to={phase.start} className="text-bone" />
+              </span>
+            )}
+          </span>
+        )}
+        <MintProgress minted={c.minted} max={c.maxSupply} className="w-full max-w-[240px]" />
+      </div>
+    </section>
+  );
+}
+
+function Hero({ featured }: { featured: NftCollection | null }) {
+  const marketFee = useMarketFeeBps();
+  const mintFee = useMintFeeBps();
+  return (
+    <section className="nft-hero dg-glass-host" aria-labelledby="market-title">
+      <GlassBackdrop variant="hero" />
+      <div className="grid gap-4">
+        <Eyebrow index="01">Market</Eyebrow>
+        <h1 id="market-title" className="nft-title">
+          Mint, trade, sweep
+          <span className="nft-title__soft nft-title__soft--break">collections in DEGEN</span>
+        </h1>
+        <p className="nft-lead">
+          Mint live drops, list what you hold and sweep a floor in one transaction. Every sale
+          settles on chain with the creator royalty.
+        </p>
+        <div className="nft-hero__actions">
+          <LinkButton
+            href="/create"
+            variant="primary"
+            size="lg"
+            iconEnd={<ArrowRight size={18} strokeWidth={1.75} aria-hidden />}
+          >
+            Launch collection
+          </LinkButton>
+          <LinkButton href="#live" size="lg">
+            Live drops
+          </LinkButton>
+        </div>
+        {(marketFee !== null || mintFee !== null) && (
+          <ul className="nft-hero__facts" aria-label="Market fees">
+            {marketFee !== null && (
+              <li>
+                Market fee <b>{formatBps(marketFee)}</b>
+              </li>
+            )}
+            {mintFee !== null && (
+              <li>
+                Mint fee <b>{formatBps(mintFee)}</b>
+              </li>
+            )}
+            <li>
+              Royalty <b>set by the creator</b>
+            </li>
+          </ul>
+        )}
+      </div>
+      <FeaturedDrop c={featured} />
+    </section>
   );
 }
 
@@ -169,24 +303,17 @@ export function HomePage() {
     },
   ];
 
+  const featured = live.data?.[0] ?? upcoming.data?.[0] ?? null;
+
   return (
-    <div className="mx-auto grid w-full max-w-[1320px] gap-8 px-4 py-5 md:px-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className="mark">[ LOT REGISTRY ]</span>
-          <h1 className="m-0 font-display text-36 uppercase text-bone">Market</h1>
-          <p className="m-0 text-14 text-bone-dim">
-            Mint drops, trade collections, sweep floors. Prices in DEGEN.
-          </p>
-        </div>
-        <LinkButton href="/create" variant="primary">
-          Launch collection
-        </LinkButton>
-      </header>
+    <div className="nft-page max-w-[1320px]">
+      <Hero featured={featured} />
 
       <Section
+        id="trending"
+        index="02"
         title="Trending collections"
-        marking="[ UNIT-01 ]"
+        marking="Trending"
         aside={
           <SegmentedControl
             label="Trending window"
@@ -208,26 +335,20 @@ export function HomePage() {
           manualSort
           height="auto"
           onRowClick={(c) => void navigate({ to: '/c/$addr', params: { addr: c.address } })}
-          empty={
-            <EmptyState
-              compact
-              phrase="No movement in the trench."
-              hint="No sales in this window yet."
-            />
-          }
+          empty={<EmptyState compact phrase="No sales yet." hint="Try a longer window." />}
         />
       </Section>
 
-      <Section title="Live drops" marking="[ UNIT-02 ] [ LIVE ]">
-        <TileGrid q={live} empty="Radio silent. No drop is minting." />
+      <Section id="live" index="03" title="Live drops" marking="Minting now">
+        <TileGrid q={live} empty="No drop is minting right now." />
       </Section>
 
-      <Section title="Upcoming" marking="[ UNIT-03 ]">
-        <TileGrid q={upcoming} empty="Nothing scheduled yet." />
+      <Section id="upcoming" index="04" title="Upcoming drops" marking="Scheduled">
+        <TileGrid q={upcoming} empty="No drop is scheduled yet." />
       </Section>
 
-      <Section title="New collections" marking="[ UNIT-04 ]">
-        <TileGrid q={{ ...fresh, data: fresh.data?.items }} empty="Nothing deployed yet." />
+      <Section id="new" index="05" title="New collections" marking="Just launched">
+        <TileGrid q={{ ...fresh, data: fresh.data?.items }} empty="No collections yet." />
       </Section>
     </div>
   );

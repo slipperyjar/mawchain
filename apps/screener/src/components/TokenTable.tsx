@@ -181,7 +181,8 @@ export function useTokenColumns(
         (win): Column<TokenWithStats> & { id: SortColumn } => ({
           id: win,
           header: WINDOW_LABEL[win],
-          width: '72px',
+          // "+1,400.3%" is nine characters: a narrower column cut the sign off big movers
+          width: '88px',
           align: 'right',
           sort: sortOf(win),
           cell: (t) => <Change value={t.stats.change[win]} />,

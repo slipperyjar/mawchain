@@ -38,14 +38,16 @@ import {
   Maximize2,
   Settings as SettingsIcon,
 } from 'lucide-react';
+import { BRAND } from '@degen/config';
 import { DegenProvider, useDegen, useNetworkStatus } from '@degen/react';
 import { getNetwork, type Network } from '@degen/sdk';
 import {
   AppShell,
   Badge,
+  EmojiAddress,
   ErrorState,
   IconButton,
-  Insignia,
+  Mark,
   MobileTabBar,
   Select,
   Spinner,
@@ -57,6 +59,7 @@ import {
   type MobileTab,
 } from '@degen/ui';
 import type { WalletBackend, WalletView } from '../backend.ts';
+import { useEmojiAddress } from './address.tsx';
 import { Notice } from './components.tsx';
 import { useChainPolling } from './hooks.ts';
 import {
@@ -275,7 +278,7 @@ function Shell() {
   }
   if (opts.mode === 'requests') {
     return (
-      <Frame>
+      <Frame account>
         <RequestQueue origin={opts.requestOrigin} idle={opts.idle} />
       </Frame>
     );
@@ -283,8 +286,8 @@ function Shell() {
   return platform.variant === 'web' ? <WebLayout /> : <PopupLayout />;
 }
 
-/** Minimal chrome for onboarding, unlock and request windows. */
-function Frame({ children }: { children: ReactNode }) {
+/** Minimal chrome for onboarding, unlock and request windows: the brand and the signing account. */
+function Frame({ children, account }: { children: ReactNode; account?: boolean }) {
   const view = useView();
   const platform = usePlatform();
   return (
@@ -293,12 +296,36 @@ function Frame({ children }: { children: ReactNode }) {
       data-app="wallet"
     >
       <TestnetBar chainId={view.network.chainId} height={null} />
+      <header className="wl-frame__bar">
+        <span className="wl-brand">
+          <Mark size={20} title={null} className="wl-brand__mark" />
+          <span className="wl-brand__name">{BRAND.short} Wallet</span>
+        </span>
+        {account && view.status === 'unlocked' && <SigningAccount />}
+      </header>
       <main className="wl-frame__main" id="main">
         {view.network.custom && <CustomNodeNotice />}
         {children}
       </main>
       <p className="wl-foot">Testnet. Not financial advice.</p>
     </div>
+  );
+}
+
+/** The account that approves requests, with its short emoji spelling (request windows). */
+function SigningAccount() {
+  const account = useAccount();
+  const emoji = useEmojiAddress(account?.address);
+  if (!account) return null;
+  return (
+    <span className="wl-chip" data-testid="signing-account" title={account.address}>
+      <span className="wl-chip__name">{cleanText(account.name)}</span>
+      {emoji ? (
+        <EmojiAddress emoji={emoji} display="short" copy={false} />
+      ) : (
+        <span className="dg-mono">{shortAddress(account.address)}</span>
+      )}
+    </span>
   );
 }
 
@@ -461,8 +488,8 @@ function PopupLayout() {
     <div className="wl-popup" data-app="wallet" onClickCapture={onClick}>
       <TestnetBar chainId={view.network.chainId} height={status?.height ?? null} />
       <header className="wl-popup__bar">
-        <span className="dg-patch dg-patch--sm">
-          <Insignia app="wallet" size={20} title={null} live />
+        <span className="wl-brand" title={`${BRAND.short} Wallet`}>
+          <Mark size={22} title={null} className="wl-brand__mark" />
         </span>
         <AccountSwitch compact />
         {view.network.env !== 'testnet' && (

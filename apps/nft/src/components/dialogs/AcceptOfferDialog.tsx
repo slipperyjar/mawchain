@@ -16,7 +16,7 @@ import { useTxAction } from '../../hooks/useTxAction';
 import { errorLine } from '../../lib/errors';
 import { settle } from '../../lib/fees';
 import { fmtDegen } from '../../lib/money';
-import { lotLabel, NftImage } from '../NftImage';
+import { itemLabel, NftImage } from '../NftImage';
 
 export function AcceptOfferDialog({
   open,
@@ -74,7 +74,7 @@ export function AcceptOfferDialog({
                 nftId: pick,
               }),
         ],
-        { description: `Selling ${lotLabel(pick)} to an offer`, collection: offer.collection },
+        { description: `Selling ${itemLabel(pick)} to an offer`, collection: offer.collection },
       );
       onClose();
     } catch (e) {
@@ -88,16 +88,16 @@ export function AcceptOfferDialog({
       onClose={onClose}
       dismissible={!busy}
       title="Accept offer"
-      eyebrow="[ SELL ]"
+      eyebrow="Sell"
       size="md"
       footer={
         <Button variant="sell" block loading={busy} disabled={!pick} onClick={() => void submit()}>
-          {pick ? `Sell ${lotLabel(pick)}` : 'Pick an item'}
+          {pick ? `Sell ${itemLabel(pick)}` : 'Pick an item'}
         </Button>
       }
     >
       <div className="grid gap-4">
-        <div className="grid gap-1 border border-line bg-mud-900 p-3 text-13">
+        <div className="nft-line grid gap-1 p-3 text-13">
           <div className="flex justify-between">
             <span className="text-bone-faint">Offer</span>
             <MonoValue className="text-bone">
@@ -140,23 +140,23 @@ export function AcceptOfferDialog({
                   onClick={() => setPick(it.id)}
                   disabled={offer.kind === 'item'}
                   className={cn(
-                    'grid w-full gap-1 border p-1 text-left',
+                    'grid w-full gap-1 rounded-input border p-1 text-left',
                     pick === it.id ? 'border-chem' : 'border-line hover:border-line-strong',
                   )}
                 >
-                  <NftImage src={it.image} id={it.id} alt="" />
+                  <NftImage src={it.image} id={it.id} alt="" className="nft-thumb" />
                   <span className="truncate text-12 text-bone">
-                    {cleanText(it.name, 32) || lotLabel(it.id)}
+                    {cleanText(it.name, 32) || itemLabel(it.id)}
                   </span>
-                  {it.listing && <span className="mark text-wait">[ LISTED ]</span>}
+                  {it.listing && <span className="nft-pill justify-self-start">Listed</span>}
                 </button>
               </li>
             ))}
           </ul>
         )}
         {chosen?.listing && (
-          <p role="alert" className="m-0 border border-wait bg-wait-soft p-2 text-13 text-bone">
-            {lotLabel(chosen.id)} is listed at {fmtDegen(chosen.listing.price)} {DENOM.display}.
+          <p role="alert" className="nft-note nft-note--wait m-0 text-13 text-bone">
+            {itemLabel(chosen.id)} is listed at {fmtDegen(chosen.listing.price)} {DENOM.display}.
             Accepting removes that listing.
           </p>
         )}

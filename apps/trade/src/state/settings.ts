@@ -7,7 +7,12 @@
  * - `prefs`: this browser only (risk thresholds, alerts, chart toggles, the hotkey preset).
  */
 import type { TerminalSettings, Timeframe } from '@degen/types';
-import { DEFAULT_RISK_THRESHOLDS, setSoundEnabled, type RiskThresholds } from '@degen/ui';
+import {
+  DEFAULT_RISK_THRESHOLDS,
+  setSoundEnabled,
+  type RiskThresholds,
+  type Theme,
+} from '@degen/ui';
 import { create } from 'zustand';
 import {
   DEFAULT_ALERT_SETTINGS,
@@ -78,6 +83,8 @@ export interface LocalPrefs {
   timeframe: Timeframe;
   /** buy preset the hotkey B uses (0..3, picked with 1–4) */
   presetIdx: number;
+  /** page theme: the dark ink variant (default for the terminal) or the cyan glass (03 §2) */
+  theme: Theme;
 }
 
 export const DEFAULT_PREFS: LocalPrefs = {
@@ -88,6 +95,7 @@ export const DEFAULT_PREFS: LocalPrefs = {
   chartMode: 'mcap',
   timeframe: '1m',
   presetIdx: 0,
+  theme: 'ink',
 };
 
 const isPair = (v: unknown): v is [number, number] =>
@@ -128,6 +136,7 @@ export function sanitizePrefs(v: unknown): LocalPrefs {
       typeof idx === 'number' && Number.isInteger(idx) && idx >= 0 && idx < BUY_PRESET_COUNT
         ? idx
         : 0,
+    theme: o.theme === 'glass' || o.theme === 'ink' ? o.theme : DEFAULT_PREFS.theme,
   };
 }
 

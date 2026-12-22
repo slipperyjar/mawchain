@@ -76,7 +76,7 @@ export function BoostDialog({
     <Modal
       open={open}
       onClose={onClose}
-      eyebrow="[ BOOST ]"
+      eyebrow="Boost"
       title={`Boost ${symbol}`}
       description="Put the token in the Top boosted strip. Testnet mechanic, tokens have no value."
       dismissible={!tx.isBusy}
@@ -123,10 +123,11 @@ export function BoostDialog({
           }
         />
         <ul className="m-0 grid list-none gap-1.5 p-0 text-13 text-bone-dim">
-          <li>Boost score = DEGEN paid, each payment fading to zero over 24 hours.</li>
+          <li>Boost score = {DENOM.display} paid, each payment fading to zero over 24 hours.</li>
           <li className="text-bone">Boosts never affect trending, sorting or Pulse.</li>
           <li>
-            The DEGEN goes to the community pool and cannot be refunded. The network fee is extra.
+            The {DENOM.display} goes to the community pool and cannot be refunded. The network fee
+            is extra.
           </li>
         </ul>
       </div>

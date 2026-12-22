@@ -1679,6 +1679,40 @@ tasks and animated pages about the chain. Tracked as block `waitlist` in 04-road
 - **`looksLikeName` checks the account prefix (`BECH32.accAddr`), not the code name** — it compared with
   `degen1` from `CHAIN.codename`, a leftover from when prefix and code name were the same.
 
+## wallet MAW · Wallet in the MAW look, emoji addresses everywhere — 2026-12-20
+
+### Versions
+
+- No dependency changed. Built on the MAW-by-default `@degen/ui` on `dev` (`ui: make MAW the default design
+system`); the wallet pages no longer set `data-theme`.
+
+### Decisions
+
+- **The balance card is the wallet's one fluted-glass surface** — the brand banner (cyan into white light through
+  vertical ribs) drawn with CSS gradients from the MAW tokens; every other surface is plain frosted glass, so the
+  balance stays the brightest thing on Home (03 §11.3, "glass on glass at most two layers").
+- **Both spellings sit side by side wherever the user's own address appears** — the short pair (`maw1qz…k3d` and
+  the first and last four emoji, each with a copy button) on the balance card, in the account list and in request
+  windows; the full pair (the `maw1…` line and an 11 × 2 emoji grid, each with a labelled copy pill) on Receive and
+  "Meet your address". The emoji spelling never replaces `maw1…`: QR codes, payment links and everything signed keep
+  `maw1…` (02 §8.1).
+- **`<EmojiAddress display="grid">`** — 22 equal tiles in two rows of 11, sized by a container query, so the full
+  address fits the 360 px popup without wrapping mid-row and is easy to compare with a sender reading it out. Copy
+  always yields the 22 emoji with no spaces or variation selectors, whatever the display.
+- **Every account address in a tx review carries its short emoji** — a payee who shared an emoji address can be
+  checked at the last step; the same short form marks the signing account in request windows.
+- **Send names what the input resolved to** — name, emoji address, one of the user's own accounts or a wallet
+  address, then the full `maw1…` and its short emoji; sending to the selected account itself is flagged. SDK address
+  errors are rewritten in plain words (typo, other network, missing emoji).
+- **The new secret phrase is blurred until the user reveals it** — "I wrote it down" and "Copy phrase" stay closed
+  until then, and the grid is hidden from screen readers while covered, so the phrase is never on screen by
+  accident (shoulder surfing, screen sharing).
+- **The toolbar popup body is a fixed 360 × 600** (`html[data-surface="popup"]`, set in `mount.tsx`) — Chrome sizes
+  a popup to its document, and onboarding and unlock have no fixed-size layout, so they opened as wide as their
+  longest line. The full tab (`?view=tab`) and the request window stay fluid.
+- **Toolbar and web icons are the MAW mark on a rounded cyan tile** with the white ripple from 128 px up (the brand
+  avatar); 16 and 32 px drop the rings and enlarge the mark to stay legible.
+
 ## Fresh repository — 2026-12-20
 
 - **The code moves to a new repository, `slipperyjar/mawchain`, as one initial commit, and the repository is public**
@@ -1772,3 +1806,534 @@ No new dependencies: the card uses the canvas, `ClipboardItem` and the Web Share
   code comments.
 - **No other projects' names in the knowledge base** — the "analog" column of 00 §2 became a neutral "kind"; the
   brand guard tests keep their lists because they exist to keep those names out of the UI.
+
+## swap, bridge · The MAW redesign — 2026-12-20
+
+### Versions
+
+No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the kit's default since the same day).
+
+### Decisions
+
+- **Every Swap and Bridge page opens with an eyebrow, a display title and one lead line** — the page head of the
+  MAW site, so the apps read as the same product. On a 390 px phone the head takes about 120 px and the form still
+  starts above the fold.
+- **No decorative stencil markings** (`UNIT-02`, `PONTOON`, `LEDGER`, `OFF THE MAP`…) — they belong to «Trench
+  Ops»; MAW cards carry a plain title. Ids people need (`#7` on a withdrawal, the pool number) stay as mono text.
+- **A deposit always shows the account it lands on in both spellings** — 22 emoji are easy to misread and a
+  `maw1…` string is easy to mistype; showing the other spelling under the field (03 §6: the emoji form sits next
+  to `maw1…`, never instead of it) makes a typo in either visible before signing. The tracker does the same for
+  the deposit recipient and the withdrawal sender.
+- **An emoji address typed as a withdrawal destination is named as one** — it used to fail as "Not an EVM
+  address", which suggested a formatting problem instead of the wrong network.
+- **A wallet address in the token search is answered as a wallet** — `maw1…` and emoji input used to fall into a
+  token search that could only say "no match".
+- **The typed amount is cut to the decimals of its token** — a flip, a new token or a link could leave more
+  fraction digits than the token has, so the field showed a number the form refused ("Enter amount" next to a
+  value). Cutting truncates toward zero, so the user never pays more than they typed.
+- **Liquidity forms use one shrinkable grid column** — an implicit `auto` track let the inputs push past the
+  card edge at 400 px.
+- **On phones the pool page shows reserves, then the forms, then the chart and trades** — the forms used to sit
+  under about 700 px of chart and trades.
+- **"Failed to fetch" reads "Network unreachable"** — the raw browser string told people nothing; the status
+  page and the tracker now title their errors instead of the kit's generic one.
+- **Status words are mono caps with a dot in the bridge** (Open, Paused, Backed, Short, In flight, Arrived) —
+  `--up` and `--down` mark healthy and broken states, `--wait` a pause; a short local component until the kit has
+  one.
+
+## ui · MAW becomes the design of every app — 2026-12-20
+
+### Versions
+
+- No dependency was added. Geist and Geist Mono stay at `@fontsource/geist-sans` 5.3.1 and `@fontsource/geist-mono`
+  5.3.1 (already pinned on 2026-12-20 for the pre-launch site). Tailwind 4.3.5, lightweight-charts 5.3.0,
+  lucide-react 1.88.0 unchanged.
+
+### Decisions
+
+- **MAW replaces «Trench Ops» in the kit itself, not as an opt-in theme** — the owner asked for every app in the new
+  design. The glass values moved to `:root` in `tokens.css`; `theme-maw.css` and `components/theme-maw.css` were
+  removed and their rules folded into the component files, so an app gets the new look by importing
+  `@degen/ui/styles.css` with no attribute. `data-theme="maw"` is still accepted and changes nothing.
+- **Token names stay (`mud-*`, `bone-*`, `chem`, `olive`, `khaki`)** — five app threads were restyling in parallel on
+  top of the kit; renaming 40 variables and every Tailwind utility would have broken all of them at once. 03 §2.4 maps
+  each historic name to its role (surface, text, accent).
+- **A second, dark variant: ink (`data-theme="ink"`)** — dense, number-heavy screens (terminal, screener, scan) read
+  better on deep ink than on bright cyan for hours at a time; it is the brand's ink colour, not a generic dark mode.
+  Apps pick it with `degenUi({ theme: 'ink' })` (set before first paint) or `<AppShell theme="ink">`. `tokens.ts`
+  mirrors it as `INK_COLORS`, and `themeColors()` + `useTheme()` let canvas code (the candle chart) follow it.
+- **Separate fill colours for candles, bars and sparklines (`--up-fill`, `--down-fill`, `--wait-fill`)** — the text
+  trio has to be dark to pass AA on cyan, and dark candles read as noise; fills are not text, so they keep bright
+  green, red and amber on both themes.
+- **Opaque `--mud-solid` for table rows and pinned columns** — a translucent row under a pinned column showed the
+  scrolled cells through it.
+- **Tracked-wallet tags are a coloured dot, not tinted text** — the eight pastel tag colours fail AA as text on glass;
+  `TAG_COLORS` stays frozen because the terminal stores tag indexes.
+- **Labels lose their brackets (`[ LIVE ]` → `LIVE`) through `unbracket()` inside the kit** — apps still pass the old
+  strings; the components strip them, so no app had to change at the same time.
+- **App icons were redrawn as line glyphs on a 24 px grid (rocket, candles, radar, drop…)** — the stencil patches
+  belonged to the old look; labels and `INSIGNIA` keys did not change, so every call site still works.
+- **`GlassBackdrop`, `SectionHead` and `AddressInput` moved into the kit** — the site had its own glass backdrop and
+  three apps were about to copy it; `AddressInput` takes `parse` as a prop so the kit still does not depend on the SDK,
+  and shows the resolved `maw1…` under an emoji address (03 §6).
+- **The Tailwind preset carries the MAW utilities (`rounded-card`, `shadow-glass`, `bg-up-fill`, `bg-mud-solid`…)** —
+  the old preset only had `rounded-input: 2px`, which would have drawn square fields next to 12 px kit fields.
+- **Tab panels and text inputs can shrink below their content (`min-width: 0`, `width: 100%`)** — a wide table in a
+  tab panel and the input's default 20-character size widened the page to 437 px on a 390 px phone.
+- **Old font files are deleted only after every OG function probes Geist** — scan and screener look up their font
+  directory by a file name; `OG_FONT_PROBE` now exports the name so it changes in one place.
+- **`data-theme="dark"` is an alias of ink in the kit** — Starlight names its themes `light` and `dark` and its
+  own styles test for those names, so the docs keep Starlight's theme switch and get the ink palette for free;
+  `useTheme()` reads both names.
+- **The docs get both themes back (Auto, Light = glass, Dark = ink), replacing "dark only"** — the old rule existed
+  because «Trench Ops» had one dark theme; MAW has two. Content pages sit on a lifted reading sheet (ice on glass,
+  a raised ink layer on ink) because long text on saturated cyan tires the eye; code blocks stay ink panels in both
+  themes with one dark Expressive Code theme.
+- **The ink footer re-maps the text tokens inside itself** — apps put notes in `Footer extra` with
+  `text-bone-faint`, which is dark ink on the glass page and was invisible on the ink footer (Quests' points
+  note). Inside `.dg-footer`, `--bone*`, `--chem` and `--line` now take ice and cyan-highlight values.
+- **Quest badge art is a MAW glass tile** — the cyan field with fluted ribs, a frosted card, a pill ribbon with
+  five stripes from the badge id (the middle one ink, with a dot centred on it) and the title in Geist, not
+  uppercase. Still a plain SVG from the function: no fonts embedded, no user text besides the escaped title.
+- **Holder tags wrap under the address in a narrow column** — the P11 follow-up: the address shrank under the
+  CURVE / CREATOR badges and showed through them at 360–380 px; the row now wraps the tags to a second line and
+  the address ellipsizes.
+- **Chart markers on one candle are merged and capped (`stackMarkers`, three per candle side)** — Lightweight
+  Charts reserves room for every stacked marker, so a burst of trades in one candle squashed the candles; own
+  trades are kept first, merged markers read "latest amount ×n".
+- **The quests X follow quest is live** — `brand.x` is now the real profile (`@mawchain`), so the catalog lists
+  `s1-follow-x` with its follow intent; Telegram and the launch repost stay hidden until their values exist.
+- **DataTable empty and error states render beside the column-wide box, sticky at the left edge** — they were centred
+  across the full column width, so on a phone the phrase was cut off at the frame; the state row is still a
+  `row`/`gridcell` inside the grid. The 57 visual baselines were re-recorded in MAW after this change.
+
+## scan, faucet, names, hub · The MAW redesign — 2026-12-20
+
+### Versions
+
+No new dependencies: the four apps take the MAW look from `@degen/ui` (MAW is the kit's default since the same day).
+
+### Decisions
+
+- **Each app opens on the kit's `GlassBackdrop` with the ripple mark beside the title** — the same first view as the
+  MAW site, so moving between the site, Scan, Faucet, Names and the Hub feels like one product. On phones the emblem
+  is hidden and the search field or the first step sits above the fold.
+- **No stencil markings** (`UNIT-12 · NAME REGISTRY`, `TAG`, `REC`, `[ RENEW ]`, `LOT 0042 · FIELD KIT`…) — they
+  belong to «Trench Ops»; cards carry a plain title and states are kit badges.
+- **The Scan search box resolves an emoji address before the request** — a typo in 22 emoji is easy to make and hard to
+  spot; the box shows the `maw1…` it resolves to, or names the problem (wrong length, failed checksum), so a wrong
+  paste never turns into an empty result page. The API search accepts the emoji spelling too, so the ⌘K search of
+  every app finds it.
+- **The names page shows the emoji spelling next to the resolving address, and the transfer dialog next to the
+  recipient** — a transfer cannot be undone; two spellings side by side make a wrong recipient visible (03 §6: the
+  emoji form sits next to `maw1…`, never instead of it).
+- **The hub's boot panel and topographic canvas are removed** — both were «Trench Ops» effects; the glass is CSS from
+  the kit and the ripple one SVG, so the home page needs no canvas, no Web Worker and no post-hydration panel. The
+  worker also threw `window is not defined` in dev.
+- **The hub apps grid gives four flagship apps a double tile (Pump, Terminal, Wallet, Scan)** — with twelve apps on
+  four columns this fills every row without gaps; on phones the grid is two columns and flagship tiles span both.
+- **App tiles carry an explicit accessible name (`MAW Pump`, `MAW Terminal, beta`) and describe the line and the live
+  number** — the computed name ran the badge, the brand and the line together ("BetaMAWTerminalPulse…").
+- **The hub OG card uses `renderMawOg`** — the same fluted glass and ripple card as the site, instead of the app-icon
+  card of the old look.
+- **Names hides the 1–5 year price table on phones** — the term picker already shows the price, and the table pushed
+  the claim button below the fold.
+
+## security · Module breaker, bridge queue lanes, RPC guard and session hardening — 2026-12-20
+
+### Versions (checked 2026-12-20: `go list -m -versions`)
+
+| Dependency                     | Version | Note                                                                                                |
+| ------------------------------ | ------- | --------------------------------------------------------------------------------------------------- |
+| `cosmossdk.io/x/circuit`       | v0.2.0  | latest; the line for Cosmos SDK 0.53                                                                |
+| `github.com/gorilla/websocket` | v1.5.3  | latest; already in the module graph through CometBFT, now a direct dependency of `degend rpc-guard` |
+
+### Decisions
+
+- **x/circuit is the module breaker** — it is the SDK's own emergency stop: it refuses a disabled Msg in the ante
+  handler and in the message router, nested `authz.MsgExec` included, and needs no change in our modules. A
+  per-module guardian pause would have meant a new message, a param and a check in every keeper.
+- **The breakable list is computed, not hand-written** — `app.CircuitBreakableMsgURLs` takes every `degen.*` Msg from
+  the interface registry, so a new message is breakable on the day it lands; a new message whose signer field is
+  `authority` fails the build's test until it is classified as gov-only or user-signed.
+- **Gov-only messages and the bridge pause stay out of a breaker's reach** — parameter updates, asset registration
+  and `MsgUpdateBridgeParams` are how governance fixes an incident, and the guardian's `MsgPause` is itself an
+  emergency control; a breaker key that leaked must not be able to block either. Gov keeps every permission.
+- **No breaker account in the default genesis** — who holds the breaker is an operator decision per network;
+  `degend genesis set-circuit-breaker` adds one during the ceremony and gov can authorize more later. The runbook
+  asks for one per on-call operator.
+- **Bridge deposits wait in per-asset lanes, served round-robin** — one asset's full window used to hold back every
+  later deposit in the shared queue scan. Lanes keep FIFO within an asset (a new deposit never jumps its own lane)
+  and let other assets mint in the same block; the 50-attempt cap per block stays. Consensus version 2 builds the
+  lanes from the existing queue, and a new invariant checks they match.
+- **Validation walks slices, not map literals** — Go randomizes map order, so the first error a node reported could
+  differ between nodes. The static checks now fail on any map-literal range in module code.
+- **The public RPC goes through `degend rpc-guard`** — nginx can filter paths but not JSON-RPC bodies or WebSocket
+  messages, and CometBFT accepts every method in all three forms. The guard decodes requests exactly as CometBFT does
+  (encoding/json, the same field tags, batch first), so duplicate or differently cased keys cannot smuggle a
+  method past it. It ships inside `degend` so RPC hosts need no new artifact; a release without the command makes
+  the proxy role warn and fall back to the direct proxy instead of failing the deploy.
+- **`net_info`, `unconfirmed_txs`, `broadcast_tx_commit` and `broadcast_evidence` are closed to the public** — no app,
+  wallet, indexer or state sync path uses them; they expose peers and the mempool or hold connections open.
+  Operators still reach every route on 127.0.0.1:26657.
+- **The WS hub runs apart from REST (`API_ROLE`)** — one process can serve both (`all`, the default for local work
+  and small hosts); production runs `rest` and `ws` replicas behind one host so a burst of live frames never queues
+  REST requests. Clients see no change.
+- **Uploads are refused above 25 megapixels, every frame counted** — logos, banners and NFT media never need more;
+  the size is read from the header first, so an oversized image costs no decode.
+- **Localhost origins only on local and devnet** — on the public networks any local process could pass the CSRF
+  check from there. A developer running an app locally against testnet adds that origin to `ALLOWED_ORIGINS`.
+- **SDK clients treat a non-JSON 2xx answer as `BAD_RESPONSE`** — a misrouted deploy answers API paths with the app
+  shell; failing in the client lets every app show its error state instead of reading fields of a string.
+- **The quests functions ask the API whether a session was signed out** — they verify the shared cookie themselves
+  and have no access to the API's Redis. The signature travels in a POST body to stay out of URLs and logs. Reads
+  degrade to signed out when the API cannot answer; writes fail.
+- **Waitlist sessions carry the X account and a session epoch** — a row id alone could name another person after
+  a row is deleted, and a copied cookie outlived sign-out. Signing out moves the epoch on, ending every copy;
+  old-format cookies are refused, which signs everyone out once after the deploy.
+- **Turnstile tokens must come from the site's hostname** — Cloudflare reports where a token was solved; checking it
+  stops tokens farmed on another page with our site key. Cloudflare's documented test secrets report `example.com`
+  for every page, so the check is skipped for them.
+
+## trade, screener · The MAW redesign — 2026-12-20
+
+### Versions
+
+No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the kit's default since the same day).
+
+### Decisions
+
+- **Terminal and Screener open on the ink theme, with a switch to glass** — both are dense, number-heavy screens
+  people read for hours, which is what ink is for (see the `ui` entry); the bright glass look stays one click away
+  (Terminal: Settings → General; Screener: the sun and moon button in the top bar). The choice lives in
+  `localStorage` and an inline script in `index.html` applies it before first paint, together with the browser
+  theme colour, so there is no flash of the other theme.
+- **The Screener embed takes `theme=dark|light`** — project sites are light or dark; `dark` keeps the previous
+  default, so every snippet already pasted renders as before. An inline script applies it before first paint.
+- **A trade engine sells on the chain balance while its cached balance predates our own last fill** — "Sell 50 %"
+  right after a buy halved the balance from before the buy; the engine now tracks when each wallet's last trade
+  settled and trusts the cache only if it was refreshed after that. Buys are no longer vetoed on such a cache either:
+  the chain refuses what the wallet cannot pay.
+- **After our own fill the warm router source re-reads that token's curve or pool once** — the next quote was built
+  on the snapshot from before the fill and the chain refused the sell; one re-read, then the live channel is
+  trusted again. A quote that still fails is retried once on a fresh chain read.
+- **Phones get no trading-wallet chip in the top bar** — below 480 px it showed an icon without a balance and cut the
+  app name to "Termi…"; the bottom Wallets tab already opens the same dialog.
+- **Portfolio totals stay exact below a million DEGEN** — `3K` next to `2,587.76` hid the actual value; above a
+  million the compact form returns with the full value in the tooltip.
+- **Change columns in the Screener table are 88 px** — `+1,400.3%` is nine characters and the 72 px column cut its
+  sign; compacting big moves would hide the decimal people compare.
+- **The Screener maker filter takes a pasted `maw1…` or emoji address** — the only way to filter was clicking a
+  trade, so a known wallet could not be looked up; the chip then shows both spellings (03 §6).
+- **`CandleChart` leaves negative price and mcap ticks blank** — the scale margins under a series near zero (and the
+  stacked trade markers) printed `−0.0₅4999` and `−30K` on the axis; prices are never negative.
+- **The embed plot takes its measured height** — the old fixed 74 px allowance for the header and footer missed the
+  chart's own toolbar and credit line under Geist, so the time axis ran under the caption.
+- **App titles, the embed caption and notifications use `BRAND.short`** — "Degen Screener" was hardcoded and
+  survived the rebrand.
+
+## pump, nft · The MAW redesign — 2026-12-20
+
+### Versions
+
+No new dependencies: both apps take the MAW look from `@degen/ui` (MAW is the kit's default since the same day).
+
+### Decisions
+
+- **The board and Explore open with a fluted-glass hero, and the most interesting item sits inside the ripple** —
+  the coin closest to graduation on Pump, the drop minting now (or the next one) on the Market. It replaces the
+  "King of the Trench" plate and gives the first screen one thing to look at, the way the MAW site does.
+- **Calm copy and no `[ … ]` markings** — "Launch coin", "Launch collection", "No sales yet." instead of
+  "Deploy coin", "Radio silent…", `[ UNIT-02 ]`; the trench vocabulary belonged to «Trench Ops». Items without a
+  name read `#12`, not `LOT #0012`, because the number is what people type and share.
+- **Pages use one shrinkable grid column (`.pump-page`, `.nft-page`), in the components layer** — a grid's
+  implicit `auto` track grew to the min-content of tab rows and amount fields and scrolled 390 px phones sideways;
+  the frame is layered so `pb-*`, `gap-*` and `grid-cols-*` on a page still win (unlayered, it cancelled the
+  bottom padding that keeps content above the sticky trade and launch bars).
+- **Emoji addresses are accepted wherever a person types an account and never leave the app** — the royalty
+  recipient, admin-mint recipients and allowlist CSVs take `maw1…` (any case) or the emoji form, and the chain,
+  URLs and allowlist roots get the canonical lowercase `maw1…`, so an allowlist pasted in emoji has the same root
+  as the same list in `maw1…`. Emoji routes (`/profile/<emoji>`, `/u/<emoji>`) redirect to the `maw1…` URL so
+  links stay one shape.
+- **A recipient list is split by lines, commas and semicolons first, and by spaces only for `maw1…` chunks** —
+  the SDK ignores spaces inside an emoji address, and a copied emoji address with gaps must stay one recipient.
+- **A genesis account shows no join date** — the indexer has no first-seen time for genesis accounts and the API
+  answers `joinedAt: 0`, which rendered as "joined 57y ago".
+- **The mint button opens with the first block inside the phase, not with the timer** — the timer runs on the
+  estimated chain clock, but the wallet simulates the mint against the latest block, which can be a block older
+  than the start; a click at 00:00:00 failed "mint not live". The button reads "Opening…" until a block in the
+  phase exists, and a status older than 15 s never holds it.
+- **Position wrappers around images instead of `absolute` on the image** — `NftImage` sets `relative`, and with
+  plain class joining `relative` won, so the collection avatar never overlapped its banner.
+
+## waitlist · Direct X sign-in on mawchain.com — 2026-12-21
+
+### Versions
+
+- `jsonc-parser` 3.3.1 (latest on npm, already in the lockfile through other tools), dev dependency of
+  `@degen/waitlist`: the build reads `wrangler.jsonc`, which has comments and trailing commas.
+
+### Decisions
+
+- **The site has one public host, `https://mawchain.com`** — the owner is moving the site from workers.dev to the
+  domain. The live Worker still called `degen-waitlist.mawchain.workers.dev` its own while it was served on the
+  apex, so every sign-in start from the apex was refused ("Origin not allowed") and X would have sent people back
+  to workers.dev without their OAuth cookie. `SITE_URL`, the Custom Domain in `routes` and the build origin are
+  now the same host, `workers_dev` is off, and `www` is a zone redirect rule rather than a second host of the
+  Worker. A test keeps `SITE_URL` and the Custom Domain equal and under `brand.domain`.
+- **The build takes its origin from `wrangler.jsonc`** — canonical and OG URLs, `robots.txt` and `sitemap.xml`
+  of the live site named workers.dev because the deploy was built with a hand-set `WAITLIST_SITE_URL`. A
+  testnet build now reads `SITE_URL` from the Worker config (`scripts/site-url.ts`); `WAITLIST_SITE_URL` still
+  overrides it.
+- **"Continue with X" goes straight to X: `GET /api/auth/x/start` answers with the consent screen** — the owner
+  asked for a direct X login that connects cleanly. The tap is a plain top-level navigation; the Worker sets the
+  state cookie and redirects to X in the same response, with no JSON round trip and no script between the tap
+  and X. `POST /api/auth/x/start` stays for the Turnstile path, where a token has to travel first.
+- **The direct start runs only for a navigation from the site itself** — Fetch Metadata must say `same-origin`
+  or `none` (typed or bookmarked), mode `navigate`, destination `document`; browsers that send none of these
+  pass. A link from another site, an image or frame, or the same Worker on another host lands on the waitlist
+  panel without touching the OAuth cookie, so a third-party page cannot start or reset someone's sign-in.
+- **`limited` is a sign-in result** — a rate-limited direct start or callback used to come back as "failed",
+  which tells people X is down; now the panel says "Too many tries" (`WaitlistXResult`, `@degen/types` 0.21.0).
+- **The panel drops its spinner when the page comes back from the back-forward cache** — after Back from X's
+  consent screen the button kept spinning.
+- **The X Client ID lives in `wrangler.jsonc`** — `wrangler deploy` replaces dashboard variables (no
+  `keep_vars`), so an id typed in the dashboard would vanish on the next deploy; the secret stays a Worker
+  secret.
+
+## waitlist · The panel after the first live sign-in — 2026-12-21
+
+- **The X picture is fetched with `redirect: 'manual'`** — the first live sign-in showed the first letter instead of
+  the picture: workerd refuses `redirect: 'error'` unless the `fetch_redirect_error` compatibility flag is on, so
+  every `GET /api/me/avatar` threw and answered `NO_AVATAR`. `'manual'` hands back a 3xx, which is not `ok`, so
+  redirects are still never followed. The test upstream now refuses `'error'` the way workerd does; the old code
+  fails the picture test.
+- **Signed out, the panel is one line and Continue with X** — the owner's request: no preview card, no "post your
+  card" and no fine print about what is read (the privacy page keeps it).
+- **Signed in, one row says who you are and where you stand** — the X picture (or the first letter), the name and
+  `@handle` on the left, the spot and "of N in line" on the right, in the site's sans and display type; the
+  uppercase mono labels and the mono number read as a different component. The picture is fetched once and
+  shared by the row (as a data: URL) and the card.
+
+## waitlist · The ink look and the Glass / Ink switch — 2026-12-21
+
+- **A second look for the site, switched live from the top bar** — the owner asked for a version of the site in
+  the style of the ink promo reel (black, cyan halftone, the white mark) and a switch to compare it live. Both
+  looks are on every page; Glass stays the default until the owner picks. No new dependencies.
+- **The look lives on `<html>` and is set before the first paint by `public/look.js`** — the pages are
+  prerendered and the CSP allows no inline scripts, so a tiny same-origin classic script at the top of
+  `<head>` reads `?look=` or the saved choice and sets `data-look` and `data-theme`. The alternatives were a
+  CSP hash (one more thing to keep in sync with every page) or a Worker rewrite of the HTML (the asset server
+  serves pages without the Worker). Glass costs nothing extra; ink costs one small cached request.
+- **`?look=ink` in a link opens and remembers the look** — so the ink version can be sent to someone without
+  telling them where the switch is.
+- **Both backdrops are in the markup and CSS picks one** — the switch is instant, the prerendered page is right
+  before React runs, and the halftone canvas only gets a WebGL context once it is shown.
+- **The halftone is live WebGL, not images** — the reel's look is a dot screen over moving pictures; baked images
+  would be megabytes per page and still. Two passes keep phones cool: the noise at a quarter of the CSS size,
+  the dot screen at up to 2× within 2.6 megapixels, 30 fps at most, only while on screen. A CSS dot screen
+  stands in without WebGL, a still frame under reduced motion.
+- **Dots shrink behind text instead of a dark scrim** — text reads, and the picture stays a halftone (a scrim
+  greys the dots). The box is measured from the visible words with a Range, so a full-width heading block
+  does not black out the whole hero.
+- **`--maw-black` (`#03080B`) is a brand constant** — the reel prints on near-black, not the deep teal ink of
+  the app variant; the site maps `--mud-950` to it under the ink look and keeps every other ink token.
+- **Accents that are ink on glass use `--chem`** — on glass `--chem` is the same ink, so nothing changes there;
+  on ink they turn cyan instead of disappearing on black.
+- **The share card follows the look** — in ink the picture sits in the throat of a still whirlpool, printed by
+  the same renderer; without WebGL the card is plain black with the same type.
+- **One dim page print under the sections, not plain black and not more heroes** — the owner found the plain
+  black under the heroes flat and asked for one whole page that does not tire the eyes. A single fixed canvas
+  per page prints a large, dim smoke (deep-cyan dots at 45% opacity, calmer behind the reading column) and
+  heroes and bands fade into it. It is still while the reader reads: the picture follows the scroll position
+  and is drawn only on scroll, resize and a look switch, so it costs nothing on a still page.
+- **The chain page leads with markets, not speed** — the owner wants the emphasis off speed. The title is
+  "Markets, built in" and the lead names the native markets first; one-second finality stays a fact in the
+  lead and in the consensus section.
+- **Ink prints on paper: the reel inverted** — the owner found the black site heavy and asked for the same
+  look in light colours, as an inversion. The page is ice paper, cards are white paper, the dots stay cyan and
+  merge into ink where the reel had ice, type and the mark are ink. The ink look now keeps the light
+  `@degen/ui` theme (`data-theme="maw"`) and only swaps the page and card fills, so no component needs a third
+  palette; the black-field version, its ink theme and its cyan accents are dropped. `--maw-black` stays as
+  the reel's field. The faint page print and the heroes' fades carry over unchanged.
+- **The big figures (`≈ 1 s`, `maw1`) are plain type in both looks** — the owner found the dot-screened
+  figures ugly.
+- **A brighter page print was tried and dropped** — a full-strength print under every section, with the dots
+  shrinking around each block of words, made the page loud; the owner asked to go back.
+- **The ink paper is pale sky (`--maw-sky`, `#C4ECFA`), not ice** — on ice the white cards melted into the
+  page; the owner asked for a bluer page or brighter dots. The sky paper keeps ink type far above AA and lets
+  white cards (now near-opaque) stand off it; the faint page print goes from 45% to 70%. A brand constant, not
+  a `color-mix()`, because the halftone reads its paper colour through a 2D canvas, which older in-app
+  browsers may not parse for `color-mix()`.
+
+## waitlist · Copy that says what the chain is for — 2026-12-21
+
+- **The tagline names the job, not the speed** — "A layer-1 for launching and trading coins. Trades settle in about
+  a second. Same rules for every coin." replaces "A layer-1 built for fast markets…". A review of 28 chain sites
+  (owner research, 2026-12-21) showed the clear ones lead with what the chain is for and back it with one or two
+  proofs; "fast markets" did not tell a visitor what they would do here.
+- **A "Rules, not promises" block on the home page** — the four rules every launched coin follows, each checked
+  against 01-chain-spec §8 and 02 §1.6: no mint key and no admin, a dev buy capped at 10% of the curve, the LP
+  burned at graduation, boosts that never touch trending. They are the reasons to trust a coin here, and before
+  this they were only on /chain/ and in product facts. The block reuses the shared-kit grid; no new styles.
+- **Plain words over internals** — "salt", "grinds", "constant-product", "hops", "escrowed", "federated
+  lock-and-mint with threshold attesters" and "one config file names the network" are rewritten in plain words
+  with the benefit first (for example "burns the LP, so nobody can pull it"). Facts and numbers are unchanged.
+- **"One wallet" instead of "one address" and "one SDK"** — for a trader the point is that every app signs in
+  with the same wallet; the SDK stays as the builders' line on /ecosystem/.
+- **Two FAQ entries** — "What makes it different?" and "When does it open?", the two questions a visitor asks
+  after "What is it?". The answer to the second names nodes and validators, not the testnet (03 §11.4).
+
+## waitlist · The glass look printed in halftone — 2026-12-21
+
+- **Glass heroes, bands and the share card are halftone fluted glass** — the owner asked for the glass look in
+  the style of a reference banner: solid cyan on the left fading into white halftone dots on the right, with
+  vertical rib bands. The halftone renderer of the ink look gains a `flutes` picture (ribs four dots wide, each
+  mirroring the light behind it, lit on one edge) and a square screen, so both looks share one canvas, one
+  shader pair and one WebGL context per hero; a look switch swaps the picture and colours in place.
+- **The light stops at 0.78 of full** — at full light the white dots merge into a flat white block; capped,
+  the brightest dots touch and leave small cyan stars between them, as in the reference.
+- **On glass the clearing behind text is padded and softer** — the ink look's tight clearing showed as a cyan
+  rectangle on the smooth glass gradient; reaching past the words and fading over 1.8× the edge keeps one
+  gradient while small type stays on clean cyan.
+- **The smooth CSS glass leaves the site's heroes** — before the first frame and without WebGL a still CSS dot
+  screen stands in for both looks, so the page never morphs from smooth glass into dots. The share card keeps
+  the smooth glass as its no-WebGL stand-in. `GlassBackdrop` stays in `@degen/ui` for the apps; the OG images
+  are unchanged.
+- **The page emblem hides once the print is live** — its white rings disappear in white dots; the print is the
+  page hero's picture, as in the ink look.
+
+## waitlist · Straight rib lines and a page print on glass — 2026-12-21
+
+- **Ribs print as dot columns** — the owner found the vertical lines of the reference banner too faint at the
+  top of the glass heroes. A rib is now four dot columns with a lit first column (a line of fine dots even on
+  solid cyan) and a shaded last one, and the glass screen samples the light at each dot's centre, so every
+  column is one even line of round dots instead of slivers cut by a soft edge.
+- **Glass gets a page print** — the owner did not like the flat cyan between the heroes. `PageField` now prints
+  in both looks: on glass the same fluted glass at half the light and 85% opacity, calmer behind the reading
+  column (0.5 on desktop, 0.6 on phones, where the text spans the screen). Its ribs share the heroes' grid, so a
+  hero fades into it without a seam.
+
+## waitlist · The glass page print is smoke, not ribs — 2026-12-21
+
+- **Under the sections glass prints the ink look's smoke in white dots** — the owner found the fluted glass
+  carried down the whole page too much, liked the sharper ribs in the heroes, and asked for a calm, clean
+  page print like the ink look's. `PageField` prints one picture (large marbled smoke, fine 45° dots, calmer
+  behind the reading column) in both looks and only swaps the colours: white dots on the glass cyan at 70%
+  opacity, pale cyan on sky paper as before. The ribs stay in heroes and bands.
+
+## waitlist · An even light for the glass print — 2026-12-21
+
+- **The glass light is nearly even** — the owner found too much white on the right of the glass heroes (the
+  light rose to merged dots there, and the clearing behind text left that side as the only print). The light
+  now runs from 0.2 to 0.32 across the width, capped at 0.46, so dots stay under about half a cell everywhere
+  and the ribs carry the picture. The reference banner's full cyan-to-white ramp is dropped for this.
+- **Gentler, tighter clearing behind text** — at 0.8 of the ink strength, with a short pad and edge, the dots
+  behind words shrink to specks and the lit rib lines keep running through, so the print reads as one even
+  sheet and the text stays clean.
+- **Rings at half strength on glass** — at full strength a ring merged the dots it crossed into a white band,
+  most of all on phones where the mark sits near the top.
+- **Share card** — the same even print, a little dimmer (`gain` 0.8), cleared behind the spot and its lines
+  on the left; the name and handle get a halo of the page cyan, since the print runs on behind them.
+
+## waitlist · Scattered glass, and the ink hero print down the page — 2026-12-21
+
+- **Glass lights up in scattered patches** — the owner found the even light far too white and asked for
+  chaotic placement with much less white and lines that still show somewhere. Most of the glass is now clean
+  cyan; a slow warped noise (fbm, sampled per rib column so patches keep the fluted look) lights loose patches
+  up to 0.36, and about two in five ribs carry a broken lit line in runs of varying length. The light no longer
+  rises to one side at all. The share card drops its 0.8 dimming, since the print is sparse on its own.
+- **Ink page print is the page's own hero picture** — the owner asked for the top pattern across the whole
+  site, only less contrasting. `PageField` reads the scene and seed from the first hero canvas (`data-scene`,
+  `data-seed`) and prints that picture at the hero's dot size and picture scale; cumulus get a low horizon so
+  they fill the screen. Softer than the hero: plain `--maw-cyan` dots (no ink where dots merge) at 45% opacity.
+  Reading the DOM keeps the page's scene in one place (its hero) instead of a second map in `SiteShell`.
+- **Glass page print unchanged** — white marbled smoke in fine dots at 70%; the owner's notes were about the
+  heroes there.
+
+## waitlist · Clouds on the ink home page — 2026-12-22
+
+- **The ink home hero prints cumulus, not the whirlpool** — the owner wanted the home page to match the
+  other pages. Clouds rise from a low horizon (0.3, seed 7) so they reach around the title on a tall hero;
+  the page print follows the hero, so the clouds run on down the page.
+- **The mark is cleared like text** — the whirlpool left an empty throat for the mark; clouds do not, and on
+  phones a dark cloud sat behind it. `textBox` now also counts elements flagged `[data-keep]`, and the lens
+  carries the flag, so the print clears around the mark as it does around the words.
+- **The 404 and the ink share card keep the whirlpool** — the ask was the home page.
+
+## waitlist · A brighter ink look — 2026-12-22
+
+- **Deeper sky paper** — the owner asked for the ink look a little brighter. `--maw-sky` goes from `#C4ECFA` to
+  `#B0E6FB` (and `MAW_COLORS.sky`): a more saturated sky, still pale enough for ink type (secondary text stays
+  above 9:1) and white cards still stand off it. Only the waitlist's ink look, its share card and its
+  `theme-color` use this constant. Compared side by side with `#B3E7FB` and `#A3E2FA`; the deeper one read
+  too blue under the white cards.
+- **Page print at 60%** — the hero's picture down the page reads a little stronger, still well under the hero.
+- **The dots keep `--maw-cyan`** — a brighter dot colour would need a new brand constant; the paper and the
+  page print were enough for "a little brighter".
+
+## waitlist · More white in the glass look — 2026-12-22
+
+- **More dots in the glass heroes** — the owner found the scattered print too empty. The patches start at a
+  lower noise level (0.39 instead of 0.5) and about half of the ribs carry a broken lit line. The cap on dot
+  size stays, so patches grow in area and never merge into the white block the owner rejected earlier.
+- **Brighter clouds behind the sections** — the glass page print goes to 95% opacity, gain 0.8 and 7 px cells
+  (from 70%, 0.62 and 6 px). A gain of 0.95 was tried and merged into solid white at the screen edges. On phones the clearing behind the
+  reading column is 0.7 on glass (0.4 on ink), since text there sits right on the clouds.
+
+## waitlist · A transition after the home hero — 2026-12-22
+
+- **The manifesto sits on a sheet** — the owner found no transition after the first screen, one continuous
+  page. The section under the hero is now one plain colour (ice on glass, the brand cyan in ink) and the dots
+  of the page grow into it and shrink back out, so the change is made of the site's own halftone, close to the
+  cyan-to-white banner the owner gave as the reference.
+- **Edges are WebGL fields, not SVG** — ribs at different heights need thousands of dots, too heavy for
+  prerendered markup; the renderer already prints them, drifts them slowly and stops off screen.
+- **One sheet a page** — more would turn the break into a pattern; other pages keep their heroes as they are.
+
+## waitlist · Blocks with transactions, two spellings of one address — 2026-12-22
+
+- **Blocks show what is in them** — the owner found the moving blocks unclear and the tilted FINAL under them
+  crooked. A block is now a card with four named transactions; loose ones slide into the open block, and the
+  commit line closes it with a straight Final footer inside the card. Kinds only, no heights or amounts, so the
+  drawing does not imitate a feed (03 §10).
+- **A state tick instead of a CSS loop** — a loop of one step needs identical blocks. A one-second React tick
+  gives each block its own transactions; all blocks sit on one moving belt, since separate transitions drifted
+  apart on a loaded device.
+- **Text and emoji are two equal plates that swap** — the emoji line read as decoration under the address. Now
+  both forms have the same size and weight, trade places once when they come into view, and a button between
+  them ("Same account") does it again. The legend of the text form stays on `/chain/` only.
+
+## waitlist, ui · One-line addresses, a readable top bar — 2026-12-22
+
+- **Both address forms sit on one line** — the owner asked for it. The type is sized by the plate (container
+  units), so 42 characters and 22 emoji both run edge to edge at any width. That needs the full card width, so
+  the plates are always stacked; the side-by-side layout of `/chain/` is gone. The emoji lose their tiles here
+  only: the wallet keeps the tiled grid, where people compare emoji one by one.
+- **The site's bars are 92% ice** — halftone dots showed through the menu and its text was hard to read.
+- **`-webkit-backdrop-filter` goes before `backdrop-filter`** — in the reverse order Lightning CSS drops the
+  standard property, so Chrome showed bars, overlays, buttons and toasts of `@degen/ui` without blur. Fixed in
+  the four component files, with a test on the order.
+
+## waitlist · Fixes from the design audit — 2026-12-22
+
+- **Small type leaves the print** — measured over the real pixels, captions under the app icons fell to 1:1 on the
+  dark blots of the ink look, and the spec sheet flickered on the dots. Both now sit on a card; the picture itself is
+  unchanged, because the owner wants it bright.
+- **Reveal starts below the fold and has no stagger on phones** — a flick used to land on an empty screen for about
+  half a second.
+- **The caption about rings is tied to the ring canvas** — with the halftone running no ring is drawn, so the line
+  "Each ring is a block" described nothing.
+- **An unknown refusal of the waitlist API reads in plain words** — the SDK message ("request failed with HTTP 404")
+  is for developers.
+- **Top bar and footer align with the page grid** — on a 1920 px screen the logo stood 364 px left of the headline.
+
+## waitlist, ui · One look: glass — 2026-12-22
+
+- **The site keeps glass only** — the owner picked it after comparing both looks on the real pages. The switch,
+  `?look=`, the pre-paint script, the ink scenes of the halftone shader, the ink share card and `--maw-sky` are
+  deleted rather than hidden: a second look doubled every visual check. Git history keeps them (last in 1ad71c3).
+- **A saved ink choice is ignored** — the script that read it is gone, so everyone lands on glass.
+- **Small type gets a card or a glow, the picture stays bright** — the owner wants bright clouds, so the page print
+  is not dimmed. The bonding curve, its stages, the stack and the privacy lists moved onto cards; leads and
+  eyebrows that stand on the page have a glow of the page cyan.

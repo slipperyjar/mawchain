@@ -41,6 +41,21 @@ describe('DegenFaucet (02 §3.1)', () => {
     );
   });
 
+  it('refuses a 2xx answer that is not JSON', async () => {
+    const f = fake(
+      () =>
+        new Response('<!doctype html><title>x</title>', {
+          status: 200,
+          headers: { 'content-type': 'text/html' },
+        }),
+    );
+    const err = await new DegenFaucet({ baseUrl: 'https://f.example/api', fetch: f.fetch })
+      .status()
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(FaucetError);
+    expect(err).toMatchObject({ status: 502, code: 'BAD_RESPONSE' });
+  });
+
   it('sends the cookie, posts only the intent and parses the claim', async () => {
     const f = fake(() => Response.json(claim(), { status: 202 }));
     const faucet = new DegenFaucet({ baseUrl: 'https://f.example/api', fetch: f.fetch });

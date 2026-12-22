@@ -1,17 +1,19 @@
 /**
- * App chrome of Degen Bridge (03 §8): TESTNET strip, top bar with the pontoon patch, ⌘K search,
- * network status, Degen wallet button and connect modal, mobile tab bar, footer, toasts. External
- * wallets (EVM, Solana) connect from the form, next to their side.
+ * App chrome of MAW Bridge (03 §8, §11): TESTNET strip, top bar with the bridge mark, ⌘K search,
+ * network status, the chain wallet button and connect modal, mobile tab bar, footer, toasts.
+ * External wallets (EVM, Solana) connect from the form, next to their side. Pages render on a
+ * fluted glass stage under the top bar.
  */
 import { useCallback, useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { Activity, ArrowLeftRight, History } from 'lucide-react';
-import { CHAIN, getEnv } from '@degen/config';
+import { BRAND, CHAIN, getEnv } from '@degen/config';
 import { useDegen, useNetworkStatus, useWallet } from '@degen/react';
 import type { SocketStatus, WalletKind } from '@degen/sdk';
 import {
   AppShell,
   ConnectWalletModal,
+  GlassBackdrop,
   WalletButton,
   type LiveStatus,
   type MobileTab,
@@ -55,6 +57,14 @@ function useSocketStatus(): SocketStatus {
 const liveStatus = (s: SocketStatus): LiveStatus =>
   s === 'open' ? 'live' : s === 'reconnecting' || s === 'connecting' ? 'reconnecting' : 'offline';
 
+/** Tab title per route: "History · MAW Bridge". */
+export function pageTitle(pathname: string): string {
+  const app = `${BRAND.short} Bridge`;
+  if (pathname.startsWith('/tx/')) return `Transfer · ${app}`;
+  const hit = NAV.find((n) => n.to !== '/' && n.match(pathname));
+  return hit ? `${hit.label} · ${app}` : app;
+}
+
 export function BridgeShell() {
   const { api } = useDegen();
   const wallet = useWallet();
@@ -65,6 +75,9 @@ export function BridgeShell() {
   const search = useCallback((q: string, signal: AbortSignal) => api.search(q, signal), [api]);
 
   useEffect(() => startAutoReconnect(), []);
+  useEffect(() => {
+    document.title = pageTitle(pathname);
+  }, [pathname]);
   useEffect(() => watchOtherTabs(), []);
   useEffect(() => {
     if (wallet.status === 'connected') closeConnect();
@@ -117,7 +130,12 @@ export function BridgeShell() {
         />
       }
     >
-      <Outlet />
+      <div className="bridge-stage">
+        <div className="bridge-stage__glass">
+          <GlassBackdrop variant="page" />
+        </div>
+        <Outlet />
+      </div>
       <ConnectWalletModal
         open={modal.open}
         onClose={closeConnect}

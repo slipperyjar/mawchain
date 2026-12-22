@@ -13,6 +13,8 @@ import (
 	"cosmossdk.io/depinject"
 	"cosmossdk.io/log"
 	storetypes "cosmossdk.io/store/types"
+	circuitante "cosmossdk.io/x/circuit/ante"
+	circuitkeeper "cosmossdk.io/x/circuit/keeper"
 	nftkeeper "cosmossdk.io/x/nft/keeper"
 	upgradekeeper "cosmossdk.io/x/upgrade/keeper"
 	abci "github.com/cometbft/cometbft/abci/types"
@@ -89,6 +91,7 @@ type App struct {
 	AuthzKeeper           authzkeeper.Keeper
 	ConsensusParamsKeeper consensuskeeper.Keeper
 	NFTKeeper             nftkeeper.Keeper
+	CircuitBreakerKeeper  circuitkeeper.Keeper
 
 	// IBC (manual wiring, see ibc.go).
 	IBCKeeper      *ibckeeper.Keeper
@@ -159,6 +162,7 @@ func New(
 		&app.AuthzKeeper,
 		&app.ConsensusParamsKeeper,
 		&app.NFTKeeper,
+		&app.CircuitBreakerKeeper,
 		&app.TokenKeeper,
 		&app.AMMKeeper,
 		&app.LaunchpadKeeper,
@@ -172,9 +176,12 @@ func New(
 
 	app.App = appBuilder.Build(db, traceStore, baseAppOptions...)
 
-	// Soulbound NFTs and module-account escrow are guarded on x/nft MsgSend (01 §10): the
-	// decorator runs after the default ante chain built by the tx config module.
+	// After the default ante chain built by the tx config module: Msg type URLs disabled in
+	// x/circuit are refused before they reach the mempool (baseapp refuses them at execution too,
+	// nested ones included), then soulbound NFTs and module-account escrow are guarded on x/nft
+	// MsgSend (01 §10).
 	app.SetAnteHandler(nftlaunchante.WrapAnteHandler(app.AnteHandler(),
+		circuitante.NewCircuitBreakerDecorator(&app.CircuitBreakerKeeper),
 		nftlaunchante.NewSoulboundDecorator(app.NFTLaunchKeeper, app.AuthKeeper, app.BankKeeper)))
 
 	if err := app.registerIBCModules(); err != nil {

@@ -19,7 +19,7 @@ export interface ProgressBarProps {
   className?: string;
 }
 
-/** Bonding-curve progress with the `[ 64% TO GRADUATION ]` marking (P07 §3). */
+/** Bonding-curve progress with the `64% TO GRADUATION` label (P07 §3). */
 export function ProgressBar({
   valueBps,
   label = '{pct} TO GRADUATION',
@@ -51,7 +51,7 @@ export function ProgressBar({
         <div className="dg-progress__fill" style={{ width: `${bps / 100}%` }} />
         <div className="dg-progress__ticks" aria-hidden />
       </div>
-      <span className="dg-mark dg-progress__label">[ {text} ]</span>
+      <span className="dg-mark dg-progress__label">{text}</span>
     </div>
   );
 }

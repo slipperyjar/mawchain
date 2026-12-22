@@ -26,6 +26,8 @@ describe('embed link', () => {
       tf: EMBED_DEFAULTS.tf,
       mode: 'price',
     });
+    expect(parseEmbedUrl(`/embed/${TA}`, '?theme=light').theme).toBe('light');
+    expect(parseEmbedUrl(`/embed/${TA}`, '?theme=neon').theme).toBe('dark');
     expect(parseEmbedUrl('/embed/not-a-ta', '').ta).toBeNull();
     expect(parseEmbedUrl('/t/abc', '').ta).toBeNull();
   });
@@ -33,6 +35,9 @@ describe('embed link', () => {
   it('builds the iframe code with escaped user text', () => {
     expect(embedUrl(TA, { tf: '1h' })).toBe(
       `${links().screener.embed(TA)}?tf=1h&mode=price&theme=dark`,
+    );
+    expect(embedUrl(TA, { theme: 'light' })).toBe(
+      `${links().screener.embed(TA)}?tf=15m&mode=price&theme=light`,
     );
     const html = iframeSnippet(TA, '"><script>x</script>', { height: 320 });
     expect(html).toContain('height="320"');
@@ -87,8 +92,8 @@ describe('social card and meta', () => {
 
   it('injects escaped meta tags into the SPA shell', () => {
     const t = token(1, { name: '<b>Bad</b>', symbol: 'A"B' });
-    const m = tokenMeta(t, 'https://screener.degen.example');
-    expect(m.image).toBe(`https://screener.degen.example/og/${TA}.png`);
+    const m = tokenMeta(t, 'https://screener.mawchain.com');
+    expect(m.image).toBe(`https://screener.mawchain.com/og/${TA}.png`);
     const html =
       '<html><head><title>Degen Screener</title>\n<meta name="description" content="x" />\n</head><body></body></html>';
     const out = injectMeta(html, m);

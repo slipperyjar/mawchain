@@ -41,11 +41,7 @@ const RISK_TONE = { normal: undefined, warn: 'wait', danger: 'down' } as const;
 
 export function DecodedMessage({ msg, index }: { msg: DecodedMsg; index: number }) {
   return (
-    <article
-      className="notch border border-line bg-mud-900 p-card"
-      data-testid="decoded-msg"
-      data-type-url={msg.typeUrl}
-    >
+    <article className="scan-card p-card" data-testid="decoded-msg" data-type-url={msg.typeUrl}>
       <header className="flex flex-wrap items-center gap-2 pb-2">
         <span className="dg-mono text-12 text-bone-faint">#{index + 1}</span>
         <h3 className="text-16 font-semibold text-bone">{msg.title}</h3>

@@ -164,7 +164,11 @@ func (a Asset) Validate(kind ChainKind) error {
 	if err := tokentypes.ValidateDecimals(a.Decimals); err != nil {
 		return ErrInvalidParams.Wrapf("asset %s: %v", a.OriginAddress, err)
 	}
-	for name, v := range map[string]sdkmath.Int{"min_amount": a.MinAmount, "max_per_tx": a.MaxPerTx, "daily_limit": a.DailyLimit} {
+	for _, f := range []struct {
+		name  string
+		value sdkmath.Int
+	}{{"min_amount", a.MinAmount}, {"max_per_tx", a.MaxPerTx}, {"daily_limit", a.DailyLimit}} {
+		name, v := f.name, f.value
 		if v.IsNil() || !v.IsPositive() {
 			return ErrInvalidParams.Wrapf("asset %s: %s must be positive", a.OriginAddress, name)
 		}

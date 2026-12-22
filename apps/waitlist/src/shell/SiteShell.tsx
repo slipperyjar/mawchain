@@ -10,6 +10,7 @@ import { Footer, Mark, MobileTabBar, Toaster, cn, type MobileTab } from '@degen/
 import { BookOpen, Boxes, Map, Waves } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useReveal } from '../lib/reveal.ts';
+import { PageField } from '../sections/halftone.tsx';
 
 export type SitePage =
   'home' | 'waitlist' | 'chain' | 'ecosystem' | 'roadmap' | 'privacy' | 'notfound';
@@ -57,6 +58,7 @@ export function SiteShell({ page, children }: { page: SitePage; children: ReactN
   useReveal();
   return (
     <div className="dg-shell dg-shell--tabs wl-shell" data-app="waitlist">
+      <PageField />
       <a className="dg-skip" href="#main">
         Skip to content
       </a>

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://degen.example/schemas/peers.v1.json",
+  "$id": "https://mawchain.com/schemas/peers.v1.json",
   "title": "Degen network manifest (peers.json, 02 §13)",
   "description": "Published by infra/ansible (publish role) at https://<rpc host>/peers.json and as a snapshot in apps/hub/public. Read by infra/public/install.sh, the hub docs (P16) and external validators.",
   "type": "object",

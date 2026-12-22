@@ -1,22 +1,31 @@
 /**
- * Profile (P11 §1): `.degen` name, linked X, created coins, held coins (portfolio), replies
- * across coins (`/comments?author=`), and editing your own display name, bio and avatar (media
- * upload). Profile text is untrusted and rendered as plain text.
+ * Profile (P11 §1): `.degen` name, linked X, the `maw1…` address with its emoji form (02 §8.1),
+ * created coins, held coins (portfolio), replies across coins (`/comments?author=`), and editing
+ * your own display name, bio and avatar (media upload). Profile text is untrusted and rendered as
+ * plain text. `/profile/<emoji address>` opens the same page under the canonical `maw1…` URL.
  */
 import { DENOM } from '@degen/config';
 import { useDegen, usePortfolio, useWallet } from '@degen/react';
-import { ApiError, isAddress } from '@degen/sdk';
+import {
+  ApiError,
+  fromEmojiAddress,
+  isAddress,
+  looksLikeEmojiAddress,
+  toEmojiAddress,
+} from '@degen/sdk';
 import type { Address, Comment, Position, Profile } from '@degen/types';
 import {
   Amount,
   Button,
   Compact,
   CopyButton,
+  EmojiAddress,
   EmptyState,
+  Eyebrow,
   ErrorState,
   Input,
   Modal,
-  NotchedCard,
+  GlassCard,
   Skeleton,
   Tabs,
   Textarea,
@@ -28,7 +37,7 @@ import {
   shortAddress,
 } from '@degen/ui';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useParams } from '@tanstack/react-router';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LinkButton } from '../components/LinkButton';
 import { TokenCard } from '../components/TokenCard';
@@ -106,7 +115,7 @@ function ReplyRow({ c }: { c: Comment }) {
         <TimeAgo ts={c.createdAt} className="text-bone-faint" suffix=" ago" />
       </div>
       <p className="m-0 whitespace-pre-line break-words text-14 text-bone-dim">
-        {body || (c.imageUrl ? '[ image ]' : '')}
+        {body || (c.imageUrl ? 'Image' : '')}
       </p>
     </li>
   );
@@ -183,7 +192,7 @@ function EditProfile({
     <Modal
       open={open}
       onClose={onClose}
-      eyebrow="[ PROFILE ]"
+      eyebrow="Profile"
       title="Edit profile"
       dismissible={!busy}
       footer={
@@ -252,10 +261,36 @@ function EditProfile({
   );
 }
 
+/** The canonical `maw1…` address of an emoji address in the URL, or null. */
+export function emojiRouteTarget(param: string): string | null {
+  if (!looksLikeEmojiAddress(param)) return null;
+  try {
+    return fromEmojiAddress(param);
+  } catch {
+    return null;
+  }
+}
+
+/** Emoji form of an account address; null when the SDK refuses it. */
+function emojiOf(address: string): string | null {
+  try {
+    return toEmojiAddress(address);
+  } catch {
+    return null;
+  }
+}
+
 export function ProfilePage() {
   const { addr } = useParams({ from: '/profile/$addr' });
+  const navigate = useNavigate();
+  const fromEmoji = useMemo(() => emojiRouteTarget(addr), [addr]);
+  useEffect(() => {
+    if (fromEmoji)
+      void navigate({ to: '/profile/$addr', params: { addr: fromEmoji }, replace: true });
+  }, [fromEmoji, navigate]);
   const valid = isAddress(addr);
   const address = valid ? (addr as Address) : null;
+  const emoji = useMemo(() => (valid ? emojiOf(addr) : null), [valid, addr]);
   const wallet = useWallet();
   const profile = useProfile(address);
   const created = useCreated(address);
@@ -265,10 +300,11 @@ export function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const own = wallet.address !== null && wallet.address === address;
 
+  if (fromEmoji) return null;
   if (!valid) return <NotFoundPage what="profile" />;
   if (profile.error && !(profile.error instanceof ApiError && profile.error.status === 404)) {
     return (
-      <div className="mx-auto w-full max-w-[720px] px-4 py-10">
+      <div className="pump-page max-w-[720px]">
         <ErrorState message={errorLine(profile.error)} onRetry={() => void profile.refetch()} />
       </div>
     );
@@ -279,22 +315,28 @@ export function ProfilePage() {
   const held = (portfolio?.positions ?? []).filter((x) => BigInt(x.balance || '0') > 0n);
 
   return (
-    <div className="mx-auto grid w-full max-w-[1120px] gap-gap-lg px-4 py-5 md:px-6">
-      <NotchedCard strong marking={own ? 'YOU' : undefined}>
+    <div className="pump-page max-w-[1120px]">
+      <GlassCard strong marking={own ? 'You' : undefined}>
         {profile.isLoading ? (
           <Skeleton height={88} />
         ) : (
           <div className="flex flex-wrap items-start gap-4">
-            <TokenAvatar src={p?.avatar ?? null} seed={addr} alt="Avatar" size={88} />
-            <div className="grid min-w-0 flex-1 gap-1">
-              <h1 className="m-0 truncate font-display text-28 uppercase text-bone">
+            <span className="pump-card__avatar">
+              <TokenAvatar src={p?.avatar ?? null} seed={addr} alt="Avatar" size={88} />
+            </span>
+            <div className="grid min-w-0 flex-1 gap-1.5">
+              <Eyebrow>Profile</Eyebrow>
+              <h1 className="m-0 truncate text-28 font-semibold tracking-tight text-bone md:text-36">
                 {shown ?? (p?.name ? displayName(p.name) : shortAddress(addr))}
               </h1>
-              {p?.name && shown && <span className="text-14 text-chem">{displayName(p.name)}</span>}
-              <span className="flex items-center gap-1 font-mono text-13 text-bone-faint">
-                {shortAddress(addr)}
+              {p?.name && shown && (
+                <span className="text-14 font-medium text-bone">{displayName(p.name)}</span>
+              )}
+              <span className="flex items-start gap-1 font-mono text-13 text-bone-dim">
+                <span className="min-w-0 break-all">{addr}</span>
                 <CopyButton value={addr} label="Copy address" />
               </span>
+              {emoji && <EmojiAddress emoji={emoji} display="short" className="text-16" />}
               {p?.x && (
                 <a
                   href={`https://x.com/${encodeURIComponent(p.x.handle)}`}
@@ -311,9 +353,15 @@ export function ProfilePage() {
                 </p>
               )}
               {p && (
-                <span className="mark mt-2">
-                  {p.createdTokens} coins deployed · joined{' '}
-                  <TimeAgo ts={p.joinedAt} suffix=" ago" />
+                <span className="mt-2 text-13 text-bone-faint">
+                  {p.createdTokens === 1 ? '1 coin launched' : `${p.createdTokens} coins launched`}
+                  {/* 0 = first seen in genesis or unknown: no join date to show */}
+                  {p.joinedAt > 0 && (
+                    <>
+                      {' '}
+                      · joined <TimeAgo ts={p.joinedAt} suffix=" ago" />
+                    </>
+                  )}
                 </span>
               )}
             </div>
@@ -321,13 +369,13 @@ export function ProfilePage() {
               <div className="flex flex-wrap gap-2">
                 <Button onClick={() => setEditing(true)}>Edit profile</Button>
                 <LinkButton href="/create" variant="primary">
-                  Deploy coin
+                  Launch coin
                 </LinkButton>
               </div>
             )}
           </div>
         )}
-      </NotchedCard>
+      </GlassCard>
 
       <Tabs<ProfileTab>
         label="Profile"
@@ -336,7 +384,11 @@ export function ProfilePage() {
         items={[
           { id: 'created', label: 'Created', badge: created.data?.length },
           { id: 'held', label: 'Held', badge: held.length || undefined },
-          { id: 'replies', label: 'Replies', badge: replies.items.length || undefined },
+          {
+            id: 'replies',
+            label: 'Replies',
+            badge: replies.hasNextPage ? undefined : replies.items.length || undefined,
+          },
         ]}
         renderPanel={(id) => {
           if (id === 'created') {
@@ -351,7 +403,7 @@ export function ProfilePage() {
               );
             const list = created.data ?? [];
             return list.length === 0 ? (
-              <EmptyState compact phrase="Nothing deployed yet." seed={addr} />
+              <EmptyState compact phrase="No coins launched yet." seed={addr} />
             ) : (
               <div className="grid gap-gap md:grid-cols-2">
                 {list.map((t) => (
@@ -383,7 +435,7 @@ export function ProfilePage() {
               />
             );
           return replies.items.length === 0 ? (
-            <EmptyState compact phrase="Radio silent." seed={`${addr}-replies`} />
+            <EmptyState compact phrase="No replies yet." seed={`${addr}-replies`} />
           ) : (
             <div className="grid gap-3">
               <ul className="m-0 list-none p-0">

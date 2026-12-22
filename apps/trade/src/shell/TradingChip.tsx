@@ -15,28 +15,33 @@ export function TradingChip() {
   const balances = useBalancesOf(selected.map((w) => w.address));
 
   if (st.status === 'loading') return null;
+  // on phones the Wallets tab of the bottom bar does this, and the top bar keeps the app name
   if (st.status === 'empty' || st.status === 'unavailable')
     return (
-      <Button
-        size="sm"
-        variant="secondary"
-        icon={<Plus size={14} strokeWidth={1.5} />}
-        onClick={open}
-      >
-        <span className="hidden md:inline">Trading wallet</span>
-        <span className="md:hidden">Wallet</span>
-      </Button>
+      <span className="hidden md:inline-flex">
+        <Button
+          size="sm"
+          variant="secondary"
+          icon={<Plus size={14} strokeWidth={1.5} />}
+          onClick={open}
+        >
+          Trading wallet
+        </Button>
+      </span>
     );
+  // below 480 px the chip would be an icon without a balance: the Wallets tab covers it there
   if (st.status === 'locked')
     return (
-      <Button
-        size="sm"
-        variant="secondary"
-        icon={<Lock size={14} strokeWidth={1.5} />}
-        onClick={open}
-      >
-        Unlock
-      </Button>
+      <span className="hidden min-[480px]:inline-flex">
+        <Button
+          size="sm"
+          variant="secondary"
+          icon={<Lock size={14} strokeWidth={1.5} />}
+          onClick={open}
+        >
+          Unlock
+        </Button>
+      </span>
     );
 
   let total = 0n;
@@ -48,22 +53,24 @@ export function TradingChip() {
   }
   const label = st.multi ? `${selected.length} wallets` : (selected[0]?.label ?? 'Pick wallet');
   return (
-    <button
-      type="button"
-      className={cn('dg-walletbtn')}
-      onClick={open}
-      aria-label={`Trading wallet ${label}`}
-      data-testid="trading-chip"
-    >
-      <Wallet size={14} strokeWidth={1.5} aria-hidden className="text-chem" />
-      {known && (
-        <span className="dg-walletbtn__bal dg-mono">
-          {formatAmount(total, DENOM.exponent, { compact: true })}{' '}
-          <span className="dg-unit">{DENOM.display}</span>
-        </span>
-      )}
-      <span className="dg-walletbtn__who hidden md:inline">{label}</span>
-      <ChevronDown size={14} strokeWidth={1.5} aria-hidden />
-    </button>
+    <span className="hidden min-[480px]:inline-flex">
+      <button
+        type="button"
+        className={cn('dg-walletbtn')}
+        onClick={open}
+        aria-label={`Trading wallet ${label}`}
+        data-testid="trading-chip"
+      >
+        <Wallet size={14} strokeWidth={1.5} aria-hidden className="text-chem" />
+        {known && (
+          <span className="dg-walletbtn__bal dg-mono">
+            {formatAmount(total, DENOM.exponent, { compact: true })}{' '}
+            <span className="dg-unit">{DENOM.display}</span>
+          </span>
+        )}
+        <span className="dg-walletbtn__who hidden md:inline">{label}</span>
+        <ChevronDown size={14} strokeWidth={1.5} aria-hidden />
+      </button>
+    </span>
   );
 }

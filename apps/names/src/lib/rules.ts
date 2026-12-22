@@ -58,7 +58,7 @@ export function checkName(input: string): NameCheck {
 // ------------------------------------------------------------------ lookalikes
 
 /**
- * Characters that read alike in the brand fonts (Barlow, Chivo Mono). A name's "skeleton" maps
+ * Characters that read alike in the brand fonts (Geist, Geist Mono). A name's "skeleton" maps
  * every one of them to one representative, so `deqen`, `d3gen` and `degen` share a skeleton.
  */
 const CONFUSABLE: Record<string, string> = {

@@ -1,7 +1,7 @@
 /**
- * The X sign-in result: `?x=` comes back from the X callback. It is read once and removed from the
- * address bar (with a leftover `?ref=` from an old invite link), so a shared URL never carries
- * someone else's state.
+ * The X sign-in result: `?x=` comes back from the X callback, or from a direct start that could not
+ * go on to X. It is read once and removed from the address bar (with a leftover `?ref=` from an old
+ * invite link), so a shared URL never carries someone else's state.
  */
 import type { WaitlistXResult } from '@degen/types';
 
@@ -11,6 +11,7 @@ const X_RESULTS: ReadonlySet<string> = new Set<WaitlistXResult>([
   'expired',
   'failed',
   'closed',
+  'limited',
 ]);
 
 /** Reads `?x=` once on load and strips it (and `?ref=`) from the URL, keeping the hash. */
@@ -49,4 +50,9 @@ export const X_RESULT_TEXT: Record<WaitlistXResult, { ok: boolean; title: string
       text: 'X did not answer. Try again in a minute.',
     },
     closed: { ok: false, title: 'Line paused', text: 'New sign-ups are paused right now.' },
+    limited: {
+      ok: false,
+      title: 'Too many tries',
+      text: 'Wait ten minutes, then sign in again.',
+    },
   };

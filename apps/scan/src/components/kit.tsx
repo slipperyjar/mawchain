@@ -11,10 +11,10 @@ import {
   DataTable,
   EmptyState,
   ErrorState,
+  Eyebrow,
   MonoValue,
   NotchedCard,
   Skeleton,
-  StencilLabel,
   cn,
   shortHash,
   useIsMobile,
@@ -41,10 +41,14 @@ export function PageHead({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-gap pb-gap">
+    <header className="scan-head">
       <div className="min-w-0">
-        <StencilLabel tone="faint">{mark}</StencilLabel>
-        <h1 className="font-display text-28 leading-tight text-bone break-all">{title}</h1>
+        <Eyebrow>{mark}</Eyebrow>
+        <h1
+          className={cn('scan-head__title', typeof title !== 'string' && 'scan-head__title--rich')}
+        >
+          {title}
+        </h1>
         {sub && <div className="pt-1 text-14 text-bone-dim">{sub}</div>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -85,9 +89,7 @@ export function KV({ items }: { items: Array<KVItem | null | false> }) {
         .filter((i): i is KVItem => !!i)
         .map((i) => (
           <div key={i.label} className="contents">
-            <dt className="pt-2 text-13 uppercase tracking-wide text-bone-faint md:py-2">
-              {i.label}
-            </dt>
+            <dt className="scan-id__label pt-2 md:py-2.5">{i.label}</dt>
             <dd className="min-w-0 border-b border-line pb-2 text-14 text-bone break-words md:py-2">
               {i.value}
             </dd>
@@ -98,8 +100,19 @@ export function KV({ items }: { items: Array<KVItem | null | false> }) {
 }
 
 /** Hash shortened on screen, full in the title, with copy; optional in-app link. */
-export function Hash({ value, to, full }: { value: string; to?: string; full?: boolean }) {
-  const text = full ? value : shortHash(value, 8, 6);
+export function Hash({
+  value,
+  to,
+  full,
+  short,
+}: {
+  value: string;
+  to?: string;
+  full?: boolean;
+  /** tight table cells: 6 + 4 characters */
+  short?: boolean;
+}) {
+  const text = full ? value : short ? shortHash(value, 6, 4) : shortHash(value, 8, 6);
   return (
     <span className="inline-flex min-w-0 max-w-full items-center gap-1">
       {to ? (
@@ -215,7 +228,7 @@ export function Rows<T>({
   return (
     <ul aria-label={label} className="flex flex-col gap-2" data-testid="cards">
       {rows.map((r) => (
-        <li key={rowKey(r)} className="notch border border-line bg-mud-900 p-3 text-14">
+        <li key={rowKey(r)} className="scan-card p-3 text-14">
           {card(r)}
         </li>
       ))}

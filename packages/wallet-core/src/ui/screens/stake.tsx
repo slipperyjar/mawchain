@@ -131,7 +131,7 @@ export function Stake() {
 
   return (
     <div className="wl-stack" data-testid="stake">
-      <ScreenHeader mark="UNIT-05" title="Stake" />
+      <ScreenHeader mark="Earn with validators" title="Stake" />
       <FlowSteps
         flow={flow}
         confirmLabel="Sign"

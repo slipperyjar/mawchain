@@ -35,11 +35,11 @@ func (k Keeper) InitGenesis(ctx context.Context, gs types.GenesisState) error {
 		}
 	}
 	for _, q := range gs.Queue {
-		seq, err := k.QueueSeq.Next(ctx)
+		in, err := k.GetInbound(ctx, q.Chain, q.OriginTxId, q.EventIndex)
 		if err != nil {
 			return err
 		}
-		if err := k.Queue.Set(ctx, seq, q); err != nil {
+		if err := k.enqueue(ctx, in.Ta, q); err != nil {
 			return err
 		}
 	}

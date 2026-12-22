@@ -55,7 +55,11 @@ func (t Token) Validate(p Params) error {
 	if _, err := sdk.AccAddressFromBech32(t.Creator); err != nil {
 		return ErrInvalidAddress.Wrapf("creator: %v", err)
 	}
-	for name, admin := range map[string]string{"metadata_admin": t.MetadataAdmin, "mint_admin": t.MintAdmin} {
+	for _, f := range []struct {
+		name  string
+		value string
+	}{{"metadata_admin", t.MetadataAdmin}, {"mint_admin", t.MintAdmin}} {
+		name, admin := f.name, f.value
 		if admin == "" {
 			continue
 		}

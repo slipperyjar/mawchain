@@ -75,7 +75,7 @@ function RecordLink({ icon, url, label }: { icon: ReactNode; url: string; label:
       <span className="nm-records__icon" aria-hidden>
         {icon}
       </span>
-      <span className="dg-mark nm-records__key">{label}</span>
+      <span className="nm-records__key">{label}</span>
       {href ? (
         <a
           className="nm-records__value"

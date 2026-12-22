@@ -3,12 +3,15 @@
  * share, what it can withdraw now, the value in DEGEN and an estimate of the fees earned. LP
  * balances come from the chain, so a position shows even before the indexer has the pool stats.
  */
+import { useMemo } from 'react';
 import { Settings2 } from 'lucide-react';
-import { useBalances, usePool, useWalletState } from '@degen/react';
-import { poolIdFromLpDenom } from '@degen/sdk';
+import { useBalances, useName, usePool, useWalletState } from '@degen/react';
+import { poolIdFromLpDenom, toEmojiAddress } from '@degen/sdk';
 import {
+  AddressLabel,
   Amount,
   Button,
+  EmojiAddress,
   Compact,
   EmptyState,
   ErrorState,
@@ -17,8 +20,10 @@ import {
   Skeleton,
   formatBps,
 } from '@degen/ui';
-import { DENOM } from '@degen/config';
+import { BRAND, DENOM } from '@degen/config';
+import type { Address } from '@degen/types';
 import { RouteButton } from '../components/LinkButton.tsx';
+import { PageHead } from '../components/PageHead.tsx';
 import { PairLabel } from '../components/PairLabel.tsx';
 import { usePoolPosition } from '../hooks/usePoolPosition.ts';
 import { useTokenMeta } from '../hooks/useTokenMeta.ts';
@@ -38,8 +43,8 @@ export function PositionsPage() {
   if (!wallet.account) {
     body = (
       <EmptyState
-        phrase="No wallet, no positions."
-        hint="Connect a wallet to see the pools you provide liquidity to."
+        phrase="Connect to see your positions."
+        hint="Pools you provide liquidity to show up here."
         action={
           <Button variant="primary" onClick={openConnect}>
             Connect wallet
@@ -90,10 +95,37 @@ export function PositionsPage() {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-[1100px] gap-gap-lg px-3 py-4 md:px-6 md:py-5">
-      <NotchedCard title="Positions" marking="UNIT-02 / LP">
-        {body}
-      </NotchedCard>
+    <div className="swap-page swap-page--mid">
+      <PageHead
+        eyebrow={`${BRAND.short} Swap · liquidity`}
+        title="Your positions"
+        lead="Every pool share this wallet holds, what it can withdraw and the fees it earned."
+      >
+        {wallet.account && <Owner address={wallet.account.address} />}
+      </PageHead>
+      {lp.length > 0 && wallet.account && !balances.isLoading && !balances.isError ? (
+        body
+      ) : (
+        <NotchedCard>{body}</NotchedCard>
+      )}
+    </div>
+  );
+}
+
+/** The wallet the page is about: name or `maw1…`, and its emoji spelling (02 §8.1). */
+function Owner({ address }: { address: Address }) {
+  const { name } = useName(address);
+  const emoji = useMemo(() => {
+    try {
+      return toEmojiAddress(address);
+    } catch {
+      return null;
+    }
+  }, [address]);
+  return (
+    <div className="swap-owner" data-testid="owner">
+      <AddressLabel address={address} name={name} />
+      {emoji && <EmojiAddress emoji={emoji} display="short" />}
     </div>
   );
 }
@@ -118,7 +150,11 @@ function PositionRow({ poolId }: { poolId: number }) {
   return (
     <NotchedCard
       title={<PairLabel denom0={pool.denom0} denom1={pool.denom1} />}
-      marking={`#${pool.id} · ${formatBps(pool.feeBps, 2)}`}
+      actions={
+        <span className="font-mono text-12 text-bone-dim">
+          #{pool.id} · {formatBps(pool.feeBps, 2)}
+        </span>
+      }
       data-testid={`position-${pool.id}`}
     >
       <dl className="dg-kv m-0">

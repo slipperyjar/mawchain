@@ -94,7 +94,7 @@ function lookalikeReason(host: string): string | null {
   if (host.split('.').some((l) => l.startsWith('xn--'))) {
     return 'Internationalized (punycode) domain: letters may imitate an official site';
   }
-  // The official domain wrapped inside another registrable domain: swap.degen.example.evil.io.
+  // The official domain wrapped inside another registrable domain: swap.mawchain.com.evil.io.
   if (host.includes(`${DOMAIN}.`) || host.includes(`${DOMAIN}-`)) {
     return `The address contains ${DOMAIN} but belongs to another domain`;
   }

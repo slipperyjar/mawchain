@@ -9,12 +9,14 @@ import { QueryClient } from '@tanstack/react-query';
 import { RouterProvider, createMemoryHistory, createRouter } from '@tanstack/react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DegenProvider } from '@degen/react';
+import { BRAND } from '@degen/config';
 import {
   DegenApi,
   DegenClient,
   DegenSocket,
   getNetwork,
   toBech32,
+  toEmojiAddress,
   type EncodeObject,
   type FetchLike,
   type Signer,
@@ -229,6 +231,28 @@ describe('bridge page', () => {
     expect(screen.getByRole('button', { name: 'Connect Local EVM wallet' })).toBeEnabled();
   });
 
+  it('shows where a deposit lands in both spellings when an emoji address is typed', async () => {
+    renderApp(fake(), '/?from=evm-local&to=degen&asset=USDC');
+    const user = userEvent.setup();
+    const recipient = await screen.findByTestId('recipient');
+    // the connected wallet is the default recipient: its emoji spelling is shown next to it
+    const dest = await screen.findByTestId('destination');
+    expect(within(dest).getByTestId('destination-address')).toHaveTextContent(ME);
+    expect(within(dest).getByRole('img', { name: 'Emoji address' })).toBeInTheDocument();
+    const other = toBech32(new Uint8Array(20).fill(9));
+    await user.clear(recipient);
+    await user.click(recipient);
+    await user.paste(toEmojiAddress(other));
+    await waitFor(() => expect(screen.getByTestId('destination-address')).toHaveTextContent(other));
+    expect(screen.getByTestId('destination')).toHaveTextContent('Emoji address resolves to');
+  });
+
+  it('cuts a linked amount to the decimals of the asset', async () => {
+    renderApp(fake(), '/?from=evm-local&to=degen&asset=USDC&amount=1.12345678', false);
+    const amount = (await screen.findByTestId('amount')) as HTMLInputElement;
+    await waitFor(() => expect(amount.value).toBe('1.123456'));
+  });
+
   it('shows the pause banner and blocks the CTA while paused', async () => {
     const f = fake();
     f.paused = true;
@@ -249,7 +273,7 @@ describe('bridge page', () => {
     await user.type(recipient, ME);
     // the field error and the disabled CTA both say it
     expect(
-      await screen.findAllByText('This is a Degen address; the destination is Local EVM'),
+      await screen.findAllByText(`This is a ${BRAND.short} address; the destination is Local EVM`),
     ).toHaveLength(2);
     expect(recipient).toHaveAttribute('aria-invalid', 'true');
     await user.clear(recipient);
@@ -299,7 +323,7 @@ describe('bridge page', () => {
   it('status page shows breakers, backlog and reserves', async () => {
     renderApp(fake(), '/status', false);
     expect(await screen.findByRole('heading', { name: 'Bridge status' })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getAllByText(/BACKED/).length).toBeGreaterThan(0));
+    await waitFor(() => expect(screen.getAllByText('Backed').length).toBeGreaterThan(0));
     expect(screen.getByText('Withdrawals waiting for signatures').nextSibling).toHaveTextContent(
       '1',
     );

@@ -1,4 +1,4 @@
-# Degen Screener — setup
+# MAW Screener — setup
 
 Manual steps to put the screener on Netlify. The app has no secrets: every value below is public configuration.
 
@@ -37,7 +37,7 @@ domain is live; a preview URL (`*.netlify.app`) needs that origin added to the A
    `curl -sI https://screener.{DOMAIN}/t/<ta>` shows `frame-ancestors 'none'`.
 3. `curl -sI https://screener.{DOMAIN}/og/<ta>.png` answers `200` with `content-type: image/png`. A `302` to
    `/og-default.png` means the function failed: open Functions → `og` → logs. If the log says a font file is missing,
-   set `OG_FONTS_DIR` to the directory that holds `chivo-mono-latin-400-normal.woff` inside the function bundle; if
+   set `OG_FONTS_DIR` to the directory that holds `geist-mono-latin-400-normal.woff` inside the function bundle; if
    it says `@resvg/resvg-js` cannot load its binding, check that `external_node_modules` in `netlify.toml` still
    lists it.
 4. `curl -s https://screener.{DOMAIN}/t/<ta> | grep 'og:image'` shows the token's tags (edge function

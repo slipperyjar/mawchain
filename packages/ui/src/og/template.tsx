@@ -6,7 +6,8 @@ import { markSvg } from '../brand/mark';
 import { compareDec, decToNumber } from '../lib/decimal';
 import { cleanText } from '../lib/sanitize';
 import { generateTopo } from '../lib/topo';
-import { COLORS } from '../tokens';
+import { COLORS, MAW_COLORS, MAW_GLASS } from '../tokens';
+import { flutedGlassSvg } from './maw';
 
 export interface OgStat {
   label: string;
@@ -17,13 +18,13 @@ export interface OgInput {
   /** main line, e.g. token name; untrusted text is cleaned and clipped */
   title: string;
   subtitle?: string | null;
-  /** app patch in the corner; omit for the network-wide card */
+  /** app icon in the corner; omit for the network-wide card */
   insignia?: InsigniaApp | null;
   /** up to 4 stat blocks (values are pre-formatted strings) */
   stats?: OgStat[];
-  /** stencil status mark, e.g. "ON CURVE" → `[ ON CURVE ]` */
+  /** status label under the app name, e.g. "ON CURVE" */
   tag?: string | null;
-  /** seed for the topo background (default: title) */
+  /** kept for callers of the earlier card; the glass background needs no seed */
   seed?: string;
   /** mini chart top-right: closes as Dec strings, oldest first (2+ points); colour from the sign */
   spark?: string[] | null;
@@ -38,19 +39,19 @@ export function topoSvg(
   seed: string,
   width: number,
   height: number,
-  stroke: string = COLORS['line-strong'],
+  stroke: string = MAW_COLORS.white,
 ): string {
   const lines = generateTopo({ seed, width, height, cell: 14 });
   const paths = lines
     .map(
       (l) =>
-        `<path d="${l.d}" stroke="${l.major ? COLORS.olive : stroke}" stroke-width="${l.major ? 1.4 : 1}"/>`,
+        `<path d="${l.d}" stroke="${stroke}" stroke-opacity="${l.major ? 0.7 : 0.35}" stroke-width="${l.major ? 1.4 : 1}"/>`,
     )
     .join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><g fill="none" stroke-linejoin="round">${paths}</g></svg>`;
 }
 
-const mark = (text: string) => `[ ${cleanText(text, 28).toUpperCase()} ]`;
+const label = (text: string) => cleanText(text, 28).toUpperCase();
 
 export const OG_SPARK = { width: 420, height: 170 } as const;
 
@@ -60,7 +61,7 @@ export function sparkSvg(closes: readonly string[]): string | null {
   if (pts.length < 2) return null;
   const first = pts[0] as string;
   const last = pts[pts.length - 1] as string;
-  const stroke = compareDec(last, first) >= 0 ? COLORS.up : COLORS.down;
+  const stroke = compareDec(last, first) >= 0 ? COLORS['up-fill'] : COLORS['down-fill'];
   const vals = pts.map(decToNumber);
   const min = Math.min(...vals);
   const max = Math.max(...vals);
@@ -103,7 +104,8 @@ export function ogText(text: string, size: number): ReactNode {
   );
 }
 
-/** Satori element tree of the 1200×630 OG card (flexbox subset only). */
+/** Satori element tree of the 1200×630 OG card (flexbox subset only): fluted cyan glass, the
+ *  ink testnet strip, the app icon on a glass tile, ink type in Geist, stats on glass. */
 export function ogTemplate(input: OgInput): ReactNode {
   const title = cleanText(input.title, 48) || BRAND.name;
   const subtitle = cleanText(input.subtitle ?? '', 90);
@@ -111,8 +113,9 @@ export function ogTemplate(input: OgInput): ReactNode {
     .slice(0, 4)
     .map((s) => ({ label: cleanText(s.label, 18), value: cleanText(s.value, 16) }));
   const app = input.insignia ?? null;
-  const appLabel = app ? INSIGNIA[app].label : BRAND.short;
+  const appLabel = app ? INSIGNIA[app].label : 'Chain';
   const spark = input.spark ? sparkSvg(input.spark) : null;
+  const c = MAW_COLORS;
   return (
     <div
       style={{
@@ -120,44 +123,50 @@ export function ogTemplate(input: OgInput): ReactNode {
         height: OG_HEIGHT,
         display: 'flex',
         flexDirection: 'column',
-        backgroundColor: COLORS['mud-950'],
-        color: COLORS.bone,
-        fontFamily: 'Barlow Semi Condensed',
+        backgroundColor: c.page,
+        color: c.ink,
+        fontFamily: 'Geist',
         position: 'relative',
       }}
     >
       <img
-        src={dataUri(topoSvg(input.seed ?? title, OG_WIDTH, OG_HEIGHT))}
+        src={dataUri(flutedGlassSvg(OG_WIDTH, OG_HEIGHT))}
         width={OG_WIDTH}
         height={OG_HEIGHT}
-        style={{ position: 'absolute', left: 0, top: 0, opacity: 0.55 }}
+        style={{ position: 'absolute', left: 0, top: 0 }}
       />
       {spark ? (
-        <img
-          src={dataUri(spark)}
-          width={OG_SPARK.width}
-          height={OG_SPARK.height}
-          style={{ position: 'absolute', right: 56, top: 120 }}
-        />
+        <div
+          style={{
+            display: 'flex',
+            position: 'absolute',
+            right: 56,
+            top: 104,
+            padding: 16,
+            borderRadius: 24,
+            backgroundColor: MAW_GLASS.fill,
+            border: `1px solid ${MAW_GLASS.edge}`,
+          }}
+        >
+          <img src={dataUri(spark)} width={OG_SPARK.width} height={OG_SPARK.height} />
+        </div>
       ) : null}
       <div
         style={{
           display: 'flex',
           position: 'relative',
-          height: 40,
+          height: 44,
           alignItems: 'center',
-          paddingLeft: 56,
-          paddingRight: 56,
-          backgroundColor: COLORS['mud-900'],
-          borderBottom: `1px solid ${COLORS.line}`,
-          fontFamily: 'Chivo Mono',
+          justifyContent: 'center',
+          backgroundColor: c.ink,
+          fontFamily: 'Geist Mono',
           fontSize: 18,
-          letterSpacing: 2,
-          color: COLORS['bone-faint'],
+          letterSpacing: 1,
+          color: c.ice,
         }}
       >
-        <span style={{ color: COLORS.wait }}>[ TESTNET ]</span>
-        <span style={{ marginLeft: 16 }}>TOKENS HAVE NO VALUE</span>
+        <span style={{ color: c['cyan-hi'] }}>TESTNET</span>
+        <span style={{ marginLeft: 16 }}>Tokens have no value</span>
       </div>
       <div
         style={{
@@ -165,7 +174,7 @@ export function ogTemplate(input: OgInput): ReactNode {
           position: 'relative',
           flexDirection: 'column',
           flexGrow: 1,
-          padding: '48px 56px 44px',
+          padding: '44px 56px 40px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -176,54 +185,36 @@ export function ogTemplate(input: OgInput): ReactNode {
               height: 88,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: COLORS['mud-850'],
-              border: `2px solid ${COLORS.olive}`,
+              borderRadius: 26,
+              backgroundColor: MAW_GLASS.fill,
+              border: `1px solid ${MAW_GLASS.edge}`,
             }}
           >
             <img
-              src={dataUri(app ? insigniaSvg(app, { size: 60 }) : markSvg({ size: 60 }))}
-              width={60}
-              height={60}
+              src={dataUri(app ? insigniaSvg(app, { size: 56 }) : markSvg({ size: 56 }))}
+              width={56}
+              height={56}
             />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 24 }}>
+            <span style={{ display: 'flex', fontSize: 40, letterSpacing: -1 }}>
+              <span style={{ fontWeight: 600 }}>{BRAND.short}</span>
+              <span style={{ marginLeft: 12, color: c['ink-dim'] }}>{appLabel}</span>
+            </span>
             <span
               style={{
-                fontFamily: 'Saira Stencil One',
-                fontSize: 40,
-                letterSpacing: 2,
-                textTransform: 'uppercase',
+                fontFamily: 'Geist Mono',
+                fontSize: 18,
+                letterSpacing: 1.5,
+                color: c['ink-dim'],
               }}
             >
-              {appLabel}
+              {label(input.tag ?? BRAND.name)}
             </span>
-            {input.tag ? (
-              <span
-                style={{
-                  fontFamily: 'Chivo Mono',
-                  fontSize: 18,
-                  letterSpacing: 2,
-                  color: COLORS.chem,
-                }}
-              >
-                {mark(input.tag)}
-              </span>
-            ) : (
-              <span
-                style={{
-                  fontFamily: 'Chivo Mono',
-                  fontSize: 18,
-                  letterSpacing: 2,
-                  color: COLORS['bone-faint'],
-                }}
-              >
-                {mark(BRAND.name)}
-              </span>
-            )}
           </div>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', marginTop: 44, flexGrow: 1 }}>
-          <span style={{ fontSize: 88, fontWeight: 700, lineHeight: 1, letterSpacing: -1 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', marginTop: 40, flexGrow: 1 }}>
+          <span style={{ fontSize: 92, fontWeight: 600, lineHeight: 1, letterSpacing: -4 }}>
             {title}
           </span>
           {subtitle ? (
@@ -231,9 +222,8 @@ export function ogTemplate(input: OgInput): ReactNode {
               style={{
                 display: 'flex',
                 fontSize: 34,
-                fontWeight: 500,
-                color: COLORS['bone-dim'],
-                marginTop: 16,
+                color: c['ink-dim'],
+                marginTop: 18,
               }}
             >
               {ogText(subtitle, 34)}
@@ -242,51 +232,52 @@ export function ogTemplate(input: OgInput): ReactNode {
         </div>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex' }}>
-            {stats.map((s) => (
+            {stats.map((st) => (
               <div
-                key={s.label}
+                key={st.label}
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  marginRight: 48,
-                  paddingLeft: 16,
-                  borderLeft: `2px solid ${COLORS['line-strong']}`,
+                  marginRight: 16,
+                  padding: '14px 22px',
+                  borderRadius: 20,
+                  backgroundColor: MAW_GLASS.fill,
+                  border: `1px solid ${MAW_GLASS.edge}`,
                 }}
               >
                 <span
                   style={{
-                    fontFamily: 'Chivo Mono',
-                    fontSize: 18,
-                    letterSpacing: 2,
-                    color: COLORS['bone-faint'],
+                    fontFamily: 'Geist Mono',
+                    fontSize: 16,
+                    letterSpacing: 1.5,
+                    color: c['ink-dim'],
                     textTransform: 'uppercase',
                   }}
                 >
-                  {s.label}
+                  {st.label}
                 </span>
                 <span
                   style={{
                     display: 'flex',
-                    fontFamily: 'Chivo Mono',
-                    fontSize: 40,
-                    fontWeight: 500,
+                    fontFamily: 'Geist Mono',
+                    fontSize: 38,
                     marginTop: 4,
                   }}
                 >
-                  {ogText(s.value, 40)}
+                  {ogText(st.value, 38)}
                 </span>
               </div>
             ))}
           </div>
           <span
             style={{
-              fontFamily: 'Chivo Mono',
+              fontFamily: 'Geist Mono',
               fontSize: 16,
-              letterSpacing: 2,
-              color: COLORS['bone-faint'],
+              letterSpacing: 1,
+              color: c['ink-dim'],
             }}
           >
-            TESTNET. NOT FINANCIAL ADVICE.
+            Testnet. Not financial advice.
           </span>
         </div>
       </div>

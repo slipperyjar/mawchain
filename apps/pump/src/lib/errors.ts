@@ -2,6 +2,7 @@
  * One humanizer for everything a Pump action can throw: chain tx errors (02 §10 via the SDK),
  * curve math refusals (same error names as the chain), wallet, API and validation errors.
  */
+import { BRAND } from '@degen/config';
 import {
   ApiError,
   HUMANIZED,
@@ -14,7 +15,10 @@ import {
 import type { Humanized } from '@degen/ui';
 
 const WALLET_TEXT: Record<string, Humanized> = {
-  NOT_INSTALLED: { title: 'Wallet not found', hint: 'Install Degen Wallet, Keplr or Leap' },
+  NOT_INSTALLED: {
+    title: 'Wallet not found',
+    hint: `Install ${BRAND.short} Wallet, Keplr or Leap`,
+  },
   NOT_CONNECTED: { title: 'Wallet not connected', hint: 'Connect a wallet first' },
   REJECTED: { title: 'Request rejected', hint: 'Approve it in your wallet to continue' },
   SUPERSEDED: { title: 'Connection replaced', hint: 'Another connection attempt started' },

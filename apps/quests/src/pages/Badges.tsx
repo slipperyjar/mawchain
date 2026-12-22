@@ -7,14 +7,15 @@ import type { BadgeView } from '@degen/types';
 import {
   Badge,
   Button,
+  cleanText,
   EmptyState,
   ErrorState,
+  Eyebrow,
+  formatCount,
+  links,
   MonoValue,
   NotchedCard,
   SkeletonText,
-  cleanText,
-  formatCount,
-  links,
 } from '@degen/ui';
 import { Check, ExternalLink, Minus } from 'lucide-react';
 import { useState } from 'react';
@@ -136,9 +137,10 @@ export function BadgesPage() {
 
   return (
     <main className="qs-page">
-      <header className="flex flex-col gap-2">
+      <header className="qs-head">
+        <Eyebrow>Testnet campaign</Eyebrow>
         <h1 className="qs-page__title">Badges</h1>
-        <p className="text-14 text-bone-dim">
+        <p className="qs-head__lead">
           Season badges are soulbound NFTs: they land in your wallet and cannot be sent or sold.
         </p>
       </header>

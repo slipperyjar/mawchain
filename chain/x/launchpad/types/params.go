@@ -67,10 +67,11 @@ func (p Params) MaxDevBuyTokens() sdkmath.Int {
 
 // Validate checks the parameters, including that a fresh curve can graduate into a pool.
 func (p Params) Validate() error {
-	for name, v := range map[string]sdkmath.Int{
-		"total_supply": p.TotalSupply, "initial_virtual_token": p.InitialVirtualToken,
-		"initial_real_token": p.InitialRealToken, "initial_virtual_quote": p.InitialVirtualQuote,
-	} {
+	for _, f := range []struct {
+		name  string
+		value sdkmath.Int
+	}{{"total_supply", p.TotalSupply}, {"initial_virtual_token", p.InitialVirtualToken}, {"initial_real_token", p.InitialRealToken}, {"initial_virtual_quote", p.InitialVirtualQuote}} {
+		name, v := f.name, f.value
 		if v.IsNil() || !v.IsPositive() {
 			return ErrInvalidParams.Wrapf("%s must be positive", name)
 		}

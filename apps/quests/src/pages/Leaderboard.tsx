@@ -4,9 +4,10 @@ import {
   AddressLabel,
   DataTable,
   EmptyState,
+  Eyebrow,
+  formatCount,
   MonoValue,
   NotchedCard,
-  formatCount,
   type Column,
 } from '@degen/ui';
 import { useLeaderboard, useSessionAddress } from '../lib/hooks.ts';
@@ -59,9 +60,10 @@ export function LeaderboardPage() {
 
   return (
     <main className="qs-page">
-      <header className="flex flex-col gap-2">
+      <header className="qs-head">
+        <Eyebrow>Testnet campaign</Eyebrow>
         <h1 className="qs-page__title">Leaderboard</h1>
-        <p className="text-14 text-bone-dim">
+        <p className="qs-head__lead">
           {data?.season ? `${data.season.name}. ` : ''}Ties go to whoever got there first. Accounts
           under review are off the board until cleared.
         </p>

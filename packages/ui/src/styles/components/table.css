@@ -3,8 +3,11 @@
 .dg-table {
   position: relative;
   min-width: 0;
-  border: 1px solid var(--line);
-  background: var(--mud-900);
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: var(--radius-card);
+  background: var(--mud-solid);
+  box-shadow: var(--shadow-glass);
+  overflow: hidden;
 }
 .dg-table__scroll {
   overflow: auto;
@@ -14,6 +17,11 @@
 .dg-table__inner {
   min-width: max-content;
   width: 100%;
+}
+/* empty and error states span the visible frame and stay put if the header scrolls */
+.dg-table__state {
+  position: sticky;
+  left: 0;
 }
 .dg-table__head,
 .dg-table__row {
@@ -26,8 +34,8 @@
   top: 0;
   z-index: 2;
   min-height: calc(var(--row-h) - 4px);
-  border-bottom: 1px solid var(--line-strong);
-  background: var(--mud-900);
+  border-bottom: 1px solid var(--line);
+  background: var(--mud-solid);
 }
 .dg-table__th,
 .dg-table__td {
@@ -40,6 +48,7 @@
 .dg-table__th {
   font-family: var(--font-mono);
   font-size: 11px;
+  font-weight: 500;
   letter-spacing: var(--tracking-mark);
   text-transform: uppercase;
   color: var(--bone-faint);
@@ -82,7 +91,7 @@
   left: 0;
   top: 0;
   border-bottom: 1px solid var(--line);
-  background: var(--mud-900);
+  background: var(--mud-solid);
   outline-offset: -2px;
 }
 /* order changes glide (DataTable `animateReorder`); the class is not set with reduced motion */
@@ -98,7 +107,7 @@
 }
 .dg-table__row:hover,
 .dg-table__row:focus-visible {
-  background: var(--mud-850);
+  background: var(--mud-solid-hi);
 }
 /* first column stays visible while scrolling sideways (mobile) */
 .dg-table__head > :first-child,
@@ -117,7 +126,7 @@
 }
 
 /*
- * Row flash: a 10% tone overlay that fades out in 600ms (03 §5); disabled with reduced motion in JS.
+ * Row flash: a tone overlay that fades out in 600ms (03 §5); disabled with reduced motion in JS.
  * The overlay animates opacity only, which runs on the compositor: rows that flash on every live
  * update cost no style or paint work per frame (a background-color animation would, P12 §5).
  */
@@ -159,8 +168,9 @@
 .dg-feed__maker {
   display: inline-flex;
   min-width: 0;
-  padding: 0 2px;
+  padding: 0 4px;
   border: 1px solid transparent;
+  border-radius: 6px;
   background: none;
   color: inherit;
   cursor: pointer;
@@ -179,8 +189,10 @@
   justify-content: center;
   width: 28px;
   height: 28px;
+  border-radius: 50%;
   color: var(--bone-faint);
 }
 .dg-feed__tx:hover {
-  color: var(--chem);
+  background: var(--mud-850);
+  color: var(--bone);
 }

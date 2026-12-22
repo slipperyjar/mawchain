@@ -1,9 +1,9 @@
 /**
  * Coin page banners: hidden by moderators (02 §11), lookalike of a verified ticker (P11 §5),
- * and the post-deploy "DEPLOYED" stamp with Share on X (P11 §2).
+ * and the post-deploy "Deployed" seal with Share on X (P11 §2).
  */
 import { links } from '@degen/sdk';
-import { Button, NotchedCard, StencilLabel, cleanText, shortAddress } from '@degen/ui';
+import { Button, LiveDot, GlassCard, cleanText, shortAddress } from '@degen/ui';
 import { AlertTriangle, EyeOff, Share2 } from 'lucide-react';
 import type { LookalikeHit } from '../../lib/lookalike';
 import { shareOnXUrl } from '../../lib/share';
@@ -12,7 +12,7 @@ import { Stamp } from '../Stamp';
 
 export function HiddenBanner({ onShow }: { onShow: () => void }) {
   return (
-    <NotchedCard strong>
+    <GlassCard strong>
       <div className="flex flex-wrap items-center justify-between gap-3" role="alert">
         <span className="flex items-center gap-2 text-14 text-wait">
           <EyeOff size={18} strokeWidth={1.5} aria-hidden />
@@ -22,10 +22,10 @@ export function HiddenBanner({ onShow }: { onShow: () => void }) {
           Show anyway
         </Button>
       </div>
-      <p className="mark mt-2">
+      <p className="m-0 mt-2 text-13 text-bone-dim">
         Moderation hides coins on this site only. The coin still exists and trades on chain.
       </p>
-    </NotchedCard>
+    </GlassCard>
   );
 }
 
@@ -35,7 +35,7 @@ export function LookalikeWarning({ hit }: { hit: LookalikeHit }) {
   return (
     <div
       role="alert"
-      className="notch flex flex-wrap items-start gap-3 border border-wait bg-wait-soft p-card text-14 text-bone"
+      className="pump-glass flex flex-wrap items-start gap-3 border-wait bg-wait-soft p-card text-14 text-bone"
     >
       <AlertTriangle size={18} strokeWidth={1.5} className="mt-0.5 text-wait" aria-hidden />
       <p className="m-0 min-w-0 flex-1">
@@ -67,15 +67,16 @@ export function DeployedBanner({
   onDismiss: () => void;
 }) {
   return (
-    <div className="notch pump-chem-pulse flex flex-wrap items-center justify-between gap-4 border border-chem bg-mud-850 p-card">
+    <div className="pump-glass pump-chem-pulse flex flex-wrap items-center justify-between gap-4 bg-mud-850 p-card">
       <div className="flex flex-wrap items-center gap-4">
-        <Stamp>DEPLOYED</Stamp>
+        <Stamp>Deployed</Stamp>
         <div className="grid gap-1">
-          <StencilLabel tone="chem" dot>
-            ON CURVE
-          </StencilLabel>
+          <span className="flex items-center gap-2 text-14 font-medium text-bone">
+            <LiveDot size="sm" />
+            Trading on the curve
+          </span>
           <p className="m-0 text-14 text-bone-dim">
-            ${cleanText(symbol, 12)} is live. Share the link so the trench can find it.
+            ${cleanText(symbol, 12)} is live. Share the link so people can find it.
           </p>
         </div>
       </div>

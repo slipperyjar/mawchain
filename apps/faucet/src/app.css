@@ -4,3 +4,265 @@
 @import '@degen/ui/styles.css';
 
 @source "./";
+
+/* MAW layout of the faucet (03 §11): a glass hero, the status column and the step rail. */
+@layer components {
+  .fc-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .fc-hero__inner {
+    display: grid;
+    gap: 24px;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 16px 28px;
+  }
+  .fc-hero__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .fc-hero__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(40px, 8vw, 84px);
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+    color: var(--bone);
+  }
+  .fc-hero__lede {
+    max-width: 520px;
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--bone-dim);
+  }
+  .fc-hero__emblem {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .fc-hero__inner {
+      grid-template-columns: minmax(0, 1fr) 240px;
+      align-items: center;
+      padding: 56px 24px 48px;
+    }
+    .fc-hero__emblem {
+      position: relative;
+      display: block;
+      justify-self: center;
+      width: 104px;
+      height: 104px;
+      color: var(--maw-ink);
+    }
+    .fc-hero__emblem .dg-ripple {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 416px;
+      height: 416px;
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  .fc-body {
+    display: grid;
+    gap: 20px;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 4px 12px 40px;
+  }
+  @media (min-width: 1024px) {
+    .fc-body {
+      grid-template-columns: 340px minmax(0, 1fr);
+      align-items: start;
+      gap: 32px;
+      padding: 8px 24px 56px;
+    }
+    .fc-side {
+      position: sticky;
+      top: calc(var(--testnet-bar-h) + var(--topbar-h) + 16px);
+    }
+  }
+  .fc-side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .fc-side__note {
+    margin: 0;
+    padding: 0 4px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--bone-dim);
+  }
+
+  .fc-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+  }
+  .fc-stats__skeleton {
+    border-radius: 16px;
+  }
+  .fc-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: 16px;
+    background: var(--mud-900);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(var(--maw-blur));
+  }
+  .fc-stat:first-child {
+    grid-column: 1 / -1;
+    background: var(--mud-850);
+  }
+  .fc-stat:first-child .fc-stat__value {
+    font-size: 28px;
+  }
+  .fc-stat__label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: var(--tracking-mark);
+    text-transform: uppercase;
+    color: var(--bone-dim);
+  }
+  .fc-stat__value {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--bone);
+  }
+  .fc-banner {
+    padding: 16px 18px;
+  }
+
+  /* the step rail: a numbered marker per step on a thin line, the card beside it */
+  .fc-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fc-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .fc-step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 36px;
+    bottom: -14px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--maw-glass-edge);
+  }
+  .fc-step--done:not(:last-child)::before {
+    background: var(--maw-ink);
+  }
+  .fc-step__marker {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-top: 14px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: var(--radius-pill);
+    background: var(--mud-850);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--bone);
+    box-shadow: var(--shadow-glass);
+  }
+  .fc-step--now .fc-step__marker,
+  .fc-step--done .fc-step__marker {
+    border-color: var(--maw-ink);
+    background: var(--maw-ink);
+    color: var(--maw-ice);
+  }
+  .fc-step--locked .fc-step__marker {
+    color: var(--bone-dim);
+  }
+  .fc-step--blocked .fc-step__marker {
+    border-color: var(--down);
+    color: var(--down);
+  }
+  .fc-step__card.dg-card {
+    padding: 16px 18px;
+  }
+  .fc-step--locked .fc-step__card {
+    opacity: 0.72;
+  }
+  .fc-step__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+  .fc-step__title {
+    flex: 1;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--bone);
+  }
+  .fc-step__body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--bone-dim);
+  }
+
+  .fc-progress {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fc-progress__stage {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: var(--tracking-mark);
+    text-transform: uppercase;
+    color: var(--bone-faint);
+  }
+  .fc-progress__stage--reached {
+    color: var(--bone);
+  }
+  .fc-progress__sep {
+    padding: 0 2px;
+    color: var(--bone-faint);
+  }
+  .fc-success {
+    padding: 16px;
+    border: 1px solid var(--maw-glass-edge);
+    border-radius: 16px;
+    background: var(--mud-800);
+  }
+}

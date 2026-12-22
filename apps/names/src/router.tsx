@@ -19,9 +19,9 @@ const rootRoute = createRootRoute({
     </NamesShell>
   ),
   notFoundComponent: () => (
-    <main className="nm-page">
-      <EmptyState phrase="Nothing on this map square." />
-    </main>
+    <div className="nm-page">
+      <EmptyState phrase="There is no page here." />
+    </div>
   ),
 });
 

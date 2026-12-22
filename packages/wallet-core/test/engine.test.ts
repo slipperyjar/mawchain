@@ -20,7 +20,7 @@ import fixture from './fixtures/degend-keys.json' with { type: 'json' };
 void FAKE_KDF_NOTE;
 const addr = (name: string, i = 0) =>
   fixture.cases.find((c) => c.name === name && c.index === i)!.address;
-const DAPP = 'https://pump.degen.example';
+const DAPP = 'https://pump.mawchain.com';
 
 function setup(opts: { chain?: FakeChain; store?: MemoryStore } = {}) {
   const chain = opts.chain ?? new FakeChain();
@@ -338,7 +338,7 @@ describe('WalletEngine: provider (02 §5)', () => {
     const { verifyAdr036, buildSignInMessage } = await import('@degen/sdk/auth');
     const { engine } = await connected();
     const message = buildSignInMessage({
-      host: 'pump.degen.example',
+      host: 'pump.mawchain.com',
       address: addr('alice'),
       nonce: 'n0nce-12345',
       issued: new Date().toISOString(),
@@ -366,7 +366,7 @@ describe('WalletEngine: provider (02 §5)', () => {
     const { buildSignInMessage } = await import('@degen/sdk/auth');
     const { engine } = await connected();
     const message = buildSignInMessage({
-      host: 'scan.degen.example',
+      host: 'scan.mawchain.com',
       address: addr('alice'),
       nonce: 'n0nce-12345',
       issued: new Date().toISOString(),

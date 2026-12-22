@@ -289,7 +289,10 @@ export function Thread({
       </div>
 
       <div className="flex items-center justify-between gap-2">
-        <span className="mark">{thread.comments.length} loaded</span>
+        <span className="text-13 text-bone-faint">
+          {thread.comments.length === 1 ? '1 comment' : `${thread.comments.length} comments`}
+          {thread.hasMore ? ' so far' : ''}
+        </span>
         <SegmentedControl<ThreadSort>
           label="Sort comments"
           size="sm"
@@ -314,7 +317,7 @@ export function Thread({
           onRetry={() => void thread.refetch()}
         />
       ) : nodes.length === 0 ? (
-        <EmptyState compact phrase="Radio silent. Be the first to post." seed={ta} />
+        <EmptyState compact phrase="No comments yet. Start the thread." seed={ta} />
       ) : (
         <div className="grid gap-3">
           {nodes.map((n) => (

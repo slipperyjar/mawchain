@@ -163,7 +163,7 @@ export function CoinIcon({
       fill="none"
       stroke="currentColor"
       strokeWidth={COIN.stroke}
-      strokeLinecap="square"
+      strokeLinecap="round"
       className={cn('dg-coin', className)}
       role={title ? 'img' : undefined}
       aria-label={title ?? undefined}
@@ -174,6 +174,7 @@ export function CoinIcon({
       {COIN.paths.map((d) => (
         <path key={d} d={d} />
       ))}
+      <path d={COIN.fill} fill="currentColor" stroke="none" />
     </svg>
   );
 }

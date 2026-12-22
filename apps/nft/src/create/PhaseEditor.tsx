@@ -149,10 +149,10 @@ export function PhaseEditor({
         return (
           <fieldset
             key={f.key}
-            className={cn('grid gap-3 border p-card', mine.length ? 'border-down' : 'border-line')}
+            className={cn('nft-phase gap-3 p-card', mine.length > 0 && 'nft-phase--bad')}
           >
             <legend className="flex items-center gap-2 px-1">
-              <span className="mark">PHASE {i + 1}</span>
+              <span className="text-13 font-semibold text-bone">Phase {i + 1}</span>
               {forms.length > 1 && (
                 <IconButton
                   label={`Remove phase ${i + 1}`}

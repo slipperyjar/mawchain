@@ -24,6 +24,7 @@ import {
 } from './http.ts';
 import {
   deleteEntrant,
+  endSessions,
   entrantByX,
   getEntrant,
   hit,
@@ -56,9 +57,15 @@ const defaultDeps: Deps = {
   now: () => Date.now(),
 };
 
+/**
+ * v2: bound to the X account (`x`) and the session epoch (`ep`), so a token never outlives a
+ * sign-out or names somebody else's row. v1 tokens (id only) are no longer accepted.
+ */
 interface SessionPayload {
-  v: 1;
+  v: 2;
   id: number;
+  x: string;
+  ep: number;
   exp: number;
 }
 
@@ -94,8 +101,31 @@ async function session(ctx: Ctx, db: D1Database): Promise<EntrantRow | null> {
     ctx.cfg.sessionSecret,
     'session',
   );
-  if (!p || p.v !== 1 || typeof p.id !== 'number' || p.exp <= ctx.now) return null;
-  return getEntrant(db, p.id);
+  if (
+    !p ||
+    p.v !== 2 ||
+    typeof p.id !== 'number' ||
+    typeof p.x !== 'string' ||
+    typeof p.ep !== 'number' ||
+    typeof p.exp !== 'number' ||
+    p.exp <= ctx.now
+  ) {
+    return null;
+  }
+  const e = await getEntrant(db, p.id);
+  if (!e || e.x_user_id !== p.x || e.session_epoch !== p.ep) return null;
+  return e;
+}
+
+function sessionToken(ctx: Ctx, e: EntrantRow): Promise<string> {
+  const payload: SessionPayload = {
+    v: 2,
+    id: e.id,
+    x: e.x_user_id,
+    ep: e.session_epoch,
+    exp: ctx.now + SESSION_TTL_MS,
+  };
+  return signToken(payload, ctx.cfg.sessionSecret, 'session');
 }
 
 async function requireSession(ctx: Ctx, db: D1Database): Promise<EntrantRow> {
@@ -131,6 +161,32 @@ async function state(ctx: Ctx, env: Env): Promise<Response> {
   return json({ ...base, total, me });
 }
 
+/** A fresh OAuth state and PKCE verifier: the X authorize URL and the signed cookie that holds them. */
+async function beginX(ctx: Ctx): Promise<{ url: string; cookie: string }> {
+  const { cfg } = ctx;
+  const payload: OAuthPayload = {
+    state: base64url(randomBytes(24)),
+    verifier: base64url(randomBytes(48)),
+    exp: ctx.now + OAUTH_TTL_MS,
+  };
+  const token = await signToken(payload, cfg.sessionSecret, 'x-oauth');
+  const url = authorizeUrl(
+    { clientId: cfg.xClientId, clientSecret: cfg.xClientSecret },
+    `${cfg.siteUrl}${OAUTH_PATH}/callback`,
+    payload.state,
+    await pkceChallenge(payload.verifier),
+  );
+  return {
+    url,
+    cookie: cookie(OAUTH_COOKIE, token, {
+      maxAgeSec: OAUTH_TTL_MS / 1000,
+      path: OAUTH_PATH,
+      secure: secure(cfg),
+    }),
+  };
+}
+
+/** `POST /auth/x/start`: the sign-in start that carries a Turnstile token; answers the X URL. */
 async function startX(ctx: Ctx, env: Env): Promise<Response> {
   const { cfg } = ctx;
   const body = await readJson(ctx.req, cfg.siteUrl);
@@ -144,32 +200,48 @@ async function startX(ctx: Ctx, env: Env): Promise<Response> {
       cfg.turnstileSecret,
       body.turnstileToken,
       clientIp(ctx.req),
+      new URL(cfg.siteUrl).hostname,
     );
   }
-  const payload: OAuthPayload = {
-    state: base64url(randomBytes(24)),
-    verifier: base64url(randomBytes(48)),
-    exp: ctx.now + OAUTH_TTL_MS,
-  };
-  const token = await signToken(payload, cfg.sessionSecret, 'x-oauth');
-  const url = authorizeUrl(
-    { clientId: cfg.xClientId, clientSecret: cfg.xClientSecret },
-    `${cfg.siteUrl}${OAUTH_PATH}/callback`,
-    payload.state,
-    await pkceChallenge(payload.verifier),
-  );
-  return json(
-    { url },
-    {
-      cookies: [
-        cookie(OAUTH_COOKIE, token, {
-          maxAgeSec: OAUTH_TTL_MS / 1000,
-          path: OAUTH_PATH,
-          secure: secure(cfg),
-        }),
-      ],
-    },
-  );
+  const { url, cookie: oauth } = await beginX(ctx);
+  return json({ url }, { cookies: [oauth] });
+}
+
+/**
+ * A top-level navigation that started on the site itself or was typed in, by the Fetch Metadata
+ * headers. Browsers that send none of them pass: there is nothing to tell them apart by.
+ */
+function siteNavigation(req: Request): boolean {
+  const site = req.headers.get('sec-fetch-site');
+  const mode = req.headers.get('sec-fetch-mode');
+  const dest = req.headers.get('sec-fetch-dest');
+  if (mode !== null && mode !== 'navigate') return false;
+  if (dest !== null && dest !== 'document') return false;
+  return site === null || site === 'same-origin' || site === 'none';
+}
+
+/**
+ * `GET /auth/x/start`: the direct sign-in. A tap on "Continue with X" navigates here and the
+ * Worker answers with X's consent screen, one hop, no script in between. It starts the flow only
+ * for a navigation from the site's own origin; a link from another site, an embed or another host
+ * of this Worker lands on the waitlist panel instead. With Turnstile on, the panel solves the
+ * captcha and uses `POST /auth/x/start`.
+ */
+async function startXDirect(ctx: Ctx, env: Env): Promise<Response> {
+  const { cfg } = ctx;
+  const panel = (x?: WaitlistXResult) =>
+    redirect(`${cfg.siteUrl}${WAITLIST_PATH}${x ? `?x=${x}` : ''}#enlist`);
+  if (ctx.url.origin !== cfg.siteUrl || !siteNavigation(ctx.req)) return panel();
+  if (cfg.missing.length > 0 || !env.DB || cfg.paused) return panel('closed');
+  if (cfg.turnstileSecret) return panel();
+  try {
+    await limitByIp(ctx, env.DB, 'start', 10, 10 * 60_000);
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 429) return panel('limited');
+    throw e;
+  }
+  const { url, cookie: oauth } = await beginX(ctx);
+  return redirect(url, [oauth]);
 }
 
 async function callbackX(ctx: Ctx, env: Env): Promise<Response> {
@@ -185,8 +257,8 @@ async function callbackX(ctx: Ctx, env: Env): Promise<Response> {
   const db = env.DB;
   try {
     await limitByIp(ctx, db, 'callback', 20, 10 * 60_000);
-  } catch {
-    return back('failed');
+  } catch (e) {
+    return back(e instanceof ApiError && e.status === 429 ? 'limited' : 'failed');
   }
   const q = ctx.url.searchParams;
   const st = await verifyToken<OAuthPayload>(
@@ -210,11 +282,7 @@ async function callbackX(ctx: Ctx, env: Env): Promise<Response> {
     );
     if (cfg.paused && !(await entrantByX(db, x.id))) return back('closed');
     const { entrant } = await signIn(db, x, ctx.now);
-    const token = await signToken(
-      { v: 1, id: entrant.id, exp: ctx.now + SESSION_TTL_MS } satisfies SessionPayload,
-      cfg.sessionSecret,
-      'session',
-    );
+    const token = await sessionToken(ctx, entrant);
     return back('linked', [sessionCookie(cfg, token, SESSION_TTL_MS / 1000)]);
   } catch (err) {
     console.warn('x sign-in failed', err instanceof Error ? err.message : String(err));
@@ -222,8 +290,11 @@ async function callbackX(ctx: Ctx, env: Env): Promise<Response> {
   }
 }
 
-async function logout(ctx: Ctx): Promise<Response> {
+/** Signs out everywhere: the epoch moves on, so every copy of every session token stops working. */
+async function logout(ctx: Ctx, env: Env): Promise<Response> {
   await readJson(ctx.req, ctx.cfg.siteUrl);
+  const e = env.DB ? await session(ctx, env.DB) : null;
+  if (e && env.DB) await endSessions(env.DB, e.id);
   return noContent([sessionCookie(ctx.cfg, '', 0)]);
 }
 
@@ -291,9 +362,10 @@ export async function handleApi(
   try {
     if (m === 'GET' && path === '/api/state') return await state(ctx, env);
     if (m === 'GET' && path === '/api/health') return health(cfg);
+    if (m === 'GET' && path === '/api/auth/x/start') return await startXDirect(ctx, env);
     if (m === 'POST' && path === '/api/auth/x/start') return await startX(ctx, env);
     if (m === 'GET' && path === '/api/auth/x/callback') return await callbackX(ctx, env);
-    if (m === 'POST' && path === '/api/auth/logout') return await logout(ctx);
+    if (m === 'POST' && path === '/api/auth/logout') return await logout(ctx, env);
     if (m === 'GET' && path === '/api/me/avatar') return await avatar(ctx, env);
     if (m === 'PUT' && path === '/api/me/email') return await email(ctx, env);
     if (m === 'POST' && path === '/api/me/delete') return await remove(ctx, env);

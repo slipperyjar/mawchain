@@ -56,7 +56,7 @@ export function TokenHero({
                 target="_blank"
                 rel="noopener noreferrer nofollow ugc"
                 title={urlHost(l.url)}
-                className="inline-flex items-center gap-1 border border-line bg-mud-900 px-2 py-1 text-13 text-bone hover:border-line-strong"
+                className="chip px-3 py-1 text-13"
               >
                 {l.label}
                 <ExternalLink size={12} strokeWidth={1.5} aria-hidden />

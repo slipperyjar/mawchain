@@ -15,6 +15,12 @@ import { badRequest } from './errors.ts';
 export type MediaKind = 'image' | 'banner' | 'nft';
 export const MAX_SIDE: Record<MediaKind, number> = { image: 1024, banner: 1500, nft: 1024 };
 export const MAX_BYTES = { static: 2 * 1024 * 1024, gif: 4 * 1024 * 1024 };
+/**
+ * Decode budget: 25 megapixels (5,000 × 5,000), every frame of an animation counted. Token logos,
+ * banners and NFT media never need more, and a tiny, highly compressible file must not buy seconds
+ * of CPU in the decoder.
+ */
+export const MAX_INPUT_PIXELS = 25_000_000;
 
 export interface MediaStore {
   readonly kind: 's3' | 'fs' | 'memory';
@@ -129,9 +135,22 @@ export async function processImage(input: Buffer, kind: MediaKind): Promise<Proc
   if (input.length > limit) throw badRequest(`image is larger than ${limit / 1024 / 1024} MB`);
   const animated = fmt === 'gif' || fmt === 'webp';
   const side = MAX_SIDE[kind];
+  let pixels: number;
+  try {
+    // Header only: no pixel is decoded before the budget check.
+    const meta = await sharp(input, { animated, limitInputPixels: false }).metadata();
+    const frameHeight = meta.pageHeight ?? meta.height ?? 0;
+    pixels = (meta.width ?? 0) * frameHeight * (animated ? (meta.pages ?? 1) : 1);
+  } catch {
+    throw badRequest('image could not be decoded');
+  }
+  if (pixels <= 0) throw badRequest('image could not be decoded');
+  if (pixels > MAX_INPUT_PIXELS) {
+    throw badRequest(`image is larger than ${MAX_INPUT_PIXELS / 1_000_000} megapixels`);
+  }
   let out: { data: Buffer; info: OutputInfo };
   try {
-    out = await sharp(input, { animated, limitInputPixels: 64_000_000, failOn: 'error' })
+    out = await sharp(input, { animated, limitInputPixels: MAX_INPUT_PIXELS, failOn: 'error' })
       .rotate()
       .resize({ width: side, height: side, fit: 'inside', withoutEnlargement: true })
       .webp({ quality: 82, effort: 4 })

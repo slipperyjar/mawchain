@@ -97,9 +97,9 @@ func (d SoulboundDecorator) checkSend(ctx sdk.Context, msg *nft.MsgSend) error {
 	return nil
 }
 
-// WrapAnteHandler runs base and then the decorator.
-func WrapAnteHandler(base sdk.AnteHandler, d SoulboundDecorator) sdk.AnteHandler {
-	terminator := func(ctx sdk.Context, _ sdk.Tx, _ bool) (sdk.Context, error) { return ctx, nil }
+// WrapAnteHandler runs base and then the decorators in order.
+func WrapAnteHandler(base sdk.AnteHandler, decorators ...sdk.AnteDecorator) sdk.AnteHandler {
+	chained := sdk.ChainAnteDecorators(decorators...)
 	return func(ctx sdk.Context, tx sdk.Tx, simulate bool) (sdk.Context, error) {
 		if base != nil {
 			var err error
@@ -107,6 +107,9 @@ func WrapAnteHandler(base sdk.AnteHandler, d SoulboundDecorator) sdk.AnteHandler
 				return ctx, err
 			}
 		}
-		return d.AnteHandle(ctx, tx, simulate, terminator)
+		if chained == nil {
+			return ctx, nil
+		}
+		return chained(ctx, tx, simulate)
 	}
 }

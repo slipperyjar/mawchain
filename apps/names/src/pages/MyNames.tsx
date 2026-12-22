@@ -5,7 +5,16 @@
 import { useWallet } from '@degen/react';
 import { msgs } from '@degen/sdk';
 import { formatName } from '@degen/sdk/core';
-import { Badge, Button, Checkbox, EmptyState, ErrorState, Skeleton, useNow } from '@degen/ui';
+import {
+  Badge,
+  Button,
+  Checkbox,
+  EmptyState,
+  ErrorState,
+  Eyebrow,
+  Skeleton,
+  useNow,
+} from '@degen/ui';
 import { Link } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 import { Degen, NameAvatar, YearsPicker } from '../components/bits.tsx';
@@ -36,13 +45,22 @@ export function sortForRenewal(list: readonly NameView[]): NameView[] {
   return [...list].sort((a, b) => a.expiresAt - b.expiresAt || a.name.localeCompare(b.name));
 }
 
+function PageHead({ count }: { count?: number | undefined }) {
+  return (
+    <header className="nm-pagehead">
+      <Eyebrow>{count === undefined ? 'Names' : `${count} name${count === 1 ? '' : 's'}`}</Eyebrow>
+      <h1 className="nm-page__title">My names</h1>
+    </header>
+  );
+}
+
 export function MyNamesPage() {
   const wallet = useWallet();
   const { openConnect } = useConnect();
   if (!wallet.address) {
     return (
-      <main className="nm-page">
-        <h1 className="nm-page__title">My names</h1>
+      <div className="nm-page">
+        <PageHead />
         <EmptyState
           phrase="Connect to see your names."
           action={
@@ -51,7 +69,7 @@ export function MyNamesPage() {
             </Button>
           }
         />
-      </main>
+      </div>
     );
   }
   return <Owned address={wallet.address} />;
@@ -91,8 +109,8 @@ function Owned({ address }: { address: string }) {
   };
 
   return (
-    <main className="nm-page">
-      <h1 className="nm-page__title">My names</h1>
+    <div className="nm-page">
+      <PageHead count={owned.data?.length} />
       {owned.isLoading ? (
         <Skeleton height={160} />
       ) : owned.isError ? (
@@ -191,6 +209,6 @@ function Owned({ address }: { address: string }) {
           </section>
         </>
       )}
-    </main>
+    </div>
   );
 }

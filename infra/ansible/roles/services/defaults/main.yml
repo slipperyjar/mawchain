@@ -20,6 +20,9 @@ services_redis_maxmemory: 1gb
 #     vault_env: api                    # key of vault_services_env holding secrets (DATABASE_URL, …)
 #     vhost: { host: "{{ degen_net.api_host }}", websocket: true }   # public HTTPS via nginx
 #     command: [node, dist/main.js]     # optional
+# The API runs as two apps so the WS fan-out never slows REST down (02 §4): `api` with
+# env API_ROLE=rest and vhost { host: …, ws_port: 8082 }, and `api-ws` with API_ROLE=ws, port 8082
+# and no vhost; nginx sends `vhost.ws_path` (default /v1/ws) to ws_port.
 services_apps: []
 # GHCR login for private images (vault_ghcr_user / vault_ghcr_token, read:packages).
 services_registry: ghcr.io

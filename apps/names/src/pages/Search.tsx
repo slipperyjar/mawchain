@@ -3,9 +3,23 @@
  * availability (`Resolve` + `Price`), the price for 1–5 years, or "Taken — expires in …" with the
  * owner. Lookalikes of verified names get a warning.
  */
+import { DENOM } from '@degen/config';
 import { useDebounced, useName } from '@degen/react';
 import { TLD, formatName } from '@degen/sdk/core';
-import { AddressLabel, Badge, ErrorState, Input, Skeleton, StencilLabel, useNow } from '@degen/ui';
+import {
+  AddressLabel,
+  Badge,
+  ErrorState,
+  Eyebrow,
+  GlassBackdrop,
+  GlassCard,
+  Input,
+  MawRipple,
+  SectionHead,
+  Skeleton,
+  useIsMobile,
+  useNow,
+} from '@degen/ui';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { Check, Search as SearchIcon, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -54,7 +68,7 @@ function Taken({ view, graceMs }: { view: NameView; graceMs: number }) {
   const owner = useName(view.owner);
   const grace = view.status === NameStatus.NAME_STATUS_GRACE;
   return (
-    <div className="nm-result nm-result--taken">
+    <GlassCard as="div" className="nm-result nm-result--taken">
       <div className="nm-result__head">
         <Badge tone={grace ? 'wait' : 'khaki'}>{grace ? 'In grace' : 'Taken'}</Badge>
         <span className="nm-result__name">{formatName(view.name)}</span>
@@ -77,7 +91,7 @@ function Taken({ view, graceMs }: { view: NameView; graceMs: number }) {
       <Link to="/$name" params={{ name: view.name }} className="nm-link">
         View {formatName(view.name)}
       </Link>
-    </div>
+    </GlassCard>
   );
 }
 
@@ -89,9 +103,7 @@ function PriceTable({ perYear, maxYears }: { perYear: string; maxYears: number }
       <tbody>
         {Array.from({ length: n }, (_, i) => (
           <tr key={i}>
-            <th scope="row" className="dg-mark">
-              {i + 1} yr
-            </th>
+            <th scope="row">{i + 1} yr</th>
             <td>
               <Degen value={BigInt(perYear) * BigInt(i + 1)} />
             </td>
@@ -125,7 +137,7 @@ function Result({ name }: { name: string }) {
   if (record.data) return <Taken view={record.data} graceMs={params.data?.gracePeriodMs ?? 0} />;
   const perYear = price.data.pricePerYear?.amount ?? '0';
   return (
-    <div className="nm-result nm-result--free">
+    <GlassCard as="div" strong className="nm-result nm-result--free">
       <div className="nm-result__head">
         <Badge tone="up">Available</Badge>
         <span className="nm-result__name">{formatName(name)}</span>
@@ -140,7 +152,7 @@ function Result({ name }: { name: string }) {
           onClaimed={(primary) => setClaimed({ name, primary })}
         />
       </div>
-    </div>
+    </GlassCard>
   );
 }
 
@@ -148,35 +160,68 @@ function Pricing() {
   const params = useNamesParams();
   if (!params.data) return null;
   const p = params.data;
+  const tiers = [
+    { label: '3 characters', value: p.priceLen3 },
+    { label: '4 characters', value: p.priceLen4 },
+    { label: '5+ characters', value: p.priceLen5Plus },
+  ];
   return (
     <section className="nm-section" aria-labelledby="pricing-title">
-      <h2 id="pricing-title" className="nm-section__title">
-        Price per year
-      </h2>
+      <SectionHead
+        id="pricing-title"
+        index="01"
+        mark="Pricing"
+        title="Price per year"
+        sub={`Shorter names cost more. Terms run 1 to ${Math.min(5, p.maxYears)} years, paid in test ${DENOM.display}.`}
+      />
       <dl className="nm-tiers">
-        <div>
-          <dt className="dg-mark">3 characters</dt>
-          <dd>
-            <Degen value={p.priceLen3} />
-          </dd>
-        </div>
-        <div>
-          <dt className="dg-mark">4 characters</dt>
-          <dd>
-            <Degen value={p.priceLen4} />
-          </dd>
-        </div>
-        <div>
-          <dt className="dg-mark">5+ characters</dt>
-          <dd>
-            <Degen value={p.priceLen5Plus} />
-          </dd>
-        </div>
+        {tiers.map((t) => (
+          <div key={t.label} className="nm-tier">
+            <dt className="nm-tier__label">{t.label}</dt>
+            <dd className="nm-tier__value">
+              <Degen value={t.value} />
+            </dd>
+          </div>
+        ))}
       </dl>
       <p className="nm-muted">
-        Terms of 1 to {Math.min(5, p.maxYears)} years. After expiry the owner keeps a grace period
-        of {Math.round(p.gracePeriodMs / 86_400_000)} days to renew. Test DEGEN has no value.
+        After expiry the owner keeps a grace period of {Math.round(p.gracePeriodMs / 86_400_000)}{' '}
+        days to renew. Test {DENOM.display} has no value.
       </p>
+    </section>
+  );
+}
+
+const HOW = [
+  {
+    title: 'Shown everywhere',
+    body: 'Set a primary name and every app shows it instead of your address.',
+  },
+  {
+    title: 'A send target',
+    body: 'Anyone can send to the name. It resolves to the owner while the name is active.',
+  },
+  {
+    title: 'Yours to keep',
+    body: 'Renew before expiry. Transfer it to another wallet whenever you like.',
+  },
+];
+
+function HowItWorks() {
+  return (
+    <section className="nm-section" aria-labelledby="how-title">
+      <SectionHead id="how-title" index="02" mark="How it works" title="One name, every app" />
+      <ol className="nm-how">
+        {HOW.map((h, i) => (
+          <li key={h.title} className="nm-how__item">
+            <span className="nm-how__index" aria-hidden>
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <h3 className="nm-how__title">{h.title}</h3>
+            <p className="nm-how__body">{h.body}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -184,6 +229,7 @@ function Pricing() {
 export function SearchPage() {
   const search = useSearch({ from: '/' });
   const navigate = useNavigate({ from: '/' });
+  const mobile = useIsMobile();
   const [input, setInput] = useState(search.q ?? '');
   const [debounced] = useDebounced(input, SEARCH_DEBOUNCE_MS);
   const check = checkName(debounced);
@@ -195,53 +241,66 @@ export function SearchPage() {
   }, [debounced, navigate, search.q]);
 
   return (
-    <main className="nm-page">
+    <div className="nm-home">
       <section className="nm-hero" aria-labelledby="names-title">
-        <StencilLabel tone="chem">UNIT-12 · NAME REGISTRY</StencilLabel>
-        <h1 id="names-title" className="nm-hero__title">
-          Claim your {TLD}
-        </h1>
-        <p className="nm-hero__sub">
-          One name for every app: shown instead of your address, usable as a send target.
-        </p>
-        <form
-          className="nm-search"
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (check.valid) void navigate({ to: '/$name', params: { name: check.name } });
-          }}
-        >
-          <Input
-            label="Name"
-            hideLabel
-            value={input}
-            onChange={(e) => setInput(e.target.value.slice(0, 64))}
-            placeholder="anon"
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            inputMode="url"
-            maxLength={64}
-            prefix={<SearchIcon size={18} strokeWidth={1.5} aria-hidden />}
-            suffix={<span className="nm-search__tld dg-mono">{TLD}</span>}
-            wrapperClassName="nm-search__field"
-            className="nm-search__input"
-          />
-        </form>
-        <Rules input={debounced} />
+        <GlassBackdrop variant="hero" />
+        <div className="nm-hero__inner">
+          <div className="nm-hero__copy">
+            <Eyebrow>Names · {TLD}</Eyebrow>
+            <h1 id="names-title" className="nm-hero__title">
+              Claim your <span>{TLD}</span>
+            </h1>
+            <p className="nm-hero__sub">
+              One name for every app: shown instead of your address, usable as a send target.
+            </p>
+            <form
+              className="nm-search"
+              role="search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (check.valid) void navigate({ to: '/$name', params: { name: check.name } });
+              }}
+            >
+              <Input
+                label="Name"
+                hideLabel
+                value={input}
+                onChange={(e) => setInput(e.target.value.slice(0, 64))}
+                placeholder="anon"
+                autoFocus={!mobile}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                inputMode="url"
+                enterKeyHint="go"
+                maxLength={64}
+                prefix={<SearchIcon size={20} strokeWidth={1.75} aria-hidden />}
+                suffix={<span className="nm-search__tld">{TLD}</span>}
+                wrapperClassName="nm-search__field"
+                className="nm-search__input"
+              />
+            </form>
+            <Rules input={debounced} />
+          </div>
+          <span className="nm-hero__emblem" aria-hidden>
+            <MawRipple rings={12} start={12} step={20} width={2} from={0.85} to={0.1} box={340} />
+          </span>
+        </div>
       </section>
 
-      <section className="nm-section" aria-live="polite">
-        {lookalike && <LookalikeNotice name={check.name} of={lookalike} />}
-        {check.valid ? (
-          <Result name={check.name} />
-        ) : debounced.trim() ? (
-          <p className="nm-muted">Fix the rules above to check availability.</p>
-        ) : null}
-      </section>
+      <div className="nm-page">
+        <section className="nm-section" aria-live="polite" aria-label="Result">
+          {lookalike && <LookalikeNotice name={check.name} of={lookalike} />}
+          {check.valid ? (
+            <Result name={check.name} />
+          ) : debounced.trim() ? (
+            <p className="nm-muted">Fix the rules above to check availability.</p>
+          ) : null}
+        </section>
 
-      <Pricing />
-    </main>
+        <Pricing />
+        <HowItWorks />
+      </div>
+    </div>
   );
 }

@@ -21,7 +21,7 @@ import {
   formatPrice,
   getNetwork,
 } from '@degen/sdk/core';
-import type { OgFont, OgInput, OgStat } from '@degen/ui/og';
+import { OG_FONT_PROBE, type OgFont, type OgInput, type OgStat } from '@degen/ui/og';
 import { parseOgPath, type OgTarget } from '../../src/lib/og.ts';
 
 export type OgApi = Pick<DegenApi, 'tx' | 'portfolio' | 'walletMeta' | 'token'>;
@@ -159,8 +159,6 @@ export function createOgHandler(deps: OgDeps): (req: Request) => Promise<Respons
   };
 }
 
-const FONT_PROBE = 'chivo-mono-latin-400-normal.woff';
-
 /**
  * Where the OG fonts live in the deployed function (UNVERIFIED on Netlify until the first deploy):
  * `OG_FONTS_DIR`, then `included_files` copies next to the function, then the source tree (dev).
@@ -173,7 +171,7 @@ export function findFontsDir(env: NodeJS.ProcessEnv = process.env, cwd = process
     join(cwd, 'packages/ui/fonts'),
     fileURLToPath(new URL('../../../../packages/ui/fonts', import.meta.url)),
   ].filter((d): d is string => !!d);
-  const dir = candidates.find((d) => existsSync(join(d, FONT_PROBE)));
+  const dir = candidates.find((d) => existsSync(join(d, OG_FONT_PROBE)));
   if (!dir) throw new Error(`OG fonts not found; looked in: ${candidates.join(', ')}`);
   return pathToFileURL(`${dir}/`);
 }

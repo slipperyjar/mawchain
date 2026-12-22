@@ -1,18 +1,20 @@
 /**
- * Waitlist page hero: fluted glass over cyan, a short title and the waitlist
- * panel beside it (below it on phones, right after the title, so the form is one thumb away).
+ * Waitlist page hero: the glass print (glass) or halftone clouds on sky paper (ink), a short
+ * title and the waitlist panel beside it (below it on phones, right after the title, so the form
+ * is one thumb away).
  */
 import { BRAND } from '@degen/config';
 import { Eyebrow } from '@degen/ui';
-import type { ReactNode } from 'react';
-import { GlassBackdrop, Title } from './common.tsx';
+import { useRef, type ReactNode } from 'react';
+import { Backdrop, Title } from './common.tsx';
 
 export function WaitlistHero({ children }: { children: ReactNode }) {
+  const keep = useRef<HTMLDivElement>(null);
   return (
     <section className="wl-hero" aria-labelledby="hero-title">
-      <GlassBackdrop />
+      <Backdrop seed={2} keepRef={keep} />
       <div className="wl-hero__inner">
-        <div className="wl-hero__copy">
+        <div ref={keep} className="wl-hero__copy">
           <Eyebrow className="wl-hero__eyebrow">{BRAND.name} · Waitlist open</Eyebrow>
           <Title id="hero-title" text="Claim your spot" size="page" />
           <p className="wl-hero__sub">

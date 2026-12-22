@@ -11,7 +11,7 @@ Port: `APP_PORTS.names` (3012) from `@degen/config`. Transactions carry the memo
 | Path          | What                                                                                                                                                                                                                       |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/?q=`        | Big search with live availability (`Resolve`), the naming rules as you type, price for 1–5 years, "Taken — expires in…" with the owner, lookalike warning for verified names, claim with an optional "set as primary" step |
-| `/:name`      | Owner, expiry, grace end, records, primary badge; owner actions: Renew, Transfer (recipient resolved and confirmed), Set / Remove primary, Edit records (avatar from your own NFTs, X, Telegram, website, text)            |
+| `/:name`      | Owner, expiry, grace end, the resolving address with its emoji spelling, records, primary badge; owner actions: Renew, Transfer (recipient resolved and confirmed in both spellings), Set / Remove primary, Edit records   |
 | `/my`         | Your names sorted by expiry, `--wait` highlight under 30 days, bulk renew in one transaction                                                                                                                               |
 | anything else | Not found screen                                                                                                                                                                                                           |
 

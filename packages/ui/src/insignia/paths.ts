@@ -1,167 +1,160 @@
 /**
- * App insignia (03 §4): monochrome «sleeve patch» glyphs on a 24px grid, 1.5px stroke, bone outline
- * and one chem «life» dot. Single source for the React components, the app switcher and the SVG
- * export in brand/insignia/ (`pnpm brand:build`).
+ * App icons (03 §4): monochrome line glyphs on a 24px grid, a 1.5px round stroke and one small
+ * deep-cyan accent dot. Single source for the React components, the app switcher, OG cards and the
+ * SVG export in brand/insignia/ (`pnpm brand:build`). The `Insignia` name is historic.
  */
 import type { AppName } from '@degen/config';
 
 export type InsigniaApp = AppName | 'bot';
 
 export interface InsigniaGlyph {
-  /** product name shown next to the patch (UI text, English) */
+  /** product name shown next to the icon (UI text, English) */
   label: string;
-  /** what the patch depicts (03 §4) — used as the SVG <title> fallback */
+  /** what the icon depicts (03 §4), used as the SVG <title> fallback */
   depicts: string;
   /** stroked paths, 24×24 grid */
   paths: string[];
-  /** chem dot centre */
+  /** accent dot centre */
   dot: [number, number];
 }
 
 const circle = (cx: number, cy: number, r: number) =>
   `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 
+/** A rounded rectangle path on the 24px grid. */
+const rect = (x: number, y: number, w: number, h: number, r: number) =>
+  `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}` +
+  `h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+
 export const INSIGNIA: Record<InsigniaApp, InsigniaGlyph> = {
   hub: {
     label: 'Hub',
     depicts: 'compass',
-    paths: [
-      circle(12, 12, 8.5),
-      'M12 5.5l2.5 6.5-2.5 6.5-2.5-6.5z',
-      'M12 1.75v1.5M12 20.75v1.5M1.75 12h1.5M20.75 12h1.5',
-    ],
+    paths: [circle(12, 12, 8.75), 'M12 5.75l2.4 6.25L12 18.25 9.6 12z'],
     dot: [12, 12],
   },
   wallet: {
     label: 'Wallet',
-    depicts: 'ammo pouch',
+    depicts: 'wallet',
     paths: [
-      'M4.75 9.25h14.5v10.5H4.75z',
-      'M4.75 9.25l1.75-4.5h11l1.75 4.5',
-      'M12 9.25v2.5',
-      'M8 15.5h2',
+      rect(3.5, 6.5, 17, 13, 2.25),
+      'M6.5 6.5l9.25-2.75.9 2.75',
+      'M20.5 10.75h-3.25a2.25 2.25 0 0 0 0 4.5h3.25',
     ],
-    dot: [12, 14],
+    dot: [17.25, 13],
   },
   swap: {
     label: 'Swap',
-    depicts: 'two chevron arrows',
+    depicts: 'two opposed arrows',
     paths: [
-      'M3.75 8.25h14',
-      'M14.25 4.75l3.5 3.5-3.5 3.5',
-      'M20.25 15.75h-14',
-      'M9.75 12.25l-3.5 3.5 3.5 3.5',
+      'M4 8.25h14.75',
+      'M15.25 4.75l3.5 3.5-3.5 3.5',
+      'M20 15.75H5.25',
+      'M8.75 12.25l-3.5 3.5 3.5 3.5',
     ],
     dot: [12, 12],
   },
   bridge: {
     label: 'Bridge',
-    depicts: 'pontoon',
+    depicts: 'arch over water',
     paths: [
-      'M2.75 9.75h18.5',
-      'M5.25 9.75v3.5h4.5v-3.5M14.25 9.75v3.5h4.5v-3.5',
-      'M2.75 17.75c1.5-1.25 3-1.25 4.5 0s3 1.25 4.5 0 3-1.25 4.5 0 3 1.25 4.5 0',
-      'M4.75 6.25h14.5M7.5 6.25v3.5M16.5 6.25v3.5',
+      'M2.75 9.5h18.5',
+      'M3.25 16.25C5.5 11.75 18.5 11.75 20.75 16.25',
+      'M7 9.5v3M17 9.5v3',
+      'M3 20.25c1.5 0 1.5-.9 3-.9s1.5.9 3 .9 1.5-.9 3-.9 1.5.9 3 .9 1.5-.9 3-.9 1.5.9 3 .9',
     ],
-    dot: [12, 12],
+    dot: [12, 5.75],
   },
   pump: {
     label: 'Pump',
-    depicts: 'signal flare',
+    depicts: 'rocket',
     paths: [
-      'M4.25 21.25c1.75-5.5 5-9.75 10-12.75',
-      'M16.75 2.25v2M16.75 10.75v2M11.25 7.5h2M20.25 7.5h2M13 3.75l1.25 1.25M19.25 10l1.25 1.25M20.5 3.75l-1.25 1.25M14.25 10L13 11.25',
+      'M12 2.75c3 2.25 4.5 5.5 4.5 9.25v4.5h-9V12c0-3.75 1.5-7 4.5-9.25z',
+      'M7.5 12.75 4.75 15.5v3.25l2.75-1.5',
+      'M16.5 12.75l2.75 2.75v3.25l-2.75-1.5',
+      'M12 19.25v2',
     ],
-    dot: [16.75, 7.5],
+    dot: [12, 9.75],
   },
   trade: {
     label: 'Terminal',
-    depicts: 'gun sight',
-    paths: [circle(12, 12, 7.25), 'M12 2.25v5M12 16.75v5M2.25 12h5M16.75 12h5'],
-    dot: [12, 12],
+    depicts: 'candles',
+    paths: [
+      'M7.5 3.75v16.5',
+      rect(5.25, 8, 4.5, 7.5, 1),
+      'M16.5 5.75v12.5',
+      rect(14.25, 9.5, 4.5, 5, 1),
+    ],
+    dot: [12, 3.75],
   },
   screener: {
     label: 'Screener',
     depicts: 'radar',
-    paths: [
-      circle(12, 12, 8.75),
-      'M7.5 12a4.5 4.5 0 0 1 4.5-4.5',
-      'M12 12l6.25-6.25',
-      'M12 3.25v1.5M3.25 12h1.5',
-    ],
-    dot: [15.25, 15],
+    paths: [circle(12, 12, 8.75), circle(12, 12, 4.5), 'M12 12l6.2-6.2'],
+    dot: [8.5, 14.75],
   },
   nft: {
     label: 'Market',
-    depicts: 'supply crate',
-    paths: [
-      'M3.75 6.75h16.5v12.5H3.75z',
-      'M3.75 6.75l16.5 12.5',
-      'M3.75 10.25h2.5M17.75 15.75h2.5',
-      'M7.25 3.75h9.5',
-    ],
-    dot: [12, 13],
+    depicts: 'framed picture',
+    paths: [rect(3.5, 4.5, 17, 15, 2.25), 'M3.75 16.75l5-5 4 4 2.5-2.5 5 5'],
+    dot: [15.5, 9],
   },
   scan: {
     label: 'Scan',
-    depicts: 'binoculars',
-    paths: [
-      circle(7.25, 15.75, 3.75),
-      circle(16.75, 15.75, 3.75),
-      'M4.25 13.5l1.75-7.25h3.5l1.25 7',
-      'M19.75 13.5L18 6.25h-3.5l-1.25 7',
-      'M10.75 13.75h2.5',
-    ],
-    dot: [16.75, 15.75],
+    depicts: 'magnifier',
+    paths: [circle(10.5, 10.5, 6.5), 'M15.25 15.25l5 5'],
+    dot: [10.5, 10.5],
   },
   faucet: {
     label: 'Faucet',
-    depicts: 'canteen',
+    depicts: 'drop',
     paths: [
-      'M10 2.75h4v3.5h-4z',
-      'M8.25 6.25h7.5c2 1.5 3.25 4 3.25 6.75 0 4.25-3.25 8-7 8s-7-3.75-7-8c0-2.75 1.25-5.25 3.25-6.75z',
-      'M5.5 11.25h13',
+      'M12 3.25c3.25 4 5.75 7.25 5.75 10.75a5.75 5.75 0 0 1-11.5 0c0-3.5 2.5-6.75 5.75-10.75z',
     ],
-    dot: [12, 15.5],
+    dot: [12, 14.5],
   },
   names: {
     label: 'Names',
-    depicts: 'dog tag',
+    depicts: 'name tag',
     paths: [
-      'M5.75 5.25h9.5l3 3v12.5H5.75z',
-      circle(9.25, 9, 1.75),
-      'M9 14h6M9 17h4',
-      'M8.25 7.5L4.75 2.75',
+      'M3.5 5.5a2 2 0 0 1 2-2h6.6l8.15 8.15a2 2 0 0 1 0 2.8l-5.8 5.8a2 2 0 0 1-2.8 0L3.5 12.1z',
     ],
-    dot: [9.25, 9],
+    dot: [8.25, 8.25],
   },
   quests: {
     label: 'Quests',
-    depicts: 'ribbon bar',
-    paths: ['M3.25 8.25h17.5v7.5H3.25z', 'M9 8.25v7.5M15 8.25v7.5', 'M5.5 19.25h13'],
+    depicts: 'star',
+    paths: [
+      'M12 3.25l2.6 5.35 5.9.85-4.25 4.15 1 5.85L12 16.7l-5.25 2.75 1-5.85L3.5 9.45l5.9-.85z',
+    ],
     dot: [12, 12],
   },
   docs: {
     label: 'Docs',
-    depicts: 'field manual',
-    paths: ['M5.25 3.75h10.5l3 3v13.5H5.25z', 'M8.25 3.75v16.5', 'M11 8.25h5M11 11.25h5'],
-    dot: [13.5, 15.75],
+    depicts: 'open book',
+    paths: [
+      'M12 6.75C10 5.25 7 4.75 3.75 5v13.25c3.25-.25 6.25.25 8.25 1.75 2-1.5 5-2 8.25-1.75V5C17 4.75 14 5.25 12 6.75z',
+      'M12 6.75V20',
+    ],
+    dot: [16.25, 10],
   },
   waitlist: {
     label: 'Waitlist',
-    depicts: 'bugle',
+    depicts: 'ticket',
     paths: [
-      'M2.75 8.75v2.5M2.75 10h12',
-      'M14.75 9.25l6.5-3.5v8.5l-6.5-3.5',
-      'M6.25 10v3a3.5 3.5 0 0 0 7 0v-3',
+      'M3.5 7.5a1.25 1.25 0 0 1 1.25-1.25h14.5a1.25 1.25 0 0 1 1.25 1.25v2.75a1.75 1.75 0 0 0 0 3.5v2.75a1.25 1.25 0 0 1-1.25 1.25H4.75a1.25 1.25 0 0 1-1.25-1.25v-2.75a1.75 1.75 0 0 0 0-3.5z',
+      'M15.25 7.5v1.5M15.25 11.25v1.5M15.25 15v1.5',
     ],
-    dot: [9.75, 13.25],
+    dot: [9.25, 12],
   },
   bot: {
     label: 'Bot',
-    depicts: 'field radio',
-    paths: ['M6.75 8.25h10.5v13H6.75z', 'M9.75 8.25v-5.5', 'M9.5 15h5M9.5 18h5', 'M9.5 11h2'],
-    dot: [14.5, 11],
+    depicts: 'chat bubble',
+    paths: [
+      'M5 4.75h14a1.75 1.75 0 0 1 1.75 1.75v9a1.75 1.75 0 0 1-1.75 1.75h-8.5l-4.5 3.5v-3.5H5a1.75 1.75 0 0 1-1.75-1.75v-9A1.75 1.75 0 0 1 5 4.75z',
+      'M8 11h.01M16 11h.01',
+    ],
+    dot: [12, 11],
   },
 };
 

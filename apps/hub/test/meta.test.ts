@@ -2,7 +2,7 @@ import { APP_URLS, BECH32, BRAND, ENDPOINTS } from '@degen/config';
 import { describe, expect, it } from 'vitest';
 import { netlifyHeaders, netlifyRedirects } from '../scripts/netlify.ts';
 import { robotsTxt, sitemapXml } from '../scripts/seo.ts';
-import { formatBlockTime, formatTps } from '../src/sections/Hero.tsx';
+import { formatBlockTime, formatTps, splitBrandName } from '../src/sections/Hero.tsx';
 import { TAGLINE, envForMode, pageMeta, renderHead } from '../src/meta.ts';
 
 describe('meta', () => {
@@ -27,6 +27,13 @@ describe('meta', () => {
     expect(head).toContain(`<meta property="og:image" content="${base}/og.png" />`);
     expect(head).toContain(`<link rel="canonical" href="${base}/status/" />`);
     expect(head).toContain(BRAND.name);
+  });
+
+  it('sets the last word of the network name lighter in the hero', () => {
+    expect(splitBrandName('MAW Chain')).toEqual(['MAW', 'Chain']);
+    expect(splitBrandName('Some Long Chain')).toEqual(['Some Long', 'Chain']);
+    expect(splitBrandName('MAW')).toEqual(['MAW', '']);
+    expect(splitBrandName(BRAND.name).join(' ').trim()).toBe(BRAND.name.trim());
   });
 
   it('escapes text that lands in attributes', () => {

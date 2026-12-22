@@ -1,4 +1,7 @@
-/* Screener styles: Tailwind v4 on the @degen/ui preset (P07 §1). Layout only; no raw colours. */
+/*
+ * Screener styles: Tailwind v4 on the @degen/ui preset (P07 §1) in the MAW look (03). Layout and a
+ * few app classes on kit tokens; no raw colours, so ink and glass both work.
+ */
 @import 'tailwindcss';
 @import '@degen/ui/tailwind';
 @import '@degen/ui/styles.css';
@@ -17,6 +20,55 @@
   }
 }
 
+/* Glass card without the kit card's header (stat strips, metric groups). */
+.panel {
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: var(--radius-card);
+  background: var(--mud-900);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(var(--maw-blur)) saturate(1.2);
+}
+/* A smaller inset block inside a card or a strip (metrics, alerts, links). */
+.tile {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--mud-850) 70%, transparent);
+}
+button.tile {
+  cursor: pointer;
+  transition: border-color var(--dur-micro) var(--ease);
+}
+button.tile:hover {
+  border-color: var(--line-strong);
+}
+.tile--on,
+button.tile--on:hover {
+  border-color: color-mix(in srgb, var(--chem) 55%, transparent);
+  background: var(--chem-soft);
+}
+/* Pill link or chip (boosted tokens, project links, the maker filter). */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--mud-850) 70%, transparent);
+  color: var(--bone);
+  text-decoration: none;
+  transition:
+    border-color var(--dur-micro) var(--ease),
+    background-color var(--dur-micro) var(--ease);
+}
+a.chip:hover {
+  border-color: var(--line-strong);
+  background: var(--mud-pop);
+}
+.chip--chem {
+  border-color: color-mix(in srgb, var(--chem) 55%, transparent);
+  background: var(--chem-soft);
+}
+
 /* horizontal strips (stats, boosted) scroll inside their own box on mobile (03 §10) */
 .strip {
   display: flex;
@@ -29,12 +81,22 @@
 .strip::-webkit-scrollbar {
   display: none;
 }
+/* the stat strip: a row of glass tiles; on phones it scrolls with the first tiles in view */
+.stat-tile {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 132px;
+  padding: 10px 14px;
+}
 
 .token-banner {
   aspect-ratio: 3 / 1;
   width: 100%;
   object-fit: cover;
-  border: 1px solid var(--line);
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: var(--radius-card);
   background: var(--mud-900);
 }
 
@@ -46,6 +108,7 @@
   word-break: break-all;
   padding: 10px 12px;
   border: 1px solid var(--line);
+  border-radius: var(--radius-input);
   background: var(--mud-950);
   color: var(--bone-dim);
 }

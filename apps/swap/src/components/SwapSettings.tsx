@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import {
+  Eyebrow,
   Popover,
   SegmentedControl,
   formatBps,
@@ -40,7 +41,7 @@ export function SwapSettings({ showMode = true }: { showMode?: boolean }) {
       }
     >
       <div className="dg-slip">
-        <span className="dg-mark">[ MAX SLIPPAGE ]</span>
+        <Eyebrow>Max slippage</Eyebrow>
         <SegmentedControl
           label="Slippage presets"
           size="sm"
@@ -75,7 +76,7 @@ export function SwapSettings({ showMode = true }: { showMode?: boolean }) {
         )}
         {showMode && (
           <>
-            <span className="dg-mark">[ MODE ]</span>
+            <Eyebrow>Quote mode</Eyebrow>
             <SegmentedControl<SwapMode>
               label="Quote mode"
               size="sm"

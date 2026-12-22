@@ -25,7 +25,7 @@ const MIGRATED_KEY = 'alerted-migrations';
 const SCALE = 6;
 
 export function notify(title: string, body: string, tag: string): void {
-  toast.info(title, { description: body, mark: '[ ALERT ]' });
+  toast.info(title, { description: body, mark: 'Alert' });
   playSound('tick');
   const { alerts } = useSettings.getState().prefs;
   if (

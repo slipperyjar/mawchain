@@ -2,6 +2,7 @@
  * Content of the `/api` page (P12 §1): the public, unauthenticated part of the Indexer API from
  * 02 §3–§4, its limits and `curl` examples. The base URL comes from the network config.
  */
+import { DENOM } from '@degen/config';
 import { WS_LIMITS } from '@degen/types';
 
 export interface ApiParam {
@@ -85,7 +86,7 @@ export const API_GROUPS: ApiGroup[] = [
       {
         path: '/tokens/{ta}/top-traders',
         returns: 'TopTrader[]',
-        note: 'Traders by PnL in DEGEN.',
+        note: `Traders by PnL in ${DENOM.display}.`,
         example: `/tokens/${TA_PLACEHOLDER}/top-traders?limit=50`,
       },
       {

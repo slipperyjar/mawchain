@@ -1,11 +1,11 @@
 ---
 title: Set up a wallet
-description: Degen Wallet in the browser, or a third-party Cosmos wallet with the network added.
+description: The network wallet in the browser, or a third-party Cosmos wallet with the network added.
 ---
 
 Your keys stay in your browser. No app on this network ever sends a key to a server.
 
-## Degen Wallet
+## {{short}} Wallet
 
 The [Wallet app]({{url.wallet}}) creates or imports a seed phrase and keeps it encrypted in the
 browser. It decodes every message into plain words before you sign: "Buy 1.5M TRENCH on the curve for

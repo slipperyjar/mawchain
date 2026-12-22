@@ -22,6 +22,63 @@
     mode: "0644"
   notify: Reload nginx
 
+- name: RPC guard release
+  ansible.builtin.set_fact:
+    _proxy_guard_bin: "{{ degen_opt_dir }}/releases/degend-{{ proxy_guard_version }}"
+
+- name: RPC guard support in {{ proxy_guard_version }}
+  ansible.builtin.command: "{{ _proxy_guard_bin }} rpc-guard --help"
+  register: _proxy_guard_probe
+  changed_when: false
+  failed_when: false
+  when: proxy_rpc_guard
+
+- name: RPC guard on or off
+  ansible.builtin.set_fact:
+    _proxy_guard: "{{ proxy_rpc_guard and (_proxy_guard_probe.rc | default(1)) == 0 }}"
+
+- name: RPC guard missing
+  ansible.builtin.debug:
+    msg: >-
+      WARNING: degend {{ proxy_guard_version }} has no rpc-guard command (it came in v0.3.0). The RPC is
+      proxied straight to CometBFT: only GET routes are filtered, POST and WebSocket calls are not.
+      Upgrade the network, or set proxy_rpc_guard: false to silence this.
+  when: proxy_rpc_guard and not _proxy_guard
+
+- name: RPC guard unit
+  ansible.builtin.template:
+    src: degen-rpc-guard.service.j2
+    dest: /etc/systemd/system/degen-rpc-guard.service
+    mode: "0644"
+  register: _proxy_guard_unit
+  when: _proxy_guard
+
+- name: RPC guard running
+  ansible.builtin.systemd:
+    name: degen-rpc-guard
+    enabled: true
+    state: "{{ 'restarted' if _proxy_guard_unit is changed else 'started' }}"
+    daemon_reload: "{{ _proxy_guard_unit is changed }}"
+  when: _proxy_guard
+
+- name: RPC guard answers
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ proxy_guard_port }}/net_info"
+    status_code: 403
+  register: _proxy_guard_check
+  retries: 10
+  delay: 1
+  until: _proxy_guard_check.status == 403
+  when: _proxy_guard
+
+- name: RPC guard stopped when off
+  ansible.builtin.systemd:
+    name: degen-rpc-guard
+    enabled: false
+    state: stopped
+  failed_when: false
+  when: not _proxy_guard
+
 - name: Node endpoints
   ansible.builtin.template:
     src: degen-nodes.conf.j2

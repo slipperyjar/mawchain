@@ -5,7 +5,7 @@ export type ButtonVariant = 'primary' | 'buy' | 'sell' | 'secondary' | 'ghost' |
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** primary = chem CTA; buy/sell = up/down fills (their meaning, 03 §2) */
+  /** primary = the ink pill CTA; buy/sell = up/down fills (their meaning, 03 §2) */
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** shows a spinner, keeps the width, blocks clicks, sets aria-busy */
@@ -19,8 +19,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /**
- * Button (03 §4): crate corners on filled CTAs, hard stamp shadow, 1px press.
- * Labels follow 03 §9: «Deploy coin», «Buy», «Swap», «Claim name».
+ * Button (03 §4): a pill. Primary is ink with ice type, secondary is frosted glass, Buy and Sell
+ * are filled with their meaning. 1px press. Labels follow 03 §9: «Launch coin», «Buy», «Swap».
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
@@ -102,14 +102,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
   );
 });
 
-/** Stencil spinner: four crate ticks rotating. Static under reduced motion. */
+/** A thin ring with an open quarter, turning. Static under reduced motion. */
 export function Spinner({ className, label = 'Loading' }: { className?: string; label?: string }) {
-  return (
-    <span className={cn('dg-spinner', className)} role="status" aria-label={label}>
-      <span />
-      <span />
-      <span />
-      <span />
-    </span>
-  );
+  return <span className={cn('dg-spinner', className)} role="status" aria-label={label} />;
 }

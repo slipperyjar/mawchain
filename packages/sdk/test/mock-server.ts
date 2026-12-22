@@ -37,6 +37,7 @@ import type {
 import { WS_LIMITS } from '@degen/types';
 import { BRAND } from '@degen/config';
 import { addressKind } from '../src/address.ts';
+import { fromEmojiAddress, isEmojiAddress } from '../src/emoji.ts';
 import { buildSignInMessage, verifyAdr036 } from '../src/auth.ts';
 import { cleanText } from '../src/text.ts';
 import {
@@ -301,7 +302,9 @@ export async function startMockServer(opts: MockServerOptions = {}): Promise<Moc
 
   route('GET', '/status', () => chain.status());
   route('GET', '/search', ({ url }) => {
-    const qs = (url.searchParams.get('q') ?? '').trim();
+    // an emoji address (02 §8.1) reads as its account, as in the API
+    const typed = (url.searchParams.get('q') ?? '').trim();
+    const qs = isEmojiAddress(typed) ? fromEmojiAddress(typed) : typed;
     const ql = qs.toLowerCase().replace(/\.degen$/, '');
     if (!qs) return [] satisfies SearchResult[];
     const out: SearchResult[] = [];

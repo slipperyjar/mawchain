@@ -47,7 +47,7 @@ describe('<RiskPanel hints/>', () => {
   it('renders without hints exactly as before (no buttons)', () => {
     render(<RiskPanel risk={risk} />);
     expect(screen.queryAllByRole('button')).toHaveLength(0);
-    expect(screen.getByText('[ 1 FLAG ]')).toBeInTheDocument();
+    expect(screen.getByText('1 flag')).toBeInTheDocument();
   });
 });
 

@@ -9,6 +9,7 @@ import { Download, KeyRound, Lock, Plus, Trash2, Upload } from 'lucide-react';
 import { DENOM } from '@degen/config';
 import { useBalance, usePortfolio, useSendTx, useWallet } from '@degen/react';
 import { msgs } from '@degen/sdk';
+import { toEmojiAddress } from '@degen/sdk/core';
 import type { Address } from '@degen/types';
 import {
   AddressLabel,
@@ -17,6 +18,7 @@ import {
   Button,
   Checkbox,
   CopyButton,
+  EmojiAddress,
   ErrorState,
   Input,
   Select,
@@ -91,7 +93,9 @@ function AddWalletForm({ first, onDone }: { first: boolean; onDone?: () => void 
       setPassword('');
       setConfirm('');
       setLabel('');
-      toast.success(`${meta.label} ready`, { description: 'Deposit DEGEN to start trading' });
+      toast.success(`${meta.label} ready`, {
+        description: 'Deposit ${DENOM.display} to start trading',
+      });
       onDone?.();
     });
   };
@@ -260,7 +264,7 @@ function WalletRow({ meta, balance }: { meta: WalletMeta; balance: bigint | null
   const active = state.activeId === meta.id;
   const unlocked = state.status === 'unlocked';
   return (
-    <li className="grid gap-2 border border-line p-3" data-testid="trading-wallet-row">
+    <li className="tile grid gap-2 p-3" data-testid="trading-wallet-row">
       <div className="flex items-center gap-2">
         {state.multi ? (
           <Checkbox
@@ -314,8 +318,9 @@ function WalletRow({ meta, balance }: { meta: WalletMeta; balance: bigint | null
         )}
         <Amount value={balance} decimals={DENOM.exponent} symbol={DENOM.display} />
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <AddressLabel address={meta.address} copy />
+        <EmojiAddress emoji={toEmojiAddress(meta.address)} display="short" />
       </div>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -663,7 +668,7 @@ function ExportForm({ meta }: { meta: WalletMeta }) {
           request. Hidden in {left} s.
         </p>
         <code
-          className="block break-all border border-line bg-mud-950 p-3 font-mono text-13 text-bone"
+          className="tile block break-all p-3 font-mono text-13 text-bone"
           data-testid="exported-key"
         >
           {hex}
@@ -766,12 +771,18 @@ export function TradingWalletDialogs() {
   const walletId = d && d.kind !== 'manage' ? d.walletId : '';
   const meta = useMeta(walletId);
   const back = () => openWallet({ kind: 'manage' });
+  // A deposit, withdrawal or removal can finish after its dialog was closed: only step back to
+  // the list when that dialog is still the one on screen, never reopen a dialog the user closed.
+  const doneFrom = (kind: 'deposit' | 'withdraw' | 'remove', id: string) => () => {
+    const open = useUi.getState().wallet;
+    if (open && open.kind === kind && open.walletId === id) back();
+  };
   return (
     <>
       <Dialog
         open={d?.kind === 'manage'}
         onClose={close}
-        eyebrow="[ TRADING WALLETS ]"
+        eyebrow="Trading wallets"
         title="Trading wallets"
         size="md"
       >
@@ -783,7 +794,7 @@ export function TradingWalletDialogs() {
         title={`Deposit to ${meta?.label ?? ''}`}
         size="sm"
       >
-        {meta && <DepositForm meta={meta} onDone={back} />}
+        {meta && <DepositForm meta={meta} onDone={doneFrom('deposit', meta.id)} />}
       </Dialog>
       <Dialog
         open={d?.kind === 'withdraw' && !!meta}
@@ -791,7 +802,7 @@ export function TradingWalletDialogs() {
         title={`Withdraw from ${meta?.label ?? ''}`}
         size="sm"
       >
-        {meta && <WithdrawForm meta={meta} onDone={back} />}
+        {meta && <WithdrawForm meta={meta} onDone={doneFrom('withdraw', meta.id)} />}
       </Dialog>
       <Dialog
         open={d?.kind === 'export' && !!meta}
@@ -807,7 +818,7 @@ export function TradingWalletDialogs() {
         title={`Remove ${meta?.label ?? ''}`}
         size="sm"
       >
-        {meta && <RemoveForm meta={meta} onDone={back} />}
+        {meta && <RemoveForm meta={meta} onDone={doneFrom('remove', meta.id)} />}
       </Dialog>
     </>
   );

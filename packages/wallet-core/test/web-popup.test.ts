@@ -13,8 +13,8 @@ import { ALICE, FAST_KDF, FakeChain, ManualScheduler, PASSWORD, tick } from './h
 import fixture from './fixtures/degend-keys.json' with { type: 'json' };
 
 const alice0 = fixture.cases.find((c) => c.name === 'alice' && c.index === 0)!.address;
-const DAPP = 'https://pump.degen.example';
-const WALLET = 'https://wallet.degen.example';
+const DAPP = 'https://pump.mawchain.com';
+const WALLET = 'https://wallet.mawchain.com';
 
 class LinkedWindow extends EventTarget {
   readonly location: { origin: string; search: string };
@@ -86,10 +86,10 @@ async function firstRequest(engine: WalletEngine) {
 
 describe('parseConnectOrigin', () => {
   it('accepts exact http(s) origins only', () => {
-    expect(parseConnectOrigin('?origin=https%3A%2F%2Fpump.degen.example')).toBe(DAPP);
-    expect(parseConnectOrigin('?origin=https://pump.degen.example/')).toBe(DAPP);
+    expect(parseConnectOrigin('?origin=https%3A%2F%2Fpump.mawchain.com')).toBe(DAPP);
+    expect(parseConnectOrigin('?origin=https://pump.mawchain.com/')).toBe(DAPP);
     expect(parseConnectOrigin('?origin=http://localhost:4173')).toBe('http://localhost:4173');
-    expect(parseConnectOrigin('?origin=https://pump.degen.example/coin/1')).toBeNull();
+    expect(parseConnectOrigin('?origin=https://pump.mawchain.com/coin/1')).toBeNull();
     expect(parseConnectOrigin('?origin=javascript:alert(1)')).toBeNull();
     expect(parseConnectOrigin('?origin=chrome-extension://abc')).toBeNull();
     expect(parseConnectOrigin('?origin=')).toBeNull();

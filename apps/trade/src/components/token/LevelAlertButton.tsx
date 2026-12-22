@@ -1,4 +1,5 @@
 /** Price or mcap level alert for this token (P13 §4); listed and removed in Settings → Alerts. */
+import { DENOM } from '@degen/config';
 import { useState } from 'react';
 import { BellPlus } from 'lucide-react';
 import type { TokenWithStats } from '@degen/types';
@@ -52,7 +53,9 @@ export function LevelAlertButton({ token }: { token: TokenWithStats }) {
             });
             if (!ok) toast.error(`Up to ${MAX_LEVEL_ALERTS} level alerts`);
             else {
-              toast.success(`Alert set: ${metric} ${directionFor(current, v)} ${v} DEGEN`);
+              toast.success(
+                `Alert set: ${metric} ${directionFor(current, v)} ${v} ${DENOM.display}`,
+              );
               setOpen(false);
               setLevel('');
             }
@@ -71,7 +74,7 @@ export function LevelAlertButton({ token }: { token: TokenWithStats }) {
             label={`Level (now ${current})`}
             mono
             inputMode="decimal"
-            suffix="DEGEN"
+            suffix={DENOM.display}
             value={level}
             error={level && !valid ? 'Enter a number' : undefined}
             onChange={(e) => setLevel(e.target.value)}

@@ -3,6 +3,7 @@
  * channels from 02 §4, limits, `curl` examples on live sample data and the OpenAPI link.
  */
 import { useMemo } from 'react';
+import { DENOM } from '@degen/config';
 import { useDegen, useTrending } from '@degen/react';
 import { CopyButton, NotchedCard, StencilLabel } from '@degen/ui';
 import { API_GROUPS, API_LIMITS, WS_CHANNELS, curlFor } from '../lib/api-docs';
@@ -43,7 +44,8 @@ export default function ApiDocs() {
         <p className="m-0 max-w-[70ch] text-14 text-bone-dim">
           Every number on this site comes from the public Indexer API. The endpoints below are
           read-only and need no sign-in or key. Amounts are integer base units as strings; prices
-          and values are decimal strings in DEGEN. Testnet: data can reset and tokens have no value.
+          and values are decimal strings in {DENOM.display}. Testnet: data can reset and tokens have
+          no value.
         </p>
       </header>
 

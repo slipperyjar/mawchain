@@ -1,5 +1,6 @@
-// Docs (P16 §2): Astro Starlight themed as the "field manual" of Trench Ops. Network values come
-// from @degen/config for DEGEN_ENV (default testnet) and are substituted into every page.
+// Docs (P16 §2): Astro Starlight in the MAW look (03): the glass field in Starlight's light theme,
+// the ink variant in its dark theme. Network values come from @degen/config for DEGEN_ENV (default
+// testnet) and are substituted into every page.
 import { satteri } from '@astrojs/markdown-satteri';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
@@ -28,7 +29,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: `${BRAND.short} Docs`,
-      description: `Field manual of ${BRAND.name}: wallets, apps, SDK, API and validators. Testnet: tokens have no value.`,
+      description: `Docs of ${BRAND.name}: wallets, apps, SDK, API and validators. Testnet: tokens have no value.`,
       favicon: '/favicon.svg',
       head: [
         { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '32x32' } },
@@ -40,20 +41,24 @@ export default defineConfig({
         },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
       ],
-      customCss: ['@degen/ui/fonts.css', '@degen/ui/tokens.css', './src/styles/theme.css'],
+      customCss: [
+        '@degen/ui/fonts.css',
+        '@degen/ui/tokens.css',
+        '@degen/ui/theme-ink.css',
+        './src/styles/theme.css',
+      ],
       components: {
         Header: './src/components/Header.astro',
         SiteTitle: './src/components/SiteTitle.astro',
-        ThemeSelect: './src/components/ThemeSelect.astro',
-        ThemeProvider: './src/components/ThemeProvider.astro',
         Footer: './src/components/Footer.astro',
       },
       expressiveCode: {
         themes: ['github-dark-default'],
+        // One dark theme: code is an ink panel on glass and on ink alike (03 §4).
         styleOverrides: {
-          borderRadius: '0',
+          borderRadius: '12px',
           borderColor: 'var(--line)',
-          codeBackground: 'var(--mud-900)',
+          codeBackground: 'var(--dg-code-bg)',
           codeFontFamily: 'var(--font-mono)',
           uiFontFamily: 'var(--font-ui)',
           frames: { shadowColor: 'transparent' },

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { buildTree, verify } from '@degen/sdk';
+import { buildTree, toEmojiAddress, verify } from '@degen/sdk';
 import { describe, expect, it } from 'vitest';
 import { allowlistRoot, checkAllowlist, parseAllowlistCsv } from '../src/lib/allowlist';
 
@@ -75,5 +75,24 @@ describe('allowlist roots and proofs (merkle.json, 01 §10)', () => {
   it('takes one address per line without a header', () => {
     const v = vectors[1] as Vector;
     expect(parseAllowlistCsv(v.addresses.join('\n')).addresses).toEqual([...v.addresses].sort());
+  });
+
+  it('takes emoji addresses and upper-case maw1, stored canonical so the root does not change', () => {
+    const v = vectors[1] as Vector;
+    const [a, b, c] = v.addresses as [string, string, string];
+    const csv = ['address', toEmojiAddress(a), b.toUpperCase(), c, toEmojiAddress(c)].join('\n');
+    const r = parseAllowlistCsv(csv);
+    expect(r.addresses).toEqual([a, b, c].sort());
+    expect(r.duplicates).toBe(1);
+    expect(r.invalid).toEqual([]);
+    const rest = v.addresses.slice(3).map((x, i) => (i % 2 ? x : toEmojiAddress(x)));
+    const all = parseAllowlistCsv([toEmojiAddress(a), b, c, ...rest].join('\n'));
+    expect(allowlistRoot(all.addresses)).toBe(v.rootHex);
+  });
+
+  it('finds the emoji cell in a CSV row without a header', () => {
+    const [a] = (vectors[1] as Vector).addresses as [string];
+    const r = parseAllowlistCsv(`alice,${toEmojiAddress(a)},note`);
+    expect(r.addresses).toEqual([a]);
   });
 });

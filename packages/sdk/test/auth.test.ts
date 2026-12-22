@@ -85,7 +85,7 @@ describe('sign-in message (02 §6)', () => {
   const address = vectors[0]!.address;
   const now = Date.parse('2026-12-01T12:00:00Z');
   const message = buildSignInMessage({
-    host: 'pump.degen.example',
+    host: 'pump.mawchain.com',
     address,
     nonce: 'abcDEF123_-x',
     issued: new Date(now).toISOString(),
@@ -94,14 +94,14 @@ describe('sign-in message (02 §6)', () => {
   it('follows the strict 5-line template with the brand from config', () => {
     expect(message.split('\n')).toEqual([
       `Sign in to ${BRAND.name}`,
-      'Domain: pump.degen.example',
+      'Domain: pump.mawchain.com',
       `Address: ${address}`,
       'Nonce: abcDEF123_-x',
       'Issued: 2026-12-01T12:00:00.000Z',
     ]);
     expect(parseSignInMessage(message)).toMatchObject({
       brand: BRAND.name,
-      host: 'pump.degen.example',
+      host: 'pump.mawchain.com',
       address,
       nonce: 'abcDEF123_-x',
     });
@@ -113,14 +113,14 @@ describe('sign-in message (02 §6)', () => {
     expect(parseSignInMessage(message.replace(address, 'maw1xyz'))).toBeNull();
     expect(parseSignInMessage(message.replace('abcDEF123_-x', 'short'))).toBeNull();
     expect(
-      parseSignInMessage(message.replace('pump.degen.example', 'evil.example/path')),
+      parseSignInMessage(message.replace('pump.mawchain.com', 'evil.example/path')),
     ).toBeNull();
   });
 
   it('checks brand, host, address, nonce and age before the wallet signs', () => {
-    const ok = { address, host: 'pump.degen.example', nonce: 'abcDEF123_-x', now: now + 60_000 };
+    const ok = { address, host: 'pump.mawchain.com', nonce: 'abcDEF123_-x', now: now + 60_000 };
     expect(checkSignInMessage(message, ok).nonce).toBe('abcDEF123_-x');
-    expect(() => checkSignInMessage(message, { ...ok, host: 'trade.degen.example' })).toThrow(
+    expect(() => checkSignInMessage(message, { ...ok, host: 'trade.mawchain.com' })).toThrow(
       /is for pump/,
     );
     expect(() => checkSignInMessage(message, { ...ok, address: vectors[1]!.address })).toThrow(

@@ -43,7 +43,7 @@ describe('web wallet shell', () => {
       return null;
     }) as typeof window.open;
     try {
-      webPlatform({ variant: 'web' }).openUrl('https://scan.degen.example/tx/AB');
+      webPlatform({ variant: 'web' }).openUrl('https://scan.mawchain.com/tx/AB');
     } finally {
       window.open = original;
     }

@@ -15,7 +15,7 @@ import { ALICE, FAST_KDF, FakeChain, ManualScheduler, PASSWORD, tick } from './h
 import fixture from './fixtures/degend-keys.json' with { type: 'json' };
 
 const alice0 = fixture.cases.find((c) => c.name === 'alice' && c.index === 0)!.address;
-const DAPP = 'https://pump.degen.example';
+const DAPP = 'https://pump.mawchain.com';
 const OTHER = 'https://other.example';
 
 /** The parts of `Window` the provider and the relay touch. */

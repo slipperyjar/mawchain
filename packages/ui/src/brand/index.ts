@@ -1,5 +1,6 @@
 export { CoinIcon, Lockup, Mark, MawRipple, Wordmark } from './Brand';
 export { TopoBackground, type TopoBackgroundProps } from './TopoBackground';
+export { GlassBackdrop, type GlassBackdropVariant } from './GlassBackdrop';
 export { MARK, markSvg } from './mark';
 export {
   MAW_DOWN,

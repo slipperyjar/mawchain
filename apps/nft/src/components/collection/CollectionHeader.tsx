@@ -1,10 +1,19 @@
 /**
- * Collection header (P15 §1): banner, avatar, name, creator, royalty, transferability, stats,
+ * Collection header (P15 §1) in the MAW look: a rounded banner (fluted glass when the creator set
+ * none), the avatar in an ice frame, name, creator, royalty, transferability, a glass stats strip,
  * and the "Possible imitation" warning for an unverified collection that reads like a verified one
  * (P15 §5). Every text field is untrusted creator input: cleaned, rendered as text.
  */
 import type { NftCollection } from '@degen/types';
-import { Badge, cleanMultiline, cleanText, CopyButton, formatBps, formatCount } from '@degen/ui';
+import {
+  Badge,
+  cleanMultiline,
+  cleanText,
+  CopyButton,
+  formatBps,
+  formatCount,
+  GlassBackdrop,
+} from '@degen/ui';
 import { TriangleAlert } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useImitation } from '../../hooks/useVerified';
@@ -14,9 +23,9 @@ import { ProfileLink } from '../ProfileLink';
 
 function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid gap-0.5">
-      <span className="mark">{label}</span>
-      <span className="text-16 text-bone">{children}</span>
+    <div className="grid min-w-0 gap-0.5">
+      <span className="text-12 text-bone-faint">{label}</span>
+      <span className="truncate text-16 text-bone">{children}</span>
     </div>
   );
 }
@@ -35,31 +44,38 @@ export function CollectionHeader({ c, actions }: { c: NftCollection; actions?: R
             alt=""
             ratio="banner"
             loading="eager"
-            className="min-h-24 border border-line"
+            className="nft-frame min-h-24"
           />
         ) : (
-          // no banner yet: a low hatched strip instead of a full-size empty frame
-          <div className="crosses h-24 border border-line bg-mud-900 md:h-32" aria-hidden />
+          // no banner yet: a low strip of fluted glass instead of a full-size empty frame
+          <div className="nft-frame dg-glass-host relative h-24 md:h-32" aria-hidden>
+            <GlassBackdrop variant="band" />
+          </div>
         )}
-        <NftImage
-          src={c.image}
-          alt={name}
-          loading="eager"
-          className="notch absolute -bottom-8 left-4 w-24 border-2 border-mud-950 md:w-28"
-        />
+        {/* positioned by a wrapper: NftImage is `relative`, which would win over `absolute` */}
+        <div className="absolute -bottom-8 left-4 w-24 md:w-28">
+          <NftImage
+            src={c.image}
+            alt={name}
+            loading="eager"
+            className="nft-frame nft-frame--avatar"
+          />
+        </div>
       </div>
-      <div className="grid gap-3 pt-6 md:grid-cols-[1fr_auto] md:items-end">
+      <div className="grid gap-3 pt-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
         <div className="grid min-w-0 gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="m-0 truncate text-28 font-semibold text-bone">{name}</h1>
+            <h1 className="m-0 min-w-0 truncate text-28 font-semibold tracking-tight text-bone md:text-36">
+              {name}
+            </h1>
             <span className="font-mono text-14 text-bone-faint">{cleanText(c.symbol, 10)}</span>
-            {c.verified ? <Badge kind="VERIFIED" /> : <Badge tone="olive">UNVERIFIED</Badge>}
+            {c.verified ? <Badge kind="VERIFIED" /> : <Badge tone="olive">Unverified</Badge>}
             {!c.transferable && (
               <Badge tone="khaki" title="Soulbound: cannot be transferred, listed or offered on">
-                SOULBOUND
+                Soulbound
               </Badge>
             )}
-            {!c.revealed && <Badge tone="wait">UNREVEALED</Badge>}
+            {!c.revealed && <Badge tone="wait">Unrevealed</Badge>}
             {c.hidden && <Badge kind="HIDDEN" />}
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-13 text-bone-faint">
@@ -79,7 +95,7 @@ export function CollectionHeader({ c, actions }: { c: NftCollection; actions?: R
       {imitation && (
         <div
           role="alert"
-          className="flex items-start gap-2 border border-down bg-down-soft p-3 text-14 text-bone"
+          className="nft-note nft-note--down flex items-start gap-2 text-14 text-bone"
         >
           <TriangleAlert
             size={18}
@@ -114,7 +130,7 @@ export function CollectionHeader({ c, actions }: { c: NftCollection; actions?: R
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-4 border-y border-line py-3 md:grid-cols-6">
+      <div className="nft-glass grid grid-cols-3 gap-4 px-4 py-3 md:grid-cols-6 md:px-5">
         <Stat label="Floor">
           <Degen value={c.stats.floor} />
         </Stat>

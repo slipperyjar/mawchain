@@ -116,6 +116,37 @@ describe('FastRouterSource', () => {
     expect(client.calls.curve).toBe(2);
   });
 
+  it('re-reads a live curve once after our own fill, then trusts it again', async () => {
+    const client = fakeClient();
+    const src = new FastRouterSource(client);
+    await src.warm(TA);
+    const release = src.holdToken(TA);
+    expect(src.isWarm(TA)).toBe(true);
+    // our buy landed: the live feed has not shown it yet
+    src.markBehind(TA);
+    expect(src.isWarm(TA)).toBe(false);
+    await src.getCurve(TA);
+    expect(client.calls.curve).toBe(2);
+    expect(src.isWarm(TA)).toBe(true);
+    await src.getCurve(TA);
+    expect(client.calls.curve).toBe(2);
+    release();
+  });
+
+  it('re-reads the pools, not the final curve, of a graduated token after our fill', async () => {
+    const client = fakeClient({ complete: true });
+    const src = new FastRouterSource(client);
+    await src.warm(TA);
+    const release = src.holdPool(7);
+    expect(src.isWarm(TA)).toBe(true);
+    src.markBehind(TA);
+    expect(src.isWarm(TA)).toBe(false);
+    await src.warm(TA);
+    expect(client.calls).toEqual({ curve: 1, pools: 2, params: 1 });
+    expect(src.isWarm(TA)).toBe(true);
+    release();
+  });
+
   it('serves cached params and refreshes them in the background', async () => {
     let now = 0;
     const client = fakeClient();

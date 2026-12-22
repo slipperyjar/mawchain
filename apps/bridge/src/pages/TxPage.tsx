@@ -3,23 +3,24 @@
  * Attested (k/M) → Minted`; withdrawals: `Burned → Signed (k/M) → Released`. Links go to Scan for
  * Degen and to the public explorer of the external network (templates from config).
  */
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { ExternalLink } from 'lucide-react';
 import { bridgeExplorerAddress, bridgeExplorerTx, type BridgeChain } from '@degen/config';
-import { shortHash } from '@degen/sdk/core';
+import { shortHash, toEmojiAddress } from '@degen/sdk/core';
 import {
   AddressLabel,
   Amount,
+  EmojiAddress,
   EmptyState,
   ErrorState,
   NotchedCard,
   SkeletonText,
-  StencilLabel,
   links,
 } from '@degen/ui';
 import { RouteButton } from '../components/LinkButton.tsx';
 import { HonestyNote } from '../components/Notices.tsx';
+import { PageHead, StateTag } from '../components/PageHead.tsx';
 import { TrackerSteps } from '../components/TrackerSteps.tsx';
 import {
   useBridgeParams,
@@ -28,7 +29,7 @@ import {
   useOutboundTrack,
 } from '../hooks/bridge.ts';
 import { markTransfer, useTransfers } from '../hooks/transfers.ts';
-import { humanizeError } from '../lib/errors.ts';
+import { errorStateProps } from '../lib/errors.ts';
 import { DEGEN_NAME, assetByTA, chainById, findAsset } from '../lib/networks.ts';
 import { outboundSteps, parseTrackId, trackPath, type TrackId } from '../lib/track.ts';
 
@@ -50,6 +51,33 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
+/** An account on this chain in both spellings: name or `maw1…`, then the short emoji form. */
+function ChainAccount({ address }: { address: string }) {
+  const emoji = useMemo(() => {
+    try {
+      return toEmojiAddress(address);
+    } catch {
+      return null;
+    }
+  }, [address]);
+  return (
+    <span className="inline-flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+      <AddressLabel address={address} copy />
+      {emoji && <EmojiAddress emoji={emoji} display="short" />}
+    </span>
+  );
+}
+
+function Arrived() {
+  return (
+    <p className="m-0 mt-4">
+      <StateTag tone="ok" data-testid="arrived">
+        Arrived
+      </StateTag>
+    </p>
+  );
+}
+
 function externalAddress(chain: BridgeChain | null, addr: string) {
   return (
     <ExtLink href={chain ? bridgeExplorerAddress(chain, addr) : null}>
@@ -64,16 +92,19 @@ export function TxPage() {
   if (!t)
     return (
       <div className="bridge-page bridge-page--narrow">
-        <NotchedCard title="Tracker">
-          <EmptyState
-            phrase="Nothing at these coordinates."
-            hint="That transfer id is malformed."
-          />
+        <PageHead eyebrow={`${DEGEN_NAME} Bridge · tracker`} title="Transfer" />
+        <NotchedCard>
+          <EmptyState phrase="Transfer not found." hint="That transfer id is malformed." />
         </NotchedCard>
       </div>
     );
   return (
     <div className="bridge-page bridge-page--narrow">
+      <PageHead
+        eyebrow={`${DEGEN_NAME} Bridge · tracker`}
+        title={t.dir === 'in' ? 'Deposit' : 'Withdrawal'}
+        lead="This page follows the transfer live. You can close it: the transfer goes on."
+      />
       {t.dir === 'in' ? (
         <Inbound t={t} />
       ) : t.dir === 'out' ? (
@@ -110,7 +141,7 @@ function Inbound({ t }: { t: Extract<TrackId, { dir: 'in' }> }) {
   useMarkDone(trackPath(t), !!q.data?.finished, !!q.data?.failed);
   if (!chain)
     return (
-      <NotchedCard title="Deposit">
+      <NotchedCard title="Deposit" className="bridge-card">
         <EmptyState phrase="Unknown network." hint={`${t.chain} is not a bridge network here.`} />
       </NotchedCard>
     );
@@ -122,11 +153,11 @@ function Inbound({ t }: { t: Extract<TrackId, { dir: 'in' }> }) {
   const amount = payload?.amount ?? local?.amount ?? null;
   const recipient = payload?.recipient ?? local?.recipient ?? null;
   return (
-    <NotchedCard title={`Deposit from ${chain.name}`} marking="INBOUND" strong>
+    <NotchedCard title={`From ${chain.name} to ${DEGEN_NAME}`} strong className="bridge-card">
       {q.isLoading ? (
         <SkeletonText lines={4} />
       ) : q.isError ? (
-        <ErrorState message={humanizeError(q.error).title} onRetry={() => void q.refetch()} />
+        <ErrorState {...errorStateProps(q.error)} onRetry={() => void q.refetch()} />
       ) : (
         <TrackerSteps steps={q.data?.steps ?? []} />
       )}
@@ -141,7 +172,7 @@ function Inbound({ t }: { t: Extract<TrackId, { dir: 'in' }> }) {
         </Fact>
         {recipient && (
           <Fact label="Recipient">
-            <AddressLabel address={recipient} copy />
+            <ChainAccount address={recipient} />
           </Fact>
         )}
         {inbound && Number(inbound.finalizedHeight) > 0 && (
@@ -152,7 +183,7 @@ function Inbound({ t }: { t: Extract<TrackId, { dir: 'in' }> }) {
           </Fact>
         )}
       </dl>
-      {q.data?.finished && <StencilLabel tone="chem">ARRIVED</StencilLabel>}
+      {q.data?.finished && <Arrived />}
     </NotchedCard>
   );
 }
@@ -166,14 +197,15 @@ function Outbound({ id }: { id: bigint }) {
   const asset = o ? assetByTA(o.ta) : null;
   return (
     <NotchedCard
-      title={chain ? `Withdrawal to ${chain.name}` : 'Withdrawal'}
-      marking={`OUT #${id.toString()}`}
+      title={chain ? `From ${DEGEN_NAME} to ${chain.name}` : 'Withdrawal'}
+      actions={<span className="bridge-mono bridge-dim text-12">#{id.toString()}</span>}
       strong
+      className="bridge-card"
     >
       {q.isLoading ? (
         <SkeletonText lines={3} />
       ) : q.isError ? (
-        <ErrorState message={humanizeError(q.error).title} onRetry={() => void q.refetch()} />
+        <ErrorState {...errorStateProps(q.error)} onRetry={() => void q.refetch()} />
       ) : q.data === null ? (
         <>
           <TrackerSteps
@@ -202,7 +234,7 @@ function Outbound({ id }: { id: bigint }) {
             />
           </Fact>
           <Fact label="From">
-            <AddressLabel address={o.sender} copy />
+            <ChainAccount address={o.sender} />
           </Fact>
           <Fact label="To">{externalAddress(chain, o.destAddress)}</Fact>
           <Fact label="Requested">
@@ -210,7 +242,7 @@ function Outbound({ id }: { id: bigint }) {
           </Fact>
         </dl>
       )}
-      {q.data?.finished && <StencilLabel tone="chem">ARRIVED</StencilLabel>}
+      {q.data?.finished && <Arrived />}
     </NotchedCard>
   );
 }
@@ -230,7 +262,7 @@ function Burn({ hash }: { hash: string }) {
   const failed = q.data?.state === 'failed';
   useMarkDone(trackPath({ dir: 'burn', hash }), false, failed);
   return (
-    <NotchedCard title="Withdrawal" marking="OUTBOUND" strong>
+    <NotchedCard title={`From ${DEGEN_NAME}`} strong className="bridge-card">
       <TrackerSteps
         steps={outboundSteps({
           burn: failed ? 'failed' : 'pending',

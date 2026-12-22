@@ -29,6 +29,7 @@ import {
 } from 'react';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { cn } from '../lib/cn';
+import { unbracket } from '../lib/label';
 import { MOTION } from '../tokens';
 import { IconButton } from './Button';
 
@@ -187,7 +188,7 @@ export interface ModalProps {
   open: boolean;
   onClose: () => void;
   title: ReactNode;
-  /** stencil mark above the title, e.g. "UNIT-03" or "[ CONFIRM ]" */
+  /** small mono label above the title, e.g. "Step 2 of 3" or "Confirm" */
   eyebrow?: ReactNode;
   description?: ReactNode;
   children?: ReactNode;
@@ -292,7 +293,7 @@ function DialogHeader({
   return (
     <div className="dg-modal__head">
       <div className="dg-modal__titles">
-        {eyebrow && <span className="dg-mark">{eyebrow}</span>}
+        {eyebrow && <span className="dg-mark">{unbracket(eyebrow)}</span>}
         <h2 id={titleId} className="dg-modal__title">
           {title}
         </h2>

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Docs: the field manual of the network, Astro Starlight (P16).",
+  "description": "Docs of the network, Astro Starlight in the MAW look (P16).",
   "scripts": {
     "sync": "tsx scripts/sync.ts",
     "dev": "tsx scripts/sync.ts --fast && DEGEN_ENV=local astro dev",

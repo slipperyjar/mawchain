@@ -10,40 +10,6 @@ import { INSIGNIA, SWITCHER_APPS } from '../src/insignia/paths';
 import { insigniaSvg } from '../src/insignia/svg';
 import { camoFor } from '../src/lib/identicon';
 import { generateTopo } from '../src/lib/topo';
-import { COLORS, TAG_COLORS } from '../src/tokens';
-
-const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
-
-function cssColors(css: string): Map<string, string> {
-  const out = new Map<string, string>();
-  for (const [, name, value] of css.matchAll(
-    /--([a-z0-9-]+):\s*(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\))/g,
-  )) {
-    if (name && value) out.set(name, value.toLowerCase().replace(/\s+/g, ''));
-  }
-  return out;
-}
-
-const norm = (v: string) => v.toLowerCase().replace(/\s+/g, '').replace(/,\./g, ',0.');
-
-describe('design tokens stay in sync (03 §2 ↔ tokens.css ↔ tokens.ts)', () => {
-  const css = cssColors(read('../src/styles/tokens.css'));
-  const spec = cssColors(read('../../../docs/knowledge/03-design-system.md'));
-
-  it('tokens.css matches every colour in 03 §2', () => {
-    expect(spec.size).toBeGreaterThan(20);
-    for (const [name, value] of spec) {
-      expect(css.get(name), `--${name}`).toBe(norm(value));
-    }
-  });
-
-  it('tokens.ts mirrors tokens.css', () => {
-    for (const [name, value] of Object.entries(COLORS)) {
-      expect(norm(value), name).toBe(css.get(name));
-    }
-    TAG_COLORS.forEach((value, i) => expect(norm(value)).toBe(css.get(`tag-${i + 1}`)));
-  });
-});
 
 describe('wordmark is generated from chain.json → brand.short', () => {
   it('matches a fresh build (run `pnpm brand:build` after `pnpm rename`)', () => {

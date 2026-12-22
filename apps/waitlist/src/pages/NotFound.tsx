@@ -7,6 +7,7 @@ export function NotFound() {
   return (
     <SiteShell page="notfound">
       <PageHero
+        seed={6}
         eyebrow="Error 404"
         title="Page not found"
         lead="This page moved or never existed."

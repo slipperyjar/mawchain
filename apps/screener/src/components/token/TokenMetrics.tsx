@@ -23,7 +23,7 @@ import { makersSplit, volumeSplit } from '../../lib/metrics';
 
 function Cell({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 border border-line bg-mud-900 px-2.5 py-2">
+    <div className="tile flex min-w-0 flex-col gap-0.5 px-2.5 py-2">
       <dt className="mark">{label}</dt>
       <dd className="m-0 font-mono tabular text-16 text-bone">{children}</dd>
     </div>
@@ -69,12 +69,12 @@ export function TokenMetrics({ token }: { token: TokenWithStats }) {
             aria-pressed={w === win}
             className={
               w === win
-                ? 'flex flex-col items-center gap-0.5 border border-chem bg-chem-soft py-1.5'
-                : 'flex flex-col items-center gap-0.5 border border-line bg-mud-900 py-1.5 hover:border-line-strong'
+                ? 'tile tile--on flex flex-col items-center gap-0.5 py-1.5'
+                : 'tile flex flex-col items-center gap-0.5 py-1.5'
             }
           >
             <span className="mark">{WINDOW_LABEL[win]}</span>
-            <Change value={s.change[win]} />
+            <Change value={s.change[win]} className="text-12" />
           </button>
         ))}
       </div>

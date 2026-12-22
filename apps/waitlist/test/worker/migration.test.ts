@@ -1,6 +1,7 @@
 /**
- * 0002_queue.sql on a database that already ran the task-and-points schema (0001): people in line
- * keep their row id (their sign-up order), X data, email and status; the points tables are gone.
+ * 0002_queue.sql and 0003_session_epoch.sql on a database that already ran the task-and-points
+ * schema (0001): people in line keep their row id (their sign-up order), X data, email and status;
+ * the points tables are gone and every entrant starts at session epoch 0.
  */
 import { copyFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -27,7 +28,7 @@ afterAll(async () => {
   await proxy?.dispose();
 });
 
-describe('0002_queue.sql', () => {
+describe('0002_queue.sql and 0003_session_epoch.sql', () => {
   it('keeps entrants and their order, drops tasks, points and referrals', async () => {
     const only1 = mkdtempSync(join(tmpdir(), 'wl-mig-'));
     copyFileSync(join(MIGRATIONS_DIR, '0001_waitlist.sql'), join(only1, '0001_waitlist.sql'));
@@ -46,15 +47,31 @@ describe('0002_queue.sql', () => {
       db.prepare('INSERT INTO referrals (referred_id, referrer_id, created_at) VALUES (9, 3, 1)'),
     ]);
 
-    expect(await migrate(db)).toEqual(['0002_queue.sql']);
+    expect(await migrate(db)).toEqual(['0002_queue.sql', '0003_session_epoch.sql']);
 
     const rows = await db
-      .prepare('SELECT id, x_handle, email, status, x_avatar FROM entrants ORDER BY id')
+      .prepare(
+        'SELECT id, x_handle, email, status, x_avatar, session_epoch FROM entrants ORDER BY id',
+      )
       .all<Record<string, unknown>>();
     expect(rows.results).toEqual([
-      { id: 3, x_handle: 'first', email: 'a@example.com', status: 'ok', x_avatar: null },
-      { id: 7, x_handle: 'second', email: null, status: 'review', x_avatar: null },
-      { id: 9, x_handle: 'third', email: null, status: 'ok', x_avatar: null },
+      {
+        id: 3,
+        x_handle: 'first',
+        email: 'a@example.com',
+        status: 'ok',
+        x_avatar: null,
+        session_epoch: 0,
+      },
+      {
+        id: 7,
+        x_handle: 'second',
+        email: null,
+        status: 'review',
+        x_avatar: null,
+        session_epoch: 0,
+      },
+      { id: 9, x_handle: 'third', email: null, status: 'ok', x_avatar: null, session_epoch: 0 },
     ]);
     const tables = await db
       .prepare("SELECT name FROM sqlite_master WHERE type IN ('table', 'trigger') ORDER BY name")

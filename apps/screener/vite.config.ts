@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { APP_PORTS } from '@degen/config';
+import { APP_PORTS, BRAND } from '@degen/config';
 import { degenUi, securityHeaders } from '@degen/ui/vite';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
@@ -23,6 +23,14 @@ export function embedRewrite(): Plugin {
   };
 }
 
+/** `%BRAND_SHORT%` in the HTML entries → the public short name from chain.json. */
+function brandHtml(): Plugin {
+  return {
+    name: 'screener-brand-html',
+    transformIndexHtml: (html) => html.replaceAll('%BRAND_SHORT%', BRAND.short),
+  };
+}
+
 /**
  * Two entries (P12 §3): the app (`index.html`) and the embeddable chart (`embed.html`). The embed
  * imports only the API/WS clients and the chart, so its chunk stays small; Netlify serves it for
@@ -32,7 +40,8 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    degenUi({ density: 'dense' }),
+    brandHtml(),
+    degenUi({ density: 'dense', theme: 'ink' }),
     securityHeaders('screener'),
     embedRewrite(),
   ],

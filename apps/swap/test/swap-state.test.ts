@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { DENOM } from '@degen/config';
-import { FEE_RESERVE, swapButtonState, type SwapButtonInput } from '../src/lib/swap-state.ts';
+import {
+  FEE_RESERVE,
+  fitAmount,
+  swapButtonState,
+  type SwapButtonInput,
+} from '../src/lib/swap-state.ts';
 
 const TOKEN = 't/maw1examplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxpump';
 
@@ -124,5 +129,17 @@ describe('swapButtonState', () => {
     expect(kind({ tx: 'checking' })).toMatchObject({ kind: 'busy', label: 'Checking reserves…' });
     expect(kind({ tx: 'signing' }).label).toBe('Confirm in wallet…');
     expect(kind({ tx: 'pending', connected: false }).kind).toBe('busy');
+  });
+});
+
+describe('fitAmount', () => {
+  it('cuts extra fraction digits toward zero and leaves fitting input alone', () => {
+    expect(fitAmount('0.1234567', 6)).toBe('0.123456');
+    expect(fitAmount('12.99', 0)).toBe('12');
+    expect(fitAmount('12.', 0)).toBe('12.');
+    expect(fitAmount('1.5', 6)).toBe('1.5');
+    expect(fitAmount('1.', 6)).toBe('1.');
+    expect(fitAmount('', 6)).toBe('');
+    expect(fitAmount('100', 0)).toBe('100');
   });
 });

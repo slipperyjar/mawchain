@@ -109,7 +109,7 @@ export function AlertsPanel({ token }: { token: TokenWithStats }) {
             {mine.map((a) => (
               <li
                 key={a.id}
-                className="flex items-center justify-between gap-2 border border-line bg-mud-900 px-2 py-1 text-13"
+                className="tile flex items-center justify-between gap-2 px-2.5 py-1.5 text-13"
               >
                 <span className="flex min-w-0 items-center gap-2">
                   {a.firedAt ? (

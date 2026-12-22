@@ -71,9 +71,8 @@ export function SwapCard({ denomIn, denomOut, typed, setTyped, onSelect, onFlip 
     <NotchedCard
       strong
       title="Swap"
-      marking="UNIT-02"
       actions={<SwapSettings />}
-      className="w-full"
+      className="swap-card w-full"
       data-testid="swap-card"
     >
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
@@ -145,7 +144,7 @@ export function SwapCard({ denomIn, denomOut, typed, setTyped, onSelect, onFlip 
         />
 
         {onCurveElsewhere && (
-          <div className="swap-warn grid gap-2">
+          <div className="swap-warn swap-warn--info grid gap-2">
             <span>
               This coin is still on its bonding curve: it trades against {DENOM.display} only.
             </span>
@@ -181,8 +180,8 @@ export function SwapCard({ denomIn, denomOut, typed, setTyped, onSelect, onFlip 
         >
           {c.button.label}
         </Button>
-        <p className="m-0 text-center text-12 text-bone-faint">
-          Slippage {formatBps(c.slippageBps, 2)} · {exactIn ? 'exact in' : 'exact out'} · testnet
+        <p className="swap-foot">
+          Slippage {formatBps(c.slippageBps, 2)} · {exactIn ? 'exact in' : 'exact out'} · test
           tokens have no value
         </p>
       </div>

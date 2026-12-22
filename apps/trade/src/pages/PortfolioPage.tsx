@@ -16,6 +16,7 @@ import {
   DataTable,
   EmptyState,
   ErrorState,
+  MonoValue,
   SegmentedControl,
   Skeleton,
   Sparkline,
@@ -23,6 +24,7 @@ import {
   TimeAgo,
   cleanText,
   cn,
+  formatFull,
   shortHash,
   type Column,
 } from '@degen/ui';
@@ -44,11 +46,23 @@ const sumDec = (list: readonly string[]) =>
     SCALE,
   );
 
+/** Totals stay exact below a million DEGEN and go compact above it; the tooltip keeps the full value. */
+function StatValue({ value, tone }: { value: string; tone?: 'up' | 'down' }) {
+  const digits = value.replace(/^-/, '').split('.')[0]?.length ?? 0;
+  if (digits > 6) return <Compact value={value} suffix={DENOM.display} tone={tone} />;
+  return (
+    <MonoValue tone={tone}>
+      {formatFull(value, 2)}
+      <span className="dg-unit">{DENOM.display}</span>
+    </MonoValue>
+  );
+}
+
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-1 border border-line bg-mud-900 px-3 py-2">
-      <span className="mark">{label}</span>
-      <span className="font-mono text-18 text-bone">{children}</span>
+    <div className="panel grid gap-1.5 px-4 py-3">
+      <span className="eyebrow">{label}</span>
+      <span className="font-mono text-16 text-bone sm:text-22">{children}</span>
     </div>
   );
 }
@@ -61,9 +75,9 @@ function ValueChart({ addresses }: { addresses: Address[] }) {
   const last = points[points.length - 1]?.value;
   const change = first && last ? BigInt(last) - BigInt(first) : null;
   return (
-    <section className="grid gap-2 border border-line bg-mud-900 p-3" aria-label="Portfolio value">
-      <header className="flex items-center gap-gap">
-        <h2 className="mark">[ VALUE IN {DENOM.display} ]</h2>
+    <section className="panel panel--pad grid gap-3" aria-label="Portfolio value">
+      <header className="flex flex-wrap items-center gap-gap">
+        <h2 className="panel-title">Value in {DENOM.display}</h2>
         {change !== null && (
           <Amount
             value={change}
@@ -293,32 +307,30 @@ export default function PortfolioPage() {
         </div>
       </div>
       <div className="grid grid-cols-2 gap-gap md:grid-cols-4">
-        <Stat label="Total value">{loading ? '…' : <Compact value={total} suffix="DEGEN" />}</Stat>
+        <Stat label="Total value">{loading ? '…' : <StatValue value={total} />}</Stat>
         <Stat label="Cash">
           <Amount value={totals.native} decimals={DENOM.exponent} symbol={DENOM.display} />
         </Stat>
         <Stat label="Unrealized">
-          <Compact
+          <StatValue
             value={totals.unrealized}
-            suffix="DEGEN"
             tone={compareDec(totals.unrealized, '0') >= 0 ? 'up' : 'down'}
           />
         </Stat>
         <Stat label="Realized">
-          <Compact
+          <StatValue
             value={totals.realized}
-            suffix="DEGEN"
             tone={compareDec(totals.realized, '0') >= 0 ? 'up' : 'down'}
           />
         </Stat>
       </div>
       <ValueChart addresses={selected} />
       <section className="grid gap-2" aria-label="Positions">
-        <h2 className="mark">[ POSITIONS ]</h2>
+        <h2 className="panel-title">Positions</h2>
         <PositionsTable only={selected} height={360} />
       </section>
       <section className="grid gap-2" aria-label="Trade history">
-        <h2 className="mark">[ HISTORY ]</h2>
+        <h2 className="panel-title">History</h2>
         <History addresses={selected} />
       </section>
       <Dialog

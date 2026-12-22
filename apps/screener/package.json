@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Degen Screener (P12): public token tables, token pages, embeddable charts and the public API page.",
+  "description": "Token screener (P12): public token tables, token pages, embeddable charts and the public API page.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

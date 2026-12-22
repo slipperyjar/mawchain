@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/slipperyjar/mawchain/security/advisories/new
+    about: Security problems are reported privately, never in a public issue. See SECURITY.md.
+  - name: Website and waitlist
+    url: https://mawchain.com
+    about: What MAW Chain is, the roadmap and the waitlist.
+  - name: News on X
+    url: https://x.com/mawchain
+    about: Announcements, testnet phases and status updates.

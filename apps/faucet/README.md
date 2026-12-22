@@ -23,7 +23,7 @@ and `/v1` to the indexer API, so the session cookie from sign-in is first-party 
 
 | Step       | What                                                                                                                                                                                                      |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Wallet  | Connect a wallet (Degen Wallet, Keplr, Leap) or paste an address; `?address=` (from `links().faucet(addr)`) pre-fills it. A pasted address still needs its own session                                    |
+| 1. Wallet  | Connect a wallet (MAW Wallet, Keplr, Leap) or paste an address or emoji address; `?address=` (from `links().faucet(addr)`) pre-fills it. A pasted address still needs its own session                     |
 | 2. Sign in | ADR-036 through `useSession` (the API cookie covers every subdomain). Says so when the session belongs to another address                                                                                 |
 | 3. Link X  | `GET /v1/auth/x/start?return=<this page>`; the `?x=` result comes back in plain words and is removed from the URL. Shows the handle, "simulated on localnet" with `FAUCET_MOCK_X`, or "X account too new" |
 | 4. Claim   | Payout from `GET /api/me` (server-decided, bonus badge), Turnstile when the service has a site key, then the progress and the Scan link; after success: Deploy a coin, Swap, Explore                      |

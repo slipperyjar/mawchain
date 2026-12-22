@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { DENOM } from '@degen/config';
+import { BRAND, DENOM } from '@degen/config';
 import { useChannel, useNetworkStatus } from '@degen/react';
 import { ApiError, cleanText, humanize, lookupType, parseMemo, txRisk } from '@degen/sdk';
 import type { BlockSummary, Page, SearchResult, TxSummary } from '@degen/types';
@@ -12,13 +12,17 @@ import {
   Amount,
   Badge,
   EmptyState,
+  Eyebrow,
+  GlassBackdrop,
+  LiveDot,
+  MawRipple,
   MonoValue,
   NotchedCard,
-  StencilLabel,
   TimeAgo,
   formatCount,
   formatHeight,
   formatPct,
+  useIsMobile,
   type Column,
 } from '@degen/ui';
 import { SearchBox } from '../components/SearchBox';
@@ -73,7 +77,7 @@ export const TX_COLUMNS: Array<Column<TxSummary>> = [
     id: 'hash',
     header: 'Tx',
     width: 'minmax(150px, 1fr)',
-    cell: (t) => <Hash value={t.hash} to={`/tx/${t.hash}`} />,
+    cell: (t) => <Hash value={t.hash} to={`/tx/${t.hash}`} short />,
   },
   { id: 'what', header: 'What', width: 'minmax(220px, 3fr)', cell: (t) => firstMsg(t) },
   {
@@ -168,16 +172,16 @@ const shortProposer = (p: string) => (p.length > 16 ? `${p.slice(0, 8)}…${p.sl
 
 function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="notch border border-line bg-mud-900 p-card">
-      <StencilLabel tone="faint">{label}</StencilLabel>
-      <div className="pt-1 text-22 text-bone">{value}</div>
+    <div className="scan-stat">
+      <span className="scan-stat__label">{label}</span>
+      <span className="scan-stat__value">{value}</span>
     </div>
   );
 }
 
 export function HomePage() {
   const qc = useQueryClient();
-  const { status } = useNetworkStatus();
+  const { status, socket } = useNetworkStatus();
   const blocks = useBlocksFeed();
   const txs = useTxsFeed();
   useChannel('blocks', (b) => {
@@ -188,70 +192,97 @@ export function HomePage() {
     );
     if (b.txCount > 0) void qc.invalidateQueries({ queryKey: ['scan', 'txs', 'latest'] });
   });
+  const live = socket === 'open' ? 'live' : status ? 'reconnecting' : 'offline';
+  // no keyboard popping up over the page on phones
+  const mobile = useIsMobile();
   return (
     <>
-      <section className="pb-gap-lg">
-        <h1 className="pb-2 font-display text-36 leading-none text-bone">Scan the trench</h1>
-        <p className="pb-gap text-14 text-bone-dim">
-          Any tx hash, block, address, token address or name opens with one search.
-        </p>
-        <SearchBox autoFocus />
+      <section className="scan-hero" aria-labelledby="scan-title">
+        <GlassBackdrop variant="hero" />
+        <div className="scan-hero__inner">
+          <div className="scan-hero__copy">
+            <Eyebrow>
+              <span className="inline-flex items-center gap-2">
+                <LiveDot status={live} size="sm" />
+                Explorer{status ? ` · ${status.chainId}` : ''}
+              </span>
+            </Eyebrow>
+            <h1 id="scan-title" className="scan-hero__title">
+              {BRAND.short} <span>Scan</span>
+            </h1>
+            <p className="scan-hero__lede">
+              Every block, transaction, address and token on {BRAND.name}, decoded into plain words.
+            </p>
+            <SearchBox autoFocus={!mobile} />
+            <p className="scan-hints">
+              {status && (
+                <InLink to={`/block/${status.height}`}>
+                  Latest block {formatHeight(status.height)}
+                </InLink>
+              )}
+              <InLink to="/validators">Validators</InLink>
+              <InLink to="/proposals">Governance</InLink>
+            </p>
+          </div>
+          <div className="scan-hero__emblem" aria-hidden>
+            <MawRipple rings={12} start={12} step={20} width={2} from={0.85} to={0.1} box={340} />
+          </div>
+        </div>
       </section>
-      <section
-        aria-label="Network status"
-        className="grid grid-cols-2 gap-gap pb-gap-lg md:grid-cols-5"
-      >
-        <Stat
-          label="Height"
-          value={<MonoValue roll>{status ? formatHeight(status.height) : '—'}</MonoValue>}
-        />
-        <Stat
-          label="Block time"
-          value={
-            <MonoValue>{status ? `${(status.blockTimeMs / 1000).toFixed(2)}s` : '—'}</MonoValue>
-          }
-        />
-        <Stat
-          label="TPS 1m"
-          value={<MonoValue>{status ? status.tps1m.toFixed(2) : '—'}</MonoValue>}
-        />
-        <Stat
-          label="Validators"
-          value={<MonoValue>{status ? status.validators : '—'}</MonoValue>}
-        />
-        <Stat
-          label="Bonded"
-          value={<MonoValue>{status ? formatPct(status.bondedPct) : '—'}</MonoValue>}
-        />
-      </section>
-      <div className="grid grid-cols-1 gap-gap lg:grid-cols-2">
-        <Section title="Latest blocks" actions={<InLink to="/blocks">All blocks</InLink>} flush>
-          <Rows
-            label="Latest blocks"
-            rows={blocks.data?.items}
-            rowKey={(b) => String(b.height)}
-            columns={BLOCK_COLUMNS}
-            card={blockCard}
-            loading={blocks.isLoading}
-            error={blocks.error}
-            onRetry={() => void blocks.refetch()}
-            height={520}
+      <div className="scan-wrap">
+        <section aria-label="Network status" className="scan-stats">
+          <Stat
+            label="Height"
+            value={<MonoValue roll>{status ? formatHeight(status.height) : '—'}</MonoValue>}
           />
-        </Section>
-        <Section title="Latest transactions" flush>
-          <Rows
-            label="Latest transactions"
-            rows={txs.data?.items}
-            rowKey={(t) => t.hash}
-            columns={TX_COLUMNS.filter((c) => c.id !== 'signer')}
-            card={txCard}
-            loading={txs.isLoading}
-            error={txs.error}
-            onRetry={() => void txs.refetch()}
-            empty="No transactions yet."
-            height={520}
+          <Stat
+            label="Block time"
+            value={
+              <MonoValue>{status ? `${(status.blockTimeMs / 1000).toFixed(2)}s` : '—'}</MonoValue>
+            }
           />
-        </Section>
+          <Stat
+            label="TPS 1m"
+            value={<MonoValue>{status ? status.tps1m.toFixed(2) : '—'}</MonoValue>}
+          />
+          <Stat
+            label="Validators"
+            value={<MonoValue>{status ? status.validators : '—'}</MonoValue>}
+          />
+          <Stat
+            label="Bonded"
+            value={<MonoValue>{status ? formatPct(status.bondedPct) : '—'}</MonoValue>}
+          />
+        </section>
+        <div className="grid grid-cols-1 gap-gap lg:grid-cols-2">
+          <Section title="Latest blocks" actions={<InLink to="/blocks">All blocks</InLink>} flush>
+            <Rows
+              label="Latest blocks"
+              rows={blocks.data?.items}
+              rowKey={(b) => String(b.height)}
+              columns={BLOCK_COLUMNS}
+              card={blockCard}
+              loading={blocks.isLoading}
+              error={blocks.error}
+              onRetry={() => void blocks.refetch()}
+              height={520}
+            />
+          </Section>
+          <Section title="Latest transactions" flush>
+            <Rows
+              label="Latest transactions"
+              rows={txs.data?.items}
+              rowKey={(t) => t.hash}
+              columns={TX_COLUMNS.filter((c) => c.id !== 'signer')}
+              card={txCard}
+              loading={txs.isLoading}
+              error={txs.error}
+              onRetry={() => void txs.refetch()}
+              empty="No transactions yet."
+              height={520}
+            />
+          </Section>
+        </div>
       </div>
     </>
   );
@@ -263,7 +294,7 @@ export function BlocksPage() {
   const list = useBlockList();
   return (
     <>
-      <PageHead mark="BLOCKS" title="Blocks" />
+      <PageHead mark="Blocks" title="Blocks" />
       <Section flush>
         <Rows
           label="Blocks"
@@ -298,7 +329,7 @@ export function BlockPage({ height }: { height: number }) {
   return (
     <>
       <PageHead
-        mark="BLOCK"
+        mark="Block"
         title={`Block ${block.height}`}
         actions={
           <>
@@ -363,7 +394,7 @@ export function TxPage({ hash }: { hash: string }) {
   if (!tx.data)
     return (
       <>
-        <PageHead mark="TX" title={<Hash value={h} full />} />
+        <PageHead mark="Transaction" title={<Hash value={h} full />} />
         <NotFound
           what="indexed transaction yet"
           hint="Fresh txs show up within a few seconds. This page refreshes on its own."
@@ -377,7 +408,7 @@ export function TxPage({ hash }: { hash: string }) {
   return (
     <>
       <PageHead
-        mark="TX"
+        mark="Transaction"
         title={<Hash value={t.hash} full />}
         sub={msgs && msgs.length > 0 ? msgs.map((m) => m.summary).join(' · ') : firstMsg(t)}
         actions={<TxStatus tx={t} />}
@@ -507,9 +538,9 @@ export function SearchPage({ q }: { q: string }) {
   const res = useSearch(q);
   return (
     <>
-      <PageHead mark="SEARCH" title="Search" />
+      <PageHead mark="Search" title="Search" />
       <div className="pb-gap">
-        <SearchBox initial={q} key={q} />
+        <SearchBox initial={q} key={q} compact />
       </div>
       {direct && target && (
         <p className="pb-gap text-14">
@@ -528,7 +559,7 @@ export function SearchPage({ q }: { q: string }) {
       ) : (
         <ul className="flex flex-col gap-2" aria-label="Search results">
           {(res.data ?? []).map((r) => (
-            <li key={`${r.kind}:${r.id}`} className="notch border border-line bg-mud-900 p-3">
+            <li key={`${r.kind}:${r.id}`} className="scan-card p-3">
               <a href={resultPath(r)} className="flex items-center justify-between gap-3">
                 <span className="min-w-0">
                   <span className="block text-16 text-bone">{cleanText(r.label, 80)}</span>

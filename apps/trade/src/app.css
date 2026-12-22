@@ -1,4 +1,5 @@
-/* Terminal styles: Tailwind v4 on the @degen/ui preset (P07 §1). Layout and motion only; no raw colours. */
+/* Terminal styles: Tailwind v4 on the @degen/ui preset (P07 §1), MAW look (03). Layout, shape and
+   motion only; every colour is a kit token, so the ink (default) and glass themes both work. */
 @import 'tailwindcss';
 @import '@degen/ui/tailwind';
 @import '@degen/ui/styles.css';
@@ -9,28 +10,96 @@
   width: 100%;
   max-width: 1920px;
   margin: 0 auto;
-  padding: 8px 8px 16px;
+  padding: 10px 8px 16px;
 }
 @media (min-width: 768px) {
   .page {
-    padding: 12px 16px 24px;
+    padding: 16px 16px 28px;
   }
+}
+
+/* Panels: the kit's card material for app-level blocks (03 §4). On ink the fill is opaque. */
+.panel {
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: var(--radius-card);
+  background: var(--mud-900);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(var(--maw-blur)) saturate(1.2);
+}
+.panel--pad {
+  padding: 14px;
+}
+.panel-title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--bone);
+}
+/* A smaller inset block inside a panel (stat tiles, wallet rows). */
+.tile {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--mud-850) 70%, transparent);
+}
+/* Section label: mono caps without brackets (03 §3). */
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-mark);
+  color: var(--bone-dim);
 }
 
 /* Pulse: three columns on desktop, one swipeable column on mobile (P13 §2, §6). */
 .pulse-grid {
   display: grid;
-  gap: var(--gap);
+  gap: 12px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  height: calc(100dvh - var(--testnet-bar-h) - var(--topbar-h) - 48px);
+  height: calc(100dvh - var(--testnet-bar-h) - var(--topbar-h) - 56px);
   min-height: 480px;
 }
 .pulse-col {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border: 1px solid var(--line);
+  overflow: hidden;
+  border: 1px solid var(--maw-glass-edge);
+  border-radius: var(--radius-card);
   background: var(--mud-900);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(var(--maw-blur)) saturate(1.2);
+}
+.pulse-col__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.pulse-col__title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--bone);
+  white-space: nowrap;
+}
+.pulse-col__count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--mud-800);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  color: var(--bone-dim);
 }
 .pulse-col__list {
   flex: 1;
@@ -38,11 +107,13 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   contain: strict;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
 @media (max-width: 767px) {
   .pulse-grid {
     grid-template-columns: minmax(0, 1fr);
-    height: calc(100dvh - var(--testnet-bar-h) - var(--topbar-h) - var(--tabbar-h) - 96px);
+    height: calc(100dvh - var(--testnet-bar-h) - var(--topbar-h) - var(--tabbar-h) - 104px);
     touch-action: pan-y;
   }
 }
@@ -50,6 +121,10 @@
 /* A card that just appeared slides in once; a live update flashes (03 §5). */
 .pulse-card {
   contain: layout paint;
+  transition: background-color var(--dur-micro) var(--ease);
+}
+.pulse-card:hover {
+  background: color-mix(in srgb, var(--chem) 6%, transparent);
 }
 .pulse-card--new {
   animation: pulse-in var(--dur-panel) var(--ease) both;
@@ -68,13 +143,17 @@
 }
 @keyframes pulse-flash-up {
   from {
-    background: var(--up-soft);
+    background: color-mix(in srgb, var(--up-fill) 20%, transparent);
   }
 }
 @keyframes pulse-flash-down {
   from {
-    background: var(--down-soft);
+    background: color-mix(in srgb, var(--down-fill) 20%, transparent);
   }
+}
+.pulse-avatar {
+  border-radius: 10px;
+  overflow: hidden;
 }
 
 /* Execution flash on the trade panel when a trade lands (P13 §6). */
@@ -83,6 +162,20 @@
 }
 .exec-flash-down {
   animation: pulse-flash-down 700ms var(--ease);
+}
+
+/* The standing hot-wallet warning: a soft amber strip, not a box. */
+.hot-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--wait-fill) 45%, transparent);
+  border-radius: var(--radius-input);
+  background: color-mix(in srgb, var(--wait-fill) 14%, transparent);
+  font-size: 13px;
+  color: var(--wait);
 }
 
 /* Big touch targets for presets on mobile (≥ 48 px, P13 §6). */
@@ -98,13 +191,13 @@
 /* Token page: chart and tabs left, trade panel right; on mobile a sticky trade bar (P13 §3, §6). */
 .token-grid {
   display: grid;
-  gap: var(--gap);
-  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) 348px;
   align-items: start;
 }
 .token-side {
   position: sticky;
-  top: calc(var(--topbar-h) + 8px);
+  top: calc(var(--topbar-h) + 12px);
 }
 @media (max-width: 1023px) {
   .token-grid {
@@ -117,18 +210,59 @@
   right: 0;
   bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   z-index: 30;
-  border-top: 1px solid var(--line-strong);
-  background: var(--mud-950);
-  padding: 8px;
+  padding: 10px 10px 8px;
+  border-top: 1px solid var(--maw-glass-edge);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--mud-850);
+  box-shadow: var(--shadow-pop);
+  backdrop-filter: blur(var(--maw-blur)) saturate(1.3);
 }
 .trade-bar-spacer {
-  height: 128px;
+  height: 136px;
 }
 
 .risk-line {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  align-items: baseline;
+  gap: 4px 14px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--mud-900);
+}
+@media (max-width: 767px) {
+  .risk-line {
+    border-radius: var(--radius-input);
+  }
+}
+.risk-line__flags {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-mark);
+  background: color-mix(in srgb, var(--up-fill) 16%, transparent);
+  color: var(--up);
+}
+.risk-line__flags--on {
+  background: color-mix(in srgb, var(--wait-fill) 20%, transparent);
+  color: var(--wait);
+}
+
+/* Tracker colour dots: round swatches with a focus ring. */
+.swatch {
+  width: 16px;
+  height: 16px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  transition: transform var(--dur-micro) var(--ease);
+}
+.swatch[aria-checked='true'] {
+  border-color: var(--bone);
+  transform: scale(1.1);
 }
 
 @media (prefers-reduced-motion: reduce) {

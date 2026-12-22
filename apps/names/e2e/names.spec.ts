@@ -145,7 +145,7 @@ test('register with primary, records with NFT avatar, renew, transfer', async ({
   const dialog = page.getByRole('dialog');
   await dialog.locator(`[data-avatar="nft:${collection}/1"]`).click();
   await dialog.getByLabel('X', { exact: true }).fill('https://x.com/anon');
-  await dialog.getByLabel('Text', { exact: true }).fill('Trench ops since block 1.');
+  await dialog.getByLabel('Text', { exact: true }).fill('Building since block 1.');
   await dialog.getByRole('button', { name: 'Save records' }).click();
   await expect(dialog).toBeHidden({ timeout: 60_000 });
   const rec = await client.resolveName(NAME);
@@ -153,7 +153,7 @@ test('register with primary, records with NFT avatar, renew, transfer', async ({
   expect(rec?.record?.records?.x).toBe('https://x.com/anon');
   expect(rec?.avatarVerified).toBe(true);
   await expect(page.getByRole('link', { name: 'x.com/anon' })).toBeVisible();
-  await expect(page.getByText('Trench ops since block 1.')).toBeVisible();
+  await expect(page.getByText('Building since block 1.')).toBeVisible();
 
   // ---- renew for 1 year: expiry moves by exactly 365 days
   await page.getByRole('button', { name: 'Renew', exact: true }).click();

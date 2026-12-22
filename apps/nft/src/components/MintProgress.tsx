@@ -1,4 +1,4 @@
-/** Minted / max supply in the kit's progress style: `[ 412 / 1000 MINTED ]`. */
+/** Minted / max supply in the kit's progress style: `412 / 1,000 minted`. */
 import { cn, formatCount } from '@degen/ui';
 
 export function MintProgress({
@@ -14,7 +14,7 @@ export function MintProgress({
 }) {
   const bps = max > 0 ? Math.min(10_000, Math.floor((minted * 10_000) / max)) : 0;
   const done = max > 0 && minted >= max;
-  const text = done ? 'SOLD OUT' : `${formatCount(minted)} / ${formatCount(max)} MINTED`;
+  const text = done ? 'Sold out' : `${formatCount(minted)} / ${formatCount(max)} minted`;
   return (
     <div
       className={cn(
@@ -36,7 +36,7 @@ export function MintProgress({
         <div className="dg-progress__fill" style={{ width: `${bps / 100}%` }} />
         <div className="dg-progress__ticks" aria-hidden />
       </div>
-      <span className="dg-mark dg-progress__label">[ {text} ]</span>
+      <span className="dg-mark dg-progress__label">{text}</span>
     </div>
   );
 }

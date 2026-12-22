@@ -1,6 +1,6 @@
 /**
  * Bridge history: this browser's transfers first (they exist before the indexer sees them), then
- * the connected Degen wallet's `bridge_in` / `bridge_out` activity from the indexer.
+ * the connected chain wallet's `bridge_in` / `bridge_out` activity from the indexer.
  */
 import { Link } from '@tanstack/react-router';
 import { ArrowDownLeft, ArrowUpRight } from 'lucide-react';
@@ -14,11 +14,12 @@ import {
   ErrorState,
   NotchedCard,
   SkeletonText,
-  StencilLabel,
+  TimeAgo,
   links,
 } from '@degen/ui';
 import { useTransfers } from '../hooks/transfers.ts';
-import { assetByTA, sideName } from '../lib/networks.ts';
+import { DEGEN_NAME, assetByTA, sideName } from '../lib/networks.ts';
+import { StateTag } from './PageHead.tsx';
 import type { LocalTransfer } from '../lib/pending.ts';
 import { openConnect } from '../shell/connect.ts';
 
@@ -34,12 +35,12 @@ function LocalRow({ t }: { t: LocalTransfer }) {
         <Link to="/tx/$id" params={{ id: t.id }} className="bridge-link">
           {t.dir === 'in' ? `From ${sideName(t.chain)}` : `To ${sideName(t.chain)}`}
         </Link>
-        <span className="bridge-dim"> · {new Date(t.createdAt).toLocaleString()}</span>
+        <TimeAgo ts={t.createdAt} suffix=" ago" className="bridge-hist__when" />
       </span>
       <Amount value={t.amount} decimals={t.decimals} symbol={t.symbol} />
-      <StencilLabel tone={t.failed ? 'wait' : t.done ? 'faint' : 'chem'}>
-        {t.failed ? 'FAILED' : t.done ? 'DONE' : 'IN FLIGHT'}
-      </StencilLabel>
+      <StateTag tone={t.failed ? 'down' : t.done ? 'ok' : 'live'}>
+        {t.failed ? 'Failed' : t.done ? 'Arrived' : 'In flight'}
+      </StateTag>
     </li>
   );
 }
@@ -62,7 +63,7 @@ function ActivityRow({ a }: { a: Activity }) {
             {cleanText(a.summary, 120)}
           </a>
         )}
-        <span className="bridge-dim"> · {new Date(a.ts).toLocaleString()}</span>
+        <TimeAgo ts={a.ts} suffix=" ago" className="bridge-hist__when" />
       </span>
       {moved && (
         <Amount
@@ -71,7 +72,7 @@ function ActivityRow({ a }: { a: Activity }) {
           symbol={asset?.symbol ?? null}
         />
       )}
-      {!a.success && <StencilLabel tone="wait">FAILED</StencilLabel>}
+      {!a.success && <StateTag tone="down">Failed</StateTag>}
     </li>
   );
 }
@@ -85,11 +86,11 @@ export function History({ limit }: { limit?: number }) {
   const shownChain = limit ? q.activity.slice(0, limit) : q.activity;
   return (
     <div className="grid gap-4">
-      <NotchedCard title="This browser" marking="LOG">
+      <NotchedCard title="This browser" className="bridge-card">
         {shownLocal.length === 0 ? (
           <EmptyState
             compact
-            phrase="No movement in the trench."
+            phrase="No transfers yet."
             hint="Transfers you send from here show up first."
           />
         ) : (
@@ -100,11 +101,11 @@ export function History({ limit }: { limit?: number }) {
           </ul>
         )}
       </NotchedCard>
-      <NotchedCard title={`${sideName('degen')} wallet`} marking="LEDGER">
+      <NotchedCard title={`${DEGEN_NAME} wallet`} className="bridge-card">
         {!addr ? (
           <EmptyState
             compact
-            phrase="Radio silent."
+            phrase="No wallet connected."
             hint="Connect a wallet to see its bridge history."
             action={
               <Button size="sm" variant="secondary" onClick={openConnect}>
@@ -117,6 +118,7 @@ export function History({ limit }: { limit?: number }) {
         ) : q.isError ? (
           <ErrorState
             compact
+            title="History unavailable"
             message="The indexer did not answer."
             onRetry={() => void q.refetch()}
           />

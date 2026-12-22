@@ -1,7 +1,7 @@
 /** Status, search, blocks, txs, validators, names (02 §3). */
 import { z } from 'zod';
 import { addressKind } from '@degen/sdk/address';
-import { cleanText } from '@degen/sdk/core';
+import { TLD, cleanText, fromEmojiAddress, looksLikeEmojiAddress } from '@degen/sdk/core';
 import type * as T from '@degen/types';
 import {
   KEYS,
@@ -25,6 +25,21 @@ import { zAccount, zCursor, zLimit } from '../guards.ts';
 import { health } from '../health.ts';
 
 const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+/**
+ * The search term of a typed query: cleaned, and an emoji address (02 §8.1) read as the `maw1…`
+ * account it spells, so every app's search finds it. Emoji that do not form a valid emoji address
+ * stay free text.
+ */
+export function searchTerm(raw: string): string {
+  const q = cleanText(raw, 120).trim();
+  if (!q || !looksLikeEmojiAddress(q)) return q;
+  try {
+    return fromEmojiAddress(q);
+  } catch {
+    return q;
+  }
+}
 
 export async function explorerRoutes(app: App, d: Deps): Promise<void> {
   const { sql } = d;
@@ -75,7 +90,7 @@ export async function explorerRoutes(app: App, d: Deps): Promise<void> {
       },
     },
     async (req) => {
-      const q = cleanText(req.query.q, 120).trim();
+      const q = searchTerm(req.query.q);
       if (!q) return [];
       const out: T.SearchResult[] = [];
       const kind = addressKind(q);
@@ -85,7 +100,7 @@ export async function explorerRoutes(app: App, d: Deps): Promise<void> {
           kind: 'address',
           id: q,
           label: q,
-          sub: n?.name ? `${n.name}.degen` : null,
+          sub: n?.name ? `${n.name}${TLD}` : null,
           image: null,
         });
       }
@@ -163,7 +178,7 @@ export async function explorerRoutes(app: App, d: Deps): Promise<void> {
           out.push({
             kind: 'name',
             id: n.name,
-            label: `${n.name}.degen`,
+            label: `${n.name}${TLD}`,
             sub: n.owner,
             image: null,
           });

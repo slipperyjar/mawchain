@@ -6,7 +6,7 @@
  */
 import { DENOM } from '@degen/config';
 import { useWallet } from '@degen/react';
-import { Button, EmptyState, IconButton, MonoValue, Sheet, cleanText, cn, toast } from '@degen/ui';
+import { Button, EmptyState, IconButton, MonoValue, Sheet, cleanText, toast } from '@degen/ui';
 import { useRouterState } from '@tanstack/react-router';
 import { ShoppingCart, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -19,7 +19,7 @@ import { fmtDegen } from '../lib/money';
 import { useCart } from '../state/cart';
 import { useUi } from '../state/ui';
 import { LinkButton } from './LinkButton';
-import { lotLabel, NftImage } from './NftImage';
+import { itemLabel, NftImage } from './NftImage';
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
@@ -72,7 +72,7 @@ export function CartPanel({ onDone }: { onDone?: () => void }) {
       toast.success(`Bought ${r.lines.length} ${r.lines.length === 1 ? 'NFT' : 'NFTs'}`, {
         description: r.lines
           .slice(0, 5)
-          .map((l) => cleanText(l.name, 40) || `#${l.nftId}`)
+          .map((l) => cleanText(l.name, 40) || itemLabel(l.nftId))
           .join(', '),
         action: wallet.address
           ? { label: 'View in profile', href: `/u/${wallet.address}` }
@@ -88,7 +88,7 @@ export function CartPanel({ onDone }: { onDone?: () => void }) {
     return (
       <EmptyState
         compact
-        phrase="Cart is empty. Hold the line."
+        phrase="Your cart is empty."
         hint="Add listed items from a collection, or sweep the floor."
         action={notice ? <p className="text-13 text-wait">{notice}</p> : undefined}
       />
@@ -99,13 +99,10 @@ export function CartPanel({ onDone }: { onDone?: () => void }) {
     <div className="grid gap-4">
       <ul className="grid gap-2" aria-label="Cart">
         {lines.map((l) => {
-          const name = cleanText(l.name, 64) || `#${l.nftId}`;
+          const name = cleanText(l.name, 64) || itemLabel(l.nftId);
           return (
-            <li
-              key={l.listingId}
-              className="flex items-center gap-3 border border-line bg-mud-900 p-2"
-            >
-              <NftImage src={l.image} id={l.nftId} alt={name} className="w-12 shrink-0" />
+            <li key={l.listingId} className="nft-line flex items-center gap-3 p-2">
+              <NftImage src={l.image} id={l.nftId} alt={name} className="nft-thumb w-12 shrink-0" />
               <div className="min-w-0 flex-1">
                 <a
                   href={`/c/${l.collection}/${l.nftId}`}
@@ -113,8 +110,8 @@ export function CartPanel({ onDone }: { onDone?: () => void }) {
                 >
                   {name}
                 </a>
-                <span className="mark block truncate">
-                  {lotLabel(l.nftId)} · {cleanText(l.collectionName, 40)}
+                <span className="block truncate text-12 text-bone-faint">
+                  {itemLabel(l.nftId)} · {cleanText(l.collectionName, 40)}
                 </span>
               </div>
               <MonoValue className="text-14 text-bone">{fmtDegen(l.price)}</MonoValue>
@@ -139,7 +136,7 @@ export function CartPanel({ onDone }: { onDone?: () => void }) {
         </p>
       </div>
       {notice && (
-        <p role="status" className="m-0 border border-wait bg-wait-soft p-2 text-13 text-bone">
+        <p role="status" className="nft-note nft-note--wait m-0 text-13 text-bone">
           {notice}
         </p>
       )}
@@ -180,7 +177,7 @@ export function CartSheet() {
       open={open}
       onClose={() => setOpen(false)}
       title="Sweep cart"
-      eyebrow={`[ CART ${count} ]`}
+      eyebrow={count === 1 ? '1 item' : `${count} items`}
     >
       <CartPanel onDone={() => setOpen(false)} />
     </Sheet>
@@ -196,22 +193,15 @@ export function CartBar() {
   if (lines.length === 0 || open || path === '/cart') return null;
   return (
     <div className="nft-cart-bar fixed inset-x-0 z-30 px-3 md:bottom-4 md:left-auto md:right-4 md:w-[360px] md:px-0">
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className={cn(
-          'notch flex w-full items-center justify-between gap-3 border border-chem bg-mud-850 px-4 py-3 text-left',
-          'shadow-stamp transition-colors hover:bg-mud-800',
-        )}
-      >
-        <span className="flex items-center gap-2">
-          <ShoppingCart size={18} strokeWidth={1.5} className="text-chem" aria-hidden />
-          <span className="mark text-chem">[ CART {lines.length} ]</span>
+      <button type="button" onClick={() => setOpen(true)} className="nft-cart-bar__btn">
+        <span className="flex items-center gap-2 text-14 font-semibold text-bone">
+          <ShoppingCart size={18} strokeWidth={1.5} aria-hidden />
+          {lines.length === 1 ? '1 item' : `${lines.length} items`}
         </span>
         <MonoValue className="text-16 text-bone">
           {fmtDegen(cartTotal(lines))} {DENOM.display}
         </MonoValue>
-        <span className="text-14 font-semibold text-bone">Review</span>
+        <span className="nft-pill nft-pill--live">Review</span>
       </button>
     </div>
   );

@@ -228,7 +228,7 @@ describe('DegenApi against the mock server (02 §3)', () => {
     ]);
     const up = await authed.uploadMedia(new Blob([png], { type: 'image/png' }), 'a.png');
     expect(up).toMatchObject({ width: 512, height: 256 });
-    expect(up.url).toBe(`https://media.degen.example/${up.sha256}.webp`);
+    expect(up.url).toBe(`https://media.mawchain.com/${up.sha256}.webp`);
     await expect(
       authed.uploadMedia(new Blob([new Uint8Array([1, 2, 3])]), 'x.bin'),
     ).rejects.toMatchObject({ status: 400 });
@@ -249,6 +249,20 @@ describe('DegenApi against the mock server (02 §3)', () => {
     await expect(api.authVerify({ address: key.address, nonce, ...good })).rejects.toMatchObject({
       status: 401,
     }); // nonce burnt
+  });
+});
+
+describe('answers that are not JSON', () => {
+  it('a 2xx HTML page is an error, not a value', async () => {
+    const fake = (async () =>
+      new Response('<!doctype html><title>x</title>', {
+        status: 200,
+        headers: { 'content-type': 'text/html' },
+      })) as typeof fetch;
+    const client = new DegenApi({ baseUrl: 'http://api.test/v1', fetch: fake, retries: 0 });
+    const err = await client.call('/status').catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err).toMatchObject({ status: 502, code: 'BAD_RESPONSE' });
   });
 });
 

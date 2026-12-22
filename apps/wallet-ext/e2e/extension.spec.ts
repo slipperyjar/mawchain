@@ -21,6 +21,7 @@ import {
   denomFromTA,
   grindSalt,
   msgs,
+  toEmojiAddress,
   toEncodeObjectJson,
   verifyAdr036,
 } from '@degen/sdk';
@@ -113,7 +114,8 @@ async function approvalFor(kind: 'connect' | 'tx' | 'arbitrary'): Promise<Page> 
 test('onboarding creates a wallet and shows the address', async () => {
   const page = await context.newPage();
   await page.goto(`chrome-extension://${extensionId}/popup.html?view=tab`);
-  await page.getByRole('button', { name: 'Create new wallet' }).click();
+  await page.getByRole('button', { name: 'Create a new wallet' }).click();
+  await page.getByTestId('reveal-phrase').click();
   const words = await page.getByTestId('new-phrase').locator('li .wl-phrase__w').allTextContents();
   expect(words).toHaveLength(12);
   await page.getByRole('button', { name: 'I wrote it down' }).click();
@@ -128,6 +130,10 @@ test('onboarding creates a wallet and shows the address', async () => {
   await expect(page.getByTestId('your-address')).toBeVisible();
   address = (await page.getByTestId('account-address').textContent())?.trim() ?? '';
   expect(address).toMatch(/^maw1[02-9ac-hj-np-z]{38}$/);
+  await expect(page.getByTestId('account-emoji').getByRole('img')).toHaveAttribute(
+    'title',
+    toEmojiAddress(address),
+  );
   await page.getByTestId('open-wallet').click();
   await expect(page.getByTestId('home')).toBeVisible();
 
@@ -146,7 +152,7 @@ test('onboarding creates a wallet and shows the address', async () => {
     expect(dump).not.toContain(words.slice(i, i + 3).join(' '));
 });
 
-test('gets DEGEN from the localnet faucet (MOCK) and sends to bob', async () => {
+test('gets DEGEN from the localnet faucet (MOCK) and sends to bob by his emoji address', async () => {
   const faucet = LocalSigner.fromMnemonic(mnemonic('MNEMONIC_FAUCET'));
   const tx = new TxManager({ client, signer: faucet, appId: 'faucet', pollIntervalMs: 250 });
   const r = await tx.send([
@@ -164,7 +170,10 @@ test('gets DEGEN from the localnet faucet (MOCK) and sends to bob', async () => 
   const bob = LocalSigner.fromMnemonic(mnemonic('MNEMONIC_BOB')).address;
   const before = BigInt(await client.getBalance(bob));
   await page.getByRole('link', { name: 'Send' }).first().click();
-  await page.getByTestId('send-to').fill(bob);
+  // The emoji spelling of bob's address (02 §8.1), pasted the way chat apps send it: spaced, with
+  // variation selectors. The wallet resolves it and signs for the maw1 form.
+  await page.getByTestId('send-to').fill([...toEmojiAddress(bob)].join('\uFE0F '));
+  await expect(page.getByTestId('send-resolved')).toContainText('Emoji address');
   await expect(page.getByTestId('send-resolved')).toContainText(bob);
   await page.getByTestId('send-amount').fill('12.5');
   await page.getByTestId('send-review').click();

@@ -1,25 +1,32 @@
 /**
  * `/u/$addr` (P15 §1): owned NFTs by collection (bulk listing for the owner), listed (Cancel all),
- * offers made and received, NFT activity, created collections.
+ * offers made and received, NFT activity, created collections. The header shows the `maw1…`
+ * address with its emoji form (02 §8.1); `/u/<emoji address>` opens the same page under the
+ * canonical `maw1…` URL.
  */
 import { useDegen, useName, useWallet } from '@degen/react';
 import { addressKind, msgs } from '@degen/sdk';
 import type { NftCollection, NftItem } from '@degen/types';
 import {
-  AddressLabel,
   Button,
   Checkbox,
+  CopyButton,
+  EmojiAddress,
   EmptyState,
   ErrorState,
+  Eyebrow,
+  GlassBackdrop,
   Skeleton,
   Tabs,
   cleanText,
+  displayName,
   formatCount,
+  shortAddress,
   type TabItem,
 } from '@degen/ui';
 import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query';
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityTable } from '../components/ActivityTable';
 import { CollectionTile } from '../components/CollectionTile';
 import { ListDialog, type ListTarget } from '../components/dialogs/ListDialog';
@@ -27,11 +34,18 @@ import { ItemCard } from '../components/ItemCard';
 import { OffersList } from '../components/OffersList';
 import { nftKeys } from '../hooks/keys';
 import { useTxAction } from '../hooks/useTxAction';
+import { emojiOf, emojiRouteTarget } from '../lib/accounts';
 import type { ProfileTab } from '../router';
 import { NotFoundPage } from './NotFoundPage';
 
 export function ProfilePage() {
   const { addr } = useParams({ from: '/u/$addr' });
+  const navigate = useNavigate();
+  const fromEmoji = useMemo(() => emojiRouteTarget(addr), [addr]);
+  useEffect(() => {
+    if (fromEmoji) void navigate({ to: '/u/$addr', params: { addr: fromEmoji }, replace: true });
+  }, [fromEmoji, navigate]);
+  if (fromEmoji) return null;
   if (addressKind(addr) !== 'account') return <NotFoundPage what="profile" />;
   return <Profile addr={addr} />;
 }
@@ -153,14 +167,14 @@ function ItemsByCollection({ addr, listed, own }: { addr: string; listed: boolea
             className="grid gap-2"
             aria-label={c ? cleanText(c.name, 64) : caddr}
           >
-            <header className="flex items-baseline justify-between gap-2">
+            <header className="flex min-w-0 items-baseline justify-between gap-2">
               <a
                 href={`/c/${caddr}`}
-                className="text-18 font-semibold text-bone no-underline hover:text-chem"
+                className="min-w-0 truncate text-18 font-semibold tracking-tight text-bone no-underline hover:underline"
               >
                 {c ? cleanText(c.name, 64) : `${caddr.slice(0, 14)}…`}
               </a>
-              <span className="mark">[ {formatCount(list.length)} ]</span>
+              <span className="nft-pill">{formatCount(list.length)}</span>
             </header>
             <div className="grid grid-cols-2 gap-gap md:grid-cols-4 lg:grid-cols-5">
               {list.map((it) => (
@@ -303,7 +317,7 @@ function Created({ addr }: { addr: string }) {
   });
   if (q.isError) return <ErrorState onRetry={() => void q.refetch()} />;
   if (q.isLoading) return <Skeleton height={260} />;
-  if (!q.data?.items.length) return <EmptyState phrase="Nothing deployed yet." />;
+  if (!q.data?.items.length) return <EmptyState phrase="No collections launched yet." />;
   return (
     <div className="grid grid-cols-2 gap-gap md:grid-cols-3 lg:grid-cols-4">
       {q.data.items.map((c) => (
@@ -319,6 +333,7 @@ function Profile({ addr }: { addr: string }) {
   const wallet = useWallet();
   const { name } = useName(addr);
   const own = wallet.address === addr;
+  const emoji = useMemo(() => emojiOf(addr), [addr]);
   const tab: ProfileTab = search.tab ?? 'owned';
   const items: Array<TabItem<ProfileTab>> = [
     { id: 'owned', label: 'Owned' },
@@ -328,12 +343,18 @@ function Profile({ addr }: { addr: string }) {
     { id: 'created', label: 'Created' },
   ];
   return (
-    <div className="mx-auto grid w-full max-w-[1320px] gap-gap-lg px-4 py-5 md:px-6">
-      <header className="grid gap-1">
-        <span className="mark">[ {own ? 'YOUR ITEMS' : 'PROFILE'} ]</span>
-        <h1 className="m-0 text-28 font-semibold text-bone">
-          <AddressLabel address={addr} name={name} copy />
+    <div className="nft-page max-w-[1320px]">
+      <header className="nft-glass dg-glass-host grid gap-3 overflow-hidden p-card md:p-6">
+        <GlassBackdrop variant="band" />
+        <Eyebrow>{own ? 'Your items' : 'Profile'}</Eyebrow>
+        <h1 className="nft-title min-w-0 break-words">
+          {name ? displayName(name) : shortAddress(addr)}
         </h1>
+        <span className="flex min-w-0 items-start gap-2 font-mono text-13 text-bone-dim">
+          <span className="min-w-0 break-all">{addr}</span>
+          <CopyButton value={addr} label="Copy address" />
+        </span>
+        {emoji && <EmojiAddress emoji={emoji} display="short" className="text-16" />}
       </header>
       <Tabs
         label="Profile sections"

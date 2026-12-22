@@ -89,7 +89,11 @@ func SplitFee(fee sdkmath.Int, p FeeParams) Fees {
 }
 
 func (s CurveState) validate() error {
-	for name, v := range map[string]sdkmath.Int{"v_quote": s.VQuote, "v_token": s.VToken, "r_quote": s.RQuote, "r_token": s.RToken} {
+	for _, f := range []struct {
+		name  string
+		value sdkmath.Int
+	}{{"v_quote", s.VQuote}, {"v_token", s.VToken}, {"r_quote", s.RQuote}, {"r_token", s.RToken}} {
+		name, v := f.name, f.value
 		if v.IsNil() || v.IsNegative() {
 			return ErrInvalidAmount.Wrapf("curve %s must be non-negative", name)
 		}

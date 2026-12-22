@@ -1,7 +1,8 @@
 /**
  * API entry point: Fastify REST (`/v1/*`), the WS hub (`/v1/ws`), Prometheus metrics on
  * METRICS_PORT, the hourly orphan-media cron and a graceful shutdown (stop accepting, close WS
- * clients with 1001, drain requests, close DB and Redis).
+ * clients with 1001, drain requests, close DB and Redis). `API_ROLE` splits REST (`rest`, with the
+ * cron) from the hub (`ws`) into separate processes; `all` runs both.
  */
 import {
   connect,
@@ -42,11 +43,18 @@ async function main(): Promise<void> {
 
   const app = await buildApp(deps);
   await app.listen({ port: env.port, host: env.host });
-  const hub = attachWsHub(app.server, deps);
+  // Without a hub, Node destroys the socket of any upgrade request.
+  const hub = env.role === 'rest' ? null : attachWsHub(app.server, deps);
   const metricsServer = serveMetrics(metrics.registry, env.metricsPort, log);
-  const stopCron = startMediaCron(deps);
+  const stopCron = env.role === 'ws' ? () => undefined : startMediaCron(deps);
   log.info(
-    { port: env.port, env: env.env, chainId: env.chainId, media: deps.media?.kind ?? 'off' },
+    {
+      role: env.role,
+      port: env.port,
+      env: env.env,
+      chainId: env.chainId,
+      media: deps.media?.kind ?? 'off',
+    },
     'api listening',
   );
 
@@ -56,7 +64,7 @@ async function main(): Promise<void> {
     stopping = true;
     log.info({ signal }, 'shutting down');
     stopCron();
-    await hub.close();
+    await hub?.close();
     await app.close();
     metricsServer?.close();
     await Promise.allSettled([sql.end({ timeout: 5 }), redis.quit()]);

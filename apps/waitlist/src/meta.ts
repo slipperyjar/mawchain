@@ -1,8 +1,8 @@
 /**
  * Page metadata of the pre-launch site: title, description, canonical and OG / twitter:card with
  * absolute URLs. Used by the Vite HTML transform, the prerender script and tests. Every network
- * value comes from `@degen/config`; `WAITLIST_SITE_URL` (build env) overrides the origin when the
- * site is served somewhere other than `APP_URLS[env].waitlist`, e.g. the apex before launch.
+ * value comes from `@degen/config`; the origin is `APP_URLS[env].waitlist` unless the build passes
+ * another one: the deployed Worker's `SITE_URL` (scripts/site-url.ts), e.g. the apex before launch.
  */
 import { APP_URLS, BECH32, BRAND, parseEnv, type DegenEnv } from '@degen/config';
 
@@ -26,12 +26,13 @@ export function siteOrigin(env: DegenEnv, override?: string | null): string {
   return `${u.protocol}//${u.host}`;
 }
 
-/** Hero subtitle (≤ 20 words, 03 §9). */
-export const TAGLINE = `A layer-1 built for fast markets. One-second final blocks. Your own address: ${BECH32.accAddr}1…`;
+/** Hero subtitle (≤ 20 words, 03 §9): what the chain is for, then the two proofs. */
+export const TAGLINE =
+  'A layer-1 for launching and trading coins. Trades settle in about a second. Same rules for every coin.';
 
 export const PAGES = {
   '/': {
-    title: `${BRAND.name} — a layer-1 for fast markets`,
+    title: `${BRAND.name} — the layer-1 for launching and trading coins`,
     description: `${TAGLINE} The waitlist is open.`,
   },
   '/waitlist/': {
@@ -40,15 +41,15 @@ export const PAGES = {
   },
   '/chain/': {
     title: `The chain · ${BRAND.name}`,
-    description: `How it works: one-second final blocks, ${BECH32.accAddr}1 addresses, Token Addresses, native modules and the life of a coin.`,
+    description: `How it works: coins, curves and pools built into the chain, trades final in about a second, ${BECH32.accAddr}1 addresses and the life of a coin.`,
   },
   '/ecosystem/': {
     title: `Ecosystem · ${BRAND.name}`,
-    description: `Wallet, swap, bridge, terminal, screener, launchpad, NFT market, explorer, faucet, names and the campaign: one address, one design.`,
+    description: `Wallet, launchpad, swap, terminal, screener, bridge, NFT market, explorer, faucet and names: every app on one wallet.`,
   },
   '/roadmap/': {
     title: `Roadmap · ${BRAND.name}`,
-    description: `Four phases from the waitlist to a hardened network, and which apps ship in each one.`,
+    description: `12 phases in 4 stages from the first spec to mainnet, and which apps ship in each one.`,
   },
   '/privacy/': {
     title: `Privacy · ${BRAND.name}`,

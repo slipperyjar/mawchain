@@ -24,7 +24,7 @@
 **§1.7 Versions.** All paths start with `/v1`. A breaking change gets a new `/v2` prefix, and `/v1` lives on for another 30 days.
 
 **§1.8 HTTP.**
-- CORS: allowlist `https://*.{DOMAIN}`, `https://{DOMAIN}` and the localhost ports from 00 §6.
+- CORS: allowlist `https://*.{DOMAIN}`, `https://{DOMAIN}` and `ALLOWED_ORIGINS`; localhost only where people develop: any port on `local`, the app ports from 00 §6 on `devnet`, never on testnet or mainnet.
 - Public GETs: `cache-control: public, max-age=1..10`.
 - Authorized responses: `no-store`.
 
@@ -248,7 +248,7 @@ export interface TrackedWallet { address: Address; label: string; color: string 
 | Method and path | Response | Note |
 |---|---|---|
 | `GET /status` | `NetworkStatus` | |
-| `GET /search?q=` | `SearchResult[]` | TA, symbol, name, address, `x.degen`, tx hash, height, collection, pool |
+| `GET /search?q=` | `SearchResult[]` | TA, symbol, name, address, an emoji address (§8.1, read as its `maw1…`), `x.degen`, tx hash, height, collection, pool |
 | `GET /tokens?sort=trending\|new\|mcap\|volume24h\|change5m\|change1h\|change6h\|change24h&window=m5\|h1\|h6\|h24&order=desc\|asc&status=curve\|graduated\|all&cursor&limit` | `Page<TokenWithStats>` | `hidden` are excluded by default; `&includeHidden=1` is for moderators only. `window` picks the trending window of `sort=trending` (default `h1`); `order=asc` walks the list from the bottom (losers for `change*`), default `desc` |
 | `GET /tokens/:ta` | `TokenWithStats` | |
 | `GET /tokens/:ta/trades?cursor&limit&trader&minQuote&side` | `Page<Trade>` | |
@@ -415,7 +415,7 @@ The campaign backend is a set of Netlify Functions of the quests app (`apps/ques
 | `GET /health` | `{ok, missingEnv}` | 200 or 503, variable names only |
 
 **Rules.**
-- **Who:** the caller is the session address (§6); there is no `address` in any body. X data (id, handle, account age, followers) comes from `GET /internal/address/:addr/meta` (§12.1), so one X account joins with one address (`X_TAKEN`).
+- **Who:** the caller is the session address (§6), signed-out sessions excluded (`POST /internal/session/revoked`, §12.1); there is no `address` in any body. X data (id, handle, account age, followers) comes from `GET /internal/address/:addr/meta` (§12.1), so one X account joins with one address (`X_TAKEN`).
 - **Checks are server-side.** `onchain` quests call `GET /internal/quests/check` (§12.1) with the quest's params plus `since` (season start, or the last completion of a repeatable quest) and the season's `minTrade` floor for `swap_volume`, `swap_count` and `curve_buy_count`. `meta` quests use the address meta (`x_linked`, `faucet_funded`: the first funder is a faucet address). `timer` quests (follow, repost, join a channel) credit only after `minWaitSec` since the server-side open. `link` quests take the URL of the caller's post: an `https` x.com/twitter.com status link whose handle is the linked X account; one post proves one completion. `invite` is credited by referral qualification, `daily` by `POST /daily`.
 - **Points:** a ledger with idempotency keys (`quest:<addr>:<quest>[:<n>]`, `daily:<addr>:<date>`, `ref:<referred>`), so a retried or parallel request never credits twice. Points are integers. The daily reward is `floor(reward × min(10 + streak − 1, maxMult10) / 10)`, `maxMult10` = 20 (×2 at an 11-day streak); a missed UTC day resets the streak. Leaderboard ties go to whoever reached the score first.
 - **Referrals:** an invitee qualifies when their X account is at least `minXAgeDays` old (30) with `minFollowers` (10) and they completed `required` (5) on-chain quests; the inviter gets `reward` once per invitee. Self-referral is impossible (the code is bound to another address at join).
@@ -556,16 +556,17 @@ export interface QuestErrorBody {
 
 ### §3.3 Waitlist API (`https://waitlist.{DOMAIN}/api`, pre-launch site)
 
-The pre-launch site `apps/waitlist` is one Cloudflare Worker: it serves the prerendered pages as static assets and answers `/api/*` itself. Its database is Cloudflare D1 (binding `DB`), reached only by the Worker. Identity is the visitor's X account: the Worker runs X OAuth 2.0 with PKCE, reads `users/me` once and revokes the token; it never stores X tokens and never posts for anyone. The session is the HMAC cookie `wl_session` of the site's own origin (30 days, `HttpOnly`, `Secure`, `SameSite=Lax`); it is unrelated to the API session of §6. Apps call it only through SDK `DegenWaitlist` (`@degen/sdk/waitlist`).
+The pre-launch site `apps/waitlist` is one Cloudflare Worker: it serves the prerendered pages as static assets and answers `/api/*` itself. It has one public origin, the Worker's `SITE_URL` (`https://waitlist.{DOMAIN}` by default; before launch the apex, `https://{DOMAIN}`): the cookies, the CSRF check and the X callback `{SITE_URL}/api/auth/x/callback` belong to it, and the build prints the same origin in canonical and OG URLs. Its database is Cloudflare D1 (binding `DB`), reached only by the Worker. Identity is the visitor's X account: the Worker runs X OAuth 2.0 with PKCE, reads `users/me` once and revokes the token; it never stores X tokens and never posts for anyone. The session is the HMAC cookie `wl_session` of the site's own origin (30 days, `HttpOnly`, `Secure`, `SameSite=Lax`); it is unrelated to the API session of §6. The token names the entrant's row, their X account id and the entrant's session epoch; it is valid only while all three still match, so signing out (which moves the epoch on) ends every copy of every session of that entrant. Apps call it only through SDK `DegenWaitlist` (`@degen/sdk/waitlist`).
 
 The waitlist is a plain line: sign in with X and you get the next spot. There are no tasks, points, invites or leaderboard. The site draws a share card (the caller's X picture, name, handle and spot) in the browser; the Worker only serves the picture.
 
 | Method and path | Response | Note |
 |---|---|---|
 | `GET /state` | `WaitlistState` | public; with a session it carries the caller (`me`) |
-| `POST /auth/x/start` | `WaitlistStartResult` | body `{turnstileToken?}`; sets the signed `wl_x_oauth` cookie (state and PKCE verifier; 10 min) and answers the X authorize URL. `turnstileToken` is required when the Worker has `TURNSTILE_SECRET` |
-| `GET /auth/x/callback` | 302 | X redirects here; the Worker creates or refreshes the entrant, sets `wl_session` and redirects to the waitlist page `/waitlist/?x=<WaitlistXResult>#enlist` |
-| `POST /auth/logout` | 204 | clears `wl_session` |
+| `GET /auth/x/start` | 302 | the direct sign-in: a top-level navigation from the site (Fetch Metadata `same-origin` or `none`, mode `navigate`, destination `document`, or no such headers) on `SITE_URL`'s host gets the `wl_x_oauth` cookie and a redirect to the X authorize URL. Anything else (another site, an embed, another host of the Worker), or a Worker with `TURNSTILE_SECRET`, is sent to `/waitlist/#enlist`; paused or not configured → `/waitlist/?x=closed#enlist`; over the start limit → `/waitlist/?x=limited#enlist`. Same start limit as `POST` |
+| `POST /auth/x/start` | `WaitlistStartResult` | body `{turnstileToken?}`; sets the signed `wl_x_oauth` cookie (state and PKCE verifier; 10 min) and answers the X authorize URL. `turnstileToken` is required when the Worker has `TURNSTILE_SECRET`; the site uses this form only then |
+| `GET /auth/x/callback` | 302 | X redirects here; the Worker creates or refreshes the entrant, sets `wl_session` and redirects to the waitlist page `/waitlist/?x=<WaitlistXResult>#enlist` (`limited` when one IP floods the callback) |
+| `POST /auth/logout` | 204 | ends every session of the entrant (the session epoch moves on) and clears `wl_session` |
 | `GET /me/avatar` | image bytes | the caller's X profile picture (400×400), fetched by the Worker from `pbs.twimg.com` so the site can draw it on a canvas; `private, max-age=86400`. 404 `NO_AVATAR` when there is none or X no longer serves it |
 | `PUT /me/email` | `WaitlistMe` | body `{email}`: an address for the launch-day email, or `null` to remove it |
 | `POST /me/delete` | 204 | body `{confirm: true}`: deletes the entrant and clears the session |
@@ -578,7 +579,7 @@ The waitlist is a plain line: sign in with X and you get the next spot. There ar
 
 | HTTP | `code` | `reason` |
 |---|---|---|
-| 400 | `BAD_REQUEST` | `BAD_EMAIL`, `CAPTCHA` (Turnstile failed), or `null` (malformed body) |
+| 400 | `BAD_REQUEST` | `BAD_EMAIL`, `CAPTCHA` (Turnstile failed, or the token was solved on another hostname than `SITE_URL`'s), or `null` (malformed body) |
 | 401 | `UNAUTHORIZED` | `NO_SESSION` |
 | 403 | `FORBIDDEN` | `REVIEW`, or `null` (Origin not allowed) |
 | 404 | `NOT_FOUND` | `NO_AVATAR`, or `null` (unknown route) |
@@ -612,8 +613,8 @@ export interface WaitlistState {
 
 export interface WaitlistStartResult { url: string }   // the X authorize URL; navigate the top window to it
 
-/** `?x=` on the page after the X callback. */
-export type WaitlistXResult = 'linked' | 'denied' | 'expired' | 'failed' | 'closed';
+/** `?x=` on the page after the X callback or a direct sign-in start (`limited`: too many tries). */
+export type WaitlistXResult = 'linked' | 'denied' | 'expired' | 'failed' | 'closed' | 'limited';
 
 /** Why a request is refused: `reason` of an error body. */
 export type WaitlistDenyReason =
@@ -626,6 +627,8 @@ export interface WaitlistErrorBody {
 ```
 
 ## §4. WebSocket (`wss://api.{DOMAIN}/v1/ws`)
+
+The hub runs in its own API processes (`API_ROLE=ws`), apart from the REST processes (`API_ROLE=rest`): nginx sends `/v1/ws` to the WS replicas, so the live fan-out never shares an event loop with REST. Clients see one host and notice nothing.
 
 **Protocol:**
 ```jsonc
@@ -806,7 +809,7 @@ export type ProviderEventPayload = { address: Address; pubKey: string; name: str
 ## §7. Media
 
 - `POST /media` (multipart, field `file`):
-  - formats png, jpeg, webp, gif; up to 2 MB (gif up to 4 MB); a session is required.
+  - formats png, jpeg, webp, gif; up to 2 MB (gif up to 4 MB) and 25 megapixels, every frame of an animation counted (checked from the header before decoding); a session is required.
 - The server:
   - checks the magic bytes;
   - re-encodes to webp (gif becomes an animated webp);
@@ -868,7 +871,7 @@ An emoji address is a second way to write an account address (owner decision 202
 - **Accounts only.** Token Addresses, Collection Addresses and valopers have no emoji form (`toEmojiAddress` throws `IS_TOKEN_ADDRESS` / `WRONG_PREFIX`).
 - **Parsing.** Whitespace, line breaks, U+FE0E/U+FE0F, zero-width characters and bidi marks are ignored; every other code point must be in the alphabet. Errors (`AddressError.code`): `NOT_EMOJI_ADDRESS` (a symbol outside the alphabet), `WRONG_LENGTH` (not 22 emoji), `BAD_CHECKSUM` (a typo or another network). Input that carries any `Extended_Pictographic` character is parsed as an emoji address, so a typo reports an address error, never "not a valid name".
 - **SDK.** `toEmojiAddress(addr)`, `fromEmojiAddress(input)`, `isEmojiAddress`, `looksLikeEmojiAddress`, `parseAccountInput(input)` (`maw1…` or emoji → canonical `maw1…`, refuses TAs), `shortEmojiAddress(emoji, n = 4)`. `parseRecipient` returns `{ kind: 'emoji', input, address }` for an emoji address.
-- **Where it appears.** Every address field that accepts a wallet address also accepts an emoji address (wallet send, names transfer, faucet, scan search, bridge deposit recipient, tracker). Where an emoji address was typed, the resolved `maw1…` address is shown next to it, as for names. Wallet Receive and the Scan address page show the emoji form with its own copy button; QR codes and payment links keep `maw1…`.
+- **Where it appears.** Every address field that accepts a wallet address also accepts an emoji address (wallet send, names transfer, faucet, scan search, bridge deposit recipient, tracker). Where an emoji address was typed, the resolved `maw1…` address is shown next to it, as for names; the wallet's Send also shows the emoji spelling of a typed `maw1…` address, so either form can be checked against what the payee shared. Wallet Receive, "Your address" after onboarding and the Scan address page show the full emoji form (the wallet as a grid of 11 × 2) with its own copy button; the wallet's balance card, account list, request windows (signing account, connect, sign-in) and every account address in a tx review show the short form (first and last four). QR codes and payment links keep `maw1…`.
 - **Rendering.** Emoji glyphs come from the device's system emoji font (03 §6), so the same address looks different on iOS, Android and Windows; the code points are what count.
 
 ---
@@ -950,6 +953,7 @@ Header `authorization: Bearer {INTERNAL_TOKEN}`. Access only from an IP allowlis
 |---|---|---|
 | `GET /internal/quests/check?address&quest&params` | P17 | `{done: boolean, progress: number, target: number, evidence: string[]}` |
 | `GET /internal/address/:addr/meta` | P09, P17 | `{firstSeen, firstFunder, txCount, volumeQuote, xLinked, x, fundedCount}` (anti-sybil): `x = {id, handle, createdAt, followers} \| null` (`id` is the X user id: one claim per X account in P09); `txCount` counts txs the address signed; `fundedCount` is how many addresses this address funded first |
+| `POST /internal/session/revoked` | P17 | body `{sig}` (the signature half of a `degen_session` cookie, 43 base64url characters; never in a URL) → `{revoked: boolean}`: whether the API signed that session out. The quests functions check every valid cookie with it: a signed-out session is no session; when the API cannot answer, reads go on signed out and writes fail |
 | `POST /internal/hidden` | moderation | bulk hide: `{operator, hide: boolean, items: [{kind, id}]}`, up to 500 items, logged with source `internal` |
 
 The IP allowlist is `INTERNAL_ALLOWED_IPS` (IPs and CIDRs, comma-separated). When it is empty, only private networks and loopback are allowed. The moderation route `POST /internal/hidden` must also come from `INTERNAL_ADMIN_ALLOWED_IPS` (same format; empty = private networks and loopback), so opening `INTERNAL_ALLOWED_IPS` for serverless callers (P17) never opens moderation: otherwise 403 `FORBIDDEN`. The token is compared in constant time. Without `INTERNAL_TOKEN` the endpoints answer 503.
@@ -1091,4 +1095,8 @@ The screener lists its app routes one by one with `frame-ancestors 'none'` and g
 | 2026-12-16 | waitlist | §3.3: Waitlist API of the pre-launch site (`/state`, X sign-in `/auth/x/start` and `/auth/x/callback`, `/auth/logout`, task `open`/`verify`, `/me/email`, `/me/delete`, `/leaderboard`, `/health`), rules (Worker-defined tasks, timer and post-link checks, recruits, ledger idempotency keys, spot in line, review hold), error `reason`/`retryAt`. TS: new file `waitlist.ts` (`WaitlistState`, `WaitlistTask`, `WaitlistMe`, `WaitlistVerifyResult`, `WaitlistLeaderboard`, `WaitlistDenyReason`, …). New and self-contained: no existing endpoint or type changes. §12.5: the waitlist's own stricter `_headers` (`connect-src 'self'`, Turnstile). `@degen/types` 0.16.0 | P05 (SDK `DegenWaitlist`), P16 (the hub may link the waitlist before launch), P17 (recruits can be imported later), P19 |
 | 2026-12-20 | rebrand | §9: `adr036.json` regenerated because the sign-in message carries the public name, now `MAW Chain`. Format, fields and endpoints unchanged. §1, §9: addresses are `maw1…` (HRP `maw`, 01 §1): every vector (`ta.json`, `merkle.json`, `bridge.json`, `adr036.json`) and the amino golden regenerated, address examples updated. §3.3: waitlist task copy softened (`invite` task title "Invite friends"); task ids, rewards and rules unchanged; the waitlist moved off the home page to `/waitlist/`, so the X callback redirects to `/waitlist/?x=<WaitlistXResult>#enlist` and `refLink` is `{site}/waitlist/?ref={refCode}` | P06, P09, P17 (re-run vector checks), waitlist |
 | 2026-12-20 | emoji address | §8.1 (new): emoji addresses, a second way to write an account address (20 bytes as emoji of a fixed 256-emoji alphabet + 2 checksum emoji over the HRP and the bytes); display and input only, the chain and every API keep `maw1…`. §9: new `emoji-address.json`. SDK: `toEmojiAddress`, `fromEmojiAddress`, `isEmojiAddress`, `looksLikeEmojiAddress`, `parseAccountInput`, `shortEmojiAddress`, `EMOJI_ALPHABET`; `parseRecipient` gains `kind: 'emoji'`. Affected blocks: P05 (SDK), P08 (wallet send and receive), P10 (scan search and address page), P12 (faucet), P13 (tracker), P14 (bridge recipient), P16 (names transfer). |
+| 2026-12-20 | wallet MAW | §8.1 "Where it appears": the wallet shows the emoji spelling in more places (Your address, the balance card, the account list, request windows, account addresses in tx reviews, the Send preview of a typed `maw1…`). `<EmojiAddress>` gains `display="grid"`. Display only: no wire format, DTO or provider change. | P08 (wallet) |
 | 2026-12-20 | waitlist queue | §3.3: the waitlist is a plain line by sign-up order. Removed: tasks (`POST /tasks/:id/open`, `POST /tasks/:id/verify`), points, recruits and `?ref=` codes, `GET /leaderboard`, the post check (`X_BEARER_TOKEN`, `X_VERIFY_POSTS`, `X_LAUNCH_POST_ID`). New: `GET /me/avatar` (the caller's X picture through the Worker, for the share card drawn in the browser) and `WaitlistMe.avatar`. `spot` is the sign-up order among entrants in line. TS: `WaitlistTask`, `WaitlistTaskState`, `WaitlistVerification`, `WaitlistRules`, `WaitlistVerifyResult`, `WaitlistLeaderboard`, `WaitlistLeaderboardEntry` removed; `WaitlistMe` loses `refCode`, `refLink`, `points`, `recruits` and gains `avatar`; `WaitlistState` loses `rules` and `tasks`; `WaitlistDenyReason` drops the task reasons and gains `NO_AVATAR`. D1 migration `0002_queue.sql`. | waitlist |
+| 2026-12-20 | MAW apps | §3 `GET /search`: an emoji address (§8.1) in `q` is read as the `maw1…` account it spells, so ⌘K finds it in every app; a broken one stays free text. The address result's `sub` and the name label use the TLD from config instead of a literal. Response shape unchanged. §1, §8: the domain is `mawchain.com` (01 §17). Affects: P06, P09, P16 and every app with ⌘K |
+| 2026-12-20 | security | §3.3: the waitlist session token is bound to the entrant's X account and session epoch; `POST /auth/logout` ends every copy of the session; Turnstile tokens must come from `SITE_URL`'s hostname (D1 migration `0003_session_epoch.sql`; old session cookies are refused once). §3.2 and §12.1: `POST /internal/session/revoked` (`{sig}` → `{revoked}`), and the quests functions treat a session signed out at the API as no session. §4: the hub runs in its own API processes (`API_ROLE=ws`/`rest`), invisible to clients. §1.8: localhost origins only on local and devnet. §7: uploads over 25 megapixels (all frames counted) are refused. SDK clients (`DegenApi`, `DegenFaucet`, `DegenQuests`, `DegenWaitlist`) raise `BAD_RESPONSE` (502) for a 2xx answer that is not JSON. Affects: P05, P06, P17, waitlist, P19 |
+| 2026-12-21 | waitlist X sign-in | §3.3: new `GET /auth/x/start`, the direct sign-in: a tap on the site navigates there and the Worker answers with the X consent screen in one hop (cookie and redirect), only for a top-level navigation from the site on `SITE_URL`'s host; other sites, embeds, other hosts and a Worker with Turnstile land on `/waitlist/#enlist`. `POST /auth/x/start` stays for the Turnstile path. The site has one public origin, `SITE_URL`, which the build also prints. TS: `WaitlistXResult` gains `limited` (too many sign-in starts or callbacks from one IP). SDK: `DegenWaitlist.xSignInUrl()` | waitlist, P05 (SDK) |

@@ -1,8 +1,8 @@
 {
   "chainId": "degen-testnet-1",
   "chainName": "MAW Chain Testnet",
-  "rpc": "https://rpc.degen.example",
-  "rest": "https://rest.degen.example",
+  "rpc": "https://rpc.mawchain.com",
+  "rest": "https://rest.mawchain.com",
   "bip44": {
     "coinType": 118
   },

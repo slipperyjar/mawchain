@@ -120,10 +120,10 @@ export default defineConfig([
     rules: { 'degen/no-raw-color': 'error' },
   },
   {
-    // Same ban in stylesheets; tokens.css and the MAW theme tokens are the only files allowed
-    // to carry raw colours.
+    // Same ban in stylesheets; tokens.css and the ink variant are the only files allowed to carry
+    // raw colours.
     files: ['apps/**/*.css', 'packages/ui/src/**/*.css', 'packages/wallet-core/src/**/*.css'],
-    ignores: ['packages/ui/src/styles/tokens.css', 'packages/ui/src/styles/theme-maw.css'],
+    ignores: ['packages/ui/src/styles/tokens.css', 'packages/ui/src/styles/theme-ink.css'],
     plugins: { css, degen },
     language: 'css/css',
     languageOptions: { tolerant: true },

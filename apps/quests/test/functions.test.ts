@@ -3,6 +3,7 @@
  * fake Indexer internal API and a fake badge minter: CSRF, the session cookie, every check type,
  * the server timer, anti-sybil, rate limits, badges.
  */
+import { BRAND } from '@degen/config';
 import { originChecker } from '@degen/service-shared/origin';
 import { signSession } from '@degen/service-shared/session-cookie';
 import type {
@@ -47,6 +48,13 @@ function meta(over: Partial<AddressMeta> = {}): AddressMeta {
 class FakeIndexer implements Indexer {
   metas = new Map<string, AddressMeta>();
   checks = new Map<string, QuestCheck>();
+  /** Signatures the API signed out; `down` makes the session check fail. */
+  revokedSigs = new Set<string>();
+  down = false;
+  async revoked(sig: string) {
+    if (this.down) throw new Error('indexer down');
+    return this.revokedSigs.has(sig);
+  }
   calls: Array<{ address: string; quest: string; params: Record<string, unknown> }> = [];
   async meta(address: string) {
     return this.metas.get(address) ?? meta({ x: null, xLinked: false, firstFunder: null });
@@ -223,6 +231,22 @@ describe.skipIf(!hasDb)('quests functions (P17 §6)', () => {
     expect(ok.body.address).toBe(A);
   });
 
+  it('a session signed out at the API is no session here; reads survive an API outage', async () => {
+    await joinAs(A);
+    const cookie = cookieOf(A);
+    expect((await call<QuestsState>('GET', '/api/state', { cookie })).body.me?.address).toBe(A);
+    indexer.down = true;
+    const outage = await call<QuestsState>('GET', '/api/state', { cookie });
+    expect(outage.status).toBe(200);
+    expect(outage.body.me).toBeNull();
+    expect((await call('POST', '/api/daily', { cookie })).status).toBe(500);
+    indexer.down = false;
+    indexer.revokedSigs.add(cookie.split('.')[1] ?? '');
+    expect((await call<QuestsState>('GET', '/api/state', { cookie })).body.me).toBeNull();
+    const write = await call('POST', '/api/daily', { cookie });
+    expect(write.status).toBe(401);
+  });
+
   it('health lists the missing variables by name only', async () => {
     d.env = { ...env, minterMnemonic: null, internalToken: null };
     const r = await call<{ ok: boolean; missingEnv: string[] }>('GET', '/api/health');
@@ -265,9 +289,9 @@ describe.skipIf(!hasDb)('quests functions (P17 §6)', () => {
     expect(out.body.season?.active).toBe(true);
     expect(out.body.me).toBeNull();
     const ids = out.body.quests.map((q) => q.id);
-    // chain.json brand.x and brand.telegram are placeholders here; the repost post is not set
-    expect(ids).not.toContain('s1-follow-x');
-    expect(ids).not.toContain('s1-join-telegram');
+    // a placeholder in chain.json brand.x / brand.telegram hides the quest; the repost post is not set
+    expect(ids.includes('s1-follow-x')).toBe(!BRAND.x.includes('<'));
+    expect(ids.includes('s1-join-telegram')).toBe(!BRAND.telegram.includes('<'));
     expect(ids).not.toContain('s1-repost-launch');
     expect(ids).toContain('s1-deploy-coin');
     const deploy = out.body.quests.find((q) => q.id === 's1-deploy-coin')!;
@@ -588,7 +612,7 @@ describe.skipIf(!hasDb)('quests functions (P17 §6)', () => {
       );
       const svg = await res.text();
       expect(res.headers.get('content-type')).toBe('image/svg+xml');
-      expect(svg).toContain('RECRUIT &lt;SCRIPT&gt;');
+      expect(svg).toContain('Recruit &lt;script&gt;');
       expect(svg).not.toContain('<script');
       const m = await call<{ name: string; image: string }>(
         'GET',

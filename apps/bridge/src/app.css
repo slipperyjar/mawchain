@@ -1,37 +1,88 @@
-/* Degen Bridge styles: Tailwind v4 + the @degen/ui preset (P07 §1). Colours only from tokens. */
+/*
+ * MAW Bridge styles: Tailwind v4 + the @degen/ui preset (P07 §1), MAW look (03 §11): cyan field,
+ * frosted glass, ink type, pill controls. Colours only from tokens; mobile first (390 px).
+ */
 @import 'tailwindcss';
 @import '@degen/ui/tailwind';
 @import '@degen/ui/styles.css';
 
 @source "./";
 
+/* ------------------------------------------------------------------ page stage */
+/* The top of every page sits on a fluted glass band (GlassBackdrop); content scrolls over it. */
+.bridge-stage {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+/* The band that holds the kit GlassBackdrop: the top 340px of the page, fading out (kit mask). */
+.bridge-stage__glass {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 340px;
+  z-index: -1;
+  pointer-events: none;
+}
+
 .bridge-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 16px 12px 32px;
+  padding: 20px 12px 32px;
 }
 .bridge-page--narrow {
   max-width: 720px;
 }
+@media (min-width: 768px) {
+  .bridge-page {
+    gap: 20px;
+    padding: 32px 24px 48px;
+  }
+}
 .bridge-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 @media (min-width: 960px) {
   .bridge-grid {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 20px;
     align-items: start;
   }
+}
+
+/* Page head: eyebrow, display title, one lead line (03 §11.2). */
+.bridge-head {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
 }
 .bridge-h1 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 28px;
-  letter-spacing: 0.04em;
+  font-size: clamp(32px, 8vw, 52px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
   color: var(--bone);
+  overflow-wrap: anywhere;
+}
+.bridge-lead {
+  margin: 0;
+  max-width: 50ch;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--bone-dim);
+}
+
+.bridge-card .dg-card__title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .bridge-dim {
@@ -49,47 +100,119 @@
   overflow-wrap: anywhere;
 }
 .bridge-link:hover {
-  color: var(--chem);
-  text-decoration-color: var(--chem);
+  text-decoration-color: currentColor;
 }
 
-/* From / To rows: the network select and the wallet of that side. */
+/* ------------------------------------------------------------------ the route */
+/* From and To: a white glass well with the network select and the wallet of that side. */
+.bridge-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
 .bridge-side {
-  display: flex;
-  align-items: flex-end;
+  display: grid;
   gap: 8px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--mud-800);
+}
+.bridge-side__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+}
+.bridge-side__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bone-dim);
 }
 .bridge-side__wallet {
   display: flex;
+  min-width: 0;
   align-items: center;
-  min-height: 44px;
+  justify-content: flex-end;
 }
 .bridge-flip {
   display: flex;
   justify-content: center;
-  margin: -6px 0;
+  height: 12px;
+  position: relative;
+  z-index: 1;
 }
+.bridge-flip__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -16px;
+  border: 4px solid var(--maw-ice, var(--mud-850));
+  border-radius: 14px;
+  background: var(--chem);
+  color: var(--chem-ink);
+  cursor: pointer;
+  transition: transform var(--dur-panel) var(--ease);
+}
+.bridge-flip__btn:hover {
+  transform: rotate(180deg);
+}
+.bridge-flip__btn:focus-visible {
+  outline: 2px solid var(--chem);
+  outline-offset: 2px;
+}
+
 .bridge-max {
   min-height: 28px;
-  padding: 0 8px;
+  padding: 0 10px;
   border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill, 999px);
   background: transparent;
-  color: var(--chem);
+  color: var(--bone);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
   cursor: pointer;
 }
 .bridge-max:hover {
-  border-color: var(--chem);
+  background: var(--mud-850);
 }
 
-.bridge-preview {
+/* The account a deposit lands on: maw1… and its emoji spelling (02 §8.1). */
+.bridge-dest {
   display: grid;
   gap: 6px;
-  margin: 0;
-  padding: 12px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
-  background: var(--mud-900);
+  border-radius: 12px;
+  background: var(--mud-850);
+  font-size: 13px;
+}
+.bridge-dest__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.bridge-dest__addr {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--bone);
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ preview, notes */
+.bridge-preview {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--mud-850);
 }
 .bridge-row {
   display: flex;
@@ -102,44 +225,99 @@
 }
 .bridge-row dd {
   margin: 0;
+  min-width: 0;
   text-align: right;
   overflow-wrap: anywhere;
 }
 
 .bridge-warn {
   margin: 0;
-  padding: 8px 12px;
-  border: 1px solid var(--wait);
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--wait) 30%, transparent);
+  border-radius: 12px;
   background: var(--wait-soft);
   color: var(--bone);
   font-size: 13px;
+  line-height: 1.45;
 }
 .bridge-warn--down {
-  border-color: var(--down);
+  border-color: color-mix(in srgb, var(--down) 30%, transparent);
   background: var(--down-soft);
 }
 .bridge-banner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--wait);
+  gap: 8px 12px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--wait) 30%, transparent);
+  border-radius: 16px;
   background: var(--wait-soft);
   color: var(--bone);
 }
 .bridge-honesty {
   display: grid;
-  gap: 4px;
-  padding: 10px 12px;
-  border: 1px dashed var(--line-strong);
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--mud-850) 60%, transparent);
   font-size: 13px;
+  line-height: 1.45;
 }
 .bridge-honesty p {
   margin: 0;
 }
 
-/* Tracker steps. */
+/* A status word: mono caps with a dot (open, paused, backed, in flight…). */
+.bridge-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--bone-dim);
+}
+.bridge-state::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+.bridge-state--ok {
+  color: var(--up);
+}
+.bridge-state--ok::before {
+  opacity: 1;
+}
+.bridge-state--live {
+  color: var(--bone);
+}
+.bridge-state--live::before {
+  background: var(--maw-white, var(--chem));
+  box-shadow: 0 0 0 2px var(--bone);
+  opacity: 1;
+}
+.bridge-state--wait {
+  color: var(--wait);
+}
+.bridge-state--wait::before {
+  opacity: 1;
+}
+.bridge-state--down {
+  color: var(--down);
+}
+.bridge-state--down::before {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------ tracker steps */
 .bridge-steps {
   display: grid;
   gap: 0;
@@ -148,67 +326,119 @@
   list-style: none;
 }
 .bridge-step {
+  position: relative;
   display: flex;
-  gap: 12px;
-  min-height: 48px;
-  padding: 8px 0;
-  border-left: 2px solid var(--line);
-  padding-left: 12px;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 0 14px;
   color: var(--bone-dim);
+}
+/* the rail between two marks */
+.bridge-step::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 30px;
+  bottom: 2px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.bridge-step:last-child::before {
+  display: none;
 }
 .bridge-step__mark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--mud-800);
 }
 .bridge-step__body {
   display: grid;
   gap: 2px;
+  padding-top: 4px;
+  min-width: 0;
 }
 .bridge-step__label {
   font-weight: 600;
 }
+.bridge-step__index {
+  margin-right: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--bone-faint);
+}
 .bridge-step__detail {
   font-size: 13px;
+  overflow-wrap: anywhere;
 }
 .bridge-step--done {
-  border-left-color: var(--chem);
   color: var(--bone);
+}
+.bridge-step--done::before {
+  background: var(--bone);
 }
 .bridge-step--done .bridge-step__mark {
-  color: var(--chem);
+  border-color: var(--chem);
+  background: var(--chem);
+  color: var(--chem-ink);
 }
 .bridge-step--active {
-  border-left-color: var(--wait);
   color: var(--bone);
 }
+.bridge-step--active .bridge-step__mark {
+  border-color: var(--bone);
+  background: var(--maw-white, var(--mud-800));
+}
 .bridge-step--failed {
-  border-left-color: var(--down);
   color: var(--bone);
 }
 .bridge-step--failed .bridge-step__mark {
+  border-color: var(--down);
+  background: var(--down-soft);
   color: var(--down);
 }
 
-/* History rows. */
+/* ------------------------------------------------------------------ history, tables */
 .bridge-hist {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 10px;
-  min-height: 48px;
-  padding: 8px 0;
+  gap: 4px 12px;
+  min-height: 56px;
+  padding: 10px 0;
   border-bottom: 1px solid var(--line);
   font-size: 14px;
+}
+.bridge-hist:last-child {
+  border-bottom: 0;
 }
 .bridge-hist > :nth-child(4) {
   grid-column: 2 / 4;
 }
 .bridge-hist__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--mud-800);
   color: var(--bone-dim);
+}
+.bridge-hist__main {
+  display: grid;
+  min-width: 0;
+}
+.bridge-hist__when {
+  font-size: 12px;
+  color: var(--bone-faint);
 }
 
 .bridge-table {
@@ -218,15 +448,35 @@
 }
 .bridge-table th,
 .bridge-table td {
-  padding: 10px 12px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--line);
   text-align: right;
   white-space: nowrap;
+}
+.bridge-table tbody tr:last-child th,
+.bridge-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 .bridge-table th:first-child {
   text-align: left;
 }
 .bridge-table thead th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--bone-dim);
+}
+.bridge-table tbody th {
   font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bridge-flip__btn {
+    transition: none;
+  }
+  .bridge-flip__btn:hover {
+    transform: none;
+  }
 }

@@ -1,6 +1,9 @@
 /**
- * Origin allowlist (02 §1.8): `https://{DOMAIN}`, `https://*.{DOMAIN}`, the localhost ports of the
- * apps (00 §6; any localhost port in the local env) and extra origins from `ALLOWED_ORIGINS`.
+ * Origin allowlist (02 §1.8): `https://{DOMAIN}`, `https://*.{DOMAIN}` and extra origins from
+ * `ALLOWED_ORIGINS`. Localhost is allowed only off the public networks: any port in the local env,
+ * the app ports of 00 §6 on devnet. Testnet and mainnet never trust localhost: any local process
+ * (a dev server, an npm package) could pass the CSRF check from there; a developer who runs an
+ * app locally against testnet adds that origin to `ALLOWED_ORIGINS` of their own deployment.
  * Used by CORS, by the CSRF check on unsafe requests and by the WS upgrade of the API, and by the
  * faucet (P09).
  */
@@ -20,6 +23,7 @@ export function originChecker(env: {
     if (site.test(origin) || extra.has(origin)) return true;
     const m = localhost.exec(origin);
     if (!m) return false;
-    return env.env === 'local' || (m[2] !== undefined && ports.has(m[2]));
+    if (env.env === 'local') return true;
+    return env.env === 'devnet' && m[2] !== undefined && ports.has(m[2]);
   };
 }

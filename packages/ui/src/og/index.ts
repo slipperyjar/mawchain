@@ -40,16 +40,13 @@ export interface OgFont {
 }
 
 const FONT_FILES: Array<[string, string, OgFont['weight']]> = [
-  ['Barlow Semi Condensed', 'barlow-semi-condensed-latin-500-normal.woff', 500],
-  ['Barlow Semi Condensed', 'barlow-semi-condensed-latin-700-normal.woff', 700],
-  ['Chivo Mono', 'chivo-mono-latin-400-normal.woff', 400],
-  ['Chivo Mono', 'chivo-mono-latin-500-normal.woff', 500],
-  ['Saira Stencil One', 'saira-stencil-one-latin-400-normal.woff', 400],
-  // MAW cards (og/maw.tsx)
   ['Geist', 'geist-sans-latin-400-normal.woff', 400],
   ['Geist', 'geist-sans-latin-600-normal.woff', 600],
   ['Geist Mono', 'geist-mono-latin-400-normal.woff', 400],
 ];
+
+/** A file that exists in the OG fonts folder: apps probe for it to find the folder when deployed. */
+export const OG_FONT_PROBE = 'geist-mono-latin-400-normal.woff';
 
 let fontCache: Promise<OgFont[]> | null = null;
 

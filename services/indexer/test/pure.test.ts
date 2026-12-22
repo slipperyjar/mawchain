@@ -104,7 +104,7 @@ describe('display URLs and localnet media aliases (P15, 02 §7)', () => {
   const local = {
     ipfsGateway: 'https://gw.example/ipfs/',
     allowPrivate: true,
-    aliases: urlAliases('https://media.degen.example=http://127.0.0.1:8080/media/'),
+    aliases: urlAliases('https://media.mawchain.com=http://127.0.0.1:8080/media/'),
   };
 
   it('parses METADATA_URL_ALIAS pairs and refuses garbage', () => {
@@ -120,11 +120,11 @@ describe('display URLs and localnet media aliases (P15, 02 §7)', () => {
 
   it('an alias rewrites only its own path prefix', () => {
     const aliases = local.aliases;
-    expect(applyAliases('https://media.degen.example/collections/ab/1.json', aliases)).toBe(
+    expect(applyAliases('https://media.mawchain.com/collections/ab/1.json', aliases)).toBe(
       'http://127.0.0.1:8080/media/collections/ab/1.json',
     );
-    expect(applyAliases('https://media.degen.example.evil.com/x.json', aliases)).toBe(
-      'https://media.degen.example.evil.com/x.json',
+    expect(applyAliases('https://media.mawchain.com.evil.com/x.json', aliases)).toBe(
+      'https://media.mawchain.com.evil.com/x.json',
     );
   });
 
@@ -136,8 +136,8 @@ describe('display URLs and localnet media aliases (P15, 02 §7)', () => {
     expect(displayUrl('javascript:alert(1)', policy)).toBeNull();
     expect(displayUrl('', policy)).toBeNull();
     // aliases steer fetches only: the stored display URL stays canonical
-    expect(displayUrl('https://media.degen.example/ab.webp', local)).toBe(
-      'https://media.degen.example/ab.webp',
+    expect(displayUrl('https://media.mawchain.com/ab.webp', local)).toBe(
+      'https://media.mawchain.com/ab.webp',
     );
   });
 });

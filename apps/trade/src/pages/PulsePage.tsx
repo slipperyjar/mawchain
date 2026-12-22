@@ -22,12 +22,14 @@ import { useUi } from '../state/ui';
 import { useTerminal, useTrading } from '../terminal/context';
 
 const SWIPE_PX = 60;
+/** `GET /boosts` answers at most 50 tokens (02 §3); a larger limit is refused with 400. */
+const BOOSTS_MAX = 50;
 
 function useBoosted(): ReadonlySet<string> {
   const { api } = useTerminal();
   const { data } = useQuery({
     queryKey: ['trade', 'boosts'],
-    queryFn: ({ signal }) => api.boosts(100, signal),
+    queryFn: ({ signal }) => api.boosts(BOOSTS_MAX, signal),
     refetchInterval: 60_000,
     staleTime: 30_000,
   });

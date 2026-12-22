@@ -15,8 +15,8 @@ import type { PulseColumn, TokenWithStats } from '@degen/types';
 export const PULSE_COLUMNS: readonly PulseColumn[] = ['new', 'stretch', 'migrated'];
 
 export const COLUMN_TITLE: Record<PulseColumn, string> = {
-  new: 'New Pairs',
-  stretch: 'Final Stretch',
+  new: 'New pairs',
+  stretch: 'Final stretch',
   migrated: 'Migrated',
 };
 

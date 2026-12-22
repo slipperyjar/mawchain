@@ -28,8 +28,8 @@
   "brand": {
     "name": "MAW Chain",
     "short": "MAW",
-    "domain": "degen.example",
-    "x": "https://x.com/<handle>",
+    "domain": "mawchain.com",
+    "x": "https://x.com/mawchain",
     "telegram": "https://t.me/<group>"
   },
   "bech32Prefix": "degen",
@@ -143,6 +143,7 @@ The x/token module fills in bank metadata (`x/bank DenomMetadata`) for `t/*` aut
 | auth, bank, staking, distribution, slashing, mint, gov, upgrade, consensus, evidence, feegrant, authz, params-less authority | standard | P01 | base |
 | ibc-core, transfer | standard | P01 | IBC (the optional P14 phase 2 moved to the backlog, 04 §5) |
 | nft (`cosmossdk.io/x/nft`) | standard | P03 | NFT storage |
+| circuit (`cosmossdk.io/x/circuit`) | standard | security | the emergency stop of every custom module, see below |
 | **x/token** | custom | P01 | the token and TA registry, creation, metadata |
 | **x/amm** | custom | P02 | constant-product pools, swaps, LP |
 | **x/launchpad** | custom | P02 | bonding curve and graduation into x/amm |
@@ -150,6 +151,8 @@ The x/token module fills in bank metadata (`x/bank DenomMetadata`) for `t/*` aut
 | **x/nftlaunch** | custom | P03 | collections, mint phases, reveal, admin mint (badges) |
 | **x/nftmarket** | custom | P03 | listings, buys, sweep, offers, collection offers, royalties |
 | **x/bridge** | custom | P14 | a federated lock-and-mint bridge |
+
+**Emergency stop (x/circuit, v0.3.0).** Governance, and the accounts it authorizes (`MsgAuthorizeCircuitBreaker`, permission `LEVEL_SOME_MSGS` with a list of type URLs), disable Msg type URLs one by one with `MsgTripCircuitBreaker` and enable them again with `MsgResetCircuitBreaker`. A disabled message is refused in the mempool (ante handler) and in block execution, nested inside `authz.MsgExec` too; queries, other modules and the EndBlockers keep running. The breakable list is every `degen.*` Msg except the parameter updates and asset registration that only gov signs (`MsgUpdateParams` of each module, `MsgUpdateBridgeParams`, `MsgRegisterExternal`) and the bridge guardian's `MsgPause`, itself an emergency control; `degend circuit-msgs` prints it, `degend genesis set-circuit-breaker <address>` grants it to an account in a new genesis. Procedure: `infra/runbooks/module-vulnerability.md`.
 
 ---
 
@@ -676,7 +679,7 @@ The external networks and assets live in `packages/config/bridge.json` (02 §12.
 2. The vote key is `(chain, origin_tx_id, event_index)`. Each vote stores `payload_hash = sha256` of the canonical payload (asset, amount, recipient, nonce; domain `{codename}:bridge:inbound:v1`). Checks: an attester, an enabled chain, a known enabled asset, `0 < amount ≤` the supply cap, the recipient is a wallet (not a module account). A second vote by the same attester → `ErrDuplicateVote`; a vote on an event that is already QUEUED or MINTED → `ErrAlreadyProcessed`.
 3. Votes with diverging hashes emit `EventInboundConflict` (an alert: a faulty or compromised attester).
 4. At `threshold` **identical** hashes of current attesters the deposit finalizes: it mints when the asset's rolling 24 h window has room (`EventInboundMinted`, status `INBOUND_STATUS_MINTED`, final forever), otherwise it becomes `INBOUND_STATUS_QUEUED` (`EventInboundQueued`). A deposit larger than the whole `daily_limit` mints alone once the window is empty: the funds are already locked on the origin network, so the limit only spreads mints over time.
-5. The EndBlocker mints queued deposits oldest first, at most 50 per block; the oldest queued deposit of an asset that does not fit blocks the later ones of that asset, other assets go on. Each block looks at the first 50 entries of the queue. Nothing is minted while the bridge is paused or the asset is disabled. Each mint runs in a cached context; a failure is logged and the entry stays queued, the chain never halts.
+5. Queued deposits wait in one FIFO lane per asset; a new deposit of an asset whose lane is not empty joins the lane instead of minting past it. The EndBlocker serves the lanes of the enabled assets round-robin in params order, one deposit per lane per round, at most 50 mint attempts per block: a lane stops for the block at its first deposit that does not fit the window or fails, so a full lane of one asset never holds back another asset. Nothing is minted while the bridge is paused or the asset is disabled. Each mint runs in a cached context; a failure is logged and the entry stays queued, the chain never halts.
 
 **Outbound (a burn on Degen → a release on the origin network):**
 1. `MsgBridgeOut{sender, ta, amount, dest_chain, dest_address}`: the asset is enabled and `dest_chain` is its origin chain (`ErrWrongChain`); `amount ≥ min_amount` (`ErrAmountTooSmall`), `≤ max_per_tx` and within the rolling 24 h window (`ErrLimitExceeded`), and fits u64; `dest_address` is an EIP-55 address on EVM or a base58 32-byte key on Solana, never all-zero (`ErrInvalidDestAddress`). The tokens are burned and `Outbound{id, sender, ta, denom, amount, dest_chain, dest_address, origin_asset, created_height, created_time, status = OUTBOUND_STATUS_REQUESTED}` is created with `EventOutboundRequested`. Response `{outbound_id}`.
@@ -716,10 +719,11 @@ The domain is `{CODENAME}_BRIDGE_V1` (`DEGEN_BRIDGE_V1` while the code name is `
 
 CLI: `degend q bridge params | inbound | outbound | pending-outbound | limits | status`, `degend tx bridge bridge-out | pause | unpause | submit-inbound | submit-outbound-sig`.
 
-**Invariants** (`bridge/supply`, `bridge/window`, `bridge/outbound-index`):
+**Invariants** (`bridge/supply`, `bridge/window`, `bridge/outbound-index`, `bridge/queue-index`):
 - for every wrapped asset the x/bank supply = lifetime mints − burns of the module; x/token `MsgBurn` refuses `ORIGIN_BRIDGE` tokens (§6), so the only way out is `MsgBridgeOut`;
 - the stored window sum of every asset equals the sum of its entries;
-- the status index of outbounds matches the outbounds.
+- the status index of outbounds matches the outbounds;
+- every queued deposit sits in its asset's lane once, and every lane entry is a queued deposit of that asset (consensus version 2 builds the lanes from the queue).
 
 Off chain, the attesters reconcile every 5 minutes: the balance locked in the contract or program ≥ the wrapped supply on Degen; a violation pauses all three sides (P14 runbook).
 
@@ -816,6 +820,7 @@ Off chain, the attesters reconcile every 5 minutes: the balance locked in the co
 - Proto packages are versioned: `degen.<module>.v1`. A breaking change gets a new `v2`.
 - Upgrades run through `x/upgrade` and Cosmovisor. Names are `v0.2.0`, `v0.3.0`…, handlers live in `chain/app/upgrades/<name>/`.
 - Store migrations are written for each module and covered by tests.
+- `v0.3.0` adds the x/circuit store and runs the x/bridge migration 1 → 2 (the per-asset queue lanes); networks started from a v0.3.0 genesis need no upgrade.
 - Upgrade rehearsal: `make -C chain upgrade-test` (the pre-upgrade binary is built with the `pre_v0_2_0` build tag, without the v0.2.0 handler; the procedure is in `chain/SETUP.md` §5).
 
 ---
@@ -824,7 +829,7 @@ Off chain, the attesters reconcile every 5 minutes: the balance locked in the co
 - Testnet: `https://rpc.{DOMAIN}` (+ `wss://rpc.{DOMAIN}/websocket`), `https://rest.{DOMAIN}`, `grpc.{DOMAIN}:443`, `https://api.{DOMAIN}/v1`, `wss://api.{DOMAIN}/v1/ws`.
 - Chain info in a format compatible with Keplr's `experimentalSuggestChain` is published at `https://{DOMAIN}/chain-info.json`. Third-party wallets add the network from it. It is generated from `chain.json` (P00).
 - The `peers.json` network manifest (02 §12.3): the live one is `https://rpc.{DOMAIN}/peers.json` (devnet `https://rpc.devnet.{DOMAIN}/peers.json`), with a state sync trust point, refreshed by the RPC proxy; the hub snapshot is `https://{DOMAIN}/peers.json` (P16). `genesis.json`, the `degend` and Cosmovisor binaries with sha256, and the `install.sh` installer live there too. Maintained by P04.
-- Public RPC, REST and gRPC endpoints live behind a TLS proxy on the RPC nodes (nginx, per-IP rate limit, no `unsafe_*`, `dial_*`, `dump_consensus_state`, `consensus_state`). The proxy blocks these routes, and `unsafe_*` also stays off at the node (`unsafe = false`). Ports 26657, 1317 and 9090 of the nodes themselves listen on 127.0.0.1 only. From outside, validators expose only p2p 26656 (and SSH).
+- Public RPC, REST and gRPC endpoints live behind a TLS proxy on the RPC nodes (nginx, per-IP rate limit). The CometBFT RPC is served through `degend rpc-guard`, a method allowlist applied to GET routes, POST JSON-RPC bodies and batches, and WebSocket messages: reads (`status`, `abci_query`, `abci_info`, blocks, headers, commits, `validators`, `consensus_params`, `tx`, `tx_search`, `block_search`, `genesis`, `genesis_chunked`, `num_unconfirmed_txs`, `health`), `broadcast_tx_sync`/`broadcast_tx_async`/`check_tx`, and on the WebSocket `subscribe`/`unsubscribe`/`unsubscribe_all`. Everything else (`dump_consensus_state`, `consensus_state`, `net_info`, `unconfirmed_txs`, `broadcast_tx_commit`, `broadcast_evidence`, `dial_*`, `unsafe_*`, the route index) is refused before it reaches the node; nginx also closes these routes by path, and `unsafe_*` stays off at the node (`unsafe = false`). Ports 26657, 1317 and 9090 of the nodes themselves listen on 127.0.0.1 only. From outside, validators expose only p2p 26656 (and SSH).
 - Node CORS: REST (1317) answers a browser only from an origin in `[cors] allowed-origins` of `app.toml`, CometBFT RPC from `rpc.cors_allowed_origins`. By default both lists hold the URLs of all apps from `chain.json` (localhost ports from 00 §6, devnet and testnet).
 
 ---
@@ -841,3 +846,5 @@ Off chain, the attesters reconcile every 5 minutes: the balance locked in the co
 | 2026-12-14 | P19 | §4: consensus params of the network genesis (`block.max_gas` 100 M, `block.max_bytes` 4 MiB, evidence age = unbonding), set by `degend init`; the faucet allocation is a cold reserve (allocations note). §12: the queue head-of-line gap (finding 006). §16: JSON-RPC POST bodies are not filtered by the proxy (finding 010). Affects: P04 (genesis ceremony re-run on devnet), P14, P19 |
 | 2026-12-16 | waitlist | §1: `apps.waitlist = 3013` in the `chain.json` listing (the pre-launch site, `waitlist.{DOMAIN}`). No module, message or event changes. Affects: P00 (codegen keys), P16 (app switcher stays without it), 00 §6 |
 | 2026-12-20 | rebrand | §1: public name `MAW Chain`, short `MAW` (`brand.name`, `brand.short` in `chain.json`, applied with `pnpm rename`). The ADR-036 sign-in message carries the name, so `packages/config/vectors/adr036.json` was regenerated. The owner then set the HRP to `maw` (`maw1…`, `mawvaloper1…`, `mawvalcons1…`, `mawpub1…`): `pnpm rename --prefix maw`, every vector regenerated (`ta.json`, `merkle.json`, `bridge.json` by `make -C chain vectors`, `adr036.json`, the amino golden), address literals in tests and fixtures re-encoded. Code name `degen`, denom `udegen`/`DEGEN`, chain IDs and domains are unchanged by the owner's choice. No module, message or event changes. Affects: every app's visible name and every address (genesis, wallets, bridge contracts' `recipientPrefix`, P01–P19 vectors and fixtures) |
+| 2026-12-20 | brand | §1: `brand.domain` = `mawchain.com` and `brand.x` = `https://x.com/mawchain` in `chain.json` (owner decision; applied with `pnpm rename --domain`). Every public URL, CORS origin and CSP host now uses `mawchain.com`; the ADR-036 vector (`Domain:` line) and the chain config templates were regenerated. No module, message or event changes. Affects: every app (links, CSP), P04 (TLS hosts, DNS), P06 (`API_PUBLIC_URL`, media host), P16 (`chain-info.json`) |
+| 2026-12-20 | security | §5: x/circuit (`cosmossdk.io/x/circuit` v0.2.0) as the emergency stop of every custom module: breakable list, gov-only messages kept out of it, `degend circuit-msgs`, `degend genesis set-circuit-breaker`. §12: per-asset FIFO lanes for queued deposits served round-robin, the `bridge/queue-index` invariant, x/bridge consensus version 2. §15: the `v0.3.0` upgrade (circuit store, bridge migration). §16: the public CometBFT RPC goes through `degend rpc-guard` (method allowlist for GET, POST bodies and batches, WebSocket). Validation of every module walks its fields in a fixed order. No message, event or query changes. Affects: P01 (app wiring), P04 (proxy role, upgrade), P14 (queue order), P19 |

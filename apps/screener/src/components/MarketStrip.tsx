@@ -13,7 +13,7 @@ import { useBoosts, useMarketStats } from '../data/tokens';
 
 function Tile({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-[132px] flex-1 flex-col gap-1 border border-line bg-mud-900 px-3 py-2">
+    <div className="panel stat-tile">
       <span className="mark">{label}</span>
       <span className="font-mono tabular text-18 text-bone">{children}</span>
     </div>
@@ -26,7 +26,7 @@ export function MarketStats() {
     return (
       <div className="strip" aria-busy>
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} height={58} width={160} />
+          <Skeleton key={i} height={62} width={160} />
         ))}
       </div>
     );
@@ -56,11 +56,7 @@ function BoostChip({ b }: { b: BoostedToken }) {
   const t = b.token;
   if (!t.ta) return null;
   return (
-    <Link
-      to="/t/$ta"
-      params={{ ta: t.ta }}
-      className="flex shrink-0 items-center gap-2 border border-line bg-mud-900 px-2 py-1 hover:border-line-strong"
-    >
+    <Link to="/t/$ta" params={{ ta: t.ta }} className="chip shrink-0 py-1 pl-1 pr-3">
       <TokenAvatar src={t.image} seed={t.ta} alt="" size={20} />
       <span className="font-mono text-13 text-bone">{cleanText(t.symbol, 12) || '???'}</span>
       <Change value={t.stats.change.h1} />

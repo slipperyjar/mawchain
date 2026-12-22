@@ -71,7 +71,7 @@ function PulseCardView({ token: t, preset, boosted, risk, isNew, flash }: PulseC
   return (
     <article
       className={cn(
-        'pulse-card relative grid grid-cols-[40px_minmax(0,1fr)_auto] gap-x-2 gap-y-1 border-b border-line px-2 py-2 hover:bg-mud-850',
+        'pulse-card relative grid grid-cols-[44px_minmax(0,1fr)_auto] gap-x-2.5 gap-y-1 border-b border-line px-3 py-2.5',
         isNew && 'pulse-card--new',
         flash === 'up' && 'pulse-card--flash-up',
         flash === 'down' && 'pulse-card--flash-down',
@@ -85,11 +85,11 @@ function PulseCardView({ token: t, preset, boosted, risk, isNew, flash }: PulseC
         className="absolute inset-0"
         aria-label={`${symbol} ${name}: open token`}
       />
-      <TokenAvatar src={t.image} seed={ta} alt="" size={40} className="row-span-3" />
+      <TokenAvatar src={t.image} seed={ta} alt="" size={44} className="pulse-avatar row-span-3" />
       <div className="flex min-w-0 items-baseline gap-1.5">
         <span className="font-ui text-14 font-semibold text-bone">{symbol}</span>
         <span className="truncate text-12 text-bone-dim">{name}</span>
-        <TimeAgo ts={t.createdAt} className="ml-auto shrink-0 font-mono text-12 text-chem" />
+        <TimeAgo ts={t.createdAt} className="ml-auto shrink-0 font-mono text-12 text-bone-dim" />
       </div>
       <div className="row-span-2 self-center">
         <QuickBuy token={{ ta, symbol, decimals: t.decimals }} preset={preset} source="pulse" />

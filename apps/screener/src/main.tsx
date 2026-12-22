@@ -1,4 +1,4 @@
-/** Degen Screener (P12): public token tables, token pages and the public API page. */
+/** Screener (P12): public token tables, token pages and the public API page. */
 import './app.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

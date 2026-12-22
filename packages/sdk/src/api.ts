@@ -48,7 +48,14 @@ import type {
 } from '@degen/types';
 import { resolveNetwork, type Network } from './config.ts';
 import { ApiError } from './errors.ts';
-import { request, type FetchLike, type HttpOptions, type RequestOptions } from './http.ts';
+import {
+  isNotJson,
+  notJsonMessage,
+  request,
+  type FetchLike,
+  type HttpOptions,
+  type RequestOptions,
+} from './http.ts';
 import type { NameResolver } from './names.ts';
 
 export interface DegenApiOptions {
@@ -138,7 +145,10 @@ export class DegenApi {
   /** Raw call; prefer the typed methods. */
   async call<T>(path: string, opts: RequestOptions = {}): Promise<T> {
     const res = await request(this.baseUrl, path, opts, this.http);
-    if (res.status >= 200 && res.status < 300) return res.body as T;
+    if (res.status >= 200 && res.status < 300) {
+      if (isNotJson(res)) throw new ApiError(502, 'BAD_RESPONSE', notJsonMessage(path));
+      return res.body as T;
+    }
     const err = (res.body as { error?: { code?: string; message?: string } } | null)?.error;
     throw new ApiError(
       res.status,

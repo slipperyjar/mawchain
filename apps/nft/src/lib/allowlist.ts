@@ -1,10 +1,12 @@
 /**
- * Allowlists (P15 §3–§4, 01 §10): CSV parsing with `maw1…` validation for the creator, and the
+ * Allowlists (P15 §3–§4, 01 §10): CSV parsing for the creator (`maw1…` or emoji addresses, 02 §8.1,
+ * stored as the canonical `maw1…`), and the
  * proof for a minter. The tree and proofs are the SDK's (`@degen/sdk/merkle`), bit-for-bit with the
  * chain (`merkle.json` vector). Before a mint the UI rebuilds the root from the published list and
  * compares it with the root stored on chain: a list that does not match is never used.
  */
-import { addressKind, buildTree, proof, toHex, verify } from '@degen/sdk';
+import { buildTree, looksLikeEmojiAddress, proof, toHex, verify } from '@degen/sdk';
+import { accountOf } from './accounts';
 
 export interface ParsedAllowlist {
   /** sorted, unique wallet accounts */
@@ -16,8 +18,9 @@ export interface ParsedAllowlist {
 const MAX_SHOWN = 64;
 
 /**
- * One address per line, or CSV whose cell holding `maw1…` is taken (an `address` header column
- * is preferred). Blank lines, `#` comments and a header row are skipped.
+ * One address per line, or CSV whose cell holding `maw1…` or an emoji address is taken (an
+ * `address` header column is preferred). Blank lines, `#` comments and a header row are skipped.
+ * Every address is stored canonical, so the root matches whichever form the creator pasted.
  */
 export function parseAllowlistCsv(text: string): ParsedAllowlist {
   const rows = text.replace(/^\uFEFF/, '').split(/\r?\n/);
@@ -37,13 +40,16 @@ export function parseAllowlistCsv(text: string): ParsedAllowlist {
       }
     }
     const value =
-      col >= 0 ? (cells[col] ?? '') : (cells.find((c) => /^[a-z]+1/.test(c)) ?? cells[0] ?? '');
-    if (addressKind(value) !== 'account') {
+      col >= 0
+        ? (cells[col] ?? '')
+        : (cells.find((c) => /^[a-z]+1/i.test(c) || looksLikeEmojiAddress(c)) ?? cells[0] ?? '');
+    const account = accountOf(value);
+    if (!account) {
       if (invalid.length < MAX_SHOWN) invalid.push({ line: i + 1, value: value.slice(0, 80) });
       return;
     }
-    if (set.has(value)) duplicates++;
-    else set.add(value);
+    if (set.has(account)) duplicates++;
+    else set.add(account);
   });
   return { addresses: [...set].sort(), invalid, duplicates };
 }

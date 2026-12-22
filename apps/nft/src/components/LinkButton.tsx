@@ -11,6 +11,8 @@ export interface LinkButtonProps extends AnchorHTMLAttributes<HTMLAnchorElement>
   size?: ButtonSize;
   block?: boolean;
   icon?: ReactNode;
+  /** icon after the label */
+  iconEnd?: ReactNode;
   /** external link: new tab without opener or referrer */
   external?: boolean;
 }
@@ -21,6 +23,7 @@ export function LinkButton({
   size = 'md',
   block,
   icon,
+  iconEnd,
   external,
   className,
   children,
@@ -44,6 +47,7 @@ export function LinkButton({
       <span className="dg-btn__content">
         {icon && <span className="dg-btn__icon">{icon}</span>}
         <span className="dg-btn__label">{children}</span>
+        {iconEnd && <span className="dg-btn__icon">{iconEnd}</span>}
       </span>
     </a>
   );

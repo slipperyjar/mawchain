@@ -90,10 +90,14 @@ describe('catalog', () => {
       'https://x.com/intent/retweet?tweet_id=123',
     );
     expect(resolveAction('x:repost:abc', 'local', null).available).toBe(false);
-    // chain.json still has `<handle>` / `<group>` placeholders: those quests are hidden
-    expect(BRAND.x).toContain('<');
-    expect(resolveAction('x:follow', 'local', null).available).toBe(false);
-    expect(resolveAction('brand:telegram', 'local', null).available).toBe(false);
+    // a `<handle>` / `<group>` placeholder in chain.json hides its quest; a real handle opens the intent
+    const xHandle = BRAND.x.includes('<') ? null : BRAND.x.replace(/\/+$/, '').split('/').pop();
+    const follow = resolveAction('x:follow', 'local', null);
+    expect(follow.available).toBe(xHandle !== null);
+    if (xHandle) expect(follow.url).toBe(`https://x.com/intent/follow?screen_name=${xHandle}`);
+    expect(resolveAction('brand:telegram', 'local', null).available).toBe(
+      !BRAND.telegram.includes('<'),
+    );
     expect(resolveAction('http://insecure.example', 'local', null).available).toBe(false);
     expect(resolveAction('javascript:alert(1)', 'local', null).available).toBe(false);
     expect(resolveAction('', 'local', null)).toEqual({ available: true, url: null });

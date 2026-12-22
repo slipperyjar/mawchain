@@ -6,17 +6,19 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearch } from '@tanstack/react-router';
-import { ScanLine } from 'lucide-react';
+import { AtSign, CircleUserRound, ScanLine, SmilePlus, Wallet } from 'lucide-react';
 import { BECH32, DENOM } from '@degen/config';
 import { useBalances, useDebounced, useDegen, useName } from '@degen/react';
 import {
+  AddressError,
+  EMOJI_ADDRESS_LENGTH,
   TLD,
   addressKind,
   feeForGas,
   formatName,
+  looksLikeEmojiAddress,
   msgs,
   parseRecipient,
-  toEmojiAddress,
   withMultiplier,
 } from '@degen/sdk';
 import {
@@ -28,10 +30,13 @@ import {
   NotchedCard,
   Select,
   amountToInput,
+  cleanText,
+  cn,
   createLinks,
   parseAmountInput,
   sanitizeAmountTyping,
 } from '@degen/ui';
+import { AddressSpellings, useEmojiAddress } from '../address.tsx';
 import { TA_RECIPIENT_TEXT } from '../../risk.ts';
 import { Notice, QrCode, ScreenHeader } from '../components.tsx';
 import { errorText, useAccount, usePlatform, useView } from '../context.tsx';
@@ -58,6 +63,27 @@ type RecipientState =
   | { status: 'error'; message: string }
   | { status: 'ok'; address: string; name: string | null; emoji: boolean };
 
+/** Plain words for address errors; the SDK messages are written for developers. */
+export function recipientErrorText(e: unknown): string {
+  if (e instanceof AddressError) {
+    switch (e.code) {
+      case 'NOT_BECH32':
+        return `This address has a typo or is incomplete. Wallet addresses start with ${BECH32.accAddr}1.`;
+      case 'WRONG_PREFIX':
+        return `This address belongs to another network. Wallet addresses here start with ${BECH32.accAddr}1.`;
+      case 'NOT_EMOJI_ADDRESS':
+        return 'One of these emoji is not used in emoji addresses. Copy the address again.';
+      case 'WRONG_LENGTH':
+        return `An emoji address has ${EMOJI_ADDRESS_LENGTH} emoji. Some are missing or extra.`;
+      case 'BAD_CHECKSUM':
+        return 'This emoji address has a typo or belongs to another network.';
+      default:
+        break;
+    }
+  }
+  return errorText(e);
+}
+
 /**
  * Resolves what the user typed into a recipient (address, emoji address or name), refusing token
  * addresses.
@@ -77,7 +103,7 @@ export function useRecipient(input: string): RecipientState {
   if (!trimmed) return { status: 'empty' };
   if (isTa) return { status: 'ta' };
   if (pending || query.isLoading) return { status: 'checking' };
-  if (query.isError) return { status: 'error', message: errorText(query.error) };
+  if (query.isError) return { status: 'error', message: recipientErrorText(query.error) };
   if (!query.data) return { status: 'checking' };
   return {
     status: 'ok',
@@ -85,6 +111,47 @@ export function useRecipient(input: string): RecipientState {
     name: query.data.kind === 'name' ? query.data.name : null,
     emoji: query.data.kind === 'emoji',
   };
+}
+
+/** What the typed recipient resolved to: the kind of input, the `maw1…` address and its emoji. */
+function RecipientPreview({ recipient }: { recipient: Extract<RecipientState, { status: 'ok' }> }) {
+  const view = useView();
+  const account = useAccount();
+  const emoji = useEmojiAddress(recipient.address);
+  const own = view.accounts.find((a) => a.address === recipient.address) ?? null;
+  const self = account?.address === recipient.address;
+  const kind = recipient.name
+    ? { icon: <AtSign size={16} strokeWidth={1.5} />, label: formatName(recipient.name) }
+    : recipient.emoji
+      ? { icon: <SmilePlus size={16} strokeWidth={1.5} />, label: 'Emoji address' }
+      : own
+        ? { icon: <CircleUserRound size={16} strokeWidth={1.5} />, label: 'Your account' }
+        : { icon: <Wallet size={16} strokeWidth={1.5} />, label: 'Wallet address' };
+  return (
+    <div className="wl-recipient" data-testid="send-resolved">
+      <span className="wl-recipient__icon" aria-hidden>
+        {kind.icon}
+      </span>
+      <div className="wl-recipient__body">
+        <span className="wl-recipient__kind">
+          {kind.label}
+          {own && <span className="wl-recipient__own"> · {cleanText(own.name)}</span>}
+        </span>
+        <span className="dg-mono wl-break wl-recipient__addr">{recipient.address}</span>
+        {emoji && (
+          <EmojiAddress
+            emoji={emoji}
+            display="short"
+            copy={false}
+            className="wl-recipient__emoji"
+          />
+        )}
+        {self && (
+          <span className="wl-recipient__warn">This is the account you are sending from.</span>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export function Send() {
@@ -121,7 +188,9 @@ export function Send() {
   else if (parsed !== null && parsed <= 0n) amountError = 'Enter an amount above zero';
   else if (parsed !== null && parsed > available) {
     amountError =
-      denom === DENOM.base ? 'Not enough DEGEN (some is kept for the fee)' : 'Not enough balance';
+      denom === DENOM.base
+        ? `Not enough ${DENOM.display} (some is kept for the fee)`
+        : 'Not enough balance';
   }
   const memoError = memo.length > MEMO_MAX ? `Memo is limited to ${MEMO_MAX} characters` : null;
   const canReview =
@@ -131,6 +200,12 @@ export function Send() {
     parsed > 0n &&
     !amountError &&
     !memoError;
+
+  const clear = useCallback(() => {
+    setTo('');
+    setAmount('');
+    setMemo('');
+  }, []);
 
   const onScan = useCallback((text: string) => {
     setScanOpen(false);
@@ -158,8 +233,8 @@ export function Send() {
 
   return (
     <div className="wl-stack" data-testid="send">
-      <ScreenHeader mark="UNIT-02" title="Send" />
-      <FlowSteps flow={flow} confirmLabel="Send">
+      <ScreenHeader mark={cleanText(account.name)} title="Send" />
+      <FlowSteps flow={flow} confirmLabel="Send" onDone={clear}>
         <form
           className="wl-stack"
           onSubmit={(e) => {
@@ -175,7 +250,9 @@ export function Send() {
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
-            mono
+            mono={!looksLikeEmojiAddress(to)}
+            className={cn(looksLikeEmojiAddress(to) && 'wl-input-emoji')}
+            hint={recipient.status === 'checking' ? 'Checking the address…' : undefined}
             error={
               recipient.status === 'ta'
                 ? TA_RECIPIENT_TEXT
@@ -192,15 +269,7 @@ export function Send() {
               ) : undefined
             }
           />
-          {recipient.status === 'ok' && (
-            <p className="wl-resolved" data-testid="send-resolved">
-              {recipient.name && (
-                <span className="wl-resolved__name">{formatName(recipient.name)} → </span>
-              )}
-              {recipient.emoji && <span className="wl-resolved__name">Emoji address → </span>}
-              <span className="dg-mono wl-break">{recipient.address}</span>
-            </p>
-          )}
+          {recipient.status === 'ok' && <RecipientPreview recipient={recipient} />}
           {recipient.status === 'ta' && (
             <Notice tone="danger" title={TA_RECIPIENT_TEXT}>
               Sending coins to a token address locks them. Ask for a wallet address that starts like
@@ -285,32 +354,23 @@ export function Receive() {
   const payLink = links.wallet.send({ to: account.address });
   return (
     <div className="wl-stack" data-testid="receive">
-      <ScreenHeader mark="UNIT-03" title="Receive" />
-      <NotchedCard strong>
+      <ScreenHeader back mark={cleanText(account.name)} title="Receive" />
+      <NotchedCard strong className="wl-receive-card">
         <div className="wl-receive">
           {name && <p className="wl-receive__name">{formatName(name)}</p>}
-          <QrCode text={account.address} size={200} label="QR code of your address" />
-          <p className="wl-address dg-mono" data-testid="receive-address">
-            {account.address}
-          </p>
-          <CopyButton value={account.address} label="Copy address" size="md" />
+          <QrCode text={account.address} size={184} label="QR code of your address" />
+          <AddressSpellings address={account.address} testId="receive-spellings" />
         </div>
       </NotchedCard>
-      <NotchedCard title="Emoji address">
-        <p className="wl-muted">
-          The same address written in emoji. Paste it into any address field of this network and it
-          turns back into the address above.
-        </p>
-        <p className="wl-receive__emoji" data-testid="receive-emoji">
-          <EmojiAddress emoji={toEmojiAddress(account.address)} />
-        </p>
-      </NotchedCard>
-      <p className="wl-muted">
-        Send only coins of this network to this address. Tokens show up in Home.
-      </p>
+      <Notice tone="info" title="Both spellings lead to this wallet">
+        Share the {BECH32.accAddr}1 address or the emoji. The QR code and payment links use the{' '}
+        {BECH32.accAddr}1 form. Send only coins of this network here.
+      </Notice>
       <NotchedCard title="Payment link">
-        <p className="dg-mono wl-break wl-muted">{payLink}</p>
-        <CopyButton value={payLink} label="Copy payment link" />
+        <div className="wl-paylink">
+          <p className="dg-mono wl-break wl-muted">{payLink}</p>
+          <CopyButton value={payLink} label="Copy payment link" toastText="Payment link copied" />
+        </div>
       </NotchedCard>
     </div>
   );

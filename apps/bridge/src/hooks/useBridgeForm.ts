@@ -4,9 +4,9 @@
  * contract or program; a withdrawal is `MsgBridgeOut` signed by the Degen wallet (memo
  * `degen:app=bridge;v=1` from the provider). Either way the result is a tracker id.
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { msgs } from '@degen/sdk';
-import { looksLikeName } from '@degen/sdk/core';
+import { looksLikeName, sanitizeAmountTyping } from '@degen/sdk/core';
 import { useBalance, useNetworkStatus, useResolve, useSendTx, useWallet } from '@degen/react';
 import {
   checkAmount,
@@ -67,6 +67,15 @@ export function useBridgeForm(intent: BridgeIntent) {
   const chain = chainById(chainId);
   const assets = useMemo(() => assetsOf(chainId), [chainId]);
   const asset: AssetInfo | null = assets.find((a) => a.key === assetKey) ?? assets[0] ?? null;
+
+  // A new asset (or network) can have fewer decimals than the amount already typed: cut the
+  // amount to fit instead of leaving a number the form refuses as "Enter a valid amount".
+  const decimals = asset?.decimals ?? null;
+  useEffect(() => {
+    if (decimals === null) return;
+    const fitted = sanitizeAmountTyping(amountText, decimals);
+    if (fitted !== amountText) setAmountText(fitted);
+  }, [decimals, amountText]);
 
   const degen = useWallet();
   const ext = useExternal();

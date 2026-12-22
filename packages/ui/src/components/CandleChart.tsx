@@ -18,11 +18,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { numberToPlain } from '../lib/decimal';
 import { formatCompact, formatPrice } from '../lib/format';
-import { COLORS, FONT_FAMILY, TAG_COLORS, withAlpha } from '../tokens';
+import { FONT_FAMILY, TAG_COLORS, themeColors, withAlpha } from '../tokens';
+import { useTheme } from '../hooks/useTheme';
 import {
   diffCandles,
   priceLineValue,
   snapMarkers,
+  stackMarkers,
   toBars,
   toVolume,
   type ChartMarker,
@@ -64,7 +66,7 @@ export interface CandleChartProps {
 
 const toTime = (s: number) => s as UTCTimestamp;
 
-const MONO_FACE = "'Chivo Mono'";
+const MONO_FACE = "'Geist Mono'";
 
 function monoFontLoaded(): boolean {
   if (typeof document === 'undefined' || !('fonts' in document)) return true;
@@ -77,8 +79,9 @@ function monoFontLoaded(): boolean {
 
 /**
  * Lightweight Charts wrapper with the 03 §6 theme: transparent background, --line grid at 50%,
- * Chivo Mono 11 axes, up/down candles, volume at 35%, dashed chem crosshair, chem last-price line,
- * no watermark. The last candle updates in place; older candles prepend without losing position.
+ * Geist Mono 11 axes, up/down fill candles, volume at 35%, a dashed accent crosshair and last-price
+ * line, no watermark. Colours follow the page theme (glass or ink) and switch with it. The last
+ * candle updates in place; older candles prepend without losing position.
  */
 export function CandleChart({
   candles,
@@ -120,6 +123,8 @@ export function CandleChart({
       : (v) => formatPrice(numberToPlain(v)));
 
   const showChart = !error && candles.length > 0;
+  const theme = useTheme();
+  const P = themeColors(theme);
 
   // Create once per mount of the canvas host.
   // Lightweight Charts measures axis labels once with the font it sees at creation; wait for the
@@ -145,48 +150,54 @@ export function CandleChart({
       autoSize: true,
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
-        textColor: COLORS['bone-faint'],
+        textColor: P['bone-faint'],
         fontFamily: FONT_FAMILY.mono,
         fontSize: 11,
         attributionLogo: false, // attribution is the visible link in the chart footer (Apache-2.0 NOTICE)
       },
       grid: {
-        vertLines: { color: withAlpha(COLORS.line, 0.5) },
-        horzLines: { color: withAlpha(COLORS.line, 0.5) },
+        vertLines: { color: withAlpha(P.line, 0.5) },
+        horzLines: { color: withAlpha(P.line, 0.5) },
       },
       crosshair: {
         mode: CrosshairMode.Normal,
         vertLine: {
-          color: COLORS.chem,
+          color: P.chem,
           style: LineStyle.Dashed,
           width: 1,
-          labelBackgroundColor: COLORS['mud-800'],
+          labelBackgroundColor: P.chem,
         },
         horzLine: {
-          color: COLORS.chem,
+          color: P.chem,
           style: LineStyle.Dashed,
           width: 1,
-          labelBackgroundColor: COLORS['mud-800'],
+          labelBackgroundColor: P.chem,
         },
       },
-      rightPriceScale: { borderColor: COLORS.line },
+      rightPriceScale: { borderColor: P.line },
       timeScale: {
-        borderColor: COLORS.line,
+        borderColor: P.line,
         timeVisible: true,
         secondsVisible: timeframe === '1s' || timeframe === '15s',
       },
-      localization: { priceFormatter: (v: number) => fmt.current(v) },
+      // prices and mcap are never negative: the scale margins under a series near zero would
+      // otherwise print negative ticks, so those ticks stay blank
+      localization: { priceFormatter: (v: number) => (v < 0 ? '' : fmt.current(v)) },
     });
     const s = c.addSeries(CandlestickSeries, {
-      upColor: COLORS.up,
-      downColor: COLORS.down,
-      borderUpColor: COLORS.up,
-      borderDownColor: COLORS.down,
-      wickUpColor: COLORS.up,
-      wickDownColor: COLORS.down,
-      priceLineColor: COLORS.chem,
+      upColor: P['up-fill'],
+      downColor: P['down-fill'],
+      borderUpColor: P['up-fill'],
+      borderDownColor: P['down-fill'],
+      wickUpColor: P['up-fill'],
+      wickDownColor: P['down-fill'],
+      priceLineColor: P.chem,
       priceLineStyle: LineStyle.Solid,
-      priceFormat: { type: 'custom', minMove: 1e-12, formatter: (v: number) => fmt.current(v) },
+      priceFormat: {
+        type: 'custom',
+        minMove: 1e-12,
+        formatter: (v: number) => (v < 0 ? '' : fmt.current(v)),
+      },
     });
     const v = c.addSeries(HistogramSeries, {
       priceScaleId: '',
@@ -229,9 +240,9 @@ export function CandleChart({
       lineApi.current = [];
       prev.current = [];
     };
-    // timeframe affects only seconds visibility (separate effect below)
+    // timeframe affects only seconds visibility (separate effect below); a theme switch rebuilds
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showChart, fontReady]);
+  }, [showChart, fontReady, theme]);
 
   useEffect(() => {
     chart.current?.applyOptions({
@@ -249,7 +260,7 @@ export function CandleChart({
     const vols = toVolume(candles).map((x) => ({
       time: toTime(x.time),
       value: x.value,
-      color: withAlpha(x.up ? COLORS.up : COLORS.down, 0.35),
+      color: withAlpha(x.up ? P['up-fill'] : P['down-fill'], 0.35),
     }));
     const key = `${mode}|${supply ?? ''}`;
     const d =
@@ -279,18 +290,20 @@ export function CandleChart({
     }
     prev.current = candles;
     markerApi.current?.setMarkers(
-      snapMarkers(markers ?? [], bars).map((m) => {
+      stackMarkers(snapMarkers(markers ?? [], bars)).map((m) => {
         const tag = m.tag ? TAG_COLORS[(m.tag - 1) % TAG_COLORS.length] : undefined;
         return {
           time: toTime(m.time),
           position: m.side === 'buy' ? 'belowBar' : 'aboveBar',
           shape: tag ? 'circle' : m.side === 'buy' ? 'arrowUp' : 'arrowDown',
-          color: tag ?? (m.side === 'buy' ? COLORS.up : COLORS.down),
+          color: tag ?? (m.side === 'buy' ? P['up-fill'] : P['down-fill']),
           text: m.label,
         };
       }),
     );
-  }, [candles, markers, mode, supply, showChart, fontReady]);
+    // P follows theme
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [candles, markers, mode, supply, showChart, fontReady, theme]);
 
   // Price levels (average entry): redrawn when the level, mode or supply changes.
   const linesKey = (priceLines ?? []).map((l) => `${l.id}:${l.price}:${l.label}:${l.tone ?? ''}`);
@@ -302,7 +315,7 @@ export function CandleChart({
     lineApi.current = (priceLines ?? []).map((l) =>
       s.createPriceLine({
         price: priceLineValue(l.price, mode, supply),
-        color: l.tone === 'wait' ? COLORS.wait : l.tone === 'bone' ? COLORS.bone : COLORS.chem,
+        color: l.tone === 'wait' ? P['wait-fill'] : l.tone === 'bone' ? P.bone : P.chem,
         lineWidth: 1,
         lineStyle: LineStyle.Dashed,
         axisLabelVisible: true,
@@ -311,7 +324,7 @@ export function CandleChart({
     );
     // priceLines identity changes every render; the signature is what matters
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [linesSig, showChart, fontReady]);
+  }, [linesSig, showChart, fontReady, theme]);
 
   return (
     <div className={cn('dg-chart', className)}>
@@ -346,7 +359,7 @@ export function CandleChart({
           loading ? (
             <Skeleton height="100%" />
           ) : (
-            <EmptyState compact phrase="Radio silent. Waiting for the first trade." />
+            <EmptyState compact phrase="Quiet for now. Waiting for the first trade." />
           )
         ) : (
           <div

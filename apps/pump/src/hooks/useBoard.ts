@@ -1,7 +1,7 @@
 /**
  * Board data (P11 §1): Trending (`/trending?window=h1`, curve only), New (`/tokens?sort=new` +
  * WS `tokens:new`, batched 250 ms, new coins on top), About to graduate (`/pulse?col=stretch`),
- * Graduated (`/pulse?col=migrated`), and the King of the Trench.
+ * Graduated (`/pulse?col=migrated`), and the coin closest to graduation.
  */
 import { matchesPulseFilters, useChannel, useDegen, usePulse, useTrending } from '@degen/react';
 import type { PulseFilters } from '@degen/sdk';
@@ -124,7 +124,7 @@ export function useBoardList(
 }
 
 /**
- * King of the Trench: the coin on its curve with the highest progress among the ones that traded
+ * Closest to graduation: the coin on its curve with the highest progress among the ones that traded
  * (or launched) in the last 6 hours. Candidates: trending h6 and the final-stretch column.
  */
 export function pickKing(

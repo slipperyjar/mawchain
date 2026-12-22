@@ -69,6 +69,47 @@ export const isTA = (s: string): boolean => addressKind(s) === 'ta';
 /** A validator operator address `mawvaloper1…`. */
 export const isValoper = (s: string): boolean => addressKind(s) === 'valoper';
 
+/**
+ * Module accounts of the chain: the SDK's and the protocol accounts of 01 §2.5. A module account
+ * address is `bech32(sha256(name)[:20])`, like `authtypes.NewModuleAddress`. It is a 20-byte
+ * account address, but no key signs for it: x/bank refuses most transfers into these accounts, and
+ * a bridge deposit to one cannot be minted (it stays locked on the other network).
+ */
+export const MODULE_ACCOUNT_NAMES = [
+  'fee_collector',
+  'distribution',
+  'mint',
+  'bonded_tokens_pool',
+  'not_bonded_tokens_pool',
+  'gov',
+  'transfer',
+  'nft',
+  'token',
+  'launchpad',
+  'amm',
+  'names',
+  'nftlaunch',
+  'nftmarket',
+  'bridge',
+  'treasury',
+  'burn',
+] as const;
+
+/** Address of a module account by name (default prefix: the account prefix from chain.json). */
+export function moduleAddress(name: string, prefix: string = BECH32.accAddr): string {
+  return toBech32(sha256(new TextEncoder().encode(name)).slice(0, ADDRESS_LENGTH), prefix);
+}
+
+let moduleAddresses: Map<string, string> | null = null;
+
+/** The module name when `s` is the address of one of the chain's module accounts, else null. */
+export function moduleAccountName(s: string): string | null {
+  const d = decodeOrNull(s);
+  if (!d || d.prefix !== BECH32.accAddr || d.data.length !== ADDRESS_LENGTH) return null;
+  moduleAddresses ??= new Map(MODULE_ACCOUNT_NAMES.map((n) => [moduleAddress(n), n]));
+  return moduleAddresses.get(toBech32(d.data)) ?? null;
+}
+
 /** Lowercase canonical form of a valid address of any of our kinds. Throws AddressError. */
 export function normalizeAddress(s: string): string {
   const d = fromBech32(s);

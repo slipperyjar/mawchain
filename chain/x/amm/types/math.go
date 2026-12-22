@@ -175,7 +175,11 @@ func InitialShares(a, b sdkmath.Int) (sdkmath.Int, error) {
 //	shares  = min(floor(max0 * S / r0), floor(max1 * S / r1))
 //	amountX = ceil(shares * rX / S)   (≤ maxX; the rest stays with the depositor)
 func AddLiquidityShares(r0, r1, totalShares, max0, max1 sdkmath.Int) (shares, amount0, amount1 sdkmath.Int, err error) {
-	for name, v := range map[string]sdkmath.Int{"reserve0": r0, "reserve1": r1, "total shares": totalShares} {
+	for _, f := range []struct {
+		name  string
+		value sdkmath.Int
+	}{{"reserve0", r0}, {"reserve1", r1}, {"total shares", totalShares}} {
+		name, v := f.name, f.value
 		if err := positive(name, v); err != nil {
 			return shares, amount0, amount1, ErrInsufficientLiquidity.Wrap(err.Error())
 		}

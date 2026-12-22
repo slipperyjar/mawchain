@@ -4,7 +4,18 @@
  * mode. Every field is untrusted text and is cleaned again by the chain and the media service.
  */
 import { DENOM } from '@degen/config';
-import { Badge, Button, Input, SegmentedControl, Switch, Textarea, cleanText, cn } from '@degen/ui';
+import { parseAccountInput } from '@degen/sdk';
+import {
+  AddressInput,
+  Badge,
+  Button,
+  Input,
+  SegmentedControl,
+  Switch,
+  Textarea,
+  cleanText,
+  cn,
+} from '@degen/ui';
 import { FileArchive, ImagePlus, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { isArtName, MAX_ITEMS, orderArt, readZip, type ArtFile } from '../lib/assets';
@@ -45,7 +56,7 @@ function LocalImage({
         <img src={url} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
       ) : (
         <div className="crosses absolute inset-0 grid place-items-center">
-          <span className="mark">[ NO IMAGE ]</span>
+          <span className="nft-pill">No image</span>
         </div>
       )}
     </div>
@@ -66,7 +77,7 @@ function FilePick({
   const ref = useRef<HTMLInputElement>(null);
   return (
     <div className="grid grid-cols-[96px_1fr] items-center gap-3">
-      <LocalImage file={file} alt="" className="notch border border-line" />
+      <LocalImage file={file} alt="" className="nft-frame" />
       <div className="grid gap-1">
         <span className="text-14 text-bone">{label}</span>
         <div className="flex gap-2">
@@ -165,16 +176,16 @@ export function StepCollection({
           suffix="%"
           hint="0–10% of every secondary sale"
         />
-        <Input
+        <AddressInput
           label="Royalty recipient"
-          mono
-          placeholder={me ?? 'maw1…'}
+          parse={parseAccountInput}
+          placeholder="Your wallet"
           value={s.royaltyRecipient}
-          onChange={(e) => patch({ royaltyRecipient: e.target.value.trim() })}
-          hint="Empty = your wallet"
+          onValueChange={(royaltyRecipient) => patch({ royaltyRecipient })}
+          hint={me ? 'Empty: your wallet. maw1… or an emoji address.' : 'Empty: your wallet'}
         />
       </div>
-      <div className="grid gap-2 border border-line bg-mud-900 p-3">
+      <div className="nft-line grid gap-2 p-3">
         <Switch
           label="Transferable"
           checked={s.transferable}
@@ -329,7 +340,7 @@ export function StepAssets({ s, patch }: { s: WizardState; patch: Patch }) {
           <p className="m-0 text-12 text-bone-faint">
             Traits: a CSV with a <code>file</code> or <code>id</code> column, an optional{' '}
             <code>name</code>, and one column per trait. Without a CSV, file names like{' '}
-            <code>001_Background=Olive_Fur=Mud.png</code> give the traits.
+            <code>001_Background=Blue_Fur=Ice.png</code> give the traits.
           </p>
           {note && <p className="m-0 text-13 text-wait">{note}</p>}
           {s.traits?.errors.length ? (
@@ -339,8 +350,9 @@ export function StepAssets({ s, patch }: { s: WizardState; patch: Patch }) {
           ) : null}
           {s.items.length > 0 && (
             <>
-              <p className="mark m-0">
-                [ {s.items.length} ITEMS · {summary.length} TRAIT TYPES ]
+              <p className="m-0 text-13 text-bone-dim">
+                {s.items.length} {s.items.length === 1 ? 'item' : 'items'} · {summary.length}{' '}
+                {summary.length === 1 ? 'trait type' : 'trait types'}
               </p>
               <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-4 md:grid-cols-6">
                 {s.items.slice(0, 24).map((it, i) => (
@@ -348,12 +360,12 @@ export function StepAssets({ s, patch }: { s: WizardState; patch: Patch }) {
                     <LocalImage
                       file={it.file.blob}
                       alt={itemName(s.name, it, i + 1)}
-                      className="border border-line"
+                      className="nft-thumb border border-line"
                     />
                     <span className="truncate text-12 text-bone">
                       {itemName(s.name, it, i + 1)}
                     </span>
-                    <span className="mark">#{i + 1}</span>
+                    <span className="font-mono text-12 text-bone-faint">#{i + 1}</span>
                   </li>
                 ))}
               </ul>

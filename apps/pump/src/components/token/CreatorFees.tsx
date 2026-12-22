@@ -5,7 +5,7 @@
 import { DENOM } from '@degen/config';
 import { useSendTx } from '@degen/react';
 import { TxError, msgs } from '@degen/sdk';
-import { Button, MonoValue, NotchedCard, formatAmount, txToast } from '@degen/ui';
+import { Button, MonoValue, GlassCard, formatAmount, txToast } from '@degen/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { chainCurveKey } from '../../hooks/useChainCurve';
 import { humanizeError } from '../../lib/errors';
@@ -37,7 +37,7 @@ export function CreatorFees({
   };
 
   return (
-    <NotchedCard title="Creator fees" marking="DEV">
+    <GlassCard title="Creator fees" marking="DEV">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="m-0 text-14 text-bone-dim">
           <MonoValue roll className="text-18 text-bone">
@@ -54,7 +54,9 @@ export function CreatorFees({
           {nothing ? 'Nothing to claim yet' : 'Claim'}
         </Button>
       </div>
-      <p className="mark mt-2">Your share of the curve trade fee, paid in {DENOM.display}.</p>
-    </NotchedCard>
+      <p className="m-0 mt-2 text-13 text-bone-faint">
+        Your share of the curve trade fee, paid in {DENOM.display}.
+      </p>
+    </GlassCard>
   );
 }
